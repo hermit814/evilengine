@@ -5,9 +5,10 @@ Usage: progress.py CUR_DIR [PREV_DIR]
        progress.py --badges OUT_DIR CUR_DIR
 A line for the shared engine (files two or more games have) and one for each game's own code (fuzzy-matched code,
 objdiff's fuzzy_match_percent, over each game's first version as treemap.py draws them, with its change since
-PREV_DIR when it moved, a 🎉 when it passed a multiple of 10% since PREV_DIR, and its matched and total files),
-then, with PREV_DIR, the Game files whose match changed in any version, each tagged with its game (and the builds,
-when not all of that game's), with the changed functions of the files not yet complete.
+PREV_DIR when it moved, a 🎉 when it passed a multiple of 10% since PREV_DIR, and its matched and total files, with
+the change since PREV_DIR when it moved), then, with PREV_DIR, the Game files whose match changed in any version, each
+tagged with its game (and the builds, when not all of that game's), with the changed functions of the files not yet
+complete.
 A game's Game units are those in the game category plus those under its source folder (ROOTS): a version other than
 Rat's lists only its completed objects in configure.py, so the others are in the report without a category.
 Files come newly matched first, then rising, then falling, each group by bytes changed (biggest first); more than
@@ -211,7 +212,9 @@ def main():
             stats = f"({cur_pct - prev_pct:+.2f}% {gained:+,}), " + stats
             if round(cur_pct, 2) // 10 > round(prev_pct, 2) // 10:
                 end = " 🎉"
-        lines.append(f"**{name}** {cur_pct:.2f}%{end} `{stats}` {cur['matched_files']} / {cur['files']} files")
+        files = cur["matched_files"] - prev["matched_files"] if prev else 0
+        stats += f" · {cur['matched_files']:,} / {cur['files']:,} files" + (f" ({files:+})" if files else "")
+        lines.append(f"**{name}** {cur_pct:.2f}%{end} `{stats}`")
 
     vers = [ver for ver, _, prev in rows if prev]
     items = []
