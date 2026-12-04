@@ -896,7 +896,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zCameraFly.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCameraRBand.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCameraTweak.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zCamMarker.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCamMarker.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCamPlayer.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCamPool.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCamPreset.cpp", sym="on"),
