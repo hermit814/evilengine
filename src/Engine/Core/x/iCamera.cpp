@@ -22,12 +22,14 @@ DECOMP_FORCEACTIVE(
     "FX|Fog|Density",
     "FX|Fog|Far Clip"
 )
+#if GAME == RAT
 #if DEBUG || RELEASE
 DECOMP_FORCEACTIVE((void(*)(const char*, U32*, U32, U32, const tweak_callback*, void*, U32))xDebugAddTweak)
 #else
 DECOMP_FORCEACTIVE((void(*)(const char*, const U32*, U32, U32, const tweak_callback*, void*, U32))xDebugAddTweak)
 #endif
 DECOMP_FORCEFLOAT(0.0f)
+#endif
 
 // Taken from baworobj.c
 typedef struct RpWorldCameraExt RpWorldCameraExt;
@@ -56,6 +58,7 @@ F32 tweakFarClip = 0.0f;
 
 void AddTweaks(); // UNUSED
 
+#if GAME == RAT
 inline F32 iCameraFogFarClip()
 {
 #if DEBUG || RELEASE
@@ -64,6 +67,7 @@ inline F32 iCameraFogFarClip()
     return xglobals->fog.stop;
 #endif
 }
+#endif
 
 }
 
@@ -385,10 +389,12 @@ void iCameraUpdateFog(RwCamera*, iTime t)
     }
 }
 
+#if GAME == RAT
 static inline void iCameraFogOffWrapper()
 {
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 }
+#endif
 
 void iCameraSetFogRenderStates()
 {
@@ -399,6 +405,7 @@ void iCameraSetFogRenderStates()
         return;
 
     iFogParams* pFogParams = &xglobals->fog;
+#if GAME == RAT
     if (pFogParams->type == rwFOGTYPENAFOGTYPE || pFogParams->start >= pFogParams->stop) {
         if (pFogParams->type == rwFOGTYPENAFOGTYPE)
             RwCameraSetFarClipPlane(pCamera, sCameraFarClip);
@@ -406,17 +413,36 @@ void iCameraSetFogRenderStates()
             RwCameraSetFarClipPlane(pCamera, pFogParams->stop);
         iCameraFogOffWrapper();
     } else {
+#else
+    if (pFogParams->type == rwFOGTYPENAFOGTYPE) {
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+        RwCameraSetFarClipPlane(pCamera, sCameraFarClip);
+    } else if (pFogParams->start >= pFogParams->stop) {
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+        RwCameraSetFarClipPlane(pCamera, pFogParams->stop);
+    } else {
+#endif
         RwUInt32 bite_me = RWRGBALONG(pFogParams->fogcolor.red,
                                       pFogParams->fogcolor.green,
                                       pFogParams->fogcolor.blue,
                                       pFogParams->fogcolor.alpha);
 
+#if GAME == RAT
         RwCameraSetFarClipPlane(pCamera, iCameraFogFarClip());
         RwCameraSetFogDistance(pCamera, pFogParams->start);
+#else
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)pFogParams->type);
+#endif
         RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void*)bite_me);
         RwRenderStateSet(rwRENDERSTATEFOGDENSITY, (void*)&pFogParams->density);
+#if GAME == RAT
         RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)pFogParams->type);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
+#else
+        RwCameraSetFogDistance(pCamera, pFogParams->start);
+        RwCameraSetFarClipPlane(pCamera, pFogParams->stop);
+#endif
     }
 }
 
