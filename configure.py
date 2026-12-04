@@ -656,7 +656,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCam.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCamFollow.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCamSupport.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Core/x/xCamTransition.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCamTransition.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xClimate.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xClumpColl.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCM.cpp"),
