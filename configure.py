@@ -649,7 +649,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/water/textures.c", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/containers.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/iCamera.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Core/x/xAnim.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xAnim.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xBase.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xbinio.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xBound.cpp"),

@@ -769,10 +769,18 @@ void xAnimFileEval(xAnimFile* data, F32 time, F32* bilinear, U32 flags, xVec3* t
             biplus[i] = (biindex[i] + 1 < data->NumAnims[i]) ? biindex[i] + 1 : biindex[i];
         }
 
+#if GAME == RAT
         xQuat* q0 = (xQuat*)(g_iAnim_workBuffer + 0x2130);
+#else
+        xQuat* q0 = (xQuat*)(g_iAnim_workBuffer + 0x1560);
+#endif
         xVec3* t0 = (xVec3*)(q0 + IANIM_MAX_BONES + 1);
         if (bilerp[0] && bilerp[1]) {
+#if GAME == RAT
             xQuat* q1 = (xQuat*)(g_iAnim_workBuffer + 0x2c40);
+#else
+            xQuat* q1 = (xQuat*)(g_iAnim_workBuffer + 0x1c80);
+#endif
             xVec3* t1 = (xVec3*)(q1 + IANIM_MAX_BONES + 1);
             iAnimEval(data->RawData[biindex[0] + biindex[1] * data->NumAnims[0]], evalTime, flags, tran, quat);
             iAnimEval(data->RawData[biplus[0] + biindex[1] * data->NumAnims[0]], evalTime, flags, t0, q0);
@@ -1227,6 +1235,39 @@ static void EffectSingleStart(xAnimSingle* single)
     single->Effect = effect;
 }
 
+void EffectSingleStart_ForceEffect(xAnimSingle* single, xAnimEffect* force_effect)
+{
+    xAnimEffect* effect = force_effect;
+    xAnimActiveEffect tempActive;
+    F32 time = single->Time;
+
+    while (effect && effect->StartTime < time) {
+        U32 flags = effect->Flags;
+        if (flags & AnimEffect_Enabled) {
+            if (flags & AnimEffect_StartMid) {
+                tempActive.Effect = effect;
+                tempActive.Handle = effect->Callback(AnimEffectCB_Start, &tempActive, single, single->Play->Object);
+                if (effect->Flags & AnimEffect_Duration) {
+                    if (effect->EndTime <= time) {
+                        effect->Callback(AnimEffectCB_End, &tempActive, single, single->Play->Object);
+                    } else {
+                        EffectActiveInsert(single, &tempActive);
+                    }
+                } else if (effect->Flags & AnimEffect_Persistent) {
+                    EffectActiveInsert(single, &tempActive);
+                }
+            } else if ((flags & AnimEffect_Duration) && !(flags & AnimEffect_NoLateStart) && effect->EndTime > time) {
+                tempActive.Effect = effect;
+                tempActive.Handle = effect->Callback(AnimEffectCB_Start, &tempActive, single, single->Play->Object);
+                EffectActiveInsert(single, &tempActive);
+            }
+        }
+        effect = effect->Next;
+    }
+
+    single->Effect = effect;
+}
+
 static void EffectSingleDuration(xAnimSingle* single)
 {
     F32 time = single->Time;
@@ -1506,7 +1547,9 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
                     curr = curr->Next;
 
                 if (curr == NULL) {
+#if GAME == RAT
                     fprintf(stderr, "State \"%s\" no default conditionals true!\n", single->State->Name);
+#endif
                     curr = single->State->Default;
                 }
 
@@ -1654,7 +1697,9 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
         EffectSingleRun(single);
 
         if (bl) {
+#if GAME == RAT
             bl->Time += timeDelta * bl->CurrentSpeed;
+#endif
             if ((bl->State->Flags & AnimState_EndMask) == AnimState_EndLoop) {
                 LoopUpdate(bl);
             } else {
@@ -1709,7 +1754,11 @@ static void SingleEval(xAnimSingle* single, xVec3* tran, xQuat* quat)
             xAnimFileEval(single->State->Data, single->Time, single->BilinearLerp, 0x2, tran, quat);
 
             if (single->Blend && single->Blend->State) {
+#if GAME == RAT
                 xQuat* blendquat = (xQuat*)(g_iAnim_workBuffer + 0x1620);
+#else
+                xQuat* blendquat = (xQuat*)(g_iAnim_workBuffer + 0xe40);
+#endif
                 xVec3* blendtran = (xVec3*)(blendquat + IANIM_MAX_BONES + 1);
                 xAnimFileEval(single->Blend->State->Data, single->Blend->Time, single->Blend->BilinearLerp, 0x2, blendtran, blendquat);
 
@@ -1878,7 +1927,11 @@ void xAnimPlayEval(xAnimPlay* play)
     xQuat* quatresult = (xQuat*)g_iAnim_workBuffer;
     xVec3* tranresult = (xVec3*)(quatresult + IANIM_MAX_BONES + 1);
     if (play->BoneCount > 1) {
+#if GAME == RAT
         xQuat* quatblend = (xQuat*)(g_iAnim_workBuffer + 0xb10);
+#else
+        xQuat* quatblend = (xQuat*)(g_iAnim_workBuffer + 0x720);
+#endif
         xVec3* tranblend = (xVec3*)(quatblend + IANIM_MAX_BONES + 1);
 
         SingleEval(play->Single, tranresult, quatresult);
