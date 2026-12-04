@@ -34,7 +34,6 @@ bool unlockedBonus[TOTAL_BONUS];
 U32 unlockBonusGroups[TOTAL_BONUS_GROUPS];
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zUIArtworkSetBonusGroups(xIniFile* ini)
 {
     for (U32 i = 0; i < TOTAL_BONUS_GROUPS; i++) {
@@ -63,7 +62,18 @@ zUICustomArtworkManager::zUICustomArtworkManager(zUI* ui) : zUICustom(ui)
 {
 }
 
-// UNUSED: needed to match (code from RotU GC)
+void zUICustomArtworkManager::UnlockAll()
+{
+    for (U32 i = 0; i < TOTAL_BONUS; i++)
+        unlockedBonus[i] = true;
+}
+
+void zUICustomArtworkManager::LockAll()
+{
+    for (U32 i = 0; i < TOTAL_BONUS; i++)
+        unlockedBonus[i] = false;
+}
+
 void zUIIncrediblesUnlockBonus(U32 groupIdx)
 {
     xASSERT(groupIdx > 0 && groupIdx <= TOTAL_BONUS_GROUPS);

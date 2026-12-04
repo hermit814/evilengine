@@ -12,8 +12,8 @@ class zUICustomArtworkManager : public zUICustom
 public:
     zUICustomArtworkManager(zUI* ui);
 
-    void UnlockAll(); // UNUSED
-    void LockAll(); // UNUSED
+    void UnlockAll();
+    void LockAll();
 
     virtual void Init();
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
@@ -43,10 +43,10 @@ private:
 
 extern zUICustomArtworkManager* pUICustomArtworkManager;
 
-void zUIArtworkSetBonusGroups(xIniFile* ini); // UNUSED
+void zUIArtworkSetBonusGroups(xIniFile* ini);
 void zUIIncrediblesSetUnlockedBonus(U32 i, bool value);
 bool zUIIncrediblesGetUnlockedBonus(U32 i);
 U32 zUIIncrediblesGet_TOTAL_BONUS();
-void zUIIncrediblesUnlockBonus(U32 groupIdx); // UNUSED
+void zUIIncrediblesUnlockBonus(U32 groupIdx);
 
 #endif
