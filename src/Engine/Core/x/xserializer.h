@@ -22,7 +22,7 @@ struct xSerial
     S32 Write_bn(S32 bits, S32 n); // UNUSED
     S32 Write_bn(U32 bits, S32 n); // UNUSED
     S32 Write_b1(S32 bits);
-    S32 Write_b1(U32 bits); // UNUSED
+    S32 Write_b1(U32 bits);
     S32 Write_b2(S32 bits); // UNUSED
     S32 Write_b2(U32 bits);
     S32 Write_b3(S32 bits); // UNUSED

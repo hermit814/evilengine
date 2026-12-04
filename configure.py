@@ -755,7 +755,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xScreenWarp.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Core/x/xScrFx.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xScrPulseGlare.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Core/x/xserializer.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xserializer.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xShadow.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xShadowSimple.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSkyDome.cpp"),

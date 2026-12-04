@@ -184,6 +184,11 @@ S32 xSerial::Write_b1(S32 bits)
     return Write((char*)&bits, 4, -1);
 }
 
+S32 xSerial::Write_b1(U32 bits)
+{
+    return Write((char*)&bits, 4, -1);
+}
+
 S32 xSerial::Write_b2(U32 bits)
 {
     return Write((char*)&bits, 4, -2);
