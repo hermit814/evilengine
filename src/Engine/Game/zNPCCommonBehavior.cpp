@@ -9,6 +9,9 @@
 #include "xMovePoint.h"
 #include "xPtankPool.h"
 #include "xRand.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "zBase.h"
 #include "zEvent.h"
 #include "zGlobals.h"
@@ -257,6 +260,11 @@ bool zNPCCommonMoveToTransient::isTransientComplete()
     if (movingState == 2)
         return true;
     return false;
+}
+
+bool zNPCCommonIdleToInterestingIdleTest(xEnt* owner, behavior*, behavior*)
+{
+    return ((zNPCCommon*)owner)->GetInterestPointerGroup();
 }
 
 void zNPCCommonInterestingIdle::enterBehavior(const zNPCCommonBehavior*)

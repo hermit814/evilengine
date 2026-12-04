@@ -128,7 +128,7 @@ protected:
     zNPCInterestPointer* interestPointer;
 };
 
-bool zNPCCommonIdleToInterestingIdleTest(xEnt* owner, behavior*, behavior*); // UNUSED
+bool zNPCCommonIdleToInterestingIdleTest(xEnt* owner, behavior*, behavior*);
 
 }
 
