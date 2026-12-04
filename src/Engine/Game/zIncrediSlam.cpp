@@ -12,6 +12,9 @@
 #include "xScene.h"
 #include "xScrFx.h"
 #include "xSndMgr.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "xSurface.h"
@@ -346,7 +349,11 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
     hitSource = _hitSource;
 
     xScene& scene = *globals.sceneCur;
+#if GAME == RAT
     zCommonPlayer* player = (zCommonPlayer*)CURPLAYERS[0];
+#else
+    zCommonPlayer* player = (zCommonPlayer*)CURPLAYERS.GetMrI();
+#endif
 
     startMat = _startMat;
     scaleOfEffect = xVec3Length(&startMat.right);
@@ -721,7 +728,11 @@ DECOMP_FORCEACTIVE(
 void zIncrediSlamMgr::Update(F32 dt)
 {
     if (zIncrediSlam::isStartOnKey) {
+#if GAME == RAT
         zPlayer* player = CURPLAYERS[0];
+#else
+        zPlayer* player = CURPLAYERS.GetMrI();
+#endif
         S32 port = player->GetPad()->GetPadPort();
         xASSERT_L(1006, port != -1);
         if (mPad[port].pressed & k_XPAD_LEFT) {
