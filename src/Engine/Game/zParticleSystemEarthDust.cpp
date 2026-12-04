@@ -205,6 +205,12 @@ void zParticleGeneratorEarthDust::create(zParticleSystemEarthDust& system, zPart
     reset();
 }
 
+void zParticleGeneratorEarthDust::reset_attach_to(xEnt* new_attach_to)
+{
+    attach_to = new_attach_to;
+    reset();
+}
+
 void zParticleGeneratorEarthDust::reset()
 {
     zParticleGenerator::reset();

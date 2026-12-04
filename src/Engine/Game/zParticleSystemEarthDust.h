@@ -58,7 +58,7 @@ struct zParticleGeneratorEarthDust : zParticleGenerator
 {
     void update(F32 dt);
     void create(zParticleSystemEarthDust& system, zParticleAsset& asset);
-    void reset_attach_to(xEnt* new_attach_to); // UNUSED
+    void reset_attach_to(xEnt* new_attach_to);
     virtual void reset();
     virtual void activate(xEnt*);
     virtual void deactivate(xEnt*);
