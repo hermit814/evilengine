@@ -920,7 +920,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zConditional.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zConfiguration.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zConversation.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zCutsceneMgr.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCutsceneMgr.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zDestructible.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zDispatcher.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zDust.cpp", sym="on"),
