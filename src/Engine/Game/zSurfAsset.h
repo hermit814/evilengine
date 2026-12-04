@@ -48,8 +48,12 @@ struct zSurfUVFX
 #define k_ZSURFASSETBASE_SLIDE 0x1
 #define k_ZSURFASSETBASE_NOSTAND 0x8
 #define k_ZSURFASSETBASE_OOB 0x10
+#if GAME == RAT
 #define k_ZSURFASSETBASE_CLIMBABLE 0x40
 #define k_ZSURFASSETBASE_GRABBABLE 0x80
+#else
+#define k_ZSURFASSETBASE_GRABBABLE 0x40
+#endif
 
 struct zSurfAssetBase : xBaseAsset
 {
