@@ -5,6 +5,9 @@
 #include "xCollideSweptSphere.h"
 #include "xDraw.h"
 #include "xGlobals.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "zAutoTweak.h"
 #include "zGlobals.h"
 #include "zPlayer.h"
@@ -81,7 +84,6 @@ struct PlayerPlaneInfo
     F32 newDistToPlane;
 };
 
-// UNUSED: needed to match (code from RotU GC)
 bool zPlayerConstrainer::SweptSphereToCameraSideWalls(xSweptSphere& sws)
 {
     if (!sEnabled || sPlayerDisable)
@@ -132,7 +134,6 @@ bool zPlayerConstrainer::SweptSphereToCameraSideWalls(xSweptSphere& sws)
     return false;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool zPlayerConstrainer::SweptSphereToCameraNearWall(xSweptSphere& sws)
 {
     const xMat4x3& camMat = globals.cam->coll_mat;
@@ -169,7 +170,6 @@ bool zPlayerConstrainer::SweptSphereToCameraNearWall(xSweptSphere& sws)
     return false;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool zPlayerConstrainer::SweptSphereToCameraFarWall(xSweptSphere& sws)
 {
     if (!sEnabled || sPlayerDisable)

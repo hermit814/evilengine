@@ -63,9 +63,9 @@ public:
     static F32 GetFarWall() { return sFarWall; }
     static F32 GetNearWall() { return sNearWall; }
     void Enable(bool enable); // UNUSED
-    static bool SweptSphereToCameraSideWalls(xSweptSphere& sws); // UNUSED
-    static bool SweptSphereToCameraNearWall(xSweptSphere& sws); // UNUSED
-    static bool SweptSphereToCameraFarWall(xSweptSphere& sws); // UNUSED
+    static bool SweptSphereToCameraSideWalls(xSweptSphere& sws);
+    static bool SweptSphereToCameraNearWall(xSweptSphere& sws);
+    static bool SweptSphereToCameraFarWall(xSweptSphere& sws);
     static void FarWallCollisionResponse(const xVec3&, const SphereCollisionResults& scene_collide, xVec3& response_dpos);
     static U32 PlayersOOB(OOBExtent& extent, const xCam& cam, const xVec3& depenAxis, U32 calcFlags);
     static U32 PlayerOOB(OOBExtent* extent, const zPlayer* player); // UNUSED
