@@ -43,7 +43,38 @@ enum
     eVarEntryIsSceneUnlocked,
     eVarEntryIsSceneCompleted,
     eVarEntryShowHints,
+#if GAME == ROTU
+    eVarEntryUpgradeMrIHealth,
+    eVarEntryUpgradeMrINuke,
+    eVarEntryUpgradeMrIMelee,
+    eVarEntryUpgradeMrIThrow,
+    eVarEntryUpgradeMrISlam,
+    eVarEntryUpgradeFroHealth,
+    eVarEntryUpgradeFroNuke,
+    eVarEntryUpgradeFroMelee,
+    eVarEntryUpgradeFroFreeze,
+    eVarEntryUpgradeFroGlide,
+    eVarEntryIsOnePlayer,
+    eVarEntryIsMrIAI,
+    eVarEntryIsFrozoneAI,
+    eVarEntryIsHelperLooseFollow,
+    eVarEntryIsHelperCloseFollow,
+    eVarEntryIsHelperGuard,
+    eVarEntryIsPAL,
+#endif
     eVarEntryVibrationOnP2,
+#if GAME == ROTU
+    eVarEntryShouldShowBonus,
+    eVarEntryIsLanguageUS,
+    eVarEntryIsLanguageUK,
+    eVarEntryIsLanguageDE,
+    eVarEntryIsLanguageJP,
+    eVarEntryIsLanguageKR,
+    eVarEntryIsLanguageRU,
+    eVarEntryIsLanguageES,
+    eVarEntryIsLanguageIT,
+    eVarEntryIsLanguageFR,
+#endif
     eVarEntryCount
 };
 
