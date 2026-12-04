@@ -3,13 +3,8 @@
 
 #include "zUICustom.h"
 #include "xBase.h"
-#if GAME == RAT
 #include "zUIText.h"
 #include "zUIImage.h"
-#else
-class zUIText;
-class zUIImage;
-#endif
 
 #define MAX_INVISIBLE_UI ((U32)4)
 
@@ -28,13 +23,11 @@ public:
     S32 GetPortInititatedSystemMessage() const { return padPortInitiatedSystemMessage; }
     void SetPortInititatedSystemMessage(S32 value) { padPortInitiatedSystemMessage = value; }
     void SetInfoTimer(F32 value) { infoTimer = value; }
-#if GAME == RAT
     virtual bool IsSystem(zUI* ptr)
     {
         return ptr == itemOkExtra || ptr == itemYesExtra || ptr == itemNoExtra || ptr == itemOk || ptr == itemYes ||
                ptr == itemNo || ptr == itemMsg;
     }
-#endif
 
     xBaseEventCallback cb_function;
     U32 toCBEvent;

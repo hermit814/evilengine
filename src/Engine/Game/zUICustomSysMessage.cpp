@@ -64,6 +64,12 @@ void zUICustomSysMessageManager::Init()
     xASSERT_L(73, itemYes);
     xASSERT_L(74, itemMsg);
 
+#if GAME == ROTU
+    itemOk->forcehdr = true;
+    itemNo->forcehdr = true;
+    itemYes->forcehdr = true;
+#endif
+
     invisibleUICount = 0;
 }
 
@@ -131,16 +137,24 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         xPadClear();
         break;
     case eEventPadPressX:
+#if GAME == RAT
         if (itemOk->focus || itemYes->focus || (itemOkExtra && itemOkExtra->focus) ||
             (itemYesExtra && itemYesExtra->focus)) {
+#else
+        if (itemOk->focus || itemYes->focus || itemOkExtra->focus || itemYesExtra->focus) {
+#endif
             fromUI->HandleEvent(ui, eEventUISysMessageActionConfirmed);
             if (cb_function) {
                 cb_function(from, toCBto, toCBEvent, toCBParams, toCBParamWidget, toCBParamWidgetID);
             }
         }
 
+#if GAME == RAT
         if (!(itemOk->focus || itemYes->focus || (itemOkExtra && itemOkExtra->focus) ||
               (itemYesExtra && itemYesExtra->focus))) {
+#else
+        if (!(itemOk->focus || itemYes->focus || itemOkExtra->focus || itemYesExtra->focus)) {
+#endif
             fromUI->HandleEvent(ui, eEventUISysMessageActionDeclined);
         }
     case eEventSceneEnd:
@@ -188,11 +202,25 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
 
         infoNoPressTriangle = true;
 
+#if GAME == ROTU
+        panelLowLeft->visible = false;
+        panelLowRight->visible = false;
+        panelUpLeft->visible = false;
+        panelUpRight->visible = false;
+        itemYesExtra->visible = false;
+        itemNoExtra->visible = false;
+        itemOkExtra->visible = false;
+#endif
         itemYes->visible = false;
         itemNo->visible = false;
         itemOk->visible = false;
         itemMsg->visible = false;
 
+#if GAME == ROTU
+        itemYesExtra->focus = false;
+        itemNoExtra->focus = false;
+        itemOkExtra->focus = false;
+#endif
         itemYes->focus = false;
         itemNo->focus = false;
         itemMsg->focus = false;
