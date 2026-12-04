@@ -100,7 +100,7 @@ void xScrFXFullScreenGlareRender();
 void xScrFXGlareRender(const xMat4x3& mat);
 void xScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8 alpha, F32 ushift, F32 vshift);
 void xCameraFXBegin(const xMat4x3& mat);
-bool xCameraFXAnyActive(); // UNUSED
+bool xCameraFXAnyActive();
 void xCameraFXKill(S32 type); // UNUSED
 void xCameraFXKill();
 cameraFX* xCameraFXAlloc();

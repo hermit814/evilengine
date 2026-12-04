@@ -19,6 +19,9 @@
 #include "iMath.h"
 #include "iScrFx.h"
 #include "zHashes.h"
+#if GAME == INCREDIBLES || GAME == ROTU
+#include "zBulletTime.h"
+#endif
 #include "zCam.h"
 #include "zGame.h"
 #include "zGlobals.h"
@@ -636,6 +639,11 @@ namespace {
     bool anycameraFXActive;
 }
 
+bool xCameraFXAnyActive()
+{
+    return anycameraFXActive;
+}
+
 cameraFXTableEntry sCameraFXTable[eCameraFXCount] = {
     { eCameraFXNone, NULL, NULL },
     { eCameraFXZoom, xCameraFXZoomUpdate, NULL },
@@ -743,6 +751,12 @@ void xCameraFXShakeEnd(cameraFX* fx, F32 fadeOutTime) {
 
 cameraFX* xCameraFXShake(F32 maxTime, F32 magnitude, F32 cycleMax, F32 rotate_magnitude, F32 radius, const xVec3* epicenter, const xVec3* player, bool shakeY)
 {
+#if GAME == INCREDIBLES || GAME == ROTU
+    if (zBulletTime_IsActive()) {
+        return NULL;
+    }
+#endif
+
     cameraFX* f = xCameraFXAlloc();
     if (!f) {
         return NULL;
