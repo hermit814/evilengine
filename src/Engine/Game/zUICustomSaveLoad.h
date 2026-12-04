@@ -8,10 +8,10 @@ class zUIText;
 class zUICustomNewGameManager : public zUICustom
 {
 public:
-    zUICustomNewGameManager(zUI* ui); // UNUSED
+    zUICustomNewGameManager(zUI* ui);
 
-    virtual void Init(); // UNUSED
-    virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID); // UNUSED
+    virtual void Init();
+    virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
 
     zUIText* backText;
 };

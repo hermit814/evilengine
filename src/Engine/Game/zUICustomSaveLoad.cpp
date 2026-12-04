@@ -18,8 +18,13 @@
 #include "zUIText.h"
 
 zUICustomSaveLoadManager* pUICustomSaveLoadManager;
+zUICustomNewGameManager* pUICustomNewGameManager;
 
-// UNUSED: needed to match (code from RotU GC)
+zUICustomNewGameManager::zUICustomNewGameManager(zUI* ui) : zUICustom(ui)
+{
+    backText = NULL;
+}
+
 void zUICustomNewGameManager::Init()
 {
     if (globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {
@@ -28,7 +33,6 @@ void zUICustomNewGameManager::Init()
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool zUICustomNewGameManager::HandleEvent(xBase* from, U32 toEvent, const F32*, xBase*, U32)
 {
     switch (toEvent) {
