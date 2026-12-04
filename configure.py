@@ -673,7 +673,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xDebugGraph.cpp"),
             GameObject(Matching, "Engine/Core/x/xDebugLink.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xDebugTweak.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Core/x/xDecal.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xDecal.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xDraw.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Core/x/xEnt.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEntBoulder.cpp"),

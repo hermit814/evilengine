@@ -89,7 +89,7 @@ namespace xDecal
     void reset();
     void update(F32 dt);
     void render_all();
-    void set_default_emit_context(emit_context& context); // UNUSED
+    void set_default_emit_context(emit_context& context);
     void emit(const emit_context& ec, const xMat4x3& mat, S32 check_flags);
     void sphere_emit(const emit_context& ec, const xVec3& center, F32 radius, S32 check_flags);
     void emit(const emit_context& ec, const xMat4x3& mat, const xModelInstance& model, bool moving_model, xEnt* driver_ent);
@@ -264,11 +264,11 @@ public:
     static void AddStaticTweaks();
 #endif
     void Setup(U32 textureID);
-    void CastDecal(xMat4x3* Mat, F32 intensity, F32 size, bool castOnJSP, bool castOnEnts); // UNUSED
+    void CastDecal(xMat4x3* Mat, F32 intensity, F32 size, bool castOnJSP, bool castOnEnts);
     void CastDecalBox(xMat4x3* Mat, F32 intensity, xVec2& radius, xBox& worldBox, bool castOnJSP, bool castOnEnts); // UNUSED
-    void Reset(); // UNUSED
+    void Reset();
     void Render(xMat4x3* Mat, F32 intensity, F32 size); // UNUSED
-    void RenderOnJSPOrEnts(xMat4x3* Mat, F32 intensity, F32 size); // UNUSED
+    void RenderOnJSPOrEnts(xMat4x3* Mat, F32 intensity, F32 size);
     void RenderOnJSPAndEnts(xMat4x3* Mat, F32 intensity, F32 size, xVec2& radius, xBox* worldBox); // UNUSED
 
 protected:

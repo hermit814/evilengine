@@ -2481,6 +2481,11 @@ void xDecal::render_all()
     end_render(NULL);
 }
 
+void xDecal::set_default_emit_context(emit_context& context)
+{
+    memset(&context, 0, sizeof(emit_context));
+}
+
 void xDecal::emit(const emit_context& ec, const xMat4x3& mat, S32 check_flags)
 {
     debug_render_begin(mat);
@@ -3532,7 +3537,6 @@ void xDecalSimple::Setup(U32 textureID)
     numFrameSkipCount = MAX_FRAMES_TO_SKIP;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void xDecalSimple::CastDecal(xMat4x3* Mat, F32 intensity, F32 size, bool castOnJSP, bool castOnEnts)
 {
     xVec3 center;
@@ -3579,6 +3583,15 @@ void xDecalSimple::CastDecal(xMat4x3* Mat, F32 intensity, F32 size, bool castOnJ
     }
 }
 
+void xDecalSimple::Reset()
+{
+    count = -1;
+    renderDecal = true;
+    renderOnJSP = true;
+    forceRenderOnBoth = false;
+    numFrameSkipCount = MAX_FRAMES_TO_SKIP;
+}
+
 // UNUSED: needed to match (speculative code)
 void xDecalSimple::Render(xMat4x3* Mat, F32 intensity, F32 size)
 {
@@ -3606,6 +3619,59 @@ void xDecalSimple::Render(xMat4x3* Mat, F32 intensity, F32 size)
                 forceRenderOnBoth = true;
             }
         }
+    } else {
+        count--;
+    }
+
+    if (renderDecal) {
+        CastDecal(Mat, intensity, size, renderOnJSP || forceRenderOnBoth, !renderOnJSP || forceRenderOnBoth);
+    }
+}
+
+void xDecalSimple::RenderOnJSPOrEnts(xMat4x3* Mat, F32 intensity, F32 size)
+{
+    S32 numRaysOnJSP = 0;
+    bool bothEntAndJSP = false;
+
+    if (count < 0) {
+        S32 i;
+        xVec3 directionsToCheck[5] = {
+            { 0.5f, 2.0f, 0.0f },
+            { -0.5f, 2.0f, 0.0f },
+            { 0.0f, 2.0f, 0.0f },
+            { 0.0f, 2.0f, 0.5f },
+            { 0.0f, 2.0f, -0.5f },
+        };
+
+        count = numFrameSkipCount;
+
+        for (i = 0; i < ARRAY_LENGTH(directionsToCheck); i++) {
+            xRay3 ray;
+            ray.origin = Mat->pos;
+            ray.dir.assign(0.0f, -1.0f, 0.0f);
+            ray.origin.Add(directionsToCheck[i]);
+            ray.min_t = 0.0f;
+            ray.max_t = 4.0f;
+            ray.flags = XRAY3_USE_MAX;
+
+            xCollis coll;
+            xRayHitsScene(globals.sceneCur, &ray, &coll);
+
+            if (coll.flags & k_HIT_IT) {
+                xEnt* ep = (xEnt*)coll.optr;
+                if (!ep) {
+                    numRaysOnJSP++;
+                } else if (!(ep->baseFlags & k_XBASE_RECEIVES_SHADOWS)) {
+                    numRaysOnJSP++;
+                } else if (ep->model->modelID == HASH_grate_circular_room_bb) {
+                    bothEntAndJSP = true;
+                }
+            }
+        }
+
+        renderDecal = true;
+        renderOnJSP = numRaysOnJSP >= 3;
+        forceRenderOnBoth = bothEntAndJSP;
     } else {
         count--;
     }
