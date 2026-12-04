@@ -35,6 +35,11 @@ private:
     zPlayer* pPlayer;
     zUIText** upgrades;
     zUIText** counts;
+#if GAME == ROTU
+    zUIText* leftDescText;
+    zUIText* rightDescText;
+    zUIText* continueText;
+#endif
     xBase* soundFXLeft;
     xBase* soundFXRight;
     xBase* soundFXUp;

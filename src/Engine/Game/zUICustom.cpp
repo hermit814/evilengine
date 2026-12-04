@@ -15,6 +15,10 @@
 #include "zUICustomConditionallyDisabled.h"
 #include "zUICustomControllerManager.h"
 #include "zUICustomControlOverlay.h"
+#if GAME == ROTU
+#include "zUICustomGenericHUD.h"
+#include "zUICustomHUD.h"
+#endif
 #include "zUICustomImageSlideshow.h"
 #include "zUICustomJoinScreenManager.h"
 #include "zUICustomMissionCompleteManager.h"
@@ -157,8 +161,18 @@ zUICustom* zUICustomAllocate(U32 hashID, zUI* ui)
         return pUICustomParrBestScreen = new zUICustomParrBestScreen(ui);
     case HASH_JoinScreenManager:
         return pUICustomDropJoinSceneManager = new zUICustomJoinScreenManager(ui);
+#if GAME == ROTU
+    case HASH_UI_HUDManager:
+        return pUICustomHUDManager = new zUICustomHUDManager(ui);
+    case HASH_UI_GenericHUDManager:
+        return pUICustomGenericHUDManager = new zUICustomGenericHUDManager(ui);
+#endif
     case HASH_UI_SaveLoadManager:
         return pUICustomSaveLoadManager = new zUICustomSaveLoadManager(ui);
+#if GAME == ROTU
+    case HASH_UI_NewGameManager:
+        return pUICustomNewGameManager = new zUICustomNewGameManager(ui);
+#endif
     case HASH_UI_ControllerManager:
         return pUICustomControllerManager = new zUICustomControllerManager(ui);
     case HASH_UI_OptionsManager:

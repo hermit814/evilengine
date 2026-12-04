@@ -262,9 +262,16 @@
 #define HASH_UI_CheatManager                    0xED266ACD // xStrHash("UI_CheatManager")
 #define HASH_ui_controller                      0xE8753BAE // xStrHash("ui:controller")
 #define HASH_UI_ControllerManager               0xFFC4C4CA // xStrHash("UI_ControllerManager")
+#if GAME == ROTU
+#define HASH_UI_GenericHUDManager               0xDB99F3DA // xStrHash("UI_GenericHUDManager")
+#define HASH_UI_HUDManager                      0x1D1A84A9 // xStrHash("UI_HUDManager")
+#endif
 #define HASH_ui_image                           0x337BCB31 // xStrHash("ui:image")
 #define HASH_UI_MISSION_COUNTER                 0x3AF23364 // xStrHash("UI MISSION COUNTER")
 #define HASH_UI_MissionCompleteManager          0x83D7CFFB // xStrHash("UI_MissionCompleteManager")
+#if GAME == ROTU
+#define HASH_UI_NewGameManager                  0xFDA94E92 // xStrHash("UI_NewGameManager")
+#endif
 #define HASH_UI_OptionsManager                  0x00952EC6 // xStrHash("UI_OptionsManager")
 #define HASH_UI_SaveLoadManager                 0xAE77888F // xStrHash("UI_SaveLoadManager")
 #define HASH_ui_text                            0xBD7646D7 // xStrHash("ui:text")

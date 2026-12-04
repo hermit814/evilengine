@@ -1067,7 +1067,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zUI.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIController.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zUICustom.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUICustom.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUICustomArtworkManager.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUICustomCheatsManager.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUICustomCheckpoints.cpp", sym="on"),
