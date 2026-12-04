@@ -25,7 +25,9 @@
 #include "zEnt.h"
 #include "zEvent.h"
 #include "zGlobals.h"
+#if GAME == RAT
 #include "zMiniGameManager.h"
+#endif
 #include "zScene.h"
 
 #include "decomp.h"
@@ -457,9 +459,13 @@ void widget::render_all()
         for_each(known_types[i].type, known_types[i].size, fp_render);
     }
 
+#if GAME == RAT
     if (!globals.mgManager->IsParallelCam()) {
+#endif
         iCameraSetOrthoProjection(xglobals->screen->icam, false);
+#if GAME == RAT
     }
+#endif
 }
 
 void widget::add_motive(const motive& m)
