@@ -89,6 +89,9 @@ void zCheckpoint::Init(zCheckpointAsset* asset)
 
     U32 size;
     pointerMrI = (pointer_asset*)xSTFindAsset(asset->pointerMrIID, &size);
+#if GAME == ROTU
+    pointerFrozone = (pointer_asset*)xSTFindAsset(asset->pointerFrozoneID, &size);
+#endif
 
     if (asset->number != 1) {
         triggerLink.srcEvent = eEventEnterAny;
