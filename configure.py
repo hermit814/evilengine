@@ -1049,7 +1049,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSmashRing.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSmoke.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSparkEmitter.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zSplash.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSplash.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zSpotlight.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zSurface.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSymbol.cpp"),

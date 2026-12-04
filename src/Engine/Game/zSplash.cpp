@@ -13,6 +13,9 @@
 #include "xRand.h"
 #include "xRenderState.h"
 #include "xSndMgr.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "xutil.h"
