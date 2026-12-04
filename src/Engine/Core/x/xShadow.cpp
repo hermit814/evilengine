@@ -1963,11 +1963,7 @@ void xShadowManager_PreRender()
         sMgrList[i].preRenderedSlot = currPreRenderedSlot++;
 
         xEnt* ent = sMgrList[i].ent;
-#if GAME == RAT
         if (ent->flags & k_XENT_NO_SHADOW) {
-#else
-        if (ent->flags & 0x40) {
-#endif
             continue;
         }
 
@@ -2126,11 +2122,7 @@ void xShadowManager_Render()
 
     for (i = 0; i < sMgrCount; i++) {
         xEnt* ent = sMgrList[i].ent;
-#if GAME == RAT
         if (ent->flags & k_XENT_NO_SHADOW) {
-#else
-        if (ent->flags & 0x40) {
-#endif
             continue;
         }
 
