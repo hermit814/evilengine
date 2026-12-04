@@ -83,7 +83,7 @@ S32 xSGStartup();
 S32 xSGShutdown();
 st_XSAVEGAME_DATA* xSGInit(en_SAVEGAME_MODE mode);
 S32 xSGDone(st_XSAVEGAME_DATA* xsgdata);
-S32 xSGCheckForCorruptFiles(st_XSAVEGAME_DATA* xsgdata, char (*fileName)[64]); // UNUSED
+S32 xSGCheckForCorruptFiles(st_XSAVEGAME_DATA* xsgdata, char (*fileName)[64]);
 S32 xSGTgtCount(st_XSAVEGAME_DATA* xsgdata, S32* max);
 S32 xSGTgtPhysSlotIdx(st_XSAVEGAME_DATA* xsgdata, S32 tidx);
 char* xSGTgtName(st_XSAVEGAME_DATA* xsgdata, S32 tidx, en_XSG_TGT_NAME_FORMAT form); // UNUSED
@@ -95,7 +95,7 @@ S32 xSGTgtHasGameDir(st_XSAVEGAME_DATA* xsgdata, S32 tidx);
 S32 xSGTgtHaveRoom(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx, S32* bytesNeeded, S32* availOnDisk,
                    S32* needFile = NULL);
 S32 xSGTgtHaveRoomStartup(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx, S32* bytesNeeded,
-                          S32* availOnDisk, S32* needFile); // UNUSED
+                          S32* availOnDisk, S32* needFile);
 bool xSGCheckMemoryCard(st_XSAVEGAME_DATA* xsgdata, S32 index);
 S32 xSGGameNumSlots(st_XSAVEGAME_DATA* xsgdata); // UNUSED
 void xSGGameSet(st_XSAVEGAME_DATA* xsgdata, S32 gidx);

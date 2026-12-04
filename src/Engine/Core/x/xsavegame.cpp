@@ -171,6 +171,11 @@ S32 xSGDone(st_XSAVEGAME_DATA* xsgdata)
     return result;
 }
 
+S32 xSGCheckForCorruptFiles(st_XSAVEGAME_DATA* xsgdata, char (*fileName)[64])
+{
+    return iSGCheckForCorruptFiles(xsgdata->isgsess, fileName);
+}
+
 S32 xSGTgtCount(st_XSAVEGAME_DATA* xsgdata, S32* max)
 {
     S32 cnt = 1;
@@ -252,6 +257,22 @@ S32 xSGTgtHaveRoom(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx,
     } else {
         strcpy(fname, iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, slotidx));
         isroom = iSGTgtHaveRoom(xsgdata->isgsess, tidx, fsize, NULL, fname, bytesNeeded, availOnDisk, needFile);
+    }
+
+    return isroom;
+}
+
+S32 xSGTgtHaveRoomStartup(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx, S32* bytesNeeded,
+                          S32* availOnDisk, S32* needFile)
+{
+    S32 isroom = FALSE;
+    char fname[256] = { 0 };
+
+    if (slotidx < 0) {
+        isroom = iSGTgtHaveRoomStartup(xsgdata->isgsess, tidx, fsize, NULL, NULL, bytesNeeded, availOnDisk, needFile);
+    } else {
+        strcpy(fname, iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, slotidx));
+        isroom = iSGTgtHaveRoomStartup(xsgdata->isgsess, tidx, fsize, NULL, fname, bytesNeeded, availOnDisk, needFile);
     }
 
     return isroom;
