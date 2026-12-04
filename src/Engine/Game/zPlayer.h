@@ -279,6 +279,7 @@ struct zPlayer : zEnt
     bool IsUsingLeftHUD();
 
     static void ClearGalleryPickupPoints() { galleryPickupPoints = 0; }
+    static void SwitchedNavmeshes();
 #endif
 
     void Set_floor_collision() { zPlayerFlags |= (1 << 1); }
