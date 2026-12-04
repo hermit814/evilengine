@@ -1077,11 +1077,7 @@ static S32 gridNearestFloorCB(xEnt* ent, void* cbdata)
     }
 
     zSurfaceProps* props = (zSurfaceProps*)ent->model->Surf->moprops;
-#if GAME == RAT
     bool flag = (props->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE) != 0;
-#else
-    bool flag = (props->asset->phys_flags & 0x40) != 0;
-#endif
 
     if (!flag) {
         return TRUE;
