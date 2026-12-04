@@ -5,6 +5,9 @@
 #include "xEvent.h"
 #include "xPad.h"
 #include "xstransvc.h"
+#if GAME != RAT
+#include "xString.h"
+#endif
 #include "xTRC.h"
 #include "zBase.h"
 #include "zEvent.h"
@@ -172,7 +175,11 @@ static bool zScriptExecuteEvents(zScript* t, F32 start, F32 end)
             if (t->current->time < end) {
                 if (t->current->paramEvent != eEventScriptNoop && t->current->enabled) {
                     U32 widget;
+#if GAME == RAT
                     if (t->current->widget == HASH_THIS_PLYR) {
+#else
+                    if (t->current->widget == xStrHash("THIS_PLYR")) {
+#endif
                         widget = gThisPlayer;
                         xASSERT_FMT_L(279, t->current->time == 0.0f, "Trying to use 'THIS_PLYR' at non time zero");
                     } else {

@@ -1041,7 +1041,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zSaveLoad.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zScene.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zScreenWarp.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zScript.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zScript.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zShowerSystem.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zShrapnel.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zShrapnelEmitter.cpp", sym="on"),
