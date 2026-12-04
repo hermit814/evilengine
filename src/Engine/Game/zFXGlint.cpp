@@ -36,7 +36,7 @@ void zFX::glint::setup()
 
 void zFX::glint::scene_setup()
 {
-    RwTexture* texture = (RwTexture*)xSTFindAsset(HASH_glare_hit_64, NULL);
+    RwTexture* texture = (RwTexture*)xSTFindAsset(HASH_glare_hit_64);
     xASSERT_FMT_L(57, texture != NULL, "Missing glint texture 0x%08X\n", HASH_glare_hit_64);
 
     xParticleBatchSystem batch_system;
@@ -57,17 +57,17 @@ S32 zFX::glint::system_id = -1;
 // UNUSED: needed to match (speculative code)
 void zFX::glint::add_tweaks(const char* prefix, config* glint)
 {
-    xAUTOTWEAK(prefix, "glint->min_life", &glint->min_life, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->max_life", &glint->max_life, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->max_size", &glint->max_size, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->min_size", &glint->min_size, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->r", &glint->r, 0, 255, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->g", &glint->g, 0, 255, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->b", &glint->b, 0, 255, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->emit_rate", &glint->emit_rate, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->fade_in", &glint->fade_in, 0.0f, 1.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->fade_out", &glint->fade_out, 0.0f, 1.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "glint->size_delta", &glint->size_delta, -10000.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->min_life, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->max_life, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->max_size, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->min_size, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->r, 0, 255, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->g, 0, 255, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->b, 0, 255, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->emit_rate, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->fade_in, 0.0f, 1.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->fade_out, 0.0f, 1.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, glint->size_delta, -10000.0f, 1000.0f, NULL, NULL, 0, true);
 }
 
 void zFX::glint::emit(const xVec3& position, F32& emit_remaining, F32 dt, config* cfg)
@@ -78,7 +78,7 @@ void zFX::glint::emit(const xVec3& position, F32& emit_remaining, F32 dt, config
     }
 
     F32 time_passed = (1.0f - emit_remaining) / cfg->emit_rate;
-    emit_remaining += xParticleBatchRequest(system_id, cfg->emit_rate * dt, 0);
+    emit_remaining += xParticleBatchRequest(system_id, cfg->emit_rate * dt);
 
     S32 emit = emit_remaining;
     emit_remaining -= emit;

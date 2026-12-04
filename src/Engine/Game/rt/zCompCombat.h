@@ -8,7 +8,7 @@
 class zCompCombatParams : public zCompParameters
 {
 public:
-    zCompCombatParams();
+    zCompCombatParams() { SetDefaults(); }
 
     S32 hitPoints;
     xHierarchyBoundInitData* hierarchy;
@@ -16,20 +16,23 @@ public:
     zCombatAttack* attackTableStates;
     U16 stateCount;
 
-    virtual void SetDefaults();
+    virtual void SetDefaults()
+    {
+        hitPoints = 100;
+        hierarchy = NULL;
+        masterRadius = 0.0f;
+        attackTableStates = NULL;
+        stateCount = 0;
+    }
 };
 
 class zCompCombat : public zICompCombat
 {
 public:
-#if DEBUG
-    static void AddStaticTweaks();
-#endif
-
     virtual S32 Initialize();
     virtual void Attached();
     virtual void Detached();
-#if RELEASE
+#if RT_FIRST_PLAYABLE
     virtual void Reset() {}
 #endif
     virtual void AllAttached();
@@ -40,6 +43,9 @@ public:
     virtual void DebugRender() {}
     virtual bool SystemEvent(xBase*, xBase*, U32, const F32*, xBase*, U32) { return false; }
 
+#if (DEBUG || RELEASE) && !RT_FIRST_PLAYABLE
+    static void AddStaticTweaks() {}
+#endif
     bool InAttackRange(const xVec3&, U16); // UNUSED
 
 private:

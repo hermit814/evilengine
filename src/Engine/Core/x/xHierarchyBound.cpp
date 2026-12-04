@@ -1,9 +1,14 @@
 #include "xCommon.h"
 #include "xHierarchyBound.h"
 
+#include "xBase.h"
 #include "xCollideSweptSphere.h"
 #include "xDebugTweak.h"
 #include "xDraw.h"
+#include "xEnt.h"
+#include "xPad.h"
+#include "xPtankPool.h"
+#include "zPlayerContainer.h"
 
 #include "decomp.h"
 
@@ -86,9 +91,8 @@ namespace {
         if (bound->tweakInfo.boneNames) {
             U32 boneNameCount = CountElements(bound->tweakInfo.boneNames);
             xTWEAK_SELECT(buffer, &bound->nodes[which].bone, bound->tweakInfo.boneNames, NULL, boneNameCount, NULL, NULL, 0x2);
-        } else {
+        } else
             xTWEAK(buffer, &bound->nodes[which].bone, 0, bound->tweakInfo.boneCount, NULL, NULL, 0x2);
-        }
 
         sprintf(buffer, "%s|Entry %2d|Radius", base, which);
         xTWEAK(buffer, &bound->nodes[which].sphere.r, 0.0001f, 10000.0f, NULL, NULL, 0x2);
@@ -186,7 +190,7 @@ void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* 
     }
 
     xASSERT_L(246, count <= 255);
-    
+
 #if GAME == RAT
     U32 extraBounds = bound->maxCount - count;
     memset(bound->nodes + count, 0, sizeof(xHierarchyNode) * extraBounds);
@@ -203,13 +207,13 @@ void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* 
 void xHierarchyBoundDraw(const xHierarchyBound* bound, U8 mR, U8 mG, U8 mB, U8 mA, U8 sR, U8 sG, U8 sB, U8 sA, S8 hilight, U8 hR, U8 hG, U8 hB, U8 hA)
 {
     xDrawSetColor(mR, mG, mB, mA);
-    xDrawSphere(&bound->master, 0xC0006);
+    xDrawSphere(&bound->master);
 
     xDrawSetColor(sR, sG, sB, sA);
     for (U32 i = 0; i < bound->count; i++) {
         if ((S32)i == hilight)
             xDrawSetColor(hR, hG, hB, hA);
-        xDrawSphere(&bound->nodes[i].sphere, 0xC0006);
+        xDrawSphere(&bound->nodes[i].sphere);
         if ((S32)i == hilight)
             xDrawSetColor(sR, sG, sB, sA);
     }
@@ -222,7 +226,7 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16
 
     xSweptSphereResetCollision(sphere);
 
-    for (U32 i = 0; i < bound->count; i++) {
+    for (U32 i = 0; i < bound->count; i++)
         if (xSweptSphereToSphere(sphere, &bound->nodes[i].sphere)) {
             if (boundUserData)
                 *boundUserData = bound->nodes[i].userData;
@@ -230,7 +234,6 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16
                 *subsphere = i;
             return true;
         }
-    }
 
     return false;
 }

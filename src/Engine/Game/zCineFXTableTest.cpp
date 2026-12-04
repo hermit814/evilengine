@@ -1,19 +1,21 @@
 #include "xCommon.h"
 #include "zCineFXTableTest.h"
 
+#include "xPad.h"
 #include "zCineFX.h"
 #include "zCineFXShared.h"
 #include "zCutsceneMgr.h"
 #include "zParEmitter.h"
+#include "zPlayerContainer.h"
 
 #define DEFINE_CINFX_PAR_UPD_L(name, emitname, line)                                                                                                \
     static void zCinFX_Par_##name##_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)                                                          \
     {                                                                                                                                               \
         if (killit) {                                                                                                                               \
-            fxrec->flg_stat |= 0x2;                                                                                                                 \
+            fxrec->flg_stat |= NCIN_FXF_DONE;                                                                                                       \
             return;                                                                                                                                 \
         }                                                                                                                                           \
-        if (fxrec->flg_stat & 0x4) {                                                                                                                \
+        if (fxrec->flg_stat & NCIN_FXF_START) {                                                                                                     \
             zParEmitter*& emitter = fxrec->fxdata.pardata.emitter;                                                                                  \
             emitter = zParEmitterFind(emitname);                                                                                                    \
             xParEmitterAsset* a = emitter->tasset;                                                                                                  \
@@ -22,7 +24,7 @@
             }                                                                                                                                       \
             if (!emitter) {                                                                                                                         \
                 xASSERT_FMT_L(line, false, "Could'nay find the entity bone emitter! '%s'", emitname);                                               \
-                fxrec->flg_stat |= 0x2;                                                                                                             \
+                fxrec->flg_stat |= NCIN_FXF_DONE;                                                                                                   \
             } else {                                                                                                                                \
                 if (fxrec->basic.pos_A[1].y < 0.0f) {                                                                                               \
                     fxrec->basic.pos_A[1].y = 0.1f + a->e_entbone.bone;                                                                             \
@@ -42,10 +44,10 @@ static void NCIN_upd_test(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, S32 kill
     iprintf("NCIN: %8.4f Update  - 0x%08X 0x%08X %8d\n", csnmgr->csn->Time, csnmgr, fxrec, killit);
 
     if (killit) {
-        fxrec->flg_stat |= 0x2;
+        fxrec->flg_stat |= NCIN_FXF_DONE;
     }
 
-    if (fxrec->flg_stat & 0x4) {
+    if (fxrec->flg_stat & NCIN_FXF_START) {
         PosInput* pi = &fxrec->basic;
         iprintf("NCIN: %8.4f Animate -\n"
                 "            A0 { %8.3f, %8.3f, %8.3f }\n"

@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xShadow.h"
 
+#include "containers.h"
 #include "xDebug.h"
 #include "xClumpColl.h"
 #include "xCollide.h"
@@ -15,6 +16,7 @@
 #include "xGrid.h"
 #include "xJSP.h"
 #include "xMath.h"
+#include "xPtankPool.h"
 #include "xutil.h"
 #include "xIM.h"
 #include "xLightKit.h"
@@ -271,15 +273,17 @@ void xShadowCameraFlushPreRendered(void* model, void (*renderCB)(void*), xVec3* 
 
 static void modelRenderCB(void* model); // UNUSED
 
-#if RELEASE
+#if !DEBUG
+#if RT_FIRST_PLAYABLE
 DECOMP_FORCEFLOAT(0.0f)
 DECOMP_FORCEFLOAT(100000.0f)
 DECOMP_FORCEFLOAT(0.00001f)
-#elif MASTERDEBUG || MASTER
+#else
 DECOMP_FORCEFLOAT(0.5f)
 DECOMP_FORCEFLOAT(0.0f)
 DECOMP_FORCEFLOAT(1.0f)
 DECOMP_FORCEFLOAT(0.00001f)
+#endif
 #endif
 
 #if DEBUG || RELEASE
@@ -366,7 +370,7 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
             xprintf("ent shadow %s type %d\n", xSTAssetName(ent->id), ent->baseType);
         }
 
-        S32 fogstate;
+        RwBool fogstate;
 
         if (shadowRast) {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, shadowRast);
@@ -490,11 +494,11 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
                                 RwV3dSub(&b, (RwV3d*)v2, (RwV3d*)v0);
                                 RwV3dCrossProduct(&c, &a, &b);
                                 RwReal len = RwV3dLength(&c);
-                                if (xabs(len) < 0.00001f) {
+                                if (xabs(len) < EPSILON) {
                                     if (len < 0.0f) {
-                                        len = -0.00001f;
+                                        len = -EPSILON;
                                     } else {
-                                        len = 0.00001f;
+                                        len = EPSILON;
                                     }
                                 }
 
@@ -656,7 +660,7 @@ static RwCamera* ShadowCameraUpdate(RwCamera* shadowCamera, void* model, void (*
 
     RwCamera* camera = RwCameraGetCurrentCamera();
 
-    S32 fogstate;
+    RwBool fogstate;
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogstate);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
@@ -708,7 +712,7 @@ static RwCamera* ShadowCameraUpdatePreRendered(RwCamera* shadowCamera, void* mod
 
     RwCamera* camera = RwCameraGetCurrentCamera();
 
-    S32 fogstate;
+    RwBool fogstate;
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogstate);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
@@ -870,7 +874,7 @@ static void ShadowRenderCachePolys(ProjectionParam* param, xShadowPoly* poly, S3
         if ((vShad[0].z < 0.0f && vShad[1].z < 0.0f && vShad[2].z < 0.0f) || (vShad[0].x < 0.0f && vShad[1].x < 0.0f && vShad[2].x < 0.0f) || (vShad[0].x > 1.0f && vShad[1].x > 1.0f && vShad[2].x > 1.0f) || (vShad[0].y < 0.0f && vShad[1].y < 0.0f && vShad[2].y < 0.0f) || (vShad[0].y > 1.0f && vShad[1].y > 1.0f && vShad[2].y > 1.0f)) {
 #if DEBUG || RELEASE
             if (shadow_tri_reject) {
-                xDrawSetColor(255, 255, 255, 255);
+                xDrawSetColor(255, 255, 255);
                 RenderShadowPolyOutline(poly);
             }
 #endif
@@ -879,7 +883,7 @@ static void ShadowRenderCachePolys(ProjectionParam* param, xShadowPoly* poly, S3
 
 #if DEBUG || RELEASE
         if (shadow_tri_accept) {
-            xDrawSetColor(255, 0, 255, 255);
+            xDrawSetColor(255, 0, 255);
             RenderShadowPolyOutline(poly);
         }
 #endif
@@ -945,18 +949,18 @@ xTWEAKABLE F32 zamt = 0.05f;
 #if DEBUG || RELEASE
 void xShadowDebug()
 {
-    if (zPad::GetDebugPad()->Pressed(0x10000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         shadow_tri_outline ^= 1;
     }
-    if (zPad::GetDebugPad()->Pressed(0x20000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
         shadow_zone ^= 1;
         shadow_preview ^= 1;
     }
-    if (zPad::GetDebugPad()->Pressed(0x40000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
         shadow_showcam ^= 1;
         enable_shadowmap_pipeline ^= 1;
     }
-    if (zPad::GetDebugPad()->Pressed(0x80000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) {
         SHADOW_BIAS_AMT *= -1.0f;
         shadow_normal_flip ^= 1;
     }
@@ -967,9 +971,9 @@ void xShadowDebug()
         xprintf("shadowmap pipeline enabled\n");
     }
 
-    if (zPad::GetDebugPad()->On(0x80))
+    if (zPad::GetDebugPad()->On(k_XPAD_LEFT))
         zlim -= zamt;
-    if (zPad::GetDebugPad()->On(0x20)) {
+    if (zPad::GetDebugPad()->On(k_XPAD_RIGHT)) {
         zlim += zamt;
     }
 
@@ -1025,7 +1029,7 @@ void GCRestoreFrameBuffer()
 
 #if DEBUG || RELEASE
     if (xDebugModeGet() == 7) {
-        xDrawSetColor(255, 255, 255, 255);
+        xDrawSetColor(255, 255, 255);
         xDrawLine2D(size, 2.0f + size, size, 18.0f + size);
         xDrawLine2D(2.0f + size, size, 18.0f + size, size);
     }
@@ -1162,23 +1166,23 @@ static RpCollisionTriangle* shadowCacheEnvCB(RpIntersection*, RpWorldSector*, Rp
     F32 n2z = poly->vert[0].x - poly->vert[2].x;
     F32 n2d = n2x * (cache->pos.x - poly->vert[2].x) + n2z * (cache->pos.z - poly->vert[2].z);
 
-    if (n0d <= 0.00001f && n1d <= 0.00001f && n2d <= 0.00001f) {
+    if (n0d <= EPSILON && n1d <= EPSILON && n2d <= EPSILON) {
         cache->polyRayDepth[0] = MAX(depth0, cache->polyRayDepth[0]);
     }
 
-    if (n0d + 0.5f * n0x * cache->radius.x <= 0.00001f && n1d + 0.5f * n1x * cache->radius.x <= 0.00001f && n2d + 0.5f * n2x * cache->radius.x <= 0.00001f) {
+    if (n0d + 0.5f * n0x * cache->radius.x <= EPSILON && n1d + 0.5f * n1x * cache->radius.x <= EPSILON && n2d + 0.5f * n2x * cache->radius.x <= EPSILON) {
         cache->polyRayDepth[1] = MAX(depth0 + 0.5f * dydx * cache->radius.x, cache->polyRayDepth[1]);
     }
 
-    if (n0d - 0.5f * n0x * cache->radius.x <= 0.00001f && n1d - 0.5f * n1x * cache->radius.x <= 0.00001f && n2d - 0.5f * n2x * cache->radius.x <= 0.00001f) {
+    if (n0d - 0.5f * n0x * cache->radius.x <= EPSILON && n1d - 0.5f * n1x * cache->radius.x <= EPSILON && n2d - 0.5f * n2x * cache->radius.x <= EPSILON) {
         cache->polyRayDepth[2] = MAX(depth0 - 0.5f * dydx * cache->radius.x, cache->polyRayDepth[2]);
     }
 
-    if (n0d + 0.5f * n0z * cache->radius.y <= 0.00001f && n1d + 0.5f * n1z * cache->radius.y <= 0.00001f && n2d + 0.5f * n2z * cache->radius.y <= 0.00001f) {
+    if (n0d + 0.5f * n0z * cache->radius.y <= EPSILON && n1d + 0.5f * n1z * cache->radius.y <= EPSILON && n2d + 0.5f * n2z * cache->radius.y <= EPSILON) {
         cache->polyRayDepth[3] = MAX(depth0 + 0.5f * dydz * cache->radius.y, cache->polyRayDepth[3]);
     }
 
-    if (n0d - 0.5f * n0z * cache->radius.y <= 0.00001f && n1d - 0.5f * n1z * cache->radius.y <= 0.00001f && n2d - 0.5f * n2z * cache->radius.y <= 0.00001f) {
+    if (n0d - 0.5f * n0z * cache->radius.y <= EPSILON && n1d - 0.5f * n1z * cache->radius.y <= EPSILON && n2d - 0.5f * n2z * cache->radius.y <= EPSILON) {
         cache->polyRayDepth[4] = MAX(depth0 - 0.5f * dydz * cache->radius.y, cache->polyRayDepth[4]);
     }
 
@@ -1292,7 +1296,7 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
         xVec3Cross(&trinorm, &aa, &bb);
         xVec3Normalize(&trinorm, &trinorm);
 
-        denom = xabs(trinorm.y) > 0.00001f ? trinorm.y : 0.00001f;
+        denom = xabs(trinorm.y) > EPSILON ? trinorm.y : EPSILON;
 
         dydx = -trinorm.x / denom;
         dydz = -trinorm.z / denom;
@@ -1310,7 +1314,7 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
         n2z = worldV[0].x - worldV[2].x;
         n2d = n2x * (cache->pos.x - worldV[2].x) + n2z * (cache->pos.z - worldV[2].z);
 
-        if (n0d <= 0.00001f && n1d <= 0.00001f && n2d <= 0.00001f) {
+        if (n0d <= EPSILON && n1d <= EPSILON && n2d <= EPSILON) {
             depthtest = depth0;
             if (depthtest > cache->polyRayDepth[0]) {
                 cbparam->rayCloser[0] = cbparam->ent;
@@ -1318,7 +1322,7 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
             }
         }
 
-        if (n0d + 0.5f * n0x * cache->radius.x <= 0.00001f && n1d + 0.5f * n1x * cache->radius.x <= 0.00001f && n2d + 0.5f * n2x * cache->radius.x <= 0.00001f) {
+        if (n0d + 0.5f * n0x * cache->radius.x <= EPSILON && n1d + 0.5f * n1x * cache->radius.x <= EPSILON && n2d + 0.5f * n2x * cache->radius.x <= EPSILON) {
             depthtest = depth0 + 0.5f * dydx * cache->radius.x;
             if (depthtest > cache->polyRayDepth[1]) {
                 cbparam->rayCloser[1] = cbparam->ent;
@@ -1326,7 +1330,7 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
             }
         }
 
-        if (n0d - 0.5f * n0x * cache->radius.x <= 0.00001f && n1d - 0.5f * n1x * cache->radius.x <= 0.00001f && n2d - 0.5f * n2x * cache->radius.x <= 0.00001f) {
+        if (n0d - 0.5f * n0x * cache->radius.x <= EPSILON && n1d - 0.5f * n1x * cache->radius.x <= EPSILON && n2d - 0.5f * n2x * cache->radius.x <= EPSILON) {
             depthtest = depth0 - 0.5f * dydx * cache->radius.x;
             if (depthtest > cache->polyRayDepth[2]) {
                 cbparam->rayCloser[2] = cbparam->ent;
@@ -1334,7 +1338,7 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
             }
         }
 
-        if (n0d + 0.5f * n0z * cache->radius.y <= 0.00001f && n1d + 0.5f * n1z * cache->radius.y <= 0.00001f && n2d + 0.5f * n2z * cache->radius.y <= 0.00001f) {
+        if (n0d + 0.5f * n0z * cache->radius.y <= EPSILON && n1d + 0.5f * n1z * cache->radius.y <= EPSILON && n2d + 0.5f * n2z * cache->radius.y <= EPSILON) {
             depthtest = depth0 + 0.5f * dydz * cache->radius.y;
             if (depthtest > cache->polyRayDepth[3]) {
                 cbparam->rayCloser[3] = cbparam->ent;
@@ -1342,7 +1346,7 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
             }
         }
 
-        if (n0d - 0.5f * n0z * cache->radius.y <= 0.00001f && n1d - 0.5f * n1z * cache->radius.y <= 0.00001f && n2d - 0.5f * n2z * cache->radius.y <= 0.00001f) {
+        if (n0d - 0.5f * n0z * cache->radius.y <= EPSILON && n1d - 0.5f * n1z * cache->radius.y <= EPSILON && n2d - 0.5f * n2z * cache->radius.y <= EPSILON) {
             depthtest = depth0 - 0.5f * dydz * cache->radius.y;
             if (depthtest > cache->polyRayDepth[4]) {
                 cbparam->rayCloser[4] = cbparam->ent;
@@ -1394,7 +1398,7 @@ static S32 shadowCacheEntityCB(xEnt* ent, void* cbdata)
             ((xBox*)&cbparam->isx->t.box)->lower.x < ent->bound.box.box.upper.x &&
             ((xBox*)&cbparam->isx->t.box)->lower.y < ent->bound.box.box.upper.y &&
             ((xBox*)&cbparam->isx->t.box)->lower.z < ent->bound.box.box.upper.z) {
-            coll.flags |= 0x1;
+            coll.flags |= k_HIT_IT;
         }
     }
 
@@ -1451,7 +1455,7 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
     cache->entCount = 0;
     cache->polyCount = 0;
     for (i = 0; i < 5; i++) {
-        cache->polyRayDepth[i] = -1e38f;
+        cache->polyRayDepth[i] = -HUGE;
     }
 
     xEnv* env = xglobals->sceneCur->env;
@@ -1520,19 +1524,19 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
 #endif
 
         if (drawLinesToEnvContacts) {
-            if (cache->polyRayDepth[0] != -1e38f) {
+            if (cache->polyRayDepth[0] != -HUGE) {
                 xDrawLine(pos->x, pos->y, pos->z, pos->x, cache->polyRayDepth[0], pos->z);
             }
-            if (cache->polyRayDepth[1] != -1e38f) {
+            if (cache->polyRayDepth[1] != -HUGE) {
                 xDrawLine(pos->x + 0.5f * r, pos->y, pos->z, pos->x + 0.5f * r, cache->polyRayDepth[1], pos->z);
             }
-            if (cache->polyRayDepth[2] != -1e38f) {
+            if (cache->polyRayDepth[2] != -HUGE) {
                 xDrawLine(pos->x - 0.5f * r, pos->y, pos->z, pos->x - 0.5f * r, cache->polyRayDepth[2], pos->z);
             }
-            if (cache->polyRayDepth[3] != -1e38f) {
+            if (cache->polyRayDepth[3] != -HUGE) {
                 xDrawLine(pos->x, pos->y, pos->z + 0.5f * r, pos->x, cache->polyRayDepth[3], pos->z + 0.5f * r);
             }
-            if (cache->polyRayDepth[4] != -1e38f) {
+            if (cache->polyRayDepth[4] != -HUGE) {
                 xDrawLine(pos->x, pos->y, pos->z - 0.5f * r, pos->x, cache->polyRayDepth[4], pos->z - 0.5f * r);
             }
         }
@@ -1549,7 +1553,7 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
         }
 
         objMaxDepth = sortRayDepth[2];
-        if (objMaxDepth == -1e38f) {
+        if (objMaxDepth == -HUGE) {
             objMaxDepth = pos->y - depth;
         }
         if (objMaxDepth > pos->y - 0.001f) {
@@ -1607,7 +1611,7 @@ void xShadowVertical_DrawCache(xShadowCache* cache, F32 shadowFactor, F32 fadeDi
     RwMatrix* shadowMatrix;
     RwV3d scl, tr;
     xVec3 radius;
-    S32 old_zwrite, fogstate;
+    RwBool old_zwrite, fogstate;
 
     if (shadowRast) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, shadowRast);
@@ -1811,7 +1815,7 @@ void xShadowModelFileRender(RpAtomic* model, RwMatrix* animMat)
     RwMatrix oldMatrix;
     oldMatrix = *animMat;
 
-    xSphere* center = iModelWorldBoundSphere(model, animMat, NULL);
+    xSphere* center = iModelWorldBoundSphere(model, animMat);
 
     RwV3d scl;
     scl.x = 0.5f / center->r;
@@ -1895,7 +1899,7 @@ static void xShadowModelRender(xModelInstance* minst)
                 iModelSetWorldBoundFromBox(minst->Data, &minst->animBound);
                 RwMatrixScale(minst->Mat, &scl, rwCOMBINEPOSTCONCAT);
             } else {
-                xSphere* center = iModelWorldBoundSphere(minst->Data, minst->Mat, NULL);
+                xSphere* center = iModelWorldBoundSphere(minst->Data, minst->Mat);
 
                 scl.x = 0.5f / center->r;
                 scl.y = 0.5f / center->r;
@@ -1960,7 +1964,7 @@ void xShadowManager_PreRender()
 
         xEnt* ent = sMgrList[i].ent;
 #if GAME == RAT
-        if (ent->flags & 0x20) {
+        if (ent->flags & k_XENT_NO_SHADOW) {
 #else
         if (ent->flags & 0x40) {
 #endif
@@ -1985,7 +1989,7 @@ void xShadowManager_PreRender()
                 ent->entShadow->vec.x = 0.0f;
                 ent->entShadow->vec.y = -1.0f;
                 ent->entShadow->vec.z = 0.0f;
-                xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec, 1.0f);
+                xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec);
 
                 zEntGetShadowParams(ent, &center, &radius, &shadow_strength, xEntShadow::RADIUS_RASTER);
 
@@ -1998,7 +2002,7 @@ void xShadowManager_PreRender()
                     ent->model->Next = NULL;
                 }
 
-                xLightKit_Enable(NULL, xglobals->currWorld, NULL, 0.0f);
+                xLightKit_Enable(NULL, xglobals->currWorld);
 
                 xShadowCameraUpdatePreRendered(ent->model, (void (*)(void*))xShadowModelRender, &center, &radius, sMgrList[i].preRenderedSlot, 0);
 
@@ -2112,7 +2116,7 @@ void xShadowManager_Render()
     if (inittweaks < g_idx_reloadTweaks) {
         inittweaks = g_idx_reloadTweaks;
 
-        xTWEAK("FX|Shadow|NPC Shadow|Depth Default", &DefaultShadowDepth, 0.00001f, 100000.0f, NULL, NULL, 0);
+        xTWEAK("FX|Shadow|NPC Shadow|Depth Default", &DefaultShadowDepth, EPSILON, 100000.0f, NULL, NULL, 0);
 
         xTWEAK("FX|Shadow|NPC Shadow|Cast on One Ent", &enableNPCShadowOneEnt, 0, 1, NULL, NULL, 0);
 
@@ -2123,7 +2127,7 @@ void xShadowManager_Render()
     for (i = 0; i < sMgrCount; i++) {
         xEnt* ent = sMgrList[i].ent;
 #if GAME == RAT
-        if (ent->flags & 0x20) {
+        if (ent->flags & k_XENT_NO_SHADOW) {
 #else
         if (ent->flags & 0x40) {
 #endif
@@ -2148,7 +2152,7 @@ void xShadowManager_Render()
                 ent->entShadow->vec.x = 0.0f;
                 ent->entShadow->vec.y = -1.0f;
                 ent->entShadow->vec.z = 0.0f;
-                xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec, 1.0f);
+                xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec);
 
                 zEntGetShadowParams(ent, &center, &radius, &shadow_strength, xEntShadow::RADIUS_RASTER);
 
@@ -2162,7 +2166,7 @@ void xShadowManager_Render()
                         ent->model->Next = NULL;
                     }
 
-                    xLightKit_Enable(NULL, xglobals->currWorld, NULL, 0.0f);
+                    xLightKit_Enable(NULL, xglobals->currWorld);
 
                     xShadowCameraUpdate(ent->model, (void (*)(void*))xShadowModelRender, &center, &radius, 0);
 
@@ -2234,7 +2238,7 @@ void xShadowManager_Render()
                     rad = 0.167f * (upper->x + upper->y + upper->z - lower->x - lower->y - lower->z);
                 }
 
-                xShadowSimple_Add(ent->simpShadow, ent, rad, 1.0f);
+                xShadowSimple_Add(ent->simpShadow, ent, rad);
             }
         }
     }
@@ -2328,7 +2332,7 @@ static void xShadow_PickByBounds(xShadowMgr* mgr)
         F32 vol;
 
         if (ep->bound.type == k_XBOUNDTYPE_SPHERE) {
-            vol = PI * xsqr(ep->bound.sph.r);
+            vol = M_PI * xsqr(ep->bound.sph.r);
         } else {
             xVec3 vec_dim;
             vec_dim.Sub(ep->bound.box.box.upper, ep->bound.box.box.lower);
@@ -2372,7 +2376,7 @@ static void xShadow_PickByRayCast(xShadowMgr* mgr)
         xASSERT_L(6254, ep->model->Mat);
 
         colrec.flags = 0;
-        colrec.flags |= 0x1F00;
+        colrec.flags |= k_HIT_CALC_ALL;
         ray.origin.x = ep->model->Mat->pos.x;
         ray.origin.y = ep->model->Mat->pos.y;
         ray.origin.z = ep->model->Mat->pos.z;

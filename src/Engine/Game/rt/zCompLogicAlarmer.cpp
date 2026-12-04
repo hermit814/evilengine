@@ -1,7 +1,10 @@
 #include "xCommon.h"
 #include "zCompLogicAlarmer.h"
 
+#include "xEntMotion.h"
 #include "xGlobals.h"
+#include "xHud.h"
+#include "zCompStateMachine.h"
 #include "zICompNPCEntity.h"
 #include "zPlayer.h"
 
@@ -20,7 +23,7 @@ void zCompLogicAlarmer::Update(xScene*, F32)
     xVec3* playerPos = &CURPLAYERS[0]->frame->mat.pos;
     const xVec3* myPos = compNPCEntity->GetPosition();
     F32 playerDist2 = myPos->Distance2(*playerPos);
-    F32 CheckDist = 625.0f;
+    F32 CheckDist = xsqr(25.0f);
     bool PlayerInDetection = playerDist2 < CheckDist;
 
     switch (curState) {
@@ -86,16 +89,16 @@ void zCompLogicAlarmer::ChangeState(eAlarmerStates nextState)
 
     switch (curState) {
     case eAlarmerStates_SearchPlayer:
-        compNPCEntity->SetAnimState("TEMP03_L_IDLE01", 0.5f, NULL);
+        compNPCEntity->SetAnimState("TEMP03_L_IDLE01", 0.5f);
         break;
     case eAlarmerStates_ActivatingAlarm:
-        compNPCEntity->SetAnimState("TEMP03_L_ALARMREADY01", 1.0f, NULL);
+        compNPCEntity->SetAnimState("TEMP03_L_ALARMREADY01", 1.0f);
         break;
     case eAlarmerStates_Alarm:
-        compNPCEntity->SetAnimState("TEMP03_L_ALARMIDLE01", 0.5f, NULL);
+        compNPCEntity->SetAnimState("TEMP03_L_ALARMIDLE01", 0.5f);
         break;
     case eAlarmerStates_DeactivatingAlarm:
-        compNPCEntity->SetAnimState("TEMP03_L_IDLE01", 2.0f, NULL);
+        compNPCEntity->SetAnimState("TEMP03_L_IDLE01", 2.0f);
         break;
     }
 }

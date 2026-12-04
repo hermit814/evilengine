@@ -22,7 +22,9 @@ static void xUpdateCull_Swap(xUpdateCullMgr* m, U32 a, U32 b)
     while (true) {
         curr->index = a;
         curr = curr->nextInGroup;
-        if (!curr || curr == cullB) break;
+        if (!curr || curr == cullB) {
+            break;
+        }
     }
 
     void* tmpent = m->ent[a];
@@ -75,7 +77,7 @@ U32 xUpdateCull_AlwaysTrueCB(void*, void*)
 
 U32 xUpdateCull_DistanceSquaredCB(void* ent, void* cbdata)
 {
-    if (((xEnt*)ent)->baseFlags & k_XBASE_UNK_0x80)
+    if (((xEnt*)ent)->baseFlags & k_XBASE_NO_UPDATE_CULL)
         return TRUE;
 
     FloatAndVoid fandv;
@@ -102,14 +104,14 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
         tempEnt = (void**)RwMallocL(sizeof(void*) * entCount, rwMEMHINTDUR_NADURATION, 124);
 
         for (U32 idx = 0; idx < entCount; idx++) {
-            if (!(((xEnt*)ent[idx])->baseFlags & k_XBASE_UNK_0x80)) {
+            if (!(((xEnt*)ent[idx])->baseFlags & k_XBASE_NO_UPDATE_CULL)) {
                 tempEnt[tempCount++] = ent[idx];
             }
         }
     }
     ent = tempEnt;
     entCount = tempCount;
-    
+
     U32 i, j, k, gcnt, entsInThisGroup, entsInGroups, nonEmptyGroups, x;
 
     entsInGroups = 0;
@@ -147,7 +149,7 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
                   sizeof(xUpdateCullEnt*) * entCount +
                   sizeof(xUpdateCullEnt) * mgrCount +
                   sizeof(xUpdateCullGroup) * nonEmptyGroups;
-    
+
     xUpdateCullMgr* m = (xUpdateCullMgr*)xMEMALLOC_L(memsize, 0, eMemMgrTag_UpdateCullMgr, 0, 178);
 
     m->ent = (void**)(m + 1);
@@ -163,7 +165,7 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
     m->activateCB = NULL;
     m->deactivateCB = NULL;
     memcpy(m->ent, ent, sizeof(void*) * entCount);
-    
+
     U32 grpIndex = 0, mgrIndex = 0;
     for (i = 0; i < groupCount; i++) {
         U32 startIndex = mgrIndex;
@@ -171,7 +173,7 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
         gcnt = xGroupGetCount(group[i]);
         for (j = 0; j < gcnt; j++) {
             xBase* base = xGroupGetItemPtr(group[i], j);
-            for (k = 0; k < entCount; k++) {
+            for (k = 0; k < entCount; k++)
                 if (base == ent[k]) {
                     m->mgrList[mgrIndex].index = k;
                     m->mgrList[mgrIndex].groupIndex = grpIndex;
@@ -195,7 +197,6 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
                     mgrIndex++;
                     entsInThisGroup++;
                 }
-            }
         }
         if (entsInThisGroup) {
             m->grpList[grpIndex].active = TRUE;
@@ -277,11 +278,11 @@ void xUpdateCull_Update(xUpdateCullMgr* m, U32 percent_update)
                         cent = &m->mgrList[i];
                         for (xUpdateCullEnt* curr = cent->nextInGroup; curr && curr != cent; curr = curr->nextInGroup) {
                             if (m->grpList[curr->groupIndex].active) {
-                                goto loc_80101E10;
+                                goto next;
                             }
                         }
                         xUpdateCull_MakeInactive(m, &m->mgrList[i]);
-                        loc_80101E10:;
+                        next:;
                     }
                 }
                 m->mgrCurr++; numiters--;
@@ -298,12 +299,11 @@ void xUpdateCull_SetCB(xUpdateCullMgr* m, void* entity, xUpdateCullEntCallback c
     xASSERT_L(404, m != NULL);
     xASSERT_L(405, entity != NULL);
 
-    for (U32 i = 0; i < m->mgrCount; i++) {
+    for (U32 i = 0; i < m->mgrCount; i++)
         if (m->ent[m->mgrList[i].index] == entity) {
             m->mgrList[i].update_cull_cb = cb;
             m->mgrList[i].cbdata = cbdata;
         }
-    }
 }
 
 void xUpdateCull_Reset(xUpdateCullMgr* m)

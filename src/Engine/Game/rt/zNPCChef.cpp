@@ -9,6 +9,8 @@
 #include "zEvent.h"
 #include "zPlayerContainer.h"
 
+#include "decomp.h"
+
 namespace {
 
 xTWEAKABLE F32 PLAYER_TOLERANCE_DISTANCE = 5.0f;
@@ -18,7 +20,7 @@ xTWEAKABLE F32 PLAYER_TOLERANCE_DISTANCE2 = xsqr(PLAYER_TOLERANCE_DISTANCE);
 
 void zNPCChefIdle::create_anim_table(xAnimTable* table)
 {
-    xAnimTableNewState(table, "CHEF_IDLE01", AnimState_Loop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL);
+    xAnimTableNewState(table, "CHEF_IDLE01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
 }
 
 void zNPCChefIdle::enterBehavior(const zNPCCommonBehavior*)
@@ -39,7 +41,7 @@ void zNPCChefIdle::debugRender()
 
 void zNPCChefRun::create_anim_table(xAnimTable* table)
 {
-    xAnimTableNewState(table, "CHEF_MOVE01", AnimState_Loop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL);
+    xAnimTableNewState(table, "CHEF_MOVE01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
 }
 
 // UNUSED: needed to match (speculative code)
@@ -56,7 +58,7 @@ void zNPCChefRun::updateBehavior(F32 dt)
 {
     bool getNewDest = false;
 
-    (void)dt;
+    DECOMP_FORCEVREGS(dt);
 
     xVec3 toDest;
     toDest.Sub(targetPos, *xEntGetPos(owner));
@@ -77,7 +79,7 @@ void zNPCChefRun::updateBehavior(F32 dt)
             PickDest();
             toDest.Sub(targetPos, *xEntGetPos(owner));
         }
-        apply_angle_diff(get_angle_difference(&owner->frame->mat.at, &toDest), dt, 2.0f * PI);
+        apply_angle_diff(get_angle_difference(&owner->frame->mat.at, &toDest), dt, 2.0f * M_PI);
     }
 }
 

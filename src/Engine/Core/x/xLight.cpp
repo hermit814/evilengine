@@ -143,10 +143,10 @@ void xLightInit(xBase* b, xLightAsset* tasset)
     light->lightEffect = NULL;
     light->lightCard = NULL;
     if (light->tasset->lightCardID) {
-        RpAtomic* imodel = (RpAtomic*)xSTFindAsset(light->tasset->lightCardID, NULL);
+        RpAtomic* imodel = (RpAtomic*)xSTFindAsset(light->tasset->lightCardID);
         if (imodel) {
-            light->lightCard = xModelInstanceAlloc(imodel, light, 0, 0, NULL);
-            xModelInstanceCheckAlloc_L(181, light->lightCard, xSTAssetName(light->tasset->lightCardID)); light->lightCard->modelID = light->tasset->lightCardID;
+            light->lightCard = xModelInstanceAlloc(imodel, light, 0);
+            xModelInstanceSetID_L(181, light->lightCard, light->tasset->lightCardID);
         }
     }
 
@@ -199,7 +199,7 @@ void xLightInit(xBase* b, xLightAsset* tasset)
 
 void xLightInitTempLights()
 {
-    RpAtomic* lightCardModel = (RpAtomic*)xSTFindAsset(HASH_light_card_b_tl, NULL);
+    RpAtomic* lightCardModel = (RpAtomic*)xSTFindAsset(HASH_light_card_b_tl);
     for (S32 i = 0; i < k_MAX_TEMP_LIGHTS; i++) {
         xBaseInit(&sTempLights[i], &sTempLightAssets[i]);
 
@@ -220,8 +220,8 @@ void xLightInitTempLights()
 
         if (lightCardModel) {
             sTempLights[i].lightCardScale = 1.0f;
-            sTempLightCards[i] = xModelInstanceAlloc(lightCardModel, &sTempLights[i], 0, 0, NULL);
-            xModelInstanceCheckAlloc_L(267, sTempLightCards[i], xSTAssetName(HASH_light_card_b_tl)); sTempLightCards[i]->modelID = HASH_light_card_b_tl;
+            sTempLightCards[i] = xModelInstanceAlloc(lightCardModel, &sTempLights[i], 0);
+            xModelInstanceSetID_L(267, sTempLightCards[i], HASH_light_card_b_tl);
         } else {
             sTempLightCards[i] = NULL;
         }
@@ -626,9 +626,9 @@ public:
         }
 
         xCollis coll;
-        coll.flags = 0x1F00;
+        coll.flags = k_HIT_CALC_ALL;
         xSphereHitsBound(sphere, &ent.bound, &coll);
-        if (!(coll.flags & 0x1)) {
+        if (!(coll.flags & k_HIT_IT)) {
             return true;
         }
 
@@ -710,7 +710,7 @@ void xLightPrepLocal()
                         xCollis coll;
                         coll.flags = 0;
                         xSphereHitsSphere(lightSphere, extra_spheres[j], &coll);
-                        if (coll.flags & 0x1) {
+                        if (coll.flags & k_HIT_IT) {
                             static_callback(*CURPLAYERS[i]);
                             break;
                         }
@@ -903,11 +903,11 @@ void xLightDebugRender()
         iLightGetPos(&xlight->light, pos);
 
         if (xlight->drawDebugSphereRange) {
-            xDrawSphere(&pos, xlight->tasset->lightSphere.r, 0xC0006);
+            xDrawSphere(&pos, xlight->tasset->lightSphere.r);
         }
 
         if (xlight->drawDebugSpherePos) {
-            xDrawSphere(&pos, 0.1f, 0xC0006);
+            xDrawSphere(&pos, 0.1f);
         }
     }
 }
@@ -929,10 +929,10 @@ void xLightDebugReset(xLight* light)
 
     light->lightCard = NULL;
     if (light->tasset->lightCardID) {
-        RpAtomic* imodel = (RpAtomic*)xSTFindAsset(light->tasset->lightCardID, NULL);
+        RpAtomic* imodel = (RpAtomic*)xSTFindAsset(light->tasset->lightCardID);
         if (imodel) {
-            light->lightCard = xModelInstanceAlloc(imodel, light, 0, 0, NULL);
-            xModelInstanceCheckAlloc_L(1142, light->lightCard, xSTAssetName(light->tasset->lightCardID)); light->lightCard->modelID = light->tasset->lightCardID;
+            light->lightCard = xModelInstanceAlloc(imodel, light, 0);
+            xModelInstanceSetID_L(1142, light->lightCard, light->tasset->lightCardID);
         }
     }
 

@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zFXPunchSnow.h"
 
+#include "containers.h"
 #include "xCam.h"
 #include "xGlobals.h"
 #include "xMath.h"
@@ -14,7 +15,7 @@
 // UNUSED: needed to match (code from RotU GC)
 void zFX::punch_snow::scene_setup()
 {
-    RwTexture* texture = (RwTexture*)xSTFindAsset(HASH_snowflakes, NULL);
+    RwTexture* texture = (RwTexture*)xSTFindAsset(HASH_snowflakes);
 
     xParticleBatchSystem batch_system;
     batch_system.context = NULL;
@@ -61,7 +62,7 @@ void zFX::punch_snow::emit(const xVec3& position, const xVec3&, F32& emit_remain
             p->life = xurand() * (cfg->max_life - cfg->min_life) + cfg->min_life - time_passed;
             p->size = xurand() * (cfg->max_size - cfg->min_size) + cfg->min_size;
             p->vel = velocity;
-            p->rot = PI * (xurand() - 0.5f);
+            p->rot = M_PI * (xurand() - 0.5f);
             p->rot_delta = xurand() * (cfg->max_rot - cfg->min_rot) + cfg->min_rot;
             p->texture_index = 4.0f * xurand();
             p->vel.length();
@@ -105,11 +106,7 @@ S32 zFX::punch_snow::update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*
 
         p->size += p->cfg->size_delta * dt;
 
-        RwSphere worldsph;
-        worldsph.center = p->pos.m_RwV3d;
-        worldsph.radius = p->size;
-
-        if (RwCameraFrustumTestSphere(xglobals->screen->icam, &worldsph) != rwSPHEREOUTSIDE) {
+        xIF_SPHERE_VISIBLE(p->pos.m_RwV3d, p->size) {
             pool.next();
             if (!pool.valid()) {
                 end = p;

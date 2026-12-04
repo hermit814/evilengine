@@ -7,7 +7,6 @@
 #include "xCounter.h"
 #include "xDebugTweak.h"
 #include "xFile.h"
-#include "xPTankPool.h"
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zGlobals.h"
@@ -130,7 +129,7 @@ void zMiniGameManager::Exit()
     mgr->UnregisterMiniGame();
 
 #if DEBUG || RELEASE
-    xDebugRemoveTweaks(TWEAK_PREFIX, NULL, NULL);
+    xDebugRemoveTweaks(TWEAK_PREFIX);
 #endif
 }
 

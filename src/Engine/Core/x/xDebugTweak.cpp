@@ -289,6 +289,7 @@ namespace {
             MAX_STRINGS = 13216,
             MAX_INSERTS = 64,
             MAX_NAME = 128,
+            MAX_CHANGED_VALUES = 256,
             INVALID_INDEX = 0xFFFF
         };
 
@@ -317,7 +318,7 @@ namespace {
         bool need_relink;
         bool need_sort_stripped;
         U32 old_uint_value;
-        U16 changed_values[256];
+        U16 changed_values[MAX_CHANGED_VALUES];
         U32 changed_values_size;
         bool need_sort_changed;
         struct
@@ -617,10 +618,10 @@ namespace {
         {
             flush_and_relink();
             if (!values_size) return;
-            bool edit_pad = zPad::GetDebugPad()->Pressed(0x10000);
+            bool edit_pad = zPad::GetDebugPad()->Pressed(k_XPAD_A);
             value_type& sv = values[selected];
 
-            if (zPad::GetDebugPad()->Pressed(0x80000)) {
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) {
                 expand_help = !expand_help;
             }
 
@@ -628,7 +629,7 @@ namespace {
                 if (edit_pad) {
                     switch (sv.type) {
                     case DT_BRANCH:
-                        if (zPad::GetDebugPad()->On(0x200)) {
+                        if (zPad::GetDebugPad()->On(k_XPAD_L2)) {
                             if (sv.flags & DTF_EXPANDED)
                                 collapse_all((U16)selected);
                             else
@@ -688,25 +689,25 @@ namespace {
                         break;
                     }
                 }
-                else if (zPad::GetDebugPad()->Pressed(0x40000)) {
+                else if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
                     if (reset_value(sv, true))
                         autosave_patch();
                 }
-                else if (zPad::GetDebugPad()->On(0x40)) {
+                else if (zPad::GetDebugPad()->On(k_XPAD_DOWN)) {
                     S32 inc = timed_move(dt);
                     for (S32 i = 0; i < inc; i++)
                         move_down();
                 }
-                else if (zPad::GetDebugPad()->On(0x10)) {
+                else if (zPad::GetDebugPad()->On(k_XPAD_UP)) {
                     S32 inc = timed_move(dt);
                     for (S32 i = 0; i < inc; i++)
                         move_up();
                 }
                 else moving = false;
 
-                if (zPad::GetDebugPad()->Pressed(0x20)) {
+                if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT)) {
                     if (sv.type == DT_BRANCH) {
-                        if (zPad::GetDebugPad()->On(0x200)) {
+                        if (zPad::GetDebugPad()->On(k_XPAD_L2)) {
                             expand_all((U16)selected);
                         }
                         else if (sv.flags & DTF_EXPANDED) {
@@ -719,8 +720,8 @@ namespace {
                         }
                     }
                 }
-                else if (zPad::GetDebugPad()->Pressed(0x80)) {
-                    if (zPad::GetDebugPad()->On(0x200) && sv.type == DT_BRANCH) {
+                else if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT)) {
+                    if (zPad::GetDebugPad()->On(k_XPAD_L2) && sv.type == DT_BRANCH) {
                         collapse_all((U16)selected);
                     }
                     else if (sv.type == DT_BRANCH && (sv.flags & DTF_EXPANDED)) {
@@ -740,31 +741,31 @@ namespace {
                     on_stop_edit(sv);
                     autosave_patch();
                 }
-                else if (zPad::GetDebugPad()->Pressed(0x20000)) {
+                else if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
                     restore_value(sv);
                     editting = false;
                     on_stop_edit(sv);
                 }
-                else if (zPad::GetDebugPad()->Pressed(0x40000)) {
+                else if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
                     bool changed = reset_value(sv, true);
                     editting = false;
                     on_stop_edit(sv);
                     if (changed) autosave_patch();
                 }
-                else if (zPad::GetDebugPad()->On(0x40)) {
+                else if (zPad::GetDebugPad()->On(k_XPAD_DOWN)) {
                     S32 inc = timed_move(dt);
                     modify_value(sv, -inc);
                 }
-                else if (zPad::GetDebugPad()->On(0x10)) {
+                else if (zPad::GetDebugPad()->On(k_XPAD_UP)) {
                     S32 inc = timed_move(dt);
                     modify_value(sv, inc);
                 }
-                else if (zPad::GetDebugPad()->On(0x80)) {
+                else if (zPad::GetDebugPad()->On(k_XPAD_LEFT)) {
                     S32 inc = timed_move(dt);
                     sv.edit_digit += (S16)inc;
                     clip_edit_digit(sv);
                 }
-                else if (zPad::GetDebugPad()->On(0x20)) {
+                else if (zPad::GetDebugPad()->On(k_XPAD_RIGHT)) {
                     S32 inc = timed_move(dt);
                     sv.edit_digit -= (S16)inc;
                     clip_edit_digit(sv);
@@ -835,7 +836,7 @@ namespace {
             return &values[selected];
         }
 
-        U8 expanded(const char* name); // UNUSED
+        bool expanded(const char* name); // UNUSED
 
         tweak_info* get_parent(const tweak_info& info)
         {
@@ -1141,7 +1142,8 @@ namespace {
                 U16 parent = i - 1, prev = INVALID_INDEX;
                 while (parent != INVALID_INDEX) {
                     if (sicompare(pname, values[parent].name) == 0) break;
-                    prev = parent; parent = values[parent].parent;
+                    prev = parent;
+                    parent = values[parent].parent;
                 }
                 v.parent = parent;
                 if (prev != INVALID_INDEX) values[prev].next = i;
@@ -1150,7 +1152,8 @@ namespace {
                     U16 parent2 = i - 1, prev2;
                     while (parent2 != INVALID_INDEX) {
                         if (sicompare(pname, values[parent2].name) == 0) break;
-                        prev2 = parent2; parent2 = values[prev2].parent;
+                        prev2 = parent2;
+                        parent2 = values[prev2].parent;
                     }
                 }
             }
@@ -1371,7 +1374,7 @@ namespace {
         {
             fit_value(value_box, v, y, zNPCAnimViewer::IsPresent() ? 0.2f : 0.6f, 0.98f, 0.0f, DTF_NO_SCALE_VALUE);
 
-            if ((v.flags & DTF_SELECTED) && zPad::GetDebugPad()->Pressed(0x10000) &&
+            if ((v.flags & DTF_SELECTED) && zPad::GetDebugPad()->Pressed(k_XPAD_A) &&
                 !(v.flags & DTF_READ_ONLY))
                 value_box.font.color = tweak_box_value_press_color[v.type];
             else if ((v.flags & DTF_SELECTED) && editting)
@@ -1918,11 +1921,11 @@ namespace {
         void mark_unchanged(value_type& v)
         {
             if (!(v.flags & DTF_CHANGED)) return;
-            if (changed_values_size > ARRAY_LENGTH(changed_values)) {
+            if (changed_values_size > MAX_CHANGED_VALUES) {
                 changed_values_size--;
                 return;
             }
-            if (changed_values_size == ARRAY_LENGTH(changed_values)) {
+            if (changed_values_size == MAX_CHANGED_VALUES) {
                 refresh_changed();
                 return;
             }
@@ -1950,7 +1953,7 @@ namespace {
             if (v.flags & DTF_CHANGED) return;
             need_sort_changed = true;
             v.flags |= (U16)DTF_CHANGED;
-            if (changed_values_size < ARRAY_LENGTH(changed_values))
+            if (changed_values_size < MAX_CHANGED_VALUES)
                 changed_values[changed_values_size] = get_index(v);
             v.change_index = changed_values_size;
             changed_values_size++;
@@ -2013,7 +2016,7 @@ namespace {
             return true;
         }
 
-        U8 is_hidden(const value_type& v); // UNUSED
+        bool is_hidden(const value_type& v); // UNUSED
 
         bool move_up()
         {
@@ -2034,7 +2037,7 @@ namespace {
 
             move_time += dt;
 
-            F32 move_speed = zPad::GetDebugPad()->On(0x200) ? tweak_move_super_speed : tweak_move_speed;
+            F32 move_speed = zPad::GetDebugPad()->On(k_XPAD_L2) ? tweak_move_super_speed : tweak_move_speed;
 
             F32 inc_time = 1.0f / move_speed;
             if (move_time < inc_time)
@@ -2117,7 +2120,7 @@ namespace {
             sprintf(buffer, "# %s\r\n# In-game tweak variables.\r\n", dump_file);
             iFileWrite(&file, buffer, strlen(buffer));
 
-            if (filter == FILTER_CHANGED && changed_values_size < ARRAY_LENGTH(changed_values))
+            if (filter == FILTER_CHANGED && changed_values_size < MAX_CHANGED_VALUES)
                 write_changed_tweaks(file, filter);
             else
                 write_all_tweaks(file, filter);
@@ -2696,6 +2699,8 @@ namespace {
             xDebugRemoveTweak("\001{c=ffffff00}Tweak Box|tester|Overflow Data");
         }
 
+#define MAX_TEST_SELECT_VALUES 9
+
         void add_test_tweaks()
         {
             static U32 test_u32 = 11;
@@ -2709,8 +2714,8 @@ namespace {
             static U32 test_select = 0;
             static char test_callback_buffer[32] = "sploink0";
             static xVec3 test_vec = { -1.0f, 0.0f, 1.0f };
-            static const char* test_select_labels[] = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" };
-            static const F32 test_select_values[] = { 1.1f, -2.0f, 3.001f, 4.0f, 50.0f, 600.0f, 6.999f, 8.3f, -9.0f };
+            static const char* test_select_labels[MAX_TEST_SELECT_VALUES] = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" };
+            static const F32 test_select_values[MAX_TEST_SELECT_VALUES] = { 1.1f, -2.0f, 3.001f, 4.0f, 50.0f, 600.0f, 6.999f, 8.3f, -9.0f };
             static F32 test_select_float = 3.001f;
 
             xDebugAddTweak("\001{c=ffffff00}Tweak Box|tester|test u32", &test_u32, 0, 0, NULL, NULL, 0);
@@ -2722,9 +2727,9 @@ namespace {
             xDebugAddTweak("\001{c=ffffff00}Tweak Box|tester|test group|test f32", &test_f32, -1.0f, -1.0f, NULL, NULL, 0);
             xDebugAddTweak("\001{c=ffffff00}Tweak Box|tester|test bool", &test_bool, NULL, NULL, 0);
             xDebugAddSelectTweak("\001{c=ffffff00}Tweak Box|tester|test select", &test_select, test_select_labels, NULL,
-                                 ARRAY_LENGTH(test_select_labels), NULL, NULL, 0);
+                                 MAX_TEST_SELECT_VALUES, NULL, NULL, 0);
             xDebugAddSelectTweak("\001{c=ffffff00}Tweak Box|tester|test map", &test_select_float, test_select_labels,
-                                 test_select_values, ARRAY_LENGTH(test_select_labels), NULL, NULL, 0);
+                                 test_select_values, MAX_TEST_SELECT_VALUES, NULL, NULL, 0);
             xDebugAddTweak("\001{c=ffffff00}Tweak Box|tester|test map value", &test_select_float, 0.0f, 0.0f, NULL, NULL, 0);
             xDebugAddTweak("\001{c=ffffff00}Tweak Box|tester|test read-only", "splat", NULL, NULL, 0);
 
@@ -3279,13 +3284,13 @@ void _auto_tweak(const char* prefix, const char* name, const char* message, cons
 void tweak_rtod(const tweak_info&, void* value)
 {
     F32& f = *(F32*)value;
-    f = (180.0f / PI) * f;
+    f = RAD2DEG(f);
 }
 
 void tweak_dtor(const tweak_info&, void* value)
 {
     F32& f = *(F32*)value;
-    f = (PI / 180.0f) * f;
+    f = DEG2RAD(f);
 }
 
 const tweak_callback cb_tweak_convert_degrees = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, tweak_rtod, tweak_dtor };
@@ -3293,13 +3298,13 @@ const tweak_callback cb_tweak_convert_degrees = { NULL, NULL, NULL, NULL, NULL, 
 void tweak_acos(const tweak_info&, void* value)
 {
     F32& f = *(F32*)value;
-    f = (180.0f / PI) * xacos(f);
+    f = RAD2DEG(xacos(f));
 }
 
 void tweak_cos(const tweak_info&, void* value)
 {
     F32& f = *(F32*)value;
-    f = icos((PI / 180.0f) * f);
+    f = icos(DEG2RAD(f));
 }
 
 const tweak_callback cb_tweak_convert_cos = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, tweak_acos, tweak_cos };
@@ -3363,7 +3368,7 @@ const tweak_callback cb_tweak_force_gt = { tweak_force_gt };
 const tweak_callback cb_tweak_force_lteq = { tweak_force_lteq };
 const tweak_callback cb_tweak_force_gteq = { tweak_force_gteq };
 
-const char* tweak_blend_mode_labels[11] =
+const char* tweak_blend_mode_labels[MAX_TWEAK_BLEND_MODES] =
 {
     "ZERO",
     "ONE",
@@ -3378,7 +3383,7 @@ const char* tweak_blend_mode_labels[11] =
     "SRCALPHASAT"
 };
 
-const U32 tweak_blend_mode_values[11] =
+const U32 tweak_blend_mode_values[MAX_TWEAK_BLEND_MODES] =
 {
     rwBLENDZERO,
     rwBLENDONE,

@@ -12,6 +12,7 @@
 #include "xMemory.h"
 #include "xModel.h"
 #include "xOutputMgr.h"
+#include "xPad.h"
 #include "xSpacePartitionTree.h"
 #include "xSurface.h"
 #include "xTriggerAsset.h"
@@ -113,11 +114,11 @@ void xSceneAddEnt(xScene* sc, xEnt* ent)
 
         xTriggerAsset* triggerAsset = (xTriggerAsset*)(ent->asset + 1);
 
-        if (triggerAsset->flags & 0x380E) {
+        if (triggerAsset->flags & eSpecialVolumesMask) {
             sc->specialTriggers[sc->numSpecialTriggers] = ent;
             sc->numSpecialTriggers++;
         }
-        else if (!(triggerAsset->flags & 0x10)) {
+        else if (!(triggerAsset->flags & eInteractionVolume)) {
             sc->trigs[sc->numTrigs] = ent;
             sc->numTrigs++;
         }
@@ -216,11 +217,11 @@ void xRayHitsGrid(xGrid* grid, xScene* sc, xRay3* r, xRayEntCallback rentcb, xQC
     S32 sz, ez, x, z;
     F32 dxdz;
 
-    if (xabs(r->dir.z) <= 0.00001f) {
+    if (xabs(r->dir.z) <= EPSILON) {
         if (r->dir.z >= 0.0f) {
-            r->dir.z = 0.00001f;
+            r->dir.z = EPSILON;
         } else {
-            r->dir.z = -0.00001f;
+            r->dir.z = -EPSILON;
         }
     }
 
@@ -534,7 +535,7 @@ void xRayHitsScene(xScene* sc, xRay3* r, xCollis* coll)
     xscRayscNchks++;
 #endif
 
-    coll->dist = 1e38f;
+    coll->dist = HUGE;
 
     xASSERT_FMT_L(920, r->max_t <= 10000.0f, "Due to floating point precision, using a value that is very large for maxT can get incorrect collisions");
 
@@ -563,10 +564,10 @@ void xRayHitsScene(xScene* sc, xRay3* r, xCollis* coll)
         DBprintf(DBML_VDBG, "xRayHitsScene: origin enclosed.  anyone care?\n");
     }
 
-    if (coll->dist < 1e38f) {
+    if (coll->dist < HUGE) {
         coll->flags |= k_HIT_IT;
 
-        if (coll->flags & 0x200) {
+        if (coll->flags & k_HIT_CALC_NORM) {
             coll->norm = c.norm;
         }
     } else {
@@ -638,7 +639,7 @@ namespace {
                 return true;
             }
 
-            if ((coll->flags & 0x4000) && !xEntIsVisible(&ent) && !zDestructibleGetFromEntity(&ent)) {
+            if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !xEntIsVisible(&ent) && !zDestructibleGetFromEntity(&ent)) {
                 if (ent.model && ent.model->Surf) {
                     zSurfaceProps* prop = (zSurfaceProps*)ent.model->Surf->moprops;
 
@@ -655,7 +656,7 @@ namespace {
             }
 
             xCollis tempColl;
-            tempColl.flags = ent.collLev == k_XENT_COLLLEV_MODEL ? 0x100 : hitCalc;
+            tempColl.flags = ent.collLev == k_XENT_COLLLEV_MODEL ? k_HIT_CALC_DIST : hitCalc;
             xRayHitsBound(ray, &ent.bound, &tempColl);
 
             if (!(tempColl.flags & k_HIT_IT)) {
@@ -717,12 +718,12 @@ namespace {
                 return true;
             }
 
-            if ((coll->flags & 0x4000) && !xEntIsVisible(&ent) && !zDestructibleGetFromEntity(&ent)) {
+            if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !xEntIsVisible(&ent) && !zDestructibleGetFromEntity(&ent)) {
                 return true;
             }
 
             xCollis tempColl;
-            tempColl.flags = ent.collLev == k_XENT_COLLLEV_MODEL ? 0x100 : hitCalc;
+            tempColl.flags = ent.collLev == k_XENT_COLLLEV_MODEL ? k_HIT_CALC_DIST : hitCalc;
             xSphereHitsBound(sphere, &ent.bound, &tempColl);
 
             if (!(tempColl.flags & k_HIT_IT)) {
@@ -769,8 +770,8 @@ void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk
 {
     xASSERT_FMT_L(1277, r->max_t <= 10000.0f, "Due to floating point precision, using a value that is very large for maxT can get incorrect collisions");
 
-    coll->dist = 1e38f;
-    coll->flags = coll->flags & ~k_HIT_IT | 0x100;
+    coll->dist = HUGE;
+    coll->flags = coll->flags & ~k_HIT_IT | k_HIT_CALC_DIST;
 
     cbRayHitsEnt cb(*r, *coll, collType, chk);
 
@@ -792,7 +793,7 @@ void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk
     if (chk & k_XENT_COLLTYPE_ENV) {
         xCollis tempColl;
         tempColl.flags = coll->flags;
-        tempColl.dist = 1e38f;
+        tempColl.dist = HUGE;
         xRayHitsEnv(r, sc->env, &tempColl);
 
         if (tempColl.dist < coll->dist) {
@@ -805,8 +806,8 @@ void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk
 
 void xSphereHitsScene(xScene* sc, const xSphere* sphere, xCollis* coll, U8 collType, U8 chk)
 {
-    coll->dist = 1e38f;
-    coll->flags = coll->flags & ~k_HIT_IT | 0x100;
+    coll->dist = HUGE;
+    coll->flags = coll->flags & ~k_HIT_IT | k_HIT_CALC_DIST;
 
     cbSphereHitsEnt cb(*sphere, *coll, collType, chk);
 
@@ -827,7 +828,7 @@ void xSphereHitsScene(xScene* sc, const xSphere* sphere, xCollis* coll, U8 collT
     if (chk & k_XENT_COLLTYPE_ENV) {
         xCollis tempColl;
         tempColl.flags = coll->flags;
-        tempColl.dist = 1e38f;
+        tempColl.dist = HUGE;
         xSphereHitsEnv(sphere, sc->env, &tempColl);
 
         if (tempColl.dist < coll->dist) {
@@ -840,16 +841,16 @@ void xSphereHitsScene(xScene* sc, const xSphere* sphere, xCollis* coll, U8 collT
 
 static void ProjectTriangle(xVec3* rkD, xVec3* apkTri, F32* rfMin, F32* rfMax)
 {
-    *rfMin = rkD->x * apkTri[0].x + rkD->y * apkTri[0].y + rkD->z * apkTri[0].z;
+    *rfMin = v3dot(rkD->, apkTri[0].);
     *rfMax = *rfMin;
 
-    F32 fDot = rkD->x * apkTri[1].x + rkD->y * apkTri[1].y + rkD->z * apkTri[1].z;
+    F32 fDot = v3dot(rkD->, apkTri[1].);
     if (fDot < *rfMin)
         *rfMin = fDot;
     else if (fDot > *rfMax)
         *rfMax = fDot;
 
-    fDot = rkD->x * apkTri[2].x + rkD->y * apkTri[2].y + rkD->z * apkTri[2].z;
+    fDot = v3dot(rkD->, apkTri[2].);
     if (fDot < *rfMin)
         *rfMin = fDot;
     else if (fDot > *rfMax)
@@ -894,8 +895,8 @@ static U32 Mgc_TriBoxTest(xVec3* apkTri, xBox* rkBox)
 
     xVec3SubMacro(&akE[0], &apkTri[1], &apkTri[0]);
     xVec3SubMacro(&akE[1], &apkTri[2], &apkTri[0]);
-    kD.x = akE[0].y * akE[1].z - akE[1].y * akE[0].z, kD.y = akE[0].z * akE[1].x - akE[1].z * akE[0].x, kD.z = akE[0].x * akE[1].y - akE[1].x * akE[0].y;
-    fMin0 = kD.x * apkTri[0].x + kD.y * apkTri[0].y + kD.z * apkTri[0].z;
+    v3cross(kD., akE[0]., akE[1].);
+    fMin0 = v3dot(kD., apkTri[0].);
     fMax0 = fMin0;
     ProjectBox(&kD, rkBox, &fMin1, &fMax1);
     if (fMax1 < fMin0 || fMax0 < fMin1) {
@@ -910,7 +911,7 @@ static U32 Mgc_TriBoxTest(xVec3* apkTri, xBox* rkBox)
     for (S32 i0 = 0; i0 < 3; i0++) {
         for (S32 i1 = 0; i1 < 3; i1++) {
             ((F32*)&baxis)[i1] = 1.0f;
-            kD.x = baxis.z * akE[i0].y - baxis.y * akE[i0].z, kD.y = baxis.x * akE[i0].z - baxis.z * akE[i0].x, kD.z = baxis.y * akE[i0].x - baxis.x * akE[i0].y;
+            v3cross(kD., akE[i0]., baxis.);
             ((F32*)&baxis)[i1] = 0.0f;
             ProjectTriangle(&kD, apkTri, &fMin0, &fMax0);
             ProjectBox(&kD, rkBox, &fMin1, &fMax1);
@@ -976,7 +977,7 @@ static RpCollisionTriangle* nearestFloorCB(RpIntersection*, RpCollisionTriangle*
         centvec.x = nfpoly->center.x - xformVert[i].x;
         centvec.y = nfpoly->center.y - xformVert[i].y;
         centvec.z = nfpoly->center.z - xformVert[i].z;
-        numer = centvec.x * edgevec.x + centvec.y * edgevec.y + centvec.z * edgevec.z;
+        numer = v3dot(centvec., edgevec.);
         denom = xsqr(edgevec.x) + xsqr(edgevec.y) + xsqr(edgevec.z);
 
         if (denom < 0.000001f) {
@@ -1077,7 +1078,7 @@ static S32 gridNearestFloorCB(xEnt* ent, void* cbdata)
 
     zSurfaceProps* props = (zSurfaceProps*)ent->model->Surf->moprops;
 #if GAME == RAT
-    bool flag = (props->asset->phys_flags & 0x80) != 0;
+    bool flag = (props->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE) != 0;
 #else
     bool flag = (props->asset->phys_flags & 0x40) != 0;
 #endif
@@ -1139,7 +1140,7 @@ U32 xSceneNearestFloorPoly(xScene* sc, xNearFloorPoly* nfpoly, U8 collType, U8 c
     sSphereIsx.t.sphere.radius = xsqrt(0.25f * (xsqr(isx.t.box.sup.x - isx.t.box.inf.x) + xsqr(isx.t.box.sup.y - isx.t.box.inf.y) + xsqr(isx.t.box.sup.z - isx.t.box.inf.z)));
     sSphereIsx.t.sphere.center = *(RwV3d*)&sNearestBound.box.center;
 
-    nfpoly->neardist = 1e38f;
+    nfpoly->neardist = HUGE;
     nfpoly->center = sNearestBound.box.center;
 
     nfpoly->oid = 0;
@@ -1177,7 +1178,7 @@ U32 xSceneNearestFloorPoly(xScene* sc, xNearFloorPoly* nfpoly, U8 collType, U8 c
         sUseJSP = false;
     }
 
-    if (nfpoly->neardist != 1e38f) {
+    if (nfpoly->neardist != HUGE) {
         nfpoly->neardist = xsqrt(nfpoly->neardist);
         return TRUE;
     }

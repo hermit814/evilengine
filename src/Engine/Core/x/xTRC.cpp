@@ -2,6 +2,7 @@
 #include "xTRC.h"
 
 #include "xDebug.h"
+#include "xFile.h"
 #include "xFont.h"
 #include "xPad.h"
 #include "xTextAsset.h"
@@ -131,7 +132,8 @@ S32 xTRCPadCount(TRCState state)
 {
     S32 counter = 0, startidx = 0;
     while (xTRCPadFindFirst(startidx, state)) {
-        counter++; startidx++;
+        counter++;
+        startidx++;
     }
     return counter;
 }
@@ -140,7 +142,8 @@ S32 xTRCPadCount(TRCPadState padstate)
 {
     S32 counter = 0, startidx = 0;
     while (xTRCPadFindFirstPadState(startidx, padstate)) {
-        counter++; startidx++;
+        counter++;
+        startidx++;
     }
     return counter;
 }
@@ -412,7 +415,8 @@ void xTRCUpdate(S32 i)
         case TRC_PadPreInserted:
             switch (gTrcPad[i].padstate) {
             case TRC_PadStateMissingDuringGameplay:
-                if ((mPad[gTrcPad[i].id].released & 0x1) || (!mPad[gTrcPad[i].id].pressed & 0x1)) {
+                // BUG: !pressed & mask, not !(pressed & mask)
+                if ((mPad[gTrcPad[i].id].released & k_XPAD_START) || (!mPad[gTrcPad[i].id].pressed & k_XPAD_START)) {
                     gTrcPad[i].state = TRC_PadInserted;
                     mPad[gTrcPad[i].id].pressed = 0;
                     mPad[gTrcPad[i].id].released = 0;
@@ -424,6 +428,7 @@ void xTRCUpdate(S32 i)
         case TRC_PadInserted:
             switch (gTrcPad[i].padstate) {
             case TRC_PadStateMissingDuringGameplay:
+            {
                 gTrcPad[i].state = TRC_PadActive;
                 gTrcPad[i].padstate = TRC_PadStatePresent;
                 mPad[gTrcPad[i].id].pressed = 0;
@@ -461,6 +466,7 @@ void xTRCUpdate(S32 i)
                     }
                 }
                 break;
+            }
             case TRC_PadStatePresent:
                 break;
             }
@@ -500,8 +506,8 @@ void xTRCInit()
 
 void xTRCInitMessages()
 {
-    k_CONTROLLER_MISSING_MESSAGE = xTextFindString("TRC_CONTROLLER_MISSING", NULL);
-    k_CONTROLLER_INVALID_MESSAGE = xTextFindString("TRC_CONTROLLER_INVALID", NULL);
+    k_CONTROLLER_MISSING_MESSAGE = xTextFindString("TRC_CONTROLLER_MISSING");
+    k_CONTROLLER_INVALID_MESSAGE = xTextFindString("TRC_CONTROLLER_INVALID");
 }
 
 static U32 pad_message_valid()
@@ -521,18 +527,18 @@ static U32 pad_message_valid()
 static void render_message(const char* s)
 {
     xColor yellow = { 0xFF, 0xE6, 0x00, 0xFF };
-    xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, yellow, screen_bounds), screen_bounds);
+    xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, yellow));
     tb.set_text(s);
     tb.bounds = screen_bounds;
     tb.bounds.contract(0.1f);
-    tb.bounds.h = tb.yextent(true);
+    tb.bounds.h = tb.yextent();
     tb.bounds.y = 0.5f - 0.5f * tb.bounds.h;
     xColor c = { 0x00, 0x00, 0x00, 0xC8 };
     U32 mask = iDrawGetFBMSK();
-    iDrawSetFBMSK(0, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(0);
     render_fill_rect(tb.font.clip, c);
-    iDrawSetFBMSK(mask, 0xFFFFFFFF, true);
-    tb.render(true);
+    iDrawSetFBMSK(mask);
+    tb.render();
 }
 
 static char composed_message_text[256];
@@ -599,6 +605,7 @@ static S32 DisplayMessage(S32 port, TRCState state)
     case TRC_PadMissing:
     case TRC_PadInserted:
     case TRC_PadPreInserted:
+    {
         if (!pad_message_valid()) {
             return FALSE;
         }
@@ -617,6 +624,7 @@ static S32 DisplayMessage(S32 port, TRCState state)
             composed_message_text[len_message_text - 2] = '\0';
         }
         break;
+    }
     case TRC_PadInvalidType:
         message_text = k_CONTROLLER_INVALID_MESSAGE;
         break;
@@ -737,13 +745,13 @@ void render_mem_card_no_space(S32 needed, S32 available, S32 neededFiles, bool e
 void RenderText(const char* text, bool enabled)
 {
     xColor c1 = { 0xFF, 0xE6, 0x00, 0xFF };
-    static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, c1, screen_bounds), screen_bounds);
+    static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, c1));
     tb.set_text(enabled ? text : "");
     tb.bounds = screen_bounds;
     tb.bounds.contract(0.1f);
-    tb.bounds.h = tb.yextent(true);
+    tb.bounds.h = tb.yextent();
     tb.bounds.y = 0.5f - 0.5f * tb.bounds.h;
-    tb.render(true);
+    tb.render();
     xColor c2 = { 0x00, 0x00, 0x00, 0x96 };
     if (!enabled)
         render_fill_rect(tb.font.clip, c2);

@@ -9,7 +9,10 @@ struct xVec2
     F32 x, y;
 
     xVec2& assign(F32 x, F32 y) { this->x = x; this->y = y; return *this; }
+    xVec2& assign(F32 v) { return assign(v, v); }
     xVec2& operator=(F32 f) { x = y = f; return *this; }
+    xVec2& operator+=(const xVec2& v) { x += v.x; y += v.y; return *this; }
+    xVec2 operator+(const xVec2& v) const { xVec2 temp = *this; temp += v; return temp; }
     xVec2& operator-=(const xVec2& v) { x -= v.x; y -= v.y; return *this; }
     xVec2 operator-(const xVec2& v) const { xVec2 temp = *this; temp -= v; return temp; }
     xVec2& operator*=(F32 f) { x *= f; y *= f; return *this; }
@@ -18,6 +21,16 @@ struct xVec2
     F32 dot(const xVec2& c) const { return x * c.x + y * c.y; }
     F32 length() const { return xsqrt(length2()); }
     F32 length2() const { return x * x + y * y; }
+    xVec2& normalize() { *this *= xinvsqrt(length2()); return *this; }
+
+    xVec2& safe_normalize(const xVec2& safety)
+    {
+        F32 len2 = length2();
+        if (len2 < 0.0000001f) {
+            return *this = safety;
+        }
+        return *this *= 1.0f / xsqrt(len2);
+    }
 
     F32 SafeNormalize()
     {
@@ -36,10 +49,34 @@ struct xVec2
         y *= s;
     }
 
+    void Scale(const xVec2& d, F32 s)
+    {
+        x = d.x * s;
+        y = d.y * s;
+    }
+
+    void Add(const xVec2& a, const xVec2& b)
+    {
+        x = a.x + b.x;
+        y = a.y + b.y;
+    }
+
     void AddScale(const xVec2& p, const xVec2& d, F32 s)
     {
         x = p.x + d.x * s;
         y = p.y + d.y * s;
+    }
+
+    void AddScale(const xVec3& p, const xVec2& d, F32 s)
+    {
+        x = p.x + d.x * s;
+        y = p.z + d.y * s;
+    }
+
+    void AddScale(const xVec2& d, F32 s)
+    {
+        x += d.x * s;
+        y += d.y * s;
     }
 
     void Sub(const xVec2& a, const xVec2& b)
@@ -52,6 +89,24 @@ struct xVec2
     {
         x = a.x - b.x;
         y = a.z - b.z;
+    }
+
+    void Sub(const xVec2& a, const xVec3& b)
+    {
+        x = a.x - b.x;
+        y = a.y - b.z;
+    }
+
+    void ScaleDiff(const xVec3& a, const xVec3& b, F32 s)
+    {
+        x = s * (a.x - b.x);
+        y = s * (a.z - b.z);
+    }
+
+    void Lerp(const xVec2& start, const xVec2& end, F32 percent)
+    {
+        x = percent * (end.x - start.x) + start.x;
+        y = percent * (end.y - start.y) + start.y;
     }
 };
 
@@ -158,9 +213,31 @@ inline void xVec2Init(xVec2* v, F32 x, F32 y)
     v->y = y;
 }
 
+inline void xVec2Copy(xVec2* dst, const xVec2* src)
+{
+    *dst = *src;
+}
+
+inline void xVec2Sub(xVec2* o, const xVec2* v1, const xVec2* v2)
+{
+    o->x = v1->x - v2->x;
+    o->y = v1->y - v2->y;
+}
+
+inline void xVec2SMul(xVec2* o, const xVec2* v, F32 s)
+{
+    o->x = v->x * s;
+    o->y = v->y * s;
+}
+
 inline F32 xVec2Dot(const xVec2* v1, const xVec2* v2)
 {
     return v1->x * v2->x + v1->y * v2->y;
+}
+
+inline void xVec2Inv(xVec2* o, const xVec2* v)
+{
+    xVec2SMul(o, v, -1.0f);
 }
 
 inline F32 xVec2Dist(F32 x1, F32 y1, F32 x2, F32 y2)
@@ -168,6 +245,12 @@ inline F32 xVec2Dist(F32 x1, F32 y1, F32 x2, F32 y2)
     F32 dx = x1 - x2;
     F32 dy = y1 - y2;
     return xsqrt(dx * dx + dy * dy);
+}
+
+inline F32 xVec2Dist2(F32 x1, F32 y1, F32 x2, F32 y2)
+{
+    F32 dx = x1 - x2, dy = y1 - y2;
+    return dx * dx + dy * dy;
 }
 
 inline void xVec2SubFromC(xVec2* o, F32 x, F32 y)

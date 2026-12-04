@@ -1,18 +1,21 @@
 #include "xCommon.h"
 #include "xEvent.h"
 
+#include "containers.h"
 #include "xDebug.h"
+#include "xPad.h"
+#include "xPtankPool.h"
 #include "xString.h"
 #include "xOutputMgr.h"
 #include "xstransvc.h"
 #include "zHashes.h"
+#include "zPlayerContainer.h"
 #include "zScene.h"
 #include "zEnt.h"
 #include "zEvent.h"
 
 #if DEBUG || RELEASE
 #define MAX_REENTRANT_COUNT 32
-#define MAX_EVENT_LOG_LINES 20
 
 char zEventLogBuf[MAX_EVENT_LOG_LINES][256];
 #endif
@@ -39,7 +42,7 @@ void zEntEvent(U32 toID, U32 toEvent)
     xASSERT_L(77, toID);
 
     xBase* sendTo;
-    
+
     sendTo = zSceneFindObject(toID);
 
     if (sendTo)
@@ -116,8 +119,12 @@ void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* to
 
             xBase* sendTo;
 
-            if (toEvent != idx->srcEvent) continue;
-            if (idx->chkAssetID && (!from || idx->chkAssetID != from->id)) continue;
+            if (toEvent != idx->srcEvent) {
+                continue;
+            }
+            if (idx->chkAssetID && (!from || idx->chkAssetID != from->id)) {
+                continue;
+            }
 
 #if GAME == RAT
             if (idx->dstAssetID == HASH_THIS_PLYR) {
@@ -128,7 +135,8 @@ void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* to
             } else {
                 sendTo = zSceneFindObject(idx->dstAssetID);
             }
-            if (!sendTo) continue;
+            if (!sendTo)
+                continue;
 
             xBase* b = NULL;
             if (idx->paramWidgetAssetID) {
@@ -141,14 +149,14 @@ void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* to
                 } else {
                     b = zSceneFindObject(idx->paramWidgetAssetID);
                     if (!b)
-                        b = (xBase*)xSTFindAsset(idx->paramWidgetAssetID, NULL);
+                        b = (xBase*)xSTFindAsset(idx->paramWidgetAssetID);
                 }
             }
 
-            zEntEvent(to, toEvent, sendTo, idx->dstEvent, idx->param, b, idx->paramWidgetAssetID, FE_NO);
+            zEntEvent(to, toEvent, sendTo, idx->dstEvent, idx->param, b, idx->paramWidgetAssetID);
         }
     }
-    
+
 #if DEBUG || RELEASE
     reentrantCount--;
 #endif

@@ -36,7 +36,7 @@ public:
         F32 width,
         F32 height,
         F32 space,
-        xColor color,
+        xColor color = g_WHITE,
         const basic_rect<F32>& clip = screen_bounds,
         xColor shadowColor = g_BLACK,
         F32 shadowOffsetX = 2.0f,
@@ -55,7 +55,7 @@ public:
         return r;
     }
 
-    static xfont create() { return create(0, 0, 0, 0, g_WHITE); }
+    static xfont create() { return create(0, 0, 0, 0); }
 
     static void init();
     static void set_render_state(RwRaster* raster);
@@ -131,7 +131,7 @@ public:
 
     static void text_render(const jot& j, const xtextbox& tb, F32 x, F32 y);
 
-    static xtextbox create() { return create(xfont::create(), screen_bounds, 0, 0, 0, 0, 0); }
+    static xtextbox create() { return create(xfont::create(), screen_bounds, 0); }
 
     static xtextbox create(
         const xfont& font,
@@ -162,10 +162,11 @@ public:
     void set_text(const char** texts, const size_t* text_sizes, size_t size);
     layout& temp_layout(bool cache) const;
     void render(layout& l, S32 begin_jot, S32 end_jot) const;
-    void render(bool cache) const { render(temp_layout(cache), 0, -1); }
+    void render(bool cache = true) const { render(temp_layout(cache), 0, -1); }
     F32 yextent(F32 max, S32& size, const layout& l, S32 begin_jot, S32 end_jot) const;
     F32 yextent(const layout& l, S32 begin_jot, S32 end_jot) const { S32 size; return yextent(HUGE, size, l, begin_jot, end_jot); }
-    F32 yextent(bool cache) const { return yextent(temp_layout(cache), 0, -1); }
+    F32 yextent(bool cache = true) const { return yextent(temp_layout(cache), 0, -1); }
+    F32 yextent(F32 max, S32& size, bool cache) const { return yextent(max, size, temp_layout(cache), 0, -1); }
 
     static tag_entry_list read_tag(const substr& s);
     static const tag_entry* find_entry(const tag_entry_list& el, const substr& name);
@@ -175,6 +176,7 @@ public:
     static void register_tags(const tag_type* t, size_t size);
     static tag_type* find_format_tag(const substr& s, S32& index);
     static tag_type* find_format_tag(const substr& s) { S32 index; return find_format_tag(s, index); }
+    static void set_japanese_word_breaking(bool enabled) { japanese_word_breaking = enabled; }
     static bool get_japanese_word_breaking() { return japanese_word_breaking; }
 
 #if DEBUG || RELEASE
@@ -221,7 +223,10 @@ struct xtextbox::jot
     const callback* cb;
     const tag_type* tag;
 
-    void reset_flags() { *(U16*)&flag = 0; }
+    void reset_flags()
+    {
+        *(U16*)&flag = 0;
+    }
     void intersect_flags(const jot& a)
     {
         *(U16*)&flag &= *(U16*)&a.flag;
@@ -251,16 +256,20 @@ struct xtextbox::jot_line
     bool page_break;
 };
 
+#define JOT_BLOCK_SIZE 16
+
 struct xtextbox::jot_block
 {
-    jot jots[16];
+    jot jots[JOT_BLOCK_SIZE];
     jot_block* next_block;
     bool used;
 };
 
+#define JOT_LINE_BLOCK_SIZE 4
+
 struct xtextbox::jot_line_block
 {
-    jot_line jot_lines[4];
+    jot_line jot_lines[JOT_LINE_BLOCK_SIZE];
     jot_line_block* next_block;
     bool used;
 };
@@ -311,6 +320,7 @@ public:
     F32 yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) const;
     bool changed(const xtextbox& ctb);
 
+    size_t jots_size() const { return _jots_size; }
     bool has_data() { return first_jot_block != NULL || first_line_block != NULL || first_context_buffer != NULL; }
 };
 

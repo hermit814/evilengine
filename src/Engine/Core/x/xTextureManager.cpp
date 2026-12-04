@@ -1,7 +1,11 @@
 #include "xCommon.h"
 #include "xTextureManager.h"
 
+#include "xBase.h"
 #include "xDebug.h"
+#include "xMemory.h"
+#include "xPad.h"
+#include "xRand.h"
 #include "xstransvc.h"
 #include "xbinio.h"
 #include "iFile.h"
@@ -76,7 +80,7 @@ void xTextureHandle::dereference(bool clearPrev)
 void xTextureHandle::Reference(U32 assetID, bool clearPrev)
 {
     if (assetID) {
-        RwTexture* pTexture = (RwTexture*)xSTFindAsset(assetID, NULL);
+        RwTexture* pTexture = (RwTexture*)xSTFindAsset(assetID);
         if (!pTexture) {
             dereference(clearPrev);
 
@@ -272,7 +276,7 @@ void xTextureManager::AddMovie(xTextureHandle* handle, PKRAssetTOCInfo* pInfo)
         if (!m_movie_nodes[i].used) {
             pNode = &m_movie_nodes[i];
             memset(pNode, 0, sizeof(xInternalMovieNode));
-            pNode->used = true;
+            pNode->used = 1;
             break;
         }
     }
@@ -323,7 +327,7 @@ void xTextureManager::reload(xTextureHandle* pHandle)
     xASSERT_L(469, !res &&"error opening file");
     iFileSeek(pFile, pNode->info.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD), 0);
 
-    S32 result = iFileReadAsync(pFile, pNode->pAssetMemory, size, fileCallback, 0);
+    S32 result = iFileReadAsync(pFile, pNode->pAssetMemory, size, fileCallback);
     if (result == -1) {
         xFAIL_MSG_L(476, "Async read has failed probably because there are too many streams at once.");
         pNode->state = xInternalTextureNode::UNLOADED;
@@ -351,7 +355,7 @@ void xTextureManager::freeNode(xInternalMovieNode*& pNode)
         iFMVClose(pNode->pMovie);
     }
 
-    pNode->used = false;
+    pNode->used = 0;
     pNode = NULL;
 }
 

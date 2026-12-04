@@ -123,7 +123,7 @@ inline RwRaster* xFXRingFindRWRaster(U32 aid_texture)
 {
     if (!aid_texture)
         return NULL;
-    RwTexture* txtr = (RwTexture*)xSTFindAsset(aid_texture, NULL);
+    RwTexture* txtr = (RwTexture*)xSTFindAsset(aid_texture);
     if (!txtr)
         return NULL;
     RwRaster* rast = RwTextureGetRaster(txtr);
@@ -148,7 +148,7 @@ DECOMP_FORCEACTIVE("xFX.cpp", "m->rast_ring", "%s")
 #if DEBUG
 DECOMP_FORCEBLOCK((const RwIm3DVertex* verts, U32 u, S32 s) {
     *(F32*)0 = 0.0f;
-    *(F32*)0 = 2.0f * PI;
+    *(F32*)0 = 2.0f * M_PI;
     *(F32*)0 = 1.0f;
     *(F32*)0 = u;
     *(F32*)0 = s;
@@ -158,7 +158,7 @@ DECOMP_FORCEBLOCK((const RwIm3DVertex* verts, U32 u, S32 s) {
 DECOMP_FORCEBLOCK((const RwIm3DVertex* verts, U32 u, S32 s) {
     *(F32*)0 = 0.0f;
     *(F32*)0 = 1.0f;
-    *(F32*)0 = 2.0f * PI;
+    *(F32*)0 = 2.0f * M_PI;
     *(F32*)0 = u;
     *(F32*)0 = s;
     xIMRenderLegacy(verts, 0, NULL, rwPRIMTYPETRILIST);
@@ -267,7 +267,7 @@ void xFX_SceneEnter(RpWorld* world)
             gFXSurfaceFlags = fxp->flags;
 
             if (fxp->flags & 0x1) {
-                RwTexture* env = (RwTexture*)xSTFindAsset(fxp->envmapID, NULL);
+                RwTexture* env = (RwTexture*)xSTFindAsset(fxp->envmapID);
                 if (!env) {
                     iprintf("ERROR:  env map %08X not found!\n", fxp->envmapID);
                     continue;
@@ -278,7 +278,7 @@ void xFX_SceneEnter(RpWorld* world)
             }
 
             if (fxp->flags & 0x2) {
-                RwTexture* bump = (RwTexture*)xSTFindAsset(fxp->bumpmapID, NULL);
+                RwTexture* bump = (RwTexture*)xSTFindAsset(fxp->bumpmapID);
                 if (!bump) {
                     iprintf("ERROR:  bump map %08X not found!\n", fxp->bumpmapID);
                     continue;
@@ -289,8 +289,8 @@ void xFX_SceneEnter(RpWorld* world)
             }
 
             if (fxp->flags & 0x4) {
-                RwTexture* env = (RwTexture*)xSTFindAsset(fxp->envmapID, NULL);
-                RwTexture* bump = (RwTexture*)xSTFindAsset(fxp->bumpmapID, NULL);
+                RwTexture* env = (RwTexture*)xSTFindAsset(fxp->envmapID);
+                RwTexture* bump = (RwTexture*)xSTFindAsset(fxp->bumpmapID);
                 if (!env || !bump) {
                     if (!env)
                         iprintf("ERROR:  env map %08X not found!\n", fxp->envmapID);
@@ -345,7 +345,7 @@ U32 xFXEnvMap(RpMaterial* mat, U32 envmapID, F32 coeff)
         return 0;
     }
 
-    RwTexture* env = (RwTexture*)xSTFindAsset(envmapID, NULL);
+    RwTexture* env = (RwTexture*)xSTFindAsset(envmapID);
     if (!env) {
         iprintf("xFXEnvMap:  envmapID %08X (%s) not found!\n", envmapID, xSTAssetName(envmapID));
         return 0;
@@ -362,7 +362,7 @@ U32 xFXBumpMap(RpMaterial* mat, U32 bumpmapID, F32 coeff)
         return 0;
     }
 
-    RwTexture* bump = (RwTexture*)xSTFindAsset(bumpmapID, NULL);
+    RwTexture* bump = (RwTexture*)xSTFindAsset(bumpmapID);
     if (!bump) {
         iprintf("xFXBumpMap:  envmapID %08X (%s) not found!\n", bumpmapID, xSTAssetName(bumpmapID));
         return 0;
@@ -859,7 +859,7 @@ void xFXRibbon::render()
     xASSERT_L(2036, valid());
 
     RwIm3DVertex* verts = gRenderBuffer.m_vertex;
-    xFXHighDynamicRangeBrighten((cfg->flags >> 2) & 1, false);
+    xFXHighDynamicRangeBrighten((cfg->flags >> 2) & 1);
 
     act->curve_index = cfg->curve_size - 2;
     S32 size = act->joints.size();
@@ -892,7 +892,7 @@ RwRaster* xFXRibbon::get_raster(const char* name)
 RwRaster* xFXRibbon::get_raster(U32 id)
 {
     if (!id) return NULL;
-    RwTexture* texture = (RwTexture*)xSTFindAsset(id, NULL);
+    RwTexture* texture = (RwTexture*)xSTFindAsset(id);
     return (texture == NULL) ? NULL : RwTextureGetRaster(texture);
 }
 
@@ -1133,14 +1133,14 @@ void xFXRibbon::debug_scene_enter()
     for (S32 i = 0; i < raster_map_size; i++) {
         U32 id = texture_ids[i];
         raster_map[i].id = id;
-        RwTexture* texture = (id == 0) ? NULL : (RwTexture*)xSTFindAsset(texture_ids[i], NULL);
+        RwTexture* texture = (id == 0) ? NULL : (RwTexture*)xSTFindAsset(texture_ids[i]);
         raster_map[i].raster = (texture == NULL) ? NULL : RwTextureGetRaster(texture);
     }
     quicksort_int(raster_map, raster_map_size, sizeof(raster_pair), 0);
 
     static xFXRibbon dummy_ribbon;
     static config_type dummy_cfg;
-    dummy_ribbon.create(0);
+    dummy_ribbon.create();
     load_default_config(dummy_cfg);
     dummy_ribbon.set_config(&dummy_cfg);
     dummy_ribbon.add_tweaks("Dummy", NULL, NULL, NULL);
@@ -1169,8 +1169,8 @@ void xFXRibbon::add_tweaks(const char* debug_name, const char* tweak_prefix, twe
 
     static tweak_callback cb_config = tweak_callback::create_change(on_change_config);
     zAUTOTWEAK(prefix, "life_time", &debug->cfg.life_time, 0.001f, 1000000000.0f, &cb_config, this, 0x2);
-    zAUTOTWEAK_SELECT(prefix, "blend_src", &debug->cfg.blend_src, tweak_blend_mode_labels, tweak_blend_mode_values, ARRAY_LENGTH(tweak_blend_mode_labels), &cb_config, this, 0x2);
-    zAUTOTWEAK_SELECT(prefix, "blend_dst", &debug->cfg.blend_dst, tweak_blend_mode_labels, tweak_blend_mode_values, ARRAY_LENGTH(tweak_blend_mode_labels), &cb_config, this, 0x2);
+    zAUTOTWEAK_SELECT(prefix, "blend_src", &debug->cfg.blend_src, tweak_blend_mode_labels, tweak_blend_mode_values, MAX_TWEAK_BLEND_MODES, &cb_config, this, 0x2);
+    zAUTOTWEAK_SELECT(prefix, "blend_dst", &debug->cfg.blend_dst, tweak_blend_mode_labels, tweak_blend_mode_values, MAX_TWEAK_BLEND_MODES, &cb_config, this, 0x2);
     zAUTOTWEAK(prefix, "pivot", &debug->cfg.pivot, 0.0f, 1.0f, &cb_config, this, 0x2);
     zAUTOTWEAK_FLAG(prefix, "texture_stretch", &debug->cfg.flags, 0x1, &cb_config, this, 0x2);
     zAUTOTWEAK_FLAG(prefix, "vmajor", &debug->cfg.flags, 0x2, &cb_config, this, 0x2);
@@ -1232,8 +1232,8 @@ void xFXRibbon::debug_update(F32 dt)
     if (debug->spiral.bind_to_player) move_spiral_to_player();
 
     F32 frac = debug->spiral.time / debug->spiral.duration;
-    F32 ang = 2.0f * PI * (frac * debug->spiral.freq);
-    F32 radius = debug->spiral.radius_inner + (debug->spiral.radius_outer - debug->spiral.radius_inner) * isin(PI * frac);
+    F32 ang = 2.0f * M_PI * (frac * debug->spiral.freq);
+    F32 radius = debug->spiral.radius_inner + (debug->spiral.radius_outer - debug->spiral.radius_inner) * isin(M_PI * frac);
     xVec3 norm = { isin(ang), 0.0f, icos(ang) }, loc;
     loc.AddScale(debug->spiral.center, norm, radius);
 
@@ -1241,12 +1241,12 @@ void xFXRibbon::debug_update(F32 dt)
         debug->spiral.orient += debug->spiral.random_orient_increase * dt * xurand();
     }
 
-    F32 old_orient = (PI / 180.0f) * debug->spiral.orient;
+    F32 old_orient = DEG2RAD(debug->spiral.orient);
     F32 orient = xrmod(old_orient);
     F32 so = isin(orient), co = icos(orient);
     xVec3 onorm = { norm.x * co, so, norm.z * co };
     insert(loc, onorm, 1.0f, 1.0f, insert_flags);
-    if (!xeq(old_orient / orient, 1.0f, 0.00001f)) debug->spiral.orient = (180.0f / PI) * orient;
+    if (!xeq(old_orient / orient, 1.0f, EPSILON)) debug->spiral.orient = RAD2DEG(orient);
 }
 
 void xFXRibbon::debug_refresh_config()
@@ -1493,5 +1493,5 @@ void xFXRibbon::render_all()
         xRenderStateBlendModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
     }
 
-    xFXHighDynamicRangeBrighten(false, false);
+    xFXHighDynamicRangeBrighten(false);
 }

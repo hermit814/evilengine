@@ -13,7 +13,12 @@ struct zPlayer;
 class zPlayerContainer
 {
 public:
-#if GAME != RAT
+#if GAME == RAT
+    zPlayerContainer()
+    {
+        empty();
+    }
+#else
     zPlayerContainer();
 #endif
 
@@ -27,6 +32,11 @@ public:
 
 #if GAME == RAT
     S32 size() { return numPlayers; }
+
+    void empty()
+    {
+        numPlayers = 0;
+    }
 #else
     S32 size() { return 2; }
 #endif
@@ -34,6 +44,7 @@ public:
     zPlayer* GetMrI() { return playerArray[0]; }
     zPlayer* GetFrozone() { return playerArray[1]; }
 #endif
+
     bool IsPlayer(xEnt* ptr);
 
 #if GAME == RAT

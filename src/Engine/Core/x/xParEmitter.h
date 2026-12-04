@@ -11,6 +11,12 @@ struct xParSys;
 struct xSerial;
 struct xScene;
 
+// xParEmitter::emit_flags
+#define k_XPAREMITTER_ACTIVE (1 << 0)
+#define k_XPAREMITTER_CULL_DIST (1 << 1)
+#define k_XPAREMITTER_ATTACH_VELOCITY (1 << 3)
+#define k_XPAREMITTER_ATTACH_VISIBILITY (1 << 4)
+
 struct xParEmitter : xBase
 {
     xParEmitterAsset* tasset;
@@ -66,7 +72,7 @@ void xParEmitterSave(xParEmitter* ent, xSerial* s); // UNUSED
 void xParEmitterLoad(xParEmitter* ent, xSerial* s); // UNUSED
 void xParEmitterEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32);
 xPar* xParEmitterEmitCustom(xParEmitter* p, F32 dt, xParEmitterCustomSettings* info);
-F32 xParInterpCompute(S32 interp_mode, xParInterp* r, F32 time, S32 time_has_elapsed, F32 lastVal);
+F32 xParInterpCompute(S32 interp_mode, xParInterp* r, F32 time, S32 time_has_elapsed = TRUE, F32 lastVal = 0.0f);
 xPar* xParEmitterEmitSetTexIdxs(xPar* p, const xParSys* ps);
 xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt);
 void xParEmitterUpdate(xBase* to, xScene*, F32 dt);

@@ -1,12 +1,14 @@
 #include "xCommon.h"
 #include "xParticleBatch.h"
 
+#include "containers.h"
 #include "xDebug.h"
 #include "xDebugTweak.h"
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xMemMgr.h"
 #include "xMemory.h"
+#include "xPad.h"
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zScene.h"
@@ -220,7 +222,8 @@ namespace {
             return isys.best_block;
         }
 
-        S32 most_used = -1; block_info* b = isys.block_list;
+        S32 most_used = -1;
+        block_info* b = isys.block_list;
         for (; b; b = b->next) {
             if (b->used < isys.units_per_block && most_used < b->used) {
                 isys.best_block = b;
@@ -629,9 +632,9 @@ void xParticleBatchGroup::add_tweaks(S32* system_id, const char* prefix)
     context->flags = isys.rs.flags;
 
     static const tweak_callback cb_reload = { on_reload };
-    xAUTOTWEAK_SELECT(prefix, "context-> texture", &context->texture, texture_labels, texture_ids, textures, &cb_reload, context, 0, true);
-    xAUTOTWEAK_SELECT(prefix, "context-> blend_src", &context->blend_src, tweak_blend_mode_labels, tweak_blend_mode_values, (U32)ARRAY_LENGTH(tweak_blend_mode_labels), &cb_reload, context, 0, true);
-    xAUTOTWEAK_SELECT(prefix, "context-> blend_dst", &context->blend_dst, tweak_blend_mode_labels, tweak_blend_mode_values, (U32)ARRAY_LENGTH(tweak_blend_mode_labels), &cb_reload, context, 0, true);
+    xAUTOTWEAK_SELECT_MEMBER(prefix, context->, texture, texture_labels, texture_ids, textures, &cb_reload, context, 0, true);
+    xAUTOTWEAK_SELECT_MEMBER(prefix, context->, blend_src, tweak_blend_mode_labels, tweak_blend_mode_values, (U32)MAX_TWEAK_BLEND_MODES, &cb_reload, context, 0, true);
+    xAUTOTWEAK_SELECT_MEMBER(prefix, context->, blend_dst, tweak_blend_mode_labels, tweak_blend_mode_values, (U32)MAX_TWEAK_BLEND_MODES, &cb_reload, context, 0, true);
     xAUTOTWEAK_FLAG(prefix, "Disable Z-Test", &context->flags, ptank_pool::FLAG_NOZTEST, &cb_reload, context, 0);
     xAUTOTWEAK_FLAG(prefix, "Bright", &context->flags, ptank_pool::FLAG_BRIGHT, &cb_reload, context, 0);
 }
@@ -646,7 +649,7 @@ void xParticleBatchGroup::on_reload(const tweak_info& info)
     const xParticleBatchSystem& isys = systems[*system_id];
 
     xParticleBatchSystem system = isys;
-    system.rs.texture = context.texture == 0 ? 0 : (RwTexture*)xSTFindAsset(context.texture, 0);
+    system.rs.texture = context.texture == 0 ? 0 : (RwTexture*)xSTFindAsset(context.texture);
     system.rs.src_blend = context.blend_src;
     system.rs.dst_blend = context.blend_dst;
     system.rs.flags &= ~(ptank_pool::FLAG_NOZTEST | ptank_pool::FLAG_BRIGHT);

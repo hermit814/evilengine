@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xTimer.h"
 
+#include "xPad.h"
 #include "xRand.h"
 #include "xserializer.h"
 #include "zBase.h"
@@ -41,8 +42,9 @@ static S32 xTimer_ObjIDIsPauseTimer(U32 id)
 {
     if (id == HASH_PAUSE_TIMER)
         return TRUE;
-    if (id >= HASH_PAUSE_TIMER0 && id <= HASH_PAUSE_TIMER9)
+    if (id >= HASH_PAUSE_TIMER0 && id <= HASH_PAUSE_TIMER9) {
         return TRUE;
+    }
 
     S32 foo = (id >= HASH_PAUSE_TIMER00);
     S32 bar = (id <= HASH_PAUSE_TIMER99);

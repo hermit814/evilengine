@@ -53,6 +53,11 @@ void xQuickCullForBox(xQCControl* ctrl, xQCData* q, const xBox* box);
 void xQuickCullForOBB(xQCControl* ctrl, xQCData* q, const xBox* b, const xMat4x3* m);
 void xQuickCullForEverything(xQCData* q);
 
+inline void xQuickCullInit(const xBox* box)
+{
+    xQuickCullInit(&xqc_def_ctrl, box);
+}
+
 inline void xQuickCullForBox(xQCData* q, const xBox* b)
 {
     xQuickCullForBox(&xqc_def_ctrl, q, b);
@@ -76,6 +81,18 @@ inline void xQuickCullForRay(xQCData* q, const xRay3* r)
 inline void xQuickCullForSphere(xQCData* q, const xSphere* s)
 {
     xQuickCullForSphere(&xqc_def_ctrl, q, s);
+}
+
+inline void xQuickCullMerge(xQCData* merged, xQCData* a, xQCData* b)
+{
+    merged->xmin = MIN(a->xmin, b->xmin);
+    merged->ymin = MIN(a->ymin, b->ymin);
+    merged->zmin = MIN(a->zmin, b->zmin);
+    merged->zmin_dup = merged->zmin;
+    merged->xmax = MAX(a->xmax, b->xmax);
+    merged->ymax = MAX(a->ymax, b->ymax);
+    merged->zmax = MAX(a->zmax, b->zmax);
+    merged->zmax_dup = merged->zmax;
 }
 
 #if DEBUG

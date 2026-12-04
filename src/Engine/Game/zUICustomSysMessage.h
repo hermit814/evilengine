@@ -11,6 +11,8 @@ class zUIText;
 class zUIImage;
 #endif
 
+#define MAX_INVISIBLE_UI ((U32)4)
+
 class zUICustomSysMessageManager : public zUICustom
 {
 public:
@@ -24,7 +26,15 @@ public:
     void ShowSystemMessage(xBaseEventCallback cb, U32, U32 _toCBEvent, const F32* _toCBParams, xBase* _toCBto,
                            xBase* _toCBParamWidget, U32 _toCBParamWidgetID, const char* sys_message);
     S32 GetPortInititatedSystemMessage() const { return padPortInitiatedSystemMessage; }
+    void SetPortInititatedSystemMessage(S32 value) { padPortInitiatedSystemMessage = value; }
     void SetInfoTimer(F32 value) { infoTimer = value; }
+#if GAME == RAT
+    virtual bool IsSystem(zUI* ptr)
+    {
+        return ptr == itemOkExtra || ptr == itemYesExtra || ptr == itemNoExtra || ptr == itemOk || ptr == itemYes ||
+               ptr == itemNo || ptr == itemMsg;
+    }
+#endif
 
     xBaseEventCallback cb_function;
     U32 toCBEvent;
@@ -32,8 +42,8 @@ public:
     xBase* toCBto;
     xBase* toCBParamWidget;
     U32 toCBParamWidgetID;
-    U8 enablePrevScreenHandler;
-    U8 infoNoPressTriangle;
+    bool enablePrevScreenHandler;
+    bool infoNoPressTriangle;
     zUI* fromUI;
     zUIText* itemOk;
     zUIText* itemYes;
@@ -46,7 +56,7 @@ public:
     zUIImage* panelLowRight;
     zUIImage* panelUpLeft;
     zUIImage* panelUpRight;
-    zUI* invisibleUI[4];
+    zUI* invisibleUI[MAX_INVISIBLE_UI];
     S32 invisibleUICount;
 
 private:
@@ -55,6 +65,7 @@ private:
     F32 infoTimer;
 };
 
+extern bool gDontAutoMenu;
 extern bool gSysMessageManager_active;
 extern bool gPassAnyActveController;
 extern zUI* pSysMessageManager;

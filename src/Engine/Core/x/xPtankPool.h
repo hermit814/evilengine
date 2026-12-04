@@ -13,7 +13,7 @@
     RwSphere worldsph;                          \
     worldsph.center = (c);                      \
     worldsph.radius = (r);                      \
-    if (RwCameraFrustumTestSphere(xglobals->screen->icam, &worldsph) != rwSPHEREOUTSIDE)
+    if (!(RwCameraFrustumTestSphere(xglobals->screen->icam, &worldsph) == rwSPHEREOUTSIDE))
 
 enum { BLOCK_SIZE = 80 };
 
@@ -84,7 +84,40 @@ struct ptank_pool__color_mat : ptank_pool
     xMat4x3* mat;
     RwInt32 stride_color;
     RwInt32 stride_mat;
+
+    void next()
+    {
+        if (used >= BLOCK_SIZE) {
+            if (valid()) unlock_block();
+            grab_block(PGT_COLOR_MAT);
+            if (!valid()) {
+                return;
+            }
+            lock_block();
+        } else {
+            color = (xColor*)((U8*)color + stride_color);
+            mat = (xMat4x3*)((U8*)mat + stride_mat);
+        }
+
+        used++;
+    }
+
+    void lock_block()
+    {
+        used = 0;
+
+        RpPTankLockStruct ls_color, ls_mat;
+        RpPTankAtomicLock(ptank, &ls_color, rpPTANKLFLAGCOLOR, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(ptank, &ls_mat, rpPTANKLFLAGMATRIX, rpPTANKLOCKWRITE);
+
+        color = (xColor*)ls_color.data;
+        mat = (xMat4x3*)ls_mat.data;
+        stride_color = ls_color.stride;
+        stride_mat = ls_mat.stride;
+    }
 };
+
+#define FPTANK_FIELDS_color_mat(F) F(xColor, color) F(xMat4x3, mat)
 
 struct ptank_pool__color_mat_uv2 : ptank_pool
 {
@@ -98,9 +131,7 @@ struct ptank_pool__color_mat_uv2 : ptank_pool
     void next()
     {
         if (used >= BLOCK_SIZE) {
-            if (valid()) {
-                unlock_block();
-            }
+            if (valid()) unlock_block();
             grab_block(PGT_COLOR_MAT_UV2);
             if (!valid()) {
                 return;
@@ -135,6 +166,8 @@ struct ptank_pool__color_mat_uv2 : ptank_pool
 
 struct ptank_pool__pos_color_size : ptank_pool
 {
+    enum { GROUP_TYPE = PGT_POS_COLOR_SIZE };
+
     xVec3* pos;
     xColor* color;
     xVec2* size;
@@ -145,9 +178,7 @@ struct ptank_pool__pos_color_size : ptank_pool
     void next()
     {
         if (used >= BLOCK_SIZE) {
-            if (valid()) {
-                unlock_block();
-            }
+            if (valid()) unlock_block();
             grab_block(PGT_POS_COLOR_SIZE);
             if (!valid()) {
                 return;
@@ -180,8 +211,12 @@ struct ptank_pool__pos_color_size : ptank_pool
     }
 };
 
+#define FPTANK_FIELDS_pos_color_size(F) F(xVec3, pos) F(xColor, color) F(xVec2, size)
+
 struct ptank_pool__pos_color_size_uv2 : ptank_pool
 {
+    enum { GROUP_TYPE = PGT_POS_COLOR_SIZE_UV2 };
+
     xVec3* pos;
     xColor* color;
     xVec2* size;
@@ -194,9 +229,7 @@ struct ptank_pool__pos_color_size_uv2 : ptank_pool
     void next()
     {
         if (used >= BLOCK_SIZE) {
-            if (valid()) {
-                unlock_block();
-            }
+            if (valid()) unlock_block();
             grab_block(PGT_POS_COLOR_SIZE_UV2);
             if (!valid()) {
                 return;
@@ -208,7 +241,7 @@ struct ptank_pool__pos_color_size_uv2 : ptank_pool
             size = (xVec2*)((U8*)size + stride_size);
             uv = (xVec2*)((U8*)uv + stride_uv);
         }
-        
+
         used++;
     }
 
@@ -233,6 +266,8 @@ struct ptank_pool__pos_color_size_uv2 : ptank_pool
     }
 };
 
+#define FPTANK_FIELDS_pos_color_size_uv2(F) F(xVec3, pos) F(xColor, color) F(xVec2, size) F(xVec2, uv)
+
 struct ptank_pool__pos_color_size_rot : ptank_pool
 {
     xVec3* pos;
@@ -244,10 +279,49 @@ struct ptank_pool__pos_color_size_rot : ptank_pool
     RwInt32 stride_size;
     RwInt32 stride_rot;
 
+    void next()
+    {
+        if (used >= BLOCK_SIZE) {
+            if (valid()) unlock_block();
+            grab_block(PGT_POS_COLOR_SIZE_ROT);
+            if (!valid()) {
+                return;
+            }
+            lock_block();
+        } else {
+            pos = (xVec3*)((U8*)pos + stride_pos);
+            color = (xColor*)((U8*)color + stride_color);
+            size = (xVec2*)((U8*)size + stride_size);
+            rot = (F32*)((U8*)rot + stride_rot);
+        }
+
+        used++;
+    }
+
     void SetRot(F32 newRot)
     {
-        xASSERT_MSG_L(482, newRot>=-PI && newRot<=PI, "PTank particle rotation out of bounds [-pi<=r<=pi]");
+        xASSERT_MSG_L(482, newRot>=-M_PI && newRot<=M_PI, "PTank particle rotation out of bounds [-pi<=r<=pi]");
         *rot = newRot;
+    }
+
+    void lock_block()
+    {
+        used = 0;
+
+        RpPTankLockStruct ls_color, ls_pos, ls_size, ls_rot;
+        RpPTankAtomicLock(ptank, &ls_pos, rpPTANKLFLAGPOSITION, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(ptank, &ls_color, rpPTANKLFLAGCOLOR, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(ptank, &ls_size, rpPTANKLFLAGSIZE, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(ptank, &ls_rot, rpPTANKLFLAG2DROTATE, rpPTANKLOCKWRITE);
+
+        pos = (xVec3*)ls_pos.data;
+        color = (xColor*)ls_color.data;
+        size = (xVec2*)ls_size.data;
+        rot = (F32*)ls_rot.data;
+        stride_pos = ls_pos.stride;
+        stride_color = ls_color.stride;
+        stride_size = ls_size.stride;
+        stride_rot = ls_rot.stride;
     }
 };
 
@@ -267,9 +341,7 @@ struct ptank_pool__pos_color_size_rot_uv2 : ptank_pool
     void next()
     {
         if (used >= BLOCK_SIZE) {
-            if (valid()) {
-                unlock_block();
-            }
+            if (valid()) unlock_block();
             grab_block(PGT_POS_COLOR_SIZE_ROT_UV2);
             if (!valid()) {
                 return;
@@ -288,7 +360,7 @@ struct ptank_pool__pos_color_size_rot_uv2 : ptank_pool
 
     void SetRot(F32 newRot)
     {
-        xASSERT_MSG_L(570, newRot>=-PI && newRot<=PI, "PTank particle rotation out of bounds [-pi<=r<=pi]");
+        xASSERT_MSG_L(570, newRot>=-M_PI && newRot<=M_PI, "PTank particle rotation out of bounds [-pi<=r<=pi]");
         *rot = newRot;
     }
 
@@ -315,6 +387,36 @@ struct ptank_pool__pos_color_size_rot_uv2 : ptank_pool
         stride_uv = ls_uv.stride;
     }
 };
+
+#define FPTANK_FIELDS_pos_color_size_rot_uv2(F) F(xVec3, pos) F(xColor, color) F(xVec2, size) F(F32, rot) F(xVec2, uv)
+
+#define _FPTANK_BIND(T, f) T* pool_##f = _fptank_pool.f;
+#define _FPTANK_LOAD(T, f) pool_##f = _fptank_pool.f;
+#define _FPTANK_STEP(T, f) pool_##f = (T*)((U8*)pool_##f + _fptank_pool.stride_##f);
+#define _FPTANK_STORE(T, f) _fptank_pool.f = pool_##f;
+
+#define FPTANK_BEGIN(type, apool)                                                                 \
+    ptank_pool__##type& _fptank_pool = (ptank_pool__##type&)(apool);                              \
+    S32 _fptank_used = _fptank_pool.used;                                                         \
+    FPTANK_FIELDS_##type(_FPTANK_BIND)
+
+#define FPTANK_NEXT(type)                       \
+    if (_fptank_used >= BLOCK_SIZE) {           \
+        _fptank_pool.used = _fptank_used;       \
+        _fptank_pool.next();                    \
+        _fptank_used = _fptank_pool.used;       \
+        FPTANK_FIELDS_##type(_FPTANK_LOAD)      \
+        if (!_fptank_pool.valid()) {            \
+            break;                              \
+        }                                       \
+    } else {                                    \
+        _fptank_used++;                         \
+        FPTANK_FIELDS_##type(_FPTANK_STEP)      \
+    }
+
+#define FPTANK_END(type)                        \
+    _fptank_pool.used = _fptank_used;           \
+    FPTANK_FIELDS_##type(_FPTANK_STORE)
 
 void xPTankPoolSceneEnter();
 void xPTankPoolSceneExit();

@@ -4,6 +4,7 @@
 #include "iAsync.h"
 #include "iScrFx.h"
 #include "iMemMgr.h"
+#include "xPad.h"
 #include "zGameState.h"
 #include "xGlobals.h"
 #include "xShadow.h"
@@ -196,8 +197,9 @@ void iCameraBegin(RwCamera* cam, S32 clear)
     if (clear) {
         if (xglobals->fog.type != rwFOGTYPENAFOGTYPE) {
             RwCameraClear(cam, &xglobals->fog.bgcolor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
-        } else
+        } else {
             RwCameraClear(cam, NULL, rwCAMERACLEARZ);
+        }
     }
 #endif
 
@@ -237,7 +239,7 @@ void iCameraUpdatePos(RwCamera* cam, xMat4x3* pos)
     m = RwFrameGetLTM(f);
     xASSERT_L(394, m);
     xMat4x3Copy((xMat4x3*)m, pos);
-    
+
     RwFrameOrthoNormalize(f);
     RwFrameUpdateObjects(f);
 }
@@ -249,7 +251,7 @@ F32 iCameraGetAspectRatio()
 
 void iCameraSetFOV(RwCamera* cam, F32 fov)
 {
-    F32 view_window = itan(0.5f * fov * (PI/180.0f));
+    F32 view_window = itan(DEG2RAD(0.5f * fov));
     F32 fAspectRatio = iCameraGetAspectRatio();
     RwV2d vw;
 
@@ -265,7 +267,7 @@ F32 iCameraGetFOV(RwCamera* cam)
     const RwV2d* vw = RwCameraGetViewWindow(cam);
     xASSERT(vw != 0);
     F32 angle = xatan(vw->x);
-    return 2.0f * (180.0f/PI) * angle;
+    return RAD2DEG(2.0f) * angle;
 }
 
 void iCameraAssignEnv(RwCamera* camera, iEnv* env_geom)
@@ -338,11 +340,16 @@ void iCameraUpdateFog(RwCamera*, iTime t)
     RwRGBA ca, cb, color;
 
 #if DEBUG
-    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE || xglobals->fog_t0 == 0)
+    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE || xglobals->fog_t0 == 0) {
         return;
+    }
 #else
-    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE) return;
-    if (xglobals->fog_t0 == 0) return;
+    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE) {
+        return;
+    }
+    if (xglobals->fog_t0 == 0) {
+        return;
+    }
 #endif
 
     t = iTimeGet();
@@ -386,9 +393,10 @@ static inline void iCameraFogOffWrapper()
 void iCameraSetFogRenderStates()
 {
     RwCamera* pCamera;
-    
+
     pCamera = RwCameraGetCurrentCamera();
-    if (!pCamera) return;
+    if (!pCamera)
+        return;
 
     iFogParams* pFogParams = &xglobals->fog;
     if (pFogParams->type == rwFOGTYPENAFOGTYPE || pFogParams->start >= pFogParams->stop) {

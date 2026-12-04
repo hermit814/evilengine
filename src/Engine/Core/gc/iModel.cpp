@@ -2,10 +2,12 @@
 #include "iModel.h"
 
 #include "xDebug.h"
+#include "xFX.h"
 #include "xFont.h"
 #include "xMath3.h"
 #include "xMemMgr.h"
 #include "xModel.h"
+#include "xPad.h"
 #include "xVec3.h"
 #include "xGlobals.h"
 #include "xstransvc.h"
@@ -154,7 +156,7 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
     instance_world = RpWorldCreate(&tmpbbox);
     xASSERT_L(289, instance_world);
 
-    instance_camera = iCameraCreate(FB_XRES, FB_YRES, 0);
+    instance_camera = iCameraCreate(FB_XRES, FB_YRES);
     RpWorldAddCamera(instance_world, instance_camera);
 
     gLastAtomicCount = 0;
@@ -462,7 +464,7 @@ static inline void SkinXform(xVec3* dest, const xVec3* vert, RwMatrix* mat, cons
                              const U32* idx, U32 count)
 {
     U32 catMatFlags[2] = { 0, 0 };
-    RwMatrix* catmat = (RwMatrix*)xMemScratchPush(IANIM_MAX_BONES * sizeof(RwMatrix), 0);
+    RwMatrix* catmat = (RwMatrix*)xMemScratchPush(IANIM_MAX_BONES * sizeof(RwMatrix));
     xASSERT_L(960, catmat != 0);
 
     RwMatrix* rootmat = mat;
@@ -1056,12 +1058,12 @@ void iModelAnimBoundWorld(xBox* box, xBox* combinedBox, RpAtomic* model, RwMatri
     F32 scaleZ = xsqr(mat->at.x) + xsqr(mat->at.y) + xsqr(mat->at.z);
     maxscale = xsqrt(MAX3(scaleX, scaleY, scaleZ));
 
-    box->upper.x = -1e38f;
-    box->upper.y = -1e38f;
-    box->upper.z = -1e38f;
-    box->lower.x = 1e38f;
-    box->lower.y = 1e38f;
-    box->lower.z = 1e38f;
+    box->upper.x = -HUGE;
+    box->upper.y = -HUGE;
+    box->upper.z = -HUGE;
+    box->lower.x = HUGE;
+    box->lower.y = HUGE;
+    box->lower.z = HUGE;
 
     for (i = 0; i < numbones; i++) {
         xVec3 sphcenter;
@@ -1082,7 +1084,7 @@ void iModelAnimBoundWorld(xBox* box, xBox* combinedBox, RpAtomic* model, RwMatri
     }
 
     if (combinedBox) {
-        if (combinedBox->upper.x == -1e38f) {
+        if (combinedBox->upper.x == -HUGE) {
             *combinedBox = *box;
         } else {
             combinedBox->upper.x = MAX(combinedBox->upper.x, box->upper.x);

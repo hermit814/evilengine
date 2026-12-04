@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xParSys.h"
 
+#include "i2dQuadBuffer.h"
 #include "iParMgr.h"
 #include "xCam.h"
 #include "xDebugTweak.h"
@@ -51,7 +52,7 @@ static ptank_render_mode_enum ptank_render_mode = PTANK_RENDER_ALL;
 
 #if DEBUG || RELEASE
 static bool ptank_render_mode_registered = false;
-static const char* ptank_render_mode_labels[3] = { "Default", "None", "All" };
+static const char* ptank_render_mode_labels[MAX_PTANK_RENDER] = { "Default", "None", "All" };
 #endif
 
 static xVec3 par_offset_right;
@@ -66,8 +67,8 @@ inline bool using_ptank_render(const xParSysAsset& sys)
             "Particle Emitters|\1Debug|PTank Render Mode",
             (U32*)&ptank_render_mode, ptank_render_mode_labels,
             NULL,
-            ARRAY_LENGTH(ptank_render_mode_labels),
-            NULL, 
+            MAX_PTANK_RENDER,
+            NULL,
             NULL,
             0);
     }
@@ -115,14 +116,14 @@ static void par_sprite_update(xParSys& sys, xParGroup& group)
     pool.reset();
 
     if (sys.tasset->parFlags & 0x80) {
-        pool.rs.flags |= 0x4;
+        pool.rs.flags |= ptank_pool::FLAG_ORDERED;
         pool.order_index = sys.tasset->priority;
         pool.order_group = 'HOBO';
     }
 
     S32 min_alpha;
     if (sys.tasset->parFlags & 0x100) {
-        pool.rs.flags |= 0x8;
+        pool.rs.flags |= ptank_pool::FLAG_BRIGHT;
         min_alpha = xFXHighDynamicRangeGetBackgroundGlow();
     } else {
         min_alpha = 0;
@@ -130,33 +131,30 @@ static void par_sprite_update(xParSys& sys, xParGroup& group)
 
     xParCmdTex* tex = group.m_cmdTex;
     for (xPar* p = group.m_root; p != NULL; p = p->m_next) {
-        RwSphere worldsph;
-        worldsph.center = (RwV3d&)p->m_pos;
-        worldsph.radius = p->m_size;
-        if (RwCameraFrustumTestSphere(xglobals->screen->icam, &worldsph) == rwSPHEREOUTSIDE) continue;
-        
-        pool.next();
-        if (!pool.valid())
-            break;
+        xIF_SPHERE_VISIBLE((RwV3d&)p->m_pos, p->m_size) {
+            pool.next();
+            if (!pool.valid())
+                break;
 
-        xVec3& loc = *pool.pos;
-        loc = p->m_pos;
-        loc.AddScale(offset_up, p->m_size);
+            xVec3& loc = *pool.pos;
+            loc = p->m_pos;
+            loc.AddScale(offset_up, p->m_size);
 
-        pool.color->r = p->m_c[0];
-        pool.color->g = p->m_c[1];
-        pool.color->b = p->m_c[2];
-        pool.color->a = p->m_c[3] > min_alpha ? p->m_c[3] : (U8)min_alpha;
-        pool.size->assign(p->m_size, p->m_size);
+            pool.color->r = p->m_c[0];
+            pool.color->g = p->m_c[1];
+            pool.color->b = p->m_c[2];
+            pool.color->a = p->m_c[3] > min_alpha ? p->m_c[3] : (U8)min_alpha;
+            pool.size->assign(p->m_size, p->m_size);
 
-        if (tex) {
-            pool.uv[0].x = tex->x1 + p->m_texIdx[0] * tex->unit_width;
-            pool.uv[0].y = tex->y1 + p->m_texIdx[1] * tex->unit_height;
-            pool.uv[1].x = tex->x1 + (p->m_texIdx[0] + 1) * tex->unit_width;
-            pool.uv[1].y = tex->y1 + (p->m_texIdx[1] + 1) * tex->unit_height;
-        } else {
-            pool.uv[0].assign(0.0f, 0.0f);
-            pool.uv[1].assign(1.0f, 1.0f);
+            if (tex) {
+                pool.uv[0].x = tex->x1 + p->m_texIdx[0] * tex->unit_width;
+                pool.uv[0].y = tex->y1 + p->m_texIdx[1] * tex->unit_height;
+                pool.uv[1].x = tex->x1 + (p->m_texIdx[0] + 1) * tex->unit_width;
+                pool.uv[1].y = tex->y1 + (p->m_texIdx[1] + 1) * tex->unit_height;
+            } else {
+                pool.uv[0].assign(0.0f, 0.0f);
+                pool.uv[1].assign(1.0f, 1.0f);
+            }
         }
     }
 
@@ -260,7 +258,7 @@ void xParSysInit(xBase* b, xParSysAsset* tasset)
         cmd.dir = 0.0f;
     }
 #endif
-    
+
     t->group = (xParGroup*)xMEMALLOC_L(sizeof(xParGroup), 0, eMemMgrTag_Particle, 0, 395);
 
     xASSERT_L(397, t->group);
@@ -291,7 +289,7 @@ void xParSysSetup(xParSys* t)
         t->parent = (xParSys*)zSceneFindObject(t->tasset->parentParSysID);
     }
 
-    t->txtr_particle = (RwTexture*)xSTFindAsset(t->tasset->textureID, NULL);
+    t->txtr_particle = (RwTexture*)xSTFindAsset(t->tasset->textureID);
 }
 
 void xParSysReset(xParSys* t)
@@ -404,7 +402,7 @@ static void xParGroupUpdateR(xParSys* s, xParGroup* g, F32 dt)
     xASSERT_L(629, s);
     xASSERT_L(630, g);
     xASSERT_FMT_L(632, s != s->parent, "Particle system has itself as a parent!");
-    
+
     if (s->parent) {
         xParGroupUpdateR(s->parent, g, dt);
     }

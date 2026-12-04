@@ -4,7 +4,9 @@
 #include "xCamTransitionAsset.h"
 #include "xDebugTweak.h"
 #include "xDraw.h"
+#include "xEntMotion.h"
 #include "xEvent.h"
+#include "xHud.h"
 #include "xSpacePartitionTree.h"
 #include "xSplineAsset.h"
 #include "xutil.h"
@@ -141,17 +143,17 @@ void xCamTransition::Start()
         xASSERT_DESIGN_L(189,
             !globals.cam->primary || globals.cam->primary->find_camera(srcCamera->id),
             "WARNING: Designer Error? Current camera is not transition source camera");
-        
+
         if (globals.cam->primary && destCamera->id == globals.cam->primary->owner)
             return;
-        
+
         break;
     }
     default:
         xFAIL_ONCE_L(196, "%s", "Illegal Transition Type!");
         return;
     }
-    
+
     xCamTransitionParams params;
     GetParams(params);
 
@@ -173,11 +175,11 @@ void xCamTransition::Start()
 
         if (mType == 0 && params.blend_time == 0.0f) {
             xMat4x3 frame = *xEntGetFrame(CURPLAYERS[0]);
-            followCam->set_start_theta(xClampAngle0_2PI(PI + xatan2(frame.at.x, frame.at.z)));
+            followCam->set_start_theta(xClampAngle0_2PI(M_PI + xatan2(frame.at.x, frame.at.z)));
         }
 
         globals.cam->transition_to(*followCam, &params, false, false);
-        
+
         zHumanVehiclePlayerDrive::CameraRestartHack();
     }
 }
@@ -197,7 +199,7 @@ void xCamTransition::Completed(bool sendCompletionEvents)
             break;
         }
         }
-    
+
 }
 
 void zCamTransition_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
@@ -254,12 +256,12 @@ xCamPathBias::xCamPathBias(zEntTrigger* triggerEnt)
 
 void xCamPathBias::ResetCurve()
 {
-    mCurve = (const xNurbs*)xSTFindAsset(mTrigger->Asset().camTransition.curveID, NULL);
+    mCurve = (const xNurbs*)xSTFindAsset(mTrigger->Asset().camTransition.curveID);
     xASSERT_FMT_L(327, mCurve,
         "Cannot Find Control Curve ID %x for Camera Transition Volume %s. This is BAD!",
         mTrigger->Asset().camTransition.curveID,
         xSTAssetName(mTrigger->id));
-    
+
     if (!mCurve) {
         return;
     }
@@ -271,12 +273,12 @@ void xCamPathBias::ResetCurve()
         "DESIGNER WARNING: 0.0 end of Curve %s is outside of owning Camera Transition Volume %s",
         xSTAssetName(mTrigger->Asset().camTransition.curveID),
         xSTAssetName(mTrigger->id));
-    
+
     xASSERT_FMT_L(335, mTrigger->PointIntersects(mCurveEnd1),
         "DESIGNER WARNING: 1.0 end of Curve %s is outside of owning Camera Transition Volume %s",
         xSTAssetName(mTrigger->Asset().camTransition.curveID),
         xSTAssetName(mTrigger->id));
-    
+
     xVec3 normal;
     normal.Sub(mCurveEnd1, mCurveEnd0);
     normal.y = 0.0f;
@@ -420,7 +422,7 @@ F32 xCamPathBias::CurveIntersectPlane(const xVec3& planePoint, F32& u, F32 guess
     segmentV.Sub(hiPt, loPt);
 
     F32 segmentLen2 = segmentV.length2();
-    while (segmentLen2 > 0.0625f) {
+    while (segmentLen2 > xsqr(0.25f)) {
         guess = 0.5f * (loU + hiU);
 
         xVec3 guessPt;
@@ -442,7 +444,7 @@ F32 xCamPathBias::CurveIntersectPlane(const xVec3& planePoint, F32& u, F32 guess
         segmentV.Sub(hiPt, loPt);
         segmentLen2 = segmentV.length2();
     }
-    
+
     F32 t = -(plane.norm.dot(loPt) - plane.d) / plane.norm.dot(segmentV);
     u = t * (hiU - loU) + loU;
     return u;
@@ -455,8 +457,8 @@ void xCamPathBias::DebugRender()
 
     const xNurbs* pCurve = mCurve;
 
-    xDrawSetColor(255, 0, 255, 255);
-    
+    xDrawSetColor(255, 0, 255);
+
     F32 step = mRenderIncU;
     F32 end = pCurve->end();
     F32 u = pCurve->start();
@@ -466,7 +468,7 @@ void xCamPathBias::DebugRender()
 
     xVec3 end0 = p0;
     bool p0OutOfBounds = !mTrigger->PointIntersects(p0);
-    
+
     while (u < end) {
         u += step;
         u = MIN(u, end);
@@ -475,21 +477,21 @@ void xCamPathBias::DebugRender()
 
         bool p1OutOfBounds = !mTrigger->PointIntersects(p1);
         if (p0OutOfBounds || p1OutOfBounds)
-            xDrawSetColor(255, 255, 0, 255);
+            xDrawSetColor(255, 255, 0);
         else
-            xDrawSetColor(255, 0, 255, 255);
+            xDrawSetColor(255, 0, 255);
 
         xDrawLine(&p0, &p1);
-        
+
         p0 = p1;
         p0OutOfBounds = p1OutOfBounds;
     }
-    
+
     xVec3 end1 = p1;
 
-    xDrawSetColor(255, 255, 255, 255);
+    xDrawSetColor(255, 255, 255);
     pCurve->evaluate(mBias.Goal(), p0);
-    xDrawSphere(&p0, 0.1f, 0xC0006);
+    xDrawSphere(&p0, 0.1f);
 
     end0.y = end1.y = 0.5f * (end0.y + end1.y);
 
@@ -501,12 +503,12 @@ void xCamPathBias::DebugRender()
 
     end0.AddScale(perp, 2.0f);
     end1.AddScale(perp, 2.0f);
-    xDrawSetColor(128, 128, 128, 255);
+    xDrawSetColor(128, 128, 128);
     xDrawLine(&end0, &end1);
 
     xVec3 bead;
     bead.AddScale(end0, toEnd1, mBias);
-    xDrawSetColor(255, 255, 255, 255);
-    xDrawSphere(&bead, 0.1f, 0xC0006);
+    xDrawSetColor(255, 255, 255);
+    xDrawSphere(&bead, 0.1f);
 }
 #endif

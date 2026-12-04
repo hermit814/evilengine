@@ -39,7 +39,7 @@ namespace {
 
         void add_tweaks(const char* prefix)
         {
-            xAUTOTWEAK(prefix, "debug::super_sample_updates", &debug::super_sample_updates, 0, 100, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::super_sample_updates, 0, 100, NULL, NULL, 0, true);
         }
     }
 }
@@ -194,7 +194,7 @@ void xCam::add_tweaks_common(const char* prefix)
         break;
     case XCAM_ORIENT_EULER:
         zAUTOTWEAK(prefix, "\001info|orient \001yaw", &spatial.orient.euler.yaw, -1000.0f, 1000.0f, NULL, NULL, 2);
-        zAUTOTWEAK(prefix, "\001info|orient \001pitch", &spatial.orient.euler.pitch, -0.49f * PI, 0.49f * PI, NULL, NULL, 2);
+        zAUTOTWEAK(prefix, "\001info|orient \001pitch", &spatial.orient.euler.pitch, -0.49f * M_PI, 0.49f * M_PI, NULL, NULL, 2);
         zAUTOTWEAK(prefix, "\001info|orient \001roll", &spatial.orient.euler.roll, -1000.0f, 1000.0f, NULL, NULL, 2);
     }
 
@@ -220,14 +220,14 @@ void xCam::add_tweaks_config_follow(const char* prefix)
 
 void xCamGroup::create()
 {
-    for (xCamBlend** it = blend_cam, **end = it + ARRAY_LENGTH(blend_cam); it != end; it++)
+    for (xCamBlend** it = blend_cam, **end = it + MAX_BLEND_CAMS; it != end; it++)
         *it = create_blend();
 }
 
 void xCamGroup::destroy()
 {
     primary = NULL;
-    for (xCamBlend** it = blend_cam, **end = it + ARRAY_LENGTH(blend_cam); it != end; it++)
+    for (xCamBlend** it = blend_cam, **end = it + MAX_BLEND_CAMS; it != end; it++)
         (*it)->destroy();
 }
 
@@ -318,7 +318,7 @@ void xCamGroup::remove(xCam& cam, bool)
 
 xCamBlend* xCamGroup::grab_blend_cam()
 {
-    for (xCamBlend** it = blend_cam, **end = it + ARRAY_LENGTH(blend_cam); it != end; it++) {
+    for (xCamBlend** it = blend_cam, **end = it + MAX_BLEND_CAMS; it != end; it++) {
         if (!(*it)->group)
             return *it;
     }
@@ -456,7 +456,7 @@ xCamBlend* xCamGroup::create_blend()
     if (!cam) return NULL;
     cam->create();
     cam->owner = 'XCBL';
-    cam->cfg_common.priority = 0xff;
+    cam->cfg_common.priority = 255;
     return cam;
 }
 
@@ -517,7 +517,7 @@ void xCamScreen::get_world_matrix(xMat4x3& mat)
 void xCamScreen::set_fov(F32 fov)
 {
     this->fov = fov;
-    iCameraSetFOV(icam, (180.0f/PI) * fov);
+    iCameraSetFOV(icam, RAD2DEG(fov));
 }
 
 F32 xCamScreen::world_to_screen(xVec3& screen_loc, const xVec3& world_loc) const
@@ -931,7 +931,7 @@ void xCamDebug::update(xScene&, F32 dt)
 
     F32 dpitch = dt * (turn_mult * (cfg.stick_vel.y * zPad::GetDebugPad()->GetAnalog2()->GetY()));
     spatial.orient.euler.pitch += dpitch;
-    spatial.orient.euler.pitch = range_limit(spatial.orient.euler.pitch, -89.0f * (PI/180.0f), 89.0f * (PI/180.0f));
+    spatial.orient.euler.pitch = range_limit(spatial.orient.euler.pitch, DEG2RAD(-89.0f), DEG2RAD(89.0f));
 
     orient_to_world(mat, spatial.orient.euler);
 
@@ -961,15 +961,15 @@ void xCamDebug::refresh_input()
     }
 #endif
 
-    if (zPad::GetDebugPad()->On(0x80))
+    if (zPad::GetDebugPad()->On(k_XPAD_LEFT))
         dpad.x = -1.0f;
-    else if (zPad::GetDebugPad()->On(0x20))
+    else if (zPad::GetDebugPad()->On(k_XPAD_RIGHT))
         dpad.x = 1.0f;
     else dpad.x = 0.0f;
 
-    if (zPad::GetDebugPad()->On(0x10))
+    if (zPad::GetDebugPad()->On(k_XPAD_UP))
         dpad.y = -1.0f;
-    else if (zPad::GetDebugPad()->On(0x40))
+    else if (zPad::GetDebugPad()->On(k_XPAD_DOWN))
         dpad.y = 1.0f;
     else dpad.y = 0.0f;
 }

@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xScrFx.h"
 
+#include "containers.h"
 #include "xDebugTweak.h"
 #include "xEnt.h"
 #include "xGroup.h"
@@ -82,7 +83,7 @@ void xScrFxDrawScreenSizeRectangle()
     RwVideoMode video_mode;
     RwEngineGetVideoModeInfo(&video_mode, RwEngineGetCurrentVideoMode());
 
-    xScrFxDrawBox(0.0f, 0.0f, video_mode.width, video_mode.height, 0, 0, 0, 255, false);
+    xScrFxDrawBox(0.0f, 0.0f, video_mode.width, video_mode.height, 0, 0, 0, 255);
 }
 
 void xScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8 alpha, bool clear_z_to_far)
@@ -122,7 +123,7 @@ void xScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8
         RwIm2DVertexSetScreenZ(&v[2], farz);
         RwIm2DVertexSetScreenZ(&v[3], farz);
 
-        S32 old_z_write;
+        RwBool old_z_write;
         RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &old_z_write);
 
         xRenderStateZModesSet(TRUE, FALSE);
@@ -258,7 +259,7 @@ void xScrFxLetterboxReset()
 
 void xScrFxLetterBoxSetSize(F32 size)
 {
-    F32 fNormalValue = size / 480.0f;
+    F32 fNormalValue = size / SCREEN_HEIGHT;
 
     sLetterBoxSize = fNormalValue * FB_YRES;
 }
@@ -330,9 +331,9 @@ void xScrFxRenderLetterBox(RwCamera*)
         RwVideoMode video_mode;
         RwEngineGetVideoModeInfo(&video_mode, RwEngineGetCurrentVideoMode());
 
-        xScrFxDrawBox(0.0f, 0.0f, video_mode.width, y_offset, 0, 0, 0, sLetterBoxAlpha, false);
+        xScrFxDrawBox(0.0f, 0.0f, video_mode.width, y_offset, 0, 0, 0, sLetterBoxAlpha);
 
-        xScrFxDrawBox(0.0f, video_mode.height - y_offset, video_mode.width, video_mode.height, 0, 0, 0, sLetterBoxAlpha, false);
+        xScrFxDrawBox(0.0f, video_mode.height - y_offset, video_mode.width, video_mode.height, 0, 0, 0, sLetterBoxAlpha);
     } else {
         if (zUIMgrGetScreenLetterBox()) {
             zUIMgrSetScreenLetterBox(false);
@@ -368,10 +369,10 @@ void xScrFxDrawSafeArea()
     S32 right = screenWidth - xMargin;
     S32 width = 2;
 
-    xScrFxDrawBox((F32)left - width, (F32)top - width, (F32)right + width, top, 255, 0, 0, 255, false);
-    xScrFxDrawBox((F32)left - width, bottom, (F32)right + width, (F32)bottom + width, 255, 0, 0, 255, false);
-    xScrFxDrawBox((F32)left - width, top, left, bottom, 255, 0, 0, 255, false);
-    xScrFxDrawBox(right, top, (F32)right + width, bottom, 255, 0, 0, 255, false);
+    xScrFxDrawBox((F32)left - width, (F32)top - width, (F32)right + width, top, 255, 0, 0, 255);
+    xScrFxDrawBox((F32)left - width, bottom, (F32)right + width, (F32)bottom + width, 255, 0, 0, 255);
+    xScrFxDrawBox((F32)left - width, top, left, bottom, 255, 0, 0, 255);
+    xScrFxDrawBox(right, top, (F32)right + width, bottom, 255, 0, 0, 255);
 }
 
 struct xGlare
@@ -465,7 +466,7 @@ void xScrFXFullScreenGlareRender()
             color.alpha = alpha;
 
             if (!sFullScreenGlareTexturePtr)
-                sFullScreenGlareTexturePtr = (RwTexture*)xSTFindAsset(sFullScreenGlareTextureID, NULL);
+                sFullScreenGlareTexturePtr = (RwTexture*)xSTFindAsset(sFullScreenGlareTextureID);
             if (sFullScreenGlareTexturePtr) {
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(sFullScreenGlareTexturePtr));
             } else {
@@ -720,12 +721,12 @@ static const F32 SHAKE_FOREVER = FLT_MAX;
 // UNUSED: needed to match (speculative code)
 void xCameraFXShakeParams::AddTweaks(const char* prefix)
 {
-    xAUTOTWEAK(prefix, "maxTime", &maxTime, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "magnitude", &magnitude, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "cycleMax", &cycleMax, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "rotateMagnitude", &rotateMagnitude, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "radius", &radius, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK_BOOL(prefix, "shakeY", &shakeY, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, maxTime, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, magnitude, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, cycleMax, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, rotateMagnitude, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, radius, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, shakeY, NULL, NULL, 0, true);
 }
 #endif
 
@@ -810,9 +811,9 @@ void xCameraFXShakeUpdate(cameraFX* f, F32 dt, const xMat4x3*, xMat4x3* m)
         }
     }
 
-    x = f->shake.cycleTime * ((scale * (f->shake.dir.x * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(PI * (f->shake.cycleTime / f->shake.cycleMax));
+    x = f->shake.cycleTime * ((scale * (f->shake.dir.x * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(M_PI * (f->shake.cycleTime / f->shake.cycleMax));
     noise = 0.1f * (xurand() - 0.5f);
-    y = f->shake.cycleTime * ((scale * (f->shake.dir.y * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(PI * (f->shake.cycleTime / f->shake.cycleMax));
+    y = f->shake.cycleTime * ((scale * (f->shake.dir.y * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(M_PI * (f->shake.cycleTime / f->shake.cycleMax));
 
     xMat4x3MoveLocalRight(m, x);
     xMat4x3MoveLocalUp(m, y);
@@ -1017,7 +1018,7 @@ static void LensFlareSourceCB(void* obj, U32 type, void* data)
         for (S32 i = 0; i < (S32)source->asset->numElements; i++) {
             xScrFxLensFlareElement* element = source->asset->elementArray[i];
             if (!element->texture) {
-                RwTexture* tex = (RwTexture*)xSTFindAsset(element->textureID, NULL);
+                RwTexture* tex = (RwTexture*)xSTFindAsset(element->textureID);
                 element->texture = tex;
                 RwRaster* raster = RwTextureGetRaster(element->texture);
 
@@ -1199,11 +1200,11 @@ static void xScrFxLensFlare_RenderElements(RwRaster*, RwFrame* frame, U8 vCol, v
 #if DEBUG || RELEASE
     static U32 override_texture = 0;
     xTEMPTWEAKS_BEGIN(prefix)
-        xAUTOTWEAK_SELECT(prefix, "override_texture", &override_texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
+        xAUTOTWEAK_SELECT_VAR(prefix, override_texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
     xTEMPTWEAKS_END
 
     if (override_texture) {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster((RwTexture*)xSTFindAsset(override_texture, NULL)));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster((RwTexture*)xSTFindAsset(override_texture)));
     } else
 #endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gxFlareTexture));
@@ -1389,7 +1390,7 @@ void xScrFxLensFlare_Render(RwCamera* cam)
             xVec3Normalize(&v2, &v2);
             F32 dot = xVec3Dot(&v1, &v2);
 
-            F32 inner = (PI * source->asset->coneAngle) / 180.0f;
+            F32 inner = (M_PI * source->asset->coneAngle) / 180.0f;
             F32 outer = 1.25f * inner;
             inner = icos(inner);
             outer = icos(outer);

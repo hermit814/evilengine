@@ -6,6 +6,7 @@
 #include "xDebugTweak.h"
 #include "xDraw.h"
 #include "xMath2.h"
+#include "xRand.h"
 #include "xString.h"
 #include "xutil.h"
 #include "zMain.h"
@@ -32,8 +33,8 @@ namespace {
 
         void add_tweaks(const char* prefix)
         {
-            xAUTOTWEAK_BOOL(prefix, "render_all", &render_all, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "render_none", &render_none, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, render_all, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, render_none, NULL, NULL, 0, true);
         }
     }
 
@@ -214,7 +215,7 @@ namespace {
     graph_handle* find_graph(const char* name)
     {
         if (need_sort) {
-            quicksort_istr(sorted_graphs, graphs_size, sizeof(graph_handle), 0);
+            quicksort_istr(sorted_graphs, graphs_size, sizeof(graph_handle));
             need_sort = false;
         }
 
@@ -297,7 +298,7 @@ void xDebugGraphSceneEnter()
 
 void xDebugGraphSceneExit()
 {
-    xDebugRemoveTweaks(global_tweak_prefix, NULL, NULL);
+    xDebugRemoveTweaks(global_tweak_prefix);
 
     graph_handle* gh = sorted_graphs, *endgh = gh + graphs_size;
     for (; gh != endgh; ++gh) {

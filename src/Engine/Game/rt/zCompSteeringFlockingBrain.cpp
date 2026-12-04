@@ -1,7 +1,11 @@
 #include "xCommon.h"
 #include "zCompSteeringFlockingBrain.h"
 
+#include "containers.h"
+#include "xPad.h"
+#include "xPtankPool.h"
 #include "zICompNPCEntity.h"
+#include "zPlayerContainer.h"
 
 void zCompSteeringFlockingBrain::AllAttached()
 {
@@ -27,7 +31,7 @@ void zCompSteeringFlockingBrain::PreUpdate(xScene*, F32)
         flockingCenter.Add(*neighbourEntityPos);
         flockingAlignment.Add(*neighbourEntityHeading);
     }
-    
+
     F32 oneOverNumbers = 1.0f / numberNeighbourNPCs;
     flockingCenter.Scale(oneOverNumbers);
     flockingAlignment.Scale(oneOverNumbers);

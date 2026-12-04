@@ -101,8 +101,8 @@ namespace xDecal
 
 void xDecalInit();
 void xDecalUpdate(F32 dt);
-inline void xDecalDestroy();
-inline void xDecalRender();
+inline void xDecalDestroy() {}
+inline void xDecalRender() {}
 
 struct xDecalEmitter
 {
@@ -175,7 +175,7 @@ struct xDecalEmitter
     void emit(const xMat4x3& mat, const xVec3& scale, S32 texture_index);
     void update(F32 dt);
     bool valid() const { return curve_size != 0 && cfg.life_time > 0.0f; }
-    inline size_t texture_units() const;
+    size_t texture_units() const { return texture.units; }
     bool need_update() const { return !units.empty() || debug_need_update(); }
     bool full() const { return units.full(); }
 
@@ -220,11 +220,13 @@ struct xDecalEmitter
 };
 
 #if DEBUG || RELEASE
+#define MAX_CURVE_NODES 32
+
 struct xDecalEmitter::debug_info
 {
     const char* name;
     char prefix[128];
-    curve_node curve[32];
+    curve_node curve[MAX_CURVE_NODES];
     U32 texture;
     U32 rendered;
     struct

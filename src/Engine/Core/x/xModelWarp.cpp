@@ -33,7 +33,7 @@ namespace {
             S32 render_bound = -1;
             S32 render_rect = -1;
             bool force_default_color = false;
-            
+
         }
 #endif
 
@@ -45,10 +45,10 @@ namespace {
             xAUTOTWEAK(prefix, "default_color \3b", &default_color.b, 0.0f, 2.0f, NULL, NULL, 0, false);
             xAUTOTWEAK(prefix, "default_color a", &default_color.a, 0.0f, 2.0f, NULL, NULL, 0, false);
 #if DEBUG || RELEASE
-            xAUTOTWEAK(prefix, "debug::render_texture", &debug::render_texture, -1, MAX_ACTIVE, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::render_bound", &debug::render_bound, -1, MAX_ACTIVE, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::render_rect", &debug::render_rect, -1, MAX_ACTIVE, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::force_default_color", &debug::force_default_color, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::render_texture, -1, MAX_ACTIVE, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::render_bound, -1, MAX_ACTIVE, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::render_rect, -1, MAX_ACTIVE, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::force_default_color, NULL, NULL, 0, true);
 #endif
         }
 
@@ -109,7 +109,7 @@ void xModelWarpSceneEnter()
 
 #if DEBUG
     U32 test_atomic_id = xStrHash("00_test_torus");
-    RpAtomic* test_atomic = xModelFindAtomic(test_atomic_id, NULL);
+    RpAtomic* test_atomic = xModelFindAtomic(test_atomic_id);
     if (test_atomic) {
         xModelWarpSphereMapUVs(test_atomic, false);
         xModelWarpSetEffect(test_atomic, NULL, NULL);
@@ -131,16 +131,19 @@ void xModelWarpSetEffect(RpAtomic* atomic, const xBox* box, const xFColor* color
 {
     xASSERT_L(624, render_contexts_size < MAX_ACTIVE);
 
-    if (render_contexts_size >= MAX_ACTIVE) return;
+    if (render_contexts_size >= MAX_ACTIVE)
+        return;
 
     render_context* old_context = get_render_context(atomic);
     xASSERT_L(628, old_context == 0);
-    if (old_context != 0) return;
+    if (old_context != 0) {
+        return;
+    }
 
     render_context& context = render_contexts[render_contexts_size];
     render_contexts_size++;
     context.flags = 0;
-    
+
     RpGeometry* geom = RpAtomicGetGeometry(atomic);
     RpMaterial* material = RpGeometryGetMaterial(geom, 0);
 
@@ -171,8 +174,8 @@ void xModelWarpSphereMapUVsByNormals(xVec2* uv, S32 verts_size, const xVec3* nor
 {
     xVec2* end_uv = uv + verts_size;
     for (; uv != end_uv; uv++, norm++) {
-        uv->x = xasin(norm->x) * (1/PI) + 0.5f;
-        uv->y = -(xasin(norm->y) * (1/PI) + 0.5f);
+        uv->x = xasin(norm->x) * M_1_PI + 0.5f;
+        uv->y = -(xasin(norm->y) * M_1_PI + 0.5f);
     }
 }
 
@@ -184,8 +187,8 @@ void xModelWarpSphereMapUVsByOffsets(xVec2* uv, S32 verts_size, const xVec3* ver
         offset -= center;
         offset.up_normalize();
 
-        uv->x = xasin(offset.x) * (1/PI) + 0.5f;
-        uv->y = -(xasin(offset.y) * (1/PI) + 0.5f);
+        uv->x = xasin(offset.x) * M_1_PI + 0.5f;
+        uv->y = -(xasin(offset.y) * M_1_PI + 0.5f);
     }
 }
 

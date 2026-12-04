@@ -33,7 +33,7 @@ void emitter_EventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*,
     {
         xASSERT_FMT_L(60, (toParam && (toParam[0] >= 0.0f) && (toParam[0] < 4.0f)),
                      "No such pad exists, so of course it can't rumble");
-        
+
         xRumble::emitterBase* pEffect = (xRumble::emitterBase*)to;
         S32 startidx = 0;
         while (xTRCPadFindFirst(startidx, TRC_PadActive)) {
@@ -54,10 +54,10 @@ namespace xRumble {
 #if DEBUG || RELEASE
 void effectAsset::AddTweaks(const char* prefix)
 {
-    xAUTOTWEAK(prefix, "time", &time, 0, 100, NULL, NULL, 0, false);
-    xAUTOTWEAK(prefix, "intensity", &intensity, 0, 1, NULL, NULL, 0, false);
-    xAUTOTWEAK(prefix, "priority", &priority, 0, 255, NULL, NULL, 0, false);
-    xAUTOTWEAK(prefix, "param1", &param1, 0, 255, NULL, NULL, 0, false);
+    xAUTOTWEAK_VAR(prefix, time, 0, 100, NULL, NULL, 0, false);
+    xAUTOTWEAK_VAR(prefix, intensity, 0, 1, NULL, NULL, 0, false);
+    xAUTOTWEAK_VAR(prefix, priority, 0, 255, NULL, NULL, 0, false);
+    xAUTOTWEAK_VAR(prefix, param1, 0, 255, NULL, NULL, 0, false);
     xAUTOTWEAK(prefix, "Screen Shake|magnitude", &shakeMagnitude, 0, 100, NULL, NULL, 0, false);
     xAUTOTWEAK(prefix, "Screen Shake|cycle max", &shakeCycleMax, 0, 100, NULL, NULL, 0, false);
     xAUTOTWEAK(prefix, "Screen Shake|Rot mag", &shakeRotationalMagnitude, 0, 100, NULL, NULL, 0, false);
@@ -80,7 +80,7 @@ F32 effectAsset::GetIntensity(F32 currentTime, F32 totalTime) const
         }
     }
     case 2:
-        return (1.0f - icos(2.0f * PI * param1 * currentTime)) / 2.0f;
+        return (1.0f - icos(2.0f * M_PI * param1 * currentTime)) / 2.0f;
     case 3:
         xASSERT_FMT_L(119, totalTime >= 0.0f, "You cannot use fade in/out with infinite length effects");
         if (totalTime - currentTime <= param1) {
@@ -115,7 +115,7 @@ effect::effect(effectAsset* pAsset)
 
     pEffectAsset = pAsset;
     eventFunc = emitter_EventCB;
-    
+
     if (linkCount) {
         link = (xLinkAsset*)((U8*)pAsset + sizeof(effectAsset));
     }
@@ -130,7 +130,7 @@ void effect::AddTweaks()
 {
     char prefix[256];
     sprintf(prefix, "FX|Rumble|Effect|%s|", xSceneID2Name(xglobals->sceneCur, id));
-    
+
     pEffectAsset->AddTweaks(prefix);
 }
 #endif
@@ -232,7 +232,7 @@ bool sphericalEmitter::GetIntensity(const xVec3& playerPos, F32& intensity) cons
     S32 charIndex = 0;
     if (CURPLAYERS[1]->Get_humanPlayer() && !CURPLAYERS[1]->IsDead())
         charIndex = 1;
-    
+
     if (pAsset->onlyOnFloor && !CURPLAYERS[charIndex]->IsFloorColliding()) {
 #else
     if (pAsset->onlyOnFloor && !CURPLAYERS[0]->IsFloorColliding()) {
@@ -277,12 +277,12 @@ FreezableObjectEffect::FreezableObjectEffect()
 
 void FreezableObjectEffect::Init(U32 sphereEmitterID)
 {
-    mDefaultSphericalEmitterAsset = (sphericalEmitterAsset*)xSTFindAsset(sphereEmitterID, NULL);
+    mDefaultSphericalEmitterAsset = (sphericalEmitterAsset*)xSTFindAsset(sphereEmitterID);
     if (!mDefaultSphericalEmitterAsset) {
         xFAIL_MSG("Unable to find FREEZABLE_OBJECT_RUMBLE_EMIT. Please repack BOOT.SDF");
         return;
     }
-    pEffectAsset = (effectAsset*)xSTFindAsset(mDefaultSphericalEmitterAsset->effectID, NULL);
+    pEffectAsset = (effectAsset*)xSTFindAsset(mDefaultSphericalEmitterAsset->effectID);
     if (!pEffectAsset) {
         xFAIL_MSG("Unable to find FREEZABLE_OBJECT_RUMBLE. Please repack BOOT.SDF");
         return;

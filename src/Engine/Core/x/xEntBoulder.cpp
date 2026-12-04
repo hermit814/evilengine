@@ -1,6 +1,8 @@
 #include "xCommon.h"
 #include "xEntBoulder.h"
 
+#include "xEntMotion.h"
+#include "xFX.h"
 #include "zMovePoint.h"
 #include "xCam.h"
 #include "xCollideSweptSphere.h"
@@ -62,7 +64,7 @@ void xEntBoulder_Render(xEnt* ent)
         return;
     }
 
-    if (ent->flags & 0x20) {
+    if (ent->flags & k_XENT_NO_SHADOW) {
         xModelRender(model);
     } else {
         S32 shadowResult;
@@ -70,7 +72,7 @@ void xEntBoulder_Render(xEnt* ent)
         shadVec.x = ent->frame->mat.pos.x;
         shadVec.y = ent->frame->mat.pos.y - 10.0f;
         shadVec.z = ent->frame->mat.pos.z;
-        if (!xModelSphereCullPlusShadow(iModelWorldBoundSphere(model->Data, (RwMatrix*)ent->frame, NULL), &shadVec, &shadowResult)) {
+        if (!xModelSphereCullPlusShadow(iModelWorldBoundSphere(model->Data, (RwMatrix*)ent->frame), &shadVec, &shadowResult)) {
             xModelRender(model);
         }
 
@@ -81,7 +83,7 @@ void xEntBoulder_Render(xEnt* ent)
                 F32 radius = ent->model->Data->boundingSphere.radius;
                 if (radius > 0.75f)
                     radius = 0.75f;
-                xShadowSimple_Add(ent->simpShadow, ent, 2.0f * radius, 1.0f);
+                xShadowSimple_Add(ent->simpShadow, ent, 2.0f * radius);
             }
         }
     }
@@ -108,7 +110,7 @@ void xEntBoulder_InitNoEntInit(xEntBoulder* ent, xEntAsset* asset)
 
     ent->entShadow = &ent->entShadow_embedded;
     ent->simpShadow = &ent->simpShadow_embedded;
-    xShadowSimple_CacheInit(ent->simpShadow, ent, 0x50);
+    xShadowSimple_CacheInit(ent->simpShadow, ent);
     xVec3Copy(&ent->entShadow->pos, &asset->pos);
     xVec3Init(&ent->entShadow->vec, 0.0f, 1.0f, 0.0f);
     ent->entShadow->shadowModel = NULL;
@@ -477,7 +479,7 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
         xVec3Normalize(&newRotVec, &newRotVec);
         xVec3SMulBy(&ent->rotVec, 1.0f - ent->basset->stickiness);
         ent->rotVec.AddScale(newRotVec, ent->basset->stickiness);
-        if (xVec3Normalize(&ent->rotVec, &ent->rotVec) < 0.00001f) {
+        if (xVec3Normalize(&ent->rotVec, &ent->rotVec) < EPSILON) {
             ent->angVel = 0.0f;
         } else {
             F32 newAngVel = ent->fOOSphRadius * xVec3Length(&ent->vel);
@@ -510,7 +512,7 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
                 F32 vol = (-depenComp - ent->basset->minSoundVel) / (ent->basset->maxSoundVel - ent->basset->minSoundVel);
                 if (vol > 1.0f) vol = 1.0f;
 
-                ent->currSndFX = xSndMgrPlay(ent->basset->soundID, 0, NULL, NULL, ent, &vol, NULL);
+                ent->currSndFX = xSndMgrPlay(ent->basset->soundID, 0, NULL, NULL, ent, &vol);
             }
         }
     }
@@ -525,7 +527,7 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
     }
     else if (numDepens) {
         if (ent->rollingID) {
-            ent->currSndFX = xSndMgrPlay(xSndMgrGetSoundGroup(ent->rollingID), xSnd_FOLLOW, NULL, NULL, ent, NULL, NULL);
+            ent->currSndFX = xSndMgrPlay(xSndMgrGetSoundGroup(ent->rollingID), xSnd_FOLLOW, NULL, NULL, ent);
         }
     }
 
@@ -544,7 +546,7 @@ S32 xEntBoulder_KilledBySurface(xEntBoulder* ent, xScene*, F32)
     xCollis* cend = coll + ent->collis->idx;
 
     for (; coll < cend; coll++) {
-        if (coll->flags & 0x1) {
+        if (coll->flags & k_HIT_IT) {
             xSurface* surf = zSurfaceGetSurface(coll);
             if (surf && surf->state == 0) {
                 zSurfaceProps* prop = (zSurfaceProps*)surf->moprops;
@@ -571,7 +573,7 @@ S32 xEntBoulder_KilledBySurface(xEntBoulder* ent, xScene*, F32)
                     }
 
                     if (ent->basset->flags & 0x20) {
-                        if (prop->asset->phys_flags & 0x10) {
+                        if (prop->asset->phys_flags & k_ZSURFASSETBASE_OOB) {
                             zEntEvent(ent, eEventKill);
                             return TRUE;
                         }
@@ -683,8 +685,8 @@ void xEntBoulderEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
     case eEventCameraCollideOff:
         zCollGeom_CamDisable(s);
         break;
-    case eEventDebugReset:
     case eEventReset:
+    case eEventDebugReset:
         xEntBoulder_Reset(s, globals.sceneCur);
         if (xEntIsVisible(s)) {
             s->update = (xEntUpdateCallback)xEntBoulder_Update;
@@ -718,11 +720,13 @@ void xEntBoulderEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
         }
         break;
     case eEventLaunchShrapnel:
+    {
         zShrapnelAsset* shrap = (zShrapnelAsset*)toParamWidget;
         if (shrap && shrap->initCB) {
             shrap->initCB(shrap, s->model, NULL, &s->vel, NULL);
         }
         break;
+    }
     case eEventSetLightKit:
         xModelSetLightKit(s->model, (xLightKit*)toParamWidget, toParam[0]);
         break;
@@ -820,9 +824,9 @@ void xBoulderGenerator_Init(xBoulderGenerator* bg, xBoulderGeneratorAsset* asset
     bg->initaxis.y = bg->bgasset->rotation.x;
     bg->initaxis.x = bg->bgasset->rotation.y;
     bg->initaxis.z = bg->bgasset->rotation.z;
-    bg->angvel = (PI/180.0f) * xVec3Normalize(&bg->initaxis, &bg->initaxis);
+    bg->angvel = DEG2RAD(xVec3Normalize(&bg->initaxis, &bg->initaxis));
     bg->lengthOfInitVel = xVec3Length(&bg->bgasset->initvel);
-    if (bg->lengthOfInitVel > 0.00001f) {
+    if (bg->lengthOfInitVel > EPSILON) {
         bg->perp1.x = bg->bgasset->initvel.z - bg->bgasset->initvel.y;
         bg->perp1.y = bg->bgasset->initvel.x - bg->bgasset->initvel.z;
         bg->perp1.z = bg->bgasset->initvel.y - bg->bgasset->initvel.x;
@@ -1004,8 +1008,8 @@ void xBoulderGenerator_EventCB(xBase*, xBase* to, U32 toEvent, const F32* toPara
 
         xBoulderGenerator_Launch(bg, &pnt, toParam[0]);
         break;
-    case eEventDebugReset:
     case eEventReset:
+    case eEventDebugReset:
         xBoulderGenerator_Reset(bg);
         break;
     default:
@@ -1059,11 +1063,11 @@ void xBoulderGenerator_GenBoulder(xBoulderGenerator* bg)
         b->angVel = bg->angvel;
     }
 
-    if (bg->lengthOfInitVel > 0.00001f && bg->bgasset->velAngleRand > 0.00001f) {
+    if (bg->lengthOfInitVel > EPSILON && bg->bgasset->velAngleRand > EPSILON) {
         F32 p1c = xurand() - 0.5f;
         F32 p2c = xurand() - 0.5f;
         F32 nf = 1.0f / xsqrt(xsqr(p1c) + xsqr(p2c));
-        if (nf < 0.00001f) {
+        if (nf < EPSILON) {
             p1c = 1.0f;
             p2c = 0.0f;
         } else {
@@ -1075,7 +1079,7 @@ void xBoulderGenerator_GenBoulder(xBoulderGenerator* bg)
         xVec3SMul(&perpRand, &bg->perp1, p1c);
         perpRand.AddScale(bg->perp2, p2c);
         F32 randAng = bg->bgasset->velAngleRand * (xurand() - 0.5f);
-        randAng = (PI/180.0f) * randAng;
+        randAng = DEG2RAD(randAng);
         p1c = icos(randAng);
         p2c = isin(randAng);
         xVec3SMul(&b->vel, &bg->bgasset->initvel, p1c);
@@ -1084,8 +1088,8 @@ void xBoulderGenerator_GenBoulder(xBoulderGenerator* bg)
         xVec3Copy(&b->vel, &bg->bgasset->initvel);
     }
 
-    if (bg->bgasset->velMagRand > 0.00001f) {
-        if (bg->lengthOfInitVel > 0.00001f) {
+    if (bg->bgasset->velMagRand > EPSILON) {
+        if (bg->lengthOfInitVel > EPSILON) {
             F32 sclMag = bg->bgasset->velMagRand * xurand() + 1.0f;
             xVec3SMulBy(&b->vel, sclMag);
         } else {
@@ -1122,10 +1126,10 @@ void xEntBoulderDebugModeCB()
         zScene* zsc = globals.sceneCur;
         xprintf("\n  L2    Toggle usage\n");
 
-        if (zPad::GetDebugPad()->Pressed(0x200)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_L2)) {
             showUsage = !showUsage;
         }
-        if (zPad::GetDebugPad()->Pressed(0x2000)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_R2)) {
             drawWire = !drawWire;
         }
 
@@ -1149,10 +1153,10 @@ void xEntBoulderDebugModeCB()
             xprintf("\n< %2.2f , %2.2f , %2.2f >\n", selectedBoulder->bound.sph.center.x, selectedBoulder->bound.sph.center.y, selectedBoulder->bound.sph.center.z);
         }
 
-        if (zPad::GetDebugPad()->Pressed(0x80)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT)) {
             selectPrev = true;
             selectNext = false;
-        } else if (zPad::GetDebugPad()->Pressed(0x20)) {
+        } else if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT)) {
             selectNext = true;
             selectPrev = false;
         } else {
@@ -1160,7 +1164,7 @@ void xEntBoulderDebugModeCB()
             selectPrev = false;
         }
 
-        if (zPad::GetDebugPad()->Pressed(0x4000)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_R3)) {
             if (cameraSnap) cameraSnap = FALSE;
             else if (selectedBoulder) {
                 cameraSnap = TRUE;
@@ -1197,7 +1201,7 @@ void xEntBoulderDebugModeCB()
                 selectNext = false;
             }
 
-            if (zPad::GetDebugPad()->Pressed(0x20000) || (selectedBoulder && selectedBoulder->bound.sph.center.y < -300.0f)) {
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_B) || (selectedBoulder && selectedBoulder->bound.sph.center.y < -300.0f)) {
                 xEntBoulder_Reset(boul, zsc);
             }
 
@@ -1206,17 +1210,17 @@ void xEntBoulderDebugModeCB()
             }
 
             if (!selectedBoulder || boul == selectedBoulder) {
-                if (zPad::GetDebugPad()->Pressed(0x10000)) {
+                if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
                     xVec3SMulBy(&boul->vel, 2.0f);
                 }
-                if (zPad::GetDebugPad()->Pressed(0x40000)) {
+                if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
                     xVec3SMulBy(&boul->vel, -1.0f);
                 }
-                if (zPad::GetDebugPad()->Pressed(0x80000)) {
+                if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) {
                     xVec3SMulBy(&boul->vel, 0.5f);
                 }
 
-                xDrawSetColor(0, 0, 0xff, 0xff);
+                xDrawSetColor(0, 0, 0xff);
                 if (drawWire) {
                     if (!(boul->basset->flags & 0x400)) {
                         xBoundDraw(&boul->bound);
@@ -1224,14 +1228,14 @@ void xEntBoulderDebugModeCB()
                         xVec3 tmp;
                         xVec3Copy(&tmp, &boul->bound.sph.center);
                         tmp.AddScale(boul->rotVec, boul->angVel);
-                        xDrawSetColor(0xff, 0, 0, 0xff);
+                        xDrawSetColor(0xff, 0, 0);
                         xDrawLine(&boul->bound.sph.center, &tmp);
 
                         xVec3Add(&tmp, &boul->bound.sph.center, &boul->vel);
-                        xDrawSetColor(0, 0xff, 0, 0xff);
+                        xDrawSetColor(0, 0xff, 0);
                         xDrawLine(&boul->bound.sph.center, &tmp);
 
-                        xDrawSetColor(0, 0, 0xff, 0xff);
+                        xDrawSetColor(0, 0, 0xff);
                         xDrawLine(&boul->frame->mat.pos, &boul->bound.sph.center);
                     } else {
                         xMat4x3 baseMatrix;
@@ -1254,7 +1258,7 @@ void xEntBoulderDebugModeCB()
                         xDrawArrow(&baseMatrix.pos, &vForcedRotationAxis, false, 99.0f);
                         xDrawSetColor(g_WHITE);
                         if (boul->basset->fSphereRadius > 0.0f)
-                            xDrawSphere(&boul->bound.sph.center, boul->basset->fSphereRadius, 0xc0006);
+                            xDrawSphere(&boul->bound.sph.center, boul->basset->fSphereRadius);
                         else
                             xBoundDraw(&boul->bound);
                     }
@@ -1279,11 +1283,11 @@ void xEntBoulderDebugModeCB()
             zPad::GetDebugPad()->GetAnalog2()->Get(s2.x, s2.y);
 
             snapRot.x -= 0.05f * s2.x;
-            if (snapRot.x > 2.0f * PI) snapRot.x -= 2.0f * PI;
-            if (snapRot.x < 0.0f) snapRot.x += 2.0f * PI;
+            if (snapRot.x > 2.0f * M_PI) snapRot.x -= 2.0f * M_PI;
+            if (snapRot.x < 0.0f) snapRot.x += 2.0f * M_PI;
             snapRot.y -= 0.05f * s2.y;
-            if (snapRot.y < -PI / 2) snapRot.y = -PI / 2;
-            if (snapRot.y > PI / 2) snapRot.y = PI / 2;
+            if (snapRot.y < -M_PI_2) snapRot.y = -M_PI_2;
+            if (snapRot.y > M_PI_2) snapRot.y = M_PI_2;
 
             selectedBoulder->vel.AddScale((xVec3&)globals.screen->icam->viewMatrix.right, 0.15f * s1.x);
             selectedBoulder->vel.AddScale((xVec3&)globals.screen->icam->viewMatrix.at, -0.15f * s1.y);

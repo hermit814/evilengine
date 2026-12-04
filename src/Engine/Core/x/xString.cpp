@@ -83,7 +83,7 @@ char* xStrTok(char* string, const char* control, char** nextoken)
     if (string == (char*)str) {
         return NULL;
     }
-    
+
     return string;
 }
 
@@ -99,7 +99,7 @@ U32 xStrTokCount(const char* string, const char* control, U32* maxsize)
     do {
         map[*ctrl >> 3] |= (U8)(1 << (*ctrl & 0x7));
     } while (*ctrl++);
-    
+
     str = (const U8*)string;
 
     while (true) {
@@ -168,18 +168,16 @@ const char* xStrTokBuffer(const char* string, const char* control, void* buffer)
     if (string == (const char*)str) {
         return NULL;
     }
-    
+
     return (const char*)(nextoken + 1);
 }
 
-#define xToUpper(c) (((c) >= 'a' && (c) <= 'z') ? (c) - 32 : (c))
-
-const char* xStristr(const char* str1, const char* str2)
+char* xStristr(const char* str1, const char* str2)
 {
     char* cp = (char*)str1;
-    
+
     if (*str2 == '\0') {
-        return str1;
+        return (char*)str1;
     }
 
     while (*cp) {
@@ -231,7 +229,7 @@ S32 xMemicmp(const void* string1, const void* string2, size_t chars)
         ++str1;
         ++str2;
     }
-    
+
     return 0;
 }
 
@@ -249,7 +247,7 @@ S32 xStrParseFloatList(F32* dest, const char* strbuf, S32 max)
 {
     char* str = (char*)strbuf;
     if (str == NULL) return 0;
-    
+
     S32 index = 0;
 
     while (*str && index < max) {
@@ -272,8 +270,7 @@ S32 xStrParseFloatList(F32* dest, const char* strbuf, S32 max)
             return index;
         }
 
-        S32 digits;
-        S32 negate;
+        S32 digits, negate;
         char tmpc;
         char* numstart;
 

@@ -5,6 +5,7 @@
 #include "xMath3.h"
 #include "xSnd.h"
 #include "xSndGroup.h"
+#include "xString.h"
 
 struct xEnt;
 
@@ -71,7 +72,7 @@ void xSndMgr_UpdateListenerPosition(F32 dt);
 void xSndMgr_InitListenerPosition();
 bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice);
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo(U32 priority, S32 flags, bool virtualOnly);
-void xSndMgr_Stop(xSndVoiceInfo* pVoice, bool bFreeRef);
+void xSndMgr_Stop(xSndVoiceInfo* pVoice, bool bFreeRef = true);
 void xSndMgr_Pause(xSndVoiceInfo* pVoice, bool bPaused);
 void xSndMgr_CutscenePause(xSndVoiceInfo* pVoice, bool bPaused);
 bool xSndMgr_SetInaudible(xSndVoiceInfo* pVoice);
@@ -83,9 +84,9 @@ void xSndMgrUpdate(F32 dt);
 void xSndMgrSceneExit();
 void xSndMgrExit();
 bool xSndMgrDoesEffects(S16 eSoundCategory);
-void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused, bool bInReset);
+void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused, bool bInReset = false);
 void xSndMgrStopPausedSounds(S16 eSoundCategory);
-void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType);
+void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType = true);
 void xSndMgrCutscenePause(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType);
 void xSndMixerSetVolume(xSndMixerFaderName eMixerFader, F32 fVolume);
 F32 xSndMixerGetVolume(xSndMixerFaderName eMixerFader);
@@ -103,10 +104,16 @@ U32 xSndMgrGetGroupId(xSndGroupHandle hSound); // UNUSED
 U8 xSndMgrGetSoundCount(xSndGroupHandle hSound);
 U32 xSndMgrGetSoundId(xSndGroupHandle hSound, U32 uIndexOfSound);
 xSndGroupHandle xSndMgrGetSoundGroup(U32 uSoundGroupNameHash);
+
+inline xSndGroupHandle xSndMgrGetSoundGroup(char* pszSoundGroupName)
+{
+    return xSndMgrGetSoundGroup(xStrHash(pszSoundGroupName));
+}
+
 bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup);
 U8 xSndMgrGetPriority(xSndGroupHandle hSound, bool bStreaming, bool bLooping);
 xSndVoiceInfo* xSndGetFreeVoiceInfo(const xSndGroupHeader* pSnd, S32 iFlags);
-xSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, S32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, const F32* pfOverrideVolume, const F32* pfOverridePitch);
+xSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, S32 uFlags, const xVec3* pPos_WS, const xVec3* pVel = NULL, xEnt* pParentEnt = NULL, const F32* pfOverrideVolume = NULL, const F32* pfOverridePitch = NULL);
 U32 xSndMgrGetSoundId(xSndHandle& hSound);
 bool xSndMgrIsPlaying(xSndHandle& hSound);
 bool xSndMgrIsLooping(xSndHandle& hSound);
@@ -173,6 +180,16 @@ class sound_queue
 public:
     sound_queue() { head = 0; tail = 0; }
 
+    void clear()
+    {
+        while (size() > 0) pop();
+    }
+
+    S32 size() const
+    {
+        return tail < head ? tail + (SIZE+1) - head : tail - head;
+    }
+
     void play(xSndGroupHandle hSoundToPlay, S32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, F32* pfOverrideVolume, F32* pfOverridePitch)
     {
         xSndHandle handle = xSndMgrPlay(hSoundToPlay, uFlags, pPos_WS, pVel, pParentEnt, pfOverrideVolume, pfOverridePitch);
@@ -195,6 +212,44 @@ public:
         }
 
         tail = end % (SIZE+1);
+    }
+
+    void pop()
+    {
+        xASSERT_L(414, size() > 0);
+        xSndMgrStop(_playing[head]);
+        head = (head + 1) % (SIZE+1);
+    }
+
+    bool playing(S32 amount, bool all) const
+    {
+        S32 s = size();
+        if (amount < 0 || amount > s) amount = s;
+        if (all) {
+            for (S32 i = 0; i < amount; i++) {
+                xSndHandle hRecent = recent(i);
+                if (!xSndMgrIsPlaying(hRecent)) {
+                    return false;
+                }
+            }
+            return true;
+        } else {
+            for (S32 i = 0; i < amount; i++) {
+                xSndHandle hRecent = recent(i);
+                if (xSndMgrIsPlaying(hRecent)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    xSndHandle recent(S32 index) const
+    {
+        xASSERT_L(454, index < size());
+        S32 i = tail - index - 1;
+        if (i < 0) i += SIZE+1;
+        return _playing[i];
     }
 
 private:

@@ -3,6 +3,7 @@
 
 #include "xMath.h"
 #include "xOutputMgr.h"
+#include "xRand.h"
 
 #include "decomp.h"
 
@@ -55,7 +56,7 @@ void xLine3VecDist2(const xVec3* p1, const xVec3* p2, const xVec3* v, xIsect* is
     }
 }
 
-static F32 gs_fTolerance = 1e-05f;
+static F32 gs_fTolerance = EPSILON;
 
 void xLine3LineMinDist(const xVec3* p1, const xVec3* p2, const xVec3* q1, const xVec3* q2, F32& t, F32& u)
 {
@@ -1121,8 +1122,8 @@ void xMat3x3GetEuler(const xMat3x3* m, xVec3* a)
     xWARN_INVALID_L(2699, "MATH", m->at.y <= 1);
     F32 pitch = -xasin(m->at.y), yaw, roll;
 
-    if (pitch < PI / 2) {
-        if (pitch > -PI / 2) {
+    if (pitch < M_PI_2) {
+        if (pitch > -M_PI_2) {
             yaw = xatan2(m->at.x, m->at.z);
             roll = xatan2(m->right.y, m->up.y);
         } else {
@@ -1184,7 +1185,7 @@ F32 xMat3x3LookVec(xMat3x3* m, const xVec3* at)
 
     xVec3Inv(&m->at, &m->at);
 
-    if (xabs(1.0f + m->at.y) < 0.00001f) {
+    if (xabs(1.0f + m->at.y) < EPSILON) {
         m->right.x = 1.0f;
         m->right.y = 0.0f;
         m->right.z = 0.0f;
@@ -1197,7 +1198,7 @@ F32 xMat3x3LookVec(xMat3x3* m, const xVec3* at)
         return vec_len;
     }
 
-    if (xabs(1.0f - m->at.y) < 0.00001f) {
+    if (xabs(1.0f - m->at.y) < EPSILON) {
         m->right.x = -1.0f;
         m->right.y = 0.0f;
         m->right.z = 0.0f;
@@ -1210,7 +1211,7 @@ F32 xMat3x3LookVec(xMat3x3* m, const xVec3* at)
         return vec_len;
     }
 
-    if (xabs(at->z) < 0.00001f && xabs(at->x) < 0.00001f) {
+    if (xabs(at->z) < EPSILON && xabs(at->x) < EPSILON) {
         m->right.x = 1.0f;
         m->right.y = 0.0f;
         m->right.z = 0.0f;
@@ -1242,57 +1243,57 @@ void xMat3x3LookVec2(xMat3x3* m, const xVec3* at)
 {
     xMat3x3LookVec(m, at);
 
-    if (xabs(m->right.x) < 0.00001f) {
+    if (xabs(m->right.x) < EPSILON) {
         m->right.x = 0.0f;
-    } else if (xabs(m->right.x - 1.0f) < 0.00001f) {
+    } else if (xabs(m->right.x - 1.0f) < EPSILON) {
         m->right.x = 1.0f;
     }
 
-    if (xabs(m->right.y) < 0.00001f) {
+    if (xabs(m->right.y) < EPSILON) {
         m->right.y = 0.0f;
-    } else if (xabs(m->right.y - 1.0f) < 0.00001f) {
+    } else if (xabs(m->right.y - 1.0f) < EPSILON) {
         m->right.y = 1.0f;
     }
 
-    if (xabs(m->right.z) < 0.00001f) {
+    if (xabs(m->right.z) < EPSILON) {
         m->right.z = 0.0f;
-    } else if (xabs(m->right.z - 1.0f) < 0.00001f) {
+    } else if (xabs(m->right.z - 1.0f) < EPSILON) {
         m->right.z = 1.0f;
     }
 
-    if (xabs(m->up.x) < 0.00001f) {
+    if (xabs(m->up.x) < EPSILON) {
         m->up.x = 0.0f;
-    } else if (xabs(m->up.x - 1.0f) < 0.00001f) {
+    } else if (xabs(m->up.x - 1.0f) < EPSILON) {
         m->up.x = 1.0f;
     }
 
-    if (xabs(m->up.y) < 0.00001f) {
+    if (xabs(m->up.y) < EPSILON) {
         m->up.y = 0.0f;
-    } else if (xabs(m->up.y - 1.0f) < 0.00001f) {
+    } else if (xabs(m->up.y - 1.0f) < EPSILON) {
         m->up.y = 1.0f;
     }
 
-    if (xabs(m->up.z) < 0.00001f) {
+    if (xabs(m->up.z) < EPSILON) {
         m->up.z = 0.0f;
-    } else if (xabs(m->up.z - 1.0f) < 0.00001f) {
+    } else if (xabs(m->up.z - 1.0f) < EPSILON) {
         m->up.z = 1.0f;
     }
 
-    if (xabs(m->at.x) < 0.00001f) {
+    if (xabs(m->at.x) < EPSILON) {
         m->at.x = 0.0f;
-    } else if (xabs(m->at.x - 1.0f) < 0.00001f) {
+    } else if (xabs(m->at.x - 1.0f) < EPSILON) {
         m->at.x = 1.0f;
     }
 
-    if (xabs(m->at.y) < 0.00001f) {
+    if (xabs(m->at.y) < EPSILON) {
         m->at.y = 0.0f;
-    } else if (xabs(m->at.y - 1.0f) < 0.00001f) {
+    } else if (xabs(m->at.y - 1.0f) < EPSILON) {
         m->at.y = 1.0f;
     }
 
-    if (xabs(m->at.z) < 0.00001f) {
+    if (xabs(m->at.z) < EPSILON) {
         m->at.z = 0.0f;
-    } else if (xabs(m->at.z - 1.0f) < 0.00001f) {
+    } else if (xabs(m->at.z - 1.0f) < EPSILON) {
         m->at.z = 1.0f;
     }
 }
@@ -1584,17 +1585,17 @@ void xMat3x3Mul(xMat3x3* o, const xMat3x3* a, const xMat3x3* b)
 
 void xMat3x3LMulVec(xVec3* o, const xMat3x3* m, const xVec3* v)
 {
-    F32 x = m->right.x * v->x + m->right.y * v->y + m->right.z * v->z;
-    F32 y = m->up.x * v->x + m->up.y * v->y + m->up.z * v->z;
-    F32 z = m->at.x * v->x + m->at.y * v->y + m->at.z * v->z;
+    F32 x = v3dot(m->right., v->);
+    F32 y = v3dot(m->up., v->);
+    F32 z = v3dot(m->at., v->);
     o->x = x, o->y = y, o->z = z;
 }
 
 void xMat3x3Tolocal(xVec3* o, const xMat3x3* m, const xVec3* v)
 {
-    F32 sx2 = m->right.x * m->right.x + m->right.y * m->right.y + m->right.z * m->right.z;
-    F32 sy2 = m->up.x * m->up.x + m->up.y * m->up.y + m->up.z * m->up.z;
-    F32 sz2 = m->at.x * m->at.x + m->at.y * m->at.y + m->at.z * m->at.z;
+    F32 sx2 = v3dot(m->right., m->right.);
+    F32 sy2 = v3dot(m->up., m->up.);
+    F32 sz2 = v3dot(m->at., m->at.);
 
     xMat3x3LMulVec(o, m, v);
 
@@ -1687,7 +1688,7 @@ void xQuatFromMat(xQuat* q, const xMat3x3* m)
         S32 j = nxt[i], k = nxt[j];
 
         root = xsqrt(1.0f + (mp[i * 5] - mp[j * 5] - mp[k * 5]));
-        if (xabs(root) < 0.00001f) {
+        if (xabs(root) < EPSILON) {
             xQuatCopy(q, &g_IQ);
             return;
         }

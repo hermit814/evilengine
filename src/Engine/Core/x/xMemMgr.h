@@ -199,12 +199,14 @@ struct xMemBlock
 #endif
 };
 
+#define XMEM_MAX_OPP_HEAPS 2
+
 struct xMemHeap
 {
     U32 flags;
     U32 hard_base;
     U32 size;
-    S16 opp_heap[2];
+    S16 opp_heap[XMEM_MAX_OPP_HEAPS];
     xHeapState state[XMEMMAXSTACK];
     U16 state_idx;
     U16 max_blks;
@@ -306,11 +308,11 @@ S32 xMemIsBaseValid(S32 level); // UNUSED
 void xMemPoolSetup(xMemPool* pool, void* buffer, U32 nextOffset, U32 flags, xMemPoolInitCallback initCB, U32 size, U32 count, U32 numRealloc);
 void* xMemPoolAlloc(xMemPool* pool, U32 memtag);
 void xMemPoolFree(xMemPool* pool, void* data);
-void* xMemScratchPush(U32 size, U32 align);
+void* xMemScratchPush(U32 size, U32 align = 0);
 void xMemScratchPop(void* mem);
 
 #if DEBUG || RELEASE
-void* xMemGrowAlloc(U32 heapID, U32 size, U32 tag);
+void* xMemGrowAlloc(U32 heapID, U32 size, U32 tag = 1);
 #else
 void* xMemGrowAlloc(U32 heapID, U32 size);
 #endif

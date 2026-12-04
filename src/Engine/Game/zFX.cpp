@@ -1,6 +1,10 @@
 #include "xCommon.h"
 #include "zFX.h"
 
+#include "xBase.h"
+#include "xCam.h"
+#include "xEnt.h"
+#include "xPtankPool.h"
 #include "zFXShockwave.h"
 #include "zFXScreenDecal.h"
 #if GAME == ROTU
@@ -9,6 +13,9 @@
 #include "zFXGoo.h"
 #include "zNPCProjectileGrubFX.h"
 #include "zParSysSnowsplosion.h"
+#include "zPlayerContainer.h"
+
+#define MAX_SHOCKWAVES 6
 
 U32 gFXSurfaceFlags = 0;
 
@@ -41,7 +48,7 @@ void zFX_SceneEnter(RpWorld* world)
     xFXanimUV2PSetTexture(NULL);
     xFX_SceneEnter(world);
     zFXGoo_SceneEnter();
-    zFXShockwaveSceneEnter(6);
+    zFXShockwaveSceneEnter(MAX_SHOCKWAVES);
     zParSysSnowsplosionSceneSetup();
     zFXScreenDecalSceneEnter();
 #if GAME == ROTU

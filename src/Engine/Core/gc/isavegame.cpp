@@ -1,7 +1,10 @@
 #include "xCommon.h"
 #include "isavegame.h"
 
+#include "containers.h"
+#include "xFile.h"
 #include "xMath.h"
+#include "xPad.h"
 #include "xRegionSupport.h"
 #include "xstransvc.h"
 #include "xSndMgr.h"
@@ -362,7 +365,7 @@ S32 iSGTgtPhysSlotIdx(st_ISGSESSION*, S32 tidx)
     S32 physslot = -1;
     S32 rc = 0;
 
-    rc = iSG_mcidx2slot(tidx, &physslot, NULL);
+    rc = iSG_mcidx2slot(tidx, &physslot);
     xVALIDATE_L(392, rc);
     if (rc) return physslot;
     return -1;
@@ -386,7 +389,7 @@ S32 iSGTgtFormat(st_ISGSESSION* isgdata, S32 tgtidx, S32, S32* canRecover)
     xVALIDATE_L(577, rc);
     if (!rc) return 0;
 
-    rc = iSG_mcidx2slot(tgtidx, &slot, NULL);
+    rc = iSG_mcidx2slot(tgtidx, &slot);
     xVALIDATE_L(581, rc);
 
     xVALIDATE_L(583, slot == isgdata->idx_actvcard);
@@ -425,7 +428,7 @@ U32 iSGTgtState(st_ISGSESSION* isgdata, S32 tgtidx, const char*)
 
     iTRC_CHECK_L(631);
 
-    rc = iSG_mcidx2slot(tgtidx, &physslot, NULL);
+    rc = iSG_mcidx2slot(tgtidx, &physslot);
     xVALIDATE_L(637, rc);
     if (physslot != isgdata->idx_actvcard) {
         DBprintf(DBML_WARN, "ISG: TgtState - override switch of active card\n");
@@ -513,7 +516,7 @@ S32 iSGTgtFreeSpace(st_ISGSESSION* isgdata, S32 tgtidx, S32* clustsize, S32* ava
 
     iTRC_CHECK_L(781);
 
-    tgtstate = iSGTgtState(isgdata, tgtidx, NULL);
+    tgtstate = iSGTgtState(isgdata, tgtidx);
     if (!tgtstate) return 0;
 
     rc = CARDFreeBlocks(isgdata->idx_actvcard, &bytefree, &filefree);
@@ -539,7 +542,7 @@ S32 iSGTgtSetActive(st_ISGSESSION* isgdata, S32 tgtidx)
     S32 slot = 0;
     st_ISG_MEMCARD_DATA* mcdata = NULL;
 
-    rc = iSG_mcidx2slot(tgtidx, &slot, NULL);
+    rc = iSG_mcidx2slot(tgtidx, &slot);
     xVALIDATE_L(819, rc);
 
     mcdata = &isgdata->physcard[slot];
@@ -1129,7 +1132,8 @@ static bool checkExInProgress;
 
 void CheckExCallback(s32, s32 result)
 {
-    callbackResult = result; checkExInProgress = false;
+    callbackResult = result;
+    checkExInProgress = false;
 }
 
 inline S32 iSG_CARDCheckEx(S32 chan, s32* xferBytes)
@@ -1564,7 +1568,8 @@ static S32 iSG_get_fmoddate(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32*
     if (!rc) result = 0;
     else {
         stat = &mcdata->statcache;
-        S64 biggun = stat->time; biggun = OSSecondsToTicks(biggun);
+        S64 biggun = stat->time;
+        biggun = OSSecondsToTicks(biggun);
         OSTicksToCalendarTime(biggun, &caltym);
 
         if (sec) *sec = caltym.sec;
@@ -1629,10 +1634,10 @@ static S32 iSG_load_icondata()
 {
     S32 rc = 0;
 
-    g_rawicon = (char*)iFileLoad("/ICON.TPL", NULL, (U32*)&g_iconsize, 0);
+    g_rawicon = (char*)iFileLoad("/ICON.TPL", NULL, (U32*)&g_iconsize);
     xVALIDATE_L(2978, g_rawicon); xVALIDATE_L(2978, g_iconsize);
 
-    g_rawbanr = (char*)iFileLoad("/BANNER.TPL", NULL, (U32*)&g_banrsize, 0);
+    g_rawbanr = (char*)iFileLoad("/BANNER.TPL", NULL, (U32*)&g_banrsize);
     xVALIDATE_L(2981, g_rawbanr); xVALIDATE_L(2981, g_banrsize);
 
     xASSERT_L(2983, g_rawicon && g_iconsize && g_rawbanr && g_banrsize);
@@ -1907,7 +1912,9 @@ static S32 iSG_mc_format(st_ISG_MEMCARD_DATA* mcdata, S32 force, S32* canRecover
             break;
 
         case CARD_RESULT_NOFILE:
-        case CARD_RESULT_FATAL_ERROR: rc = 0; break;
+        case CARD_RESULT_FATAL_ERROR:
+            rc = 0;
+            break;
         case CARD_RESULT_READY: case CARD_RESULT_BUSY: break;
         }
     }
@@ -1922,7 +1929,8 @@ static bool cardCreateInProgress;
 
 void CardCreateCallback(s32, s32 result)
 {
-    callbackResult = result; cardCreateInProgress = false;
+    callbackResult = result;
+    cardCreateInProgress = false;
 }
 
 inline S32 iSG_CARDCreate(s32 chan, const char* fileName, u32 size, CARDFileInfo* fileInfo)
@@ -2100,7 +2108,8 @@ static bool cardDeleteInProgress;
 
 void CardDeleteCallback(s32, s32 result)
 {
-    callbackResult = result; cardDeleteInProgress = false;
+    callbackResult = result;
+    cardDeleteInProgress = false;
 }
 
 inline S32 iSG_CARDDelete(s32 chan, const char* fileName)
@@ -2208,9 +2217,9 @@ static S32 iSG_mc_fread(st_ISG_MEMCARD_DATA* mcdata, char* buf, S32 bufsize, S32
     DECOMP_FORCEREGISTER(mcdata);
     DECOMP_FORCEREGISTER(mcdata);
     DECOMP_FORCEREGISTER(skipbyte);
-    (void)skipbyte;
+    DECOMP_FORCEVREGS(skipbyte);
     DECOMP_FORCEREGISTER(bufsize);
-    (void)buf;
+    DECOMP_FORCEVREGS(buf);
 }
 
 static S32 iSG_mcqa_fread(st_ISG_MEMCARD_DATA* mcdata, char* buf, S32 bufsize, S32 skipbyte)
@@ -2306,7 +2315,7 @@ static S32 iSG_mc_fwrite(st_ISG_MEMCARD_DATA* mcdata, char* data, S32 n)
 
     DECOMP_FORCEREGISTER(mcdata);
     DECOMP_FORCEREGISTER(mcdata);
-    (void)mcdata;
+    DECOMP_FORCEVREGS(mcdata);
     DECOMP_FORCEREGISTER(rc);
     DECOMP_FORCEREGISTER(rc);
     DECOMP_FORCEREGISTER(rc);
@@ -2316,9 +2325,9 @@ static S32 iSG_mc_fwrite(st_ISG_MEMCARD_DATA* mcdata, char* data, S32 n)
     DECOMP_FORCEREGISTER(finf);
     DECOMP_FORCEREGISTER(finf);
     DECOMP_FORCEREGISTER(n);
-    (void)n;
+    DECOMP_FORCEVREGS(n);
     DECOMP_FORCEREGISTER(stat);
-    (void)data;
+    DECOMP_FORCEVREGS(data);
 }
 
 static S32 iSG_mcqa_fwrite(st_ISG_MEMCARD_DATA* mcdata, char* data, S32 n)
@@ -2503,7 +2512,7 @@ S32 iSGAutoSave_Monitor(st_ISGSESSION* isg, S32 idx_target)
 {
     if (!isg) return 0;
 
-    U32 stat = iSGTgtState(isg, idx_target, NULL);
+    U32 stat = iSGTgtState(isg, idx_target);
     if (!stat || !(stat & 0x1)) {
         globals.autoSaveFeature = false;
         return 0;
@@ -2716,7 +2725,7 @@ static void FilaDaCarda()
         rc = iSGTgtSetActive(session, i);
         if (!rc) continue;
 
-        ts = iSGTgtState(session, i, NULL);
+        ts = iSGTgtState(session, i);
         if (!(ts & 0x2)) continue;
 
         availbyte = iSGTgtFreeSpace(session, i, &clustsize, &availHandle);

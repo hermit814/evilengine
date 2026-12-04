@@ -1,7 +1,10 @@
 #include "xCommon.h"
 #include "xDebugLink.h"
 
+#include "containers.h"
+#include "xFile.h"
 #include "xMemMgr.h"
+#include "xPad.h"
 #include "xstransvc.h"
 #include "xutil.h"
 #include "xEvent.h"
@@ -123,7 +126,7 @@ eError xDebugLink::UpdateSceneObject(char* receivedBuffer)
                 zEntTrigger& trigger = *(zEntTrigger*)globals.sceneCur->specialTriggers[count];
                 const xTriggerAsset& triggerAsset = trigger.Asset();
 
-                if (triggerAsset.flags & 0x1000) {
+                if (triggerAsset.flags & eCameraTransitionVolume) {
                     if (triggerAsset.camTransition.curveID == mAssetToUpdate) {
                         zEntEvent(NULL, &trigger, eEventDebugReset);
                     }
@@ -293,10 +296,12 @@ bool xDebugLink::IsConnected() const
 DECOMP_FORCEACTIVE("\n", "%.2X ")
 #endif
 
+#define MAX_ARGS 10
+
 void xDebugLink::Update(F32)
 {
     char command[12], responseString[256];
-    char* argv[10];
+    char* argv[MAX_ARGS];
     char args[256];
     S32 i;
     S32 argc;
@@ -312,7 +317,7 @@ void xDebugLink::Update(F32)
 
         knownCommand = false;
         strncpy(args, mCmdBuffer[i].command + cmdPrefixLen + 12, sizeof(args));
-        argc = CmdToArgv(args, argv, ARRAY_LENGTH(argv));
+        argc = CmdToArgv(args, argv, MAX_ARGS);
 
         if (mConnected) {
             if (strcmpi(command, "__CONNECT__") == 0 && strlen(mConnectedComputer) != 0 &&
@@ -322,7 +327,7 @@ void xDebugLink::Update(F32)
                 continue;
             }
 
-            for (i = 0; i < ARRAY_LENGTH(mCommandHandlerMap); i++) {
+            for (i = 0; i < MAX_COMMAND_HANDLERS; i++) {
                 if (strcmpi(mCommandHandlerMap[i].command, command) == 0) {
                     knownCommand = true;
                     if (strcmpi(mCommandHandlerMap[i].command, "__UPDTASS__") == 0) {

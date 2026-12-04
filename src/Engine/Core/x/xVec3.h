@@ -38,6 +38,8 @@ struct xVec3
     xVec3& operator*=(F32 f) { x *= f; y *= f; z *= f; return *this; }
     xVec3& operator/=(F32 f) { F32 i = 1.0f / f; x *= i; y *= i; z *= i; return *this; }
     xVec3& operator=(F32 f) { x = y = z = f; return *this; }
+    bool operator==(const xVec3& v) const { return x == v.x && y == v.y && z == v.z; }
+    bool operator!=(const xVec3& v) const { return !(*this == v); }
 
     xVec3& cross(const xVec3& c0, const xVec3& c1)
     {
@@ -62,7 +64,7 @@ struct xVec3
 
         F32 len = xsqrt(len2);
         *this *= 1.0f / len;
-        
+
         return len;
     }
 
@@ -71,33 +73,47 @@ struct xVec3
     F32 safe_normalize(const xVec3& safety)
     {
         F32 len = length();
-        if (len < 0.00001f)
+        if (len < EPSILON)
             *this = safety;
         else
             *this *= 1.0f / len;
         return len;
     }
 
+    F32 right_normalize() { return safe_normalize(m_UnitAxisX); }
     F32 up_normalize() { return safe_normalize(m_UnitAxisY); }
     F32 at_normalize() { return safe_normalize(m_UnitAxisZ); }
+    xVec3& rotateY(const F32& fRadians);
     void AddScale(const xVec3& p, const xVec3& d, F32 s);
     void AddScale(const xVec3& d, F32 s);
+    void Sub(const xVec3& a);
     void Sub(const xVec3& a, const xVec3& b);
     void ScaleDiff(const xVec3& a, const xVec3& b, F32 scale);
+    inline void ScaleDiffAdd(const xVec3& a, const xVec3& b, F32 scale, const xVec3& c); // UNUSED
     void Add(const xVec3& a);
     void Add(const xVec3& a, const xVec3& b);
+    void AddSub(const xVec3& a, const xVec3& b, const xVec3& c);
+    void AddSub(const xVec3& a, const xVec3& b);
     void Lerp(const xVec3& start, const xVec3& end, F32 percent);
     void Scale(F32 scalar);
     void Scale(const xVec3& a, F32 scalar);
     F32 Distance(const xVec3& other) const;
     F32 Distance2(const xVec3& other) const;
+    F32 DistanceXZ(const xVec3& other) const;
+    F32 Distance2XZ(const xVec3& other) const;
     void Negate();
     void Negate(const xVec3& a);
     void SubAdd(const xVec3& a, const xVec3& b, const xVec3& c);
+    void SubAddAdd(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d);
+    void SubAddSub(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d);
+    void AddAddAdd(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d);
+    void AddAddSub(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d);
     void ScaleComponents(const xVec3& scale);
     void Combine(const xVec3& a, F32 scale0, const xVec3& b, F32 scale1);
+    void AddCombine(const xVec3& a, F32 scale0, const xVec3& b, F32 scale1);
     void AddCombine(const xVec3& v, const xVec3& a, F32 scale0, const xVec3& b, F32 scale1);
     void Average(const xVec3& a, const xVec3& b, const xVec3& c);
+    void Average(const xVec3& a, const xVec3& b);
     inline F32 NormalizeSafe(); // UNUSED
 };
 
@@ -160,12 +176,12 @@ do {                                                                            
     F32 dy__ = (b)->y - (a)->y;                                                                   \
     F32 dz__ = (b)->z - (a)->z;                                                                   \
     F32 dist2 = dx__*dx__ + dy__*dy__ + dz__*dz__;                                                \
-    if (xeq(dist2, 1.0f, 0.00001f)) {                                                             \
+    if (xeq(dist2, 1.0f, EPSILON)) {                                                              \
         (o)->x = dx__;                                                                            \
         (o)->y = dy__;                                                                            \
         (o)->z = dz__;                                                                            \
         *(outlen) = 1.0f;                                                                         \
-    } else if (xeq(dist2, 0.0f, 0.00001f)) {                                                      \
+    } else if (xeq(dist2, 0.0f, EPSILON)) {                                                       \
         (o)->x = 0.0f;                                                                            \
         (o)->y = 1.0f;                                                                            \
         (o)->z = 0.0f;                                                                            \
@@ -203,6 +219,32 @@ do {                                                                            
     *(outlen) = dx__ * dx__ + dy__ * dy__ + dz__ * dz__;                                          \
 } while (0)
 
+#define v3dot(a, b) (a##x * b##x + a##y * b##y + a##z * b##z)
+#define v3maddto(o, v, s) (o##x += v##x * (s), o##y += v##y * (s), o##z += v##z * (s))
+#define v3msubto(o, v, s) (o##x -= v##x * (s), o##y -= v##y * (s), o##z -= v##z * (s))
+#define v3cross(o, a, b)                        \
+    (o##x = a##y * b##z - b##y * a##z, o##y = a##z * b##x - b##z * a##x, o##z = a##x * b##y - b##x * a##y)
+
+#define v3quantize(o, v, t)                                                                       \
+{                                                                                                 \
+    F32 inv_t = 1.0f / (t);                                                                       \
+    if (v##x < 0.0f) {                                                                            \
+        o##x = (t) * (S32)(v##x * inv_t - 0.5f);                                                  \
+    } else {                                                                                      \
+        o##x = (t) * (S32)(v##x * inv_t + 0.5f);                                                  \
+    }                                                                                             \
+    if (v##y < 0.0f) {                                                                            \
+        o##y = (t) * (S32)(v##y * inv_t - 0.5f);                                                  \
+    } else {                                                                                      \
+        o##y = (t) * (S32)(v##y * inv_t + 0.5f);                                                  \
+    }                                                                                             \
+    if (v##z < 0.0f) {                                                                            \
+        o##z = (t) * (S32)(v##z * inv_t - 0.5f);                                                  \
+    } else {                                                                                      \
+        o##z = (t) * (S32)(v##z * inv_t + 0.5f);                                                  \
+    }                                                                                             \
+}
+
 F32 xVec3Normalize(xVec3* o, const xVec3* v);
 F32 xVec3NormalizeFast(xVec3* o, const xVec3* v); // UNUSED
 void xVec3Copy(xVec3* o, const xVec3* v);
@@ -214,6 +256,7 @@ void xVec3Init(xVec3* v, F32 _x, F32 _y, F32 _z);
 void xVec3Init(xVec3& v, F32 _x, F32 _y, F32 _z);
 void xVec3AddC(xVec3* o, const xVec3* a, F32 _x, F32 _y, F32 _z);
 void xVec3Add(xVec3* o, const xVec3* a, const xVec3* b);
+void xVec3Add(xVec3& o, const xVec3& a, const xVec3& b);
 void xVec3Add(xVec3& o, const xVec3& a);
 void xVec3AddTo(xVec3& a, const xVec3& b);
 void xVec3AddTo(xVec3* a, const xVec3* b);
@@ -233,16 +276,34 @@ void xVec3Cross(xVec3& o, const xVec3& a, const xVec3& b);
 F32 xVec3Length(F32 _x, F32 _y, F32 _z);
 F32 xVec3Length(const xVec3* v);
 F32 xVec3LengthFast(F32 _x, F32 _y, F32 _z);
+F32 xVec3LengthFast(const xVec3* v); // UNUSED
 F32 xVec3Length2(const xVec3* v);
 void xVec3Inv(xVec3* o, const xVec3* v);
+void xVec3Inv(xVec3& o, const xVec3& v);
 void xVec3Inv(xVec3& v);
 void xVec3ScaleC(xVec3& o, F32 scale);
 void xVec3ScaleC(xVec3& o, const xVec3& v, F32 scale);
 F32 xVec3Hdng(xVec3* hdng, const xVec3* a, const xVec3* b);
 F32 xVec3Dist(const xVec3* a, const xVec3* b);
+F32 xVec3DistFast(const xVec3* a, const xVec3* b);
 F32 xVec3Dist2(const xVec3* a, const xVec3* b);
 void xVec3Lerp(xVec3* o, const xVec3* a, const xVec3* b, F32 f);
 F32 xVec3NormalizeSafe(xVec3& v);
+F32 xVec3NormalizeSafe(xVec3& o, const xVec3& v);
+
+inline xVec3& xVec3::rotateY(const F32& fRadians)
+{
+    F32 fSin = isin(fRadians);
+    F32 fCos = icos(fRadians);
+
+    F32 fTemp10 = z * fSin + x * fCos;
+    F32 fTemp20 = z * fCos - x * fSin;
+
+    x = fTemp10;
+    z = fTemp20;
+
+    return *this;
+}
 
 inline void xVec3::AddScale(const xVec3& p, const xVec3& d, F32 s)
 {
@@ -258,6 +319,13 @@ inline void xVec3::AddScale(const xVec3& d, F32 s)
     z += d.z * s;
 }
 
+inline void xVec3::Sub(const xVec3& a)
+{
+    x -= a.x;
+    y -= a.y;
+    z -= a.z;
+}
+
 inline void xVec3::Sub(const xVec3& a, const xVec3& b)
 {
     x = a.x - b.x;
@@ -270,6 +338,20 @@ inline void xVec3::SubAdd(const xVec3& a, const xVec3& b, const xVec3& c)
     x = a.x - b.x + c.x;
     y = a.y - b.y + c.y;
     z = a.z - b.z + c.z;
+}
+
+inline void xVec3::SubAddAdd(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d)
+{
+    x = a.x - b.x + c.x + d.x;
+    y = a.y - b.y + c.y + d.y;
+    z = a.z - b.z + c.z + d.z;
+}
+
+inline void xVec3::SubAddSub(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d)
+{
+    x = a.x - b.x + c.x - d.x;
+    y = a.y - b.y + c.y - d.y;
+    z = a.z - b.z + c.z - d.z;
 }
 
 inline void xVec3::ScaleDiff(const xVec3& a, const xVec3& b, F32 scale)
@@ -291,6 +373,34 @@ inline void xVec3::Add(const xVec3& a)
     x += a.x;
     y += a.y;
     z += a.z;
+}
+
+inline void xVec3::AddSub(const xVec3& a, const xVec3& b, const xVec3& c)
+{
+    x = a.x + b.x - c.x;
+    y = a.y + b.y - c.y;
+    z = a.z + b.z - c.z;
+}
+
+inline void xVec3::AddSub(const xVec3& a, const xVec3& b)
+{
+    x += a.x - b.x;
+    y += a.y - b.y;
+    z += a.z - b.z;
+}
+
+inline void xVec3::AddAddAdd(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d)
+{
+    x = a.x + b.x + c.x + d.x;
+    y = a.y + b.y + c.y + d.y;
+    z = a.z + b.z + c.z + d.z;
+}
+
+inline void xVec3::AddAddSub(const xVec3& a, const xVec3& b, const xVec3& c, const xVec3& d)
+{
+    x = a.x + b.x + c.x - d.x;
+    y = a.y + b.y + c.y - d.y;
+    z = a.z + b.z + c.z - d.z;
 }
 
 inline void xVec3::Scale(F32 scalar)
@@ -328,6 +438,18 @@ inline F32 xVec3::Distance2(const xVec3& other) const
     return diff.length2();
 }
 
+inline F32 xVec3::DistanceXZ(const xVec3& other) const
+{
+    xVec3 diff = { other.x - x, 0.0f, other.z - z };
+    return xsqrt(diff.x * diff.x + diff.z * diff.z);
+}
+
+inline F32 xVec3::Distance2XZ(const xVec3& other) const
+{
+    xVec3 diff = { other.x - x, 0.0f, other.z - z };
+    return diff.x * diff.x + diff.z * diff.z;
+}
+
 inline void xVec3::Negate()
 {
     x = -x;
@@ -356,6 +478,13 @@ inline void xVec3::Combine(const xVec3& a, F32 scale0, const xVec3& b, F32 scale
     z = a.z * scale0 + b.z * scale1;
 }
 
+inline void xVec3::AddCombine(const xVec3& a, F32 scale0, const xVec3& b, F32 scale1)
+{
+    x += a.x * scale0 + b.x * scale1;
+    y += a.y * scale0 + b.y * scale1;
+    z += a.z * scale0 + b.z * scale1;
+}
+
 inline void xVec3::AddCombine(const xVec3& v, const xVec3& a, F32 scale0, const xVec3& b, F32 scale1)
 {
     x = v.x + a.x * scale0 + b.x * scale1;
@@ -368,6 +497,13 @@ inline void xVec3::Average(const xVec3& a, const xVec3& b, const xVec3& c)
     x = (a.x + b.x + c.x) * 0.3333333f;
     y = (a.y + b.y + c.y) * 0.3333333f;
     z = (a.z + b.z + c.z) * 0.3333333f;
+}
+
+inline void xVec3::Average(const xVec3& a, const xVec3& b)
+{
+    x = (a.x + b.x) * 0.5f;
+    y = (a.y + b.y) * 0.5f;
+    z = (a.z + b.z) * 0.5f;
 }
 
 #if !DEBUG

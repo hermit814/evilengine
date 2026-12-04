@@ -221,7 +221,7 @@ void xSBRender(xSB* sb)
 
     xtextbox::log_layout_stats(false);
     static xtextbox tb = xtextbox::create(
-        xfont::create(2, NSCREENX(12.0f), NSCREENY(12.0f), NSCREENX(2.0f), g_GRAY80, screen_bounds, g_BLACK, 2.0f, 2.0f),
+        xfont::create(2, NSCREENX(12.0f), NSCREENY(12.0f), NSCREENX(2.0f), g_GRAY80),
         screen_bounds, 0, NSCREENY(2.0f), 0.0f, 0.0f, 0.0f);
 #if DEBUG || RELEASE
     if (xDebugModeGet() == 8) {
@@ -479,7 +479,7 @@ static F32 s_visass_y[2];
 
 static S32 SkipButtonPressedAnyPad()
 {
-    S32 skipButton = 0x100000;
+    S32 skipButton = k_XPAD_E;
     S32 pressed = FALSE;
     S32 i;
 
@@ -527,7 +527,7 @@ U32 xDebugBoing()
         }
     } while (!SkipButtonPressedAnyPad());
 
-    if (zPad::GetDebugPad()->Pressed(0x20000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
         return 1;
     }
     return 0;
@@ -1008,7 +1008,7 @@ void xDebugModeService()
 
     if (zPad::GetDebugPad()->Active()) {
         if (xglobals->PlaybackMode <= 2) {
-            if (zPad::GetDebugPad()->Pressed(0x1)) {
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_START)) {
                 xprintf_display = (xprintf_display + 1) % xprintf_display_modes;
             }
         } else {
@@ -1046,25 +1046,25 @@ void xDebugModeService()
         }
 
         static S32 delay_switch = 0;
-        if (zPad::GetDebugPad()->Pressed(0x100) && zPad::GetDebugPad()->Pressed(0x1000)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_L1) && zPad::GetDebugPad()->Pressed(k_XPAD_R1)) {
             xDebugModeSet(1);
             delay_switch = 0;
         }
-        else if (zPad::GetDebugPad()->Pressed(0x100)) {
+        else if (zPad::GetDebugPad()->Pressed(k_XPAD_L1)) {
             xDebugModePrev();
             delay_switch = 0;
         }
-        else if (zPad::GetDebugPad()->Pressed(0x1000)) {
+        else if (zPad::GetDebugPad()->Pressed(k_XPAD_R1)) {
             xDebugModeNext();
             delay_switch = 0;
         }
-        else if (zPad::GetDebugPad()->On(0x100)) {
+        else if (zPad::GetDebugPad()->On(k_XPAD_L1)) {
             if (delay_switch++ > 12) {
                 xDebugModePrev();
                 delay_switch = 0;
             }
         }
-        else if (zPad::GetDebugPad()->On(0x1000)) {
+        else if (zPad::GetDebugPad()->On(k_XPAD_R1)) {
             if (delay_switch++ > 12) {
                 xDebugModeNext();
                 delay_switch = 0;
@@ -1072,7 +1072,7 @@ void xDebugModeService()
         }
         else delay_switch = 0;
 
-        if (xDebugModeGet() == 12 && zPad::GetDebugPad()->Pressed(0x10000)) {
+        if (xDebugModeGet() == 12 && zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
             U32 usage = iMemSniffStackUsage();
             iprintf("maximum stack usage:  %d bytes (%6.2f KB)\n", usage, usage / 1024.0f);
         }
@@ -1082,9 +1082,9 @@ void xDebugModeService()
         }
 
         if (xDebugModeGet() == 16) {
-            if (zPad::GetDebugPad()->Pressed(0x10000))
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_A))
                 gxLensFlareDebug ^= 1;
-            if (zPad::GetDebugPad()->Pressed(0x20000)) {
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
                 gxLensFlareDebug ^= 2;
             }
         }
@@ -1108,28 +1108,28 @@ void xDebugModeService()
             RwTexture* tex;
             S32 i;
 
-            if (zPad::GetDebugPad()->Pressed(0x80))
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT))
                 matno--;
-            if (zPad::GetDebugPad()->Pressed(0x20))
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT))
                 matno++;
             if (matno < 0)
                 matno = nmat - 1;
             if (matno > nmat - 1)
                 matno = 0;
-            if (zPad::GetDebugPad()->On(0x10))
+            if (zPad::GetDebugPad()->On(k_XPAD_UP))
                 coeff *= 1.01f;
-            if (zPad::GetDebugPad()->On(0x40))
+            if (zPad::GetDebugPad()->On(k_XPAD_DOWN))
                 coeff /= 1.01f;
             coeff = CLAMP(coeff, 0.0f, 100.0f);
-            if (zPad::GetDebugPad()->Pressed(0x200))
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_L2))
                 texno--;
-            if (zPad::GetDebugPad()->Pressed(0x2000))
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_R2))
                 texno++;
             if (texno < 0)
                 texno = ntex - 1;
             if (texno > ntex - 1)
                 texno = 0;
-            if (zPad::GetDebugPad()->Pressed(0x40000)) {
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
                 drawsize ^= 1;
             }
 
@@ -1153,7 +1153,7 @@ void xDebugModeService()
                     mat = RpWorldGetMaterial(world, matno);
                     S32 fx = RpMatFXMaterialGetEffects(mat);
 
-                    if (zPad::GetDebugPad()->Pressed(0x20000)) {
+                    if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
                         envmode++;
                         if (envmode == 1 || envmode == 2) {
                             U32 flags = 0x1;
@@ -1168,7 +1168,7 @@ void xDebugModeService()
                         }
                     }
 
-                    if (zPad::GetDebugPad()->Pressed(0x40000)) {
+                    if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
                         if (fx == rpMATFXEFFECTNULL) {
                             xFXBumpMap(mat, xinfo.aid, coeff);
                         } else {
@@ -1188,8 +1188,8 @@ void xDebugModeService()
                         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, mat->texture->raster);
 
                         size = 96.0f;
-                        dx = size * FB_XRES / 640.0f;
-                        dy = size * FB_YRES / 480.0f;
+                        dx = size * FB_XRES / SCREEN_WIDTH;
+                        dy = size * FB_YRES / SCREEN_HEIGHT;
                         x = 0.025f * FB_XRES;
                         y = 0.5f * FB_YRES - dy;
                         Im2DRenderQuad(x, y, x + dx, y + dy, RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
@@ -1242,8 +1242,8 @@ void xDebugModeService()
                     xRenderStateBlendAndZModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, TRUE, FALSE);
 
                     size = (drawsize == 0) ? 256.0f : tex->raster->width;
-                    dx = size * FB_XRES / 640.0f;
-                    dy = size * FB_YRES / 480.0f;
+                    dx = size * FB_XRES / SCREEN_WIDTH;
+                    dy = size * FB_YRES / SCREEN_HEIGHT;
                     x = 0.025f * FB_XRES;
                     y = 0.5f * FB_YRES;
 
@@ -1285,13 +1285,16 @@ U32 XDG_XMAX = 620;
 U32 XDG_YHEIGHT = 400;
 F32 XDG_XSCALE;
 
+#define XDG_MAX_GRAPHS 6
+#define XDG_MAX_VALUES 101
+
 struct DGstate
 {
     U32 flags;
     U32 draw;
-    char* name[6];
+    char* name[XDG_MAX_GRAPHS];
     U32 pick;
-    S8 field[6];
+    S8 field[XDG_MAX_GRAPHS];
 };
 
 DGstate gDG;
@@ -1300,7 +1303,7 @@ struct XDG
 {
     U16 flags;
     U16 idx;
-    F32 value[101];
+    F32 value[XDG_MAX_VALUES];
     F32 scale;
     xColor graphcolor;
     F32 tickmin;
@@ -1309,9 +1312,9 @@ struct XDG
     xColor tickcolor;
 };
 
-static XDG dg[6];
-static xColor dg_color[6];
-static char dg_color_str[6][8] = { "red", "green", "blue", "yellow", "orange", "cyan" };
+static XDG dg[XDG_MAX_GRAPHS];
+static xColor dg_color[XDG_MAX_GRAPHS];
+static char dg_color_str[XDG_MAX_GRAPHS][8] = { "red", "green", "blue", "yellow", "orange", "cyan" };
 
 void xDebugGraphSetup(XDG* gp, F32 scale, xColor graphcolor, F32 tickmin, F32 tickmax, F32 tickstep, xColor tickcolor)
 {
@@ -1352,7 +1355,7 @@ void xDebugGraphUpdate(XDG* gp, F32 new_value)
 
     new_value *= gp->scale;
     gp->value[gp->idx] = new_value;
-    gp->idx = (gp->idx >= 100) ? 0 : (U16)(gp->idx + 1);
+    gp->idx = (gp->idx >= XDG_MAX_VALUES - 1) ? 0 : (U16)(gp->idx + 1);
 }
 
 void xDebugGraphRender(XDG* gp)
@@ -1360,7 +1363,7 @@ void xDebugGraphRender(XDG* gp)
     S32 i, idx;
     F32 f;
     xVec3 p0, p1;
-    xVec2 pt[101], *vp;
+    xVec2 pt[XDG_MAX_VALUES], *vp;
     xASSERT_L(2326, gp);
 
     if (gp->tickstep) {
@@ -1375,16 +1378,16 @@ void xDebugGraphRender(XDG* gp)
 
     p0.x = XDG_XMIN;
     p0.y = XDG_YHEIGHT - gp->value[gp->idx];
-    idx = (gp->idx >= 100) ? 0 : gp->idx + 1;
+    idx = (gp->idx >= XDG_MAX_VALUES - 1) ? 0 : gp->idx + 1;
     xDrawSetColor(gp->graphcolor);
 
     idx = gp->idx; vp = pt;
-    for (i = 0; i < 101; i++, vp++) {
+    for (i = 0; i < XDG_MAX_VALUES; i++, vp++) {
         vp->x = XDG_XMIN + XDG_XSCALE * i;
         vp->y = XDG_YHEIGHT - gp->value[idx];
-        idx = (idx >= 100) ? 0 : idx + 1;
+        idx = (idx >= XDG_MAX_VALUES - 1) ? 0 : idx + 1;
     }
-    xDrawPolyLine2D(pt, ARRAY_LENGTH(pt));
+    xDrawPolyLine2D(pt, XDG_MAX_VALUES);
 }
 
 void xDebugGraphInit()
@@ -1399,7 +1402,7 @@ void xDebugGraphInit()
     xColorInit(dg_color[4], 0x80, 0x40, 0, 0xFF);
     xColorInit(dg_color[5], 0, 0x80, 0x80, 0xFF);
 
-    for (i = 0; i < ARRAY_LENGTH(dg); i++) {
+    for (i = 0; i < XDG_MAX_GRAPHS; i++) {
         xDebugGraphSetup(&dg[i], FB_YRES / 16.0f / (OS_TIMER_CLOCK * (1.0f / VBLANKS_PER_SEC)), dg_color[i], 0.0f,
                          3.1f * (OS_TIMER_CLOCK * (1.0f / VBLANKS_PER_SEC)), OS_TIMER_CLOCK * (1.0f / VBLANKS_PER_SEC), gray);
     }
@@ -1494,49 +1497,49 @@ void xDebugGraphService()
     U32 stack, val, stack_it, n;
 
     if (xDebugModeGet() == 9) {
-        if (zPad::GetDebugPad()->Pressed(0x2000)) g_xgdb_usage = !g_xgdb_usage;
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_R2)) g_xgdb_usage = !g_xgdb_usage;
 
-        if (zPad::GetDebugPad()->Pressed(0x200)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_L2)) {
             if (gDG.flags & 0x8) gDG.flags &= ~0x8;
             else gDG.flags |= 0x8;
         }
 
         if (gDG.flags & 0x8) {
-            if (zPad::GetDebugPad()->Pressed(0x10))
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_UP))
                 gDG.pick = (gDG.pick == 0) ? 3 : gDG.pick - 1;
-            if (zPad::GetDebugPad()->Pressed(0x40)) {
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_DOWN)) {
                 gDG.pick = (gDG.pick == 3) ? 0 : gDG.pick + 1;
             }
 
             zPad::GetDebugPad()->GetAnalog1()->Get(x, y, angle, mag);
             if (mag >= 0.7f) {
-                angle *= 1.0f / (2.0f * PI);
+                angle *= 1.0f / (2.0f * M_PI);
                 gDG.field[gDG.pick] = angle * mag;
                 if (gDG.field[gDG.pick] == mag) {
                     gDG.field[gDG.pick] = -1;
                 }
             }
 
-            if (zPad::GetDebugPad()->Pressed(0x20000)) gDG.field[gDG.pick]++;
-            if (zPad::GetDebugPad()->Pressed(0x80000)) gDG.field[gDG.pick]--;
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) gDG.field[gDG.pick]++;
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) gDG.field[gDG.pick]--;
             if (gDG.field[gDG.pick] < 0) gDG.field[gDG.pick] = mag - 1.0f;
             if (gDG.field[gDG.pick] >= mag) gDG.field[gDG.pick] = 0;
 
-            if (zPad::GetDebugPad()->Pressed(0x10000)) gDG.draw ^= 1 << gDG.pick;
-            if (zPad::GetDebugPad()->Pressed(0x40000)) xDebugGraphSort();
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) gDG.draw ^= 1 << gDG.pick;
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) xDebugGraphSort();
         } else {
-            if (zPad::GetDebugPad()->On(0x10) || zPad::GetDebugPad()->On(0x40)) {
-                scale = zPad::GetDebugPad()->On(0x10) ? 1.05f : 0.952381f;
-                for (i = 0; i < ARRAY_LENGTH(dg); i++) {
+            if (zPad::GetDebugPad()->On(k_XPAD_UP) || zPad::GetDebugPad()->On(k_XPAD_DOWN)) {
+                scale = zPad::GetDebugPad()->On(k_XPAD_UP) ? 1.05f : 0.952381f;
+                for (i = 0; i < XDG_MAX_GRAPHS; i++) {
                     dg[i].scale *= scale;
-                    for (j = 0; j < 101; j++)
+                    for (j = 0; j < XDG_MAX_VALUES; j++)
                         dg[i].value[j] *= scale;
                 }
             }
 
-            if (zPad::GetDebugPad()->Pressed(0x20000)) gDG.flags ^= 0x4;
-            if (zPad::GetDebugPad()->Pressed(0x40000)) gDG.flags ^= 0x2;
-            if (zPad::GetDebugPad()->Pressed(0x80000)) gDG.flags ^= 0x1;
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) gDG.flags ^= 0x4;
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) gDG.flags ^= 0x2;
+            if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) gDG.flags ^= 0x1;
         }
 
         if (gDG.flags & 0x2)
@@ -1568,7 +1571,7 @@ void xDebugGraphService()
     xDebugGraphUpdate(&dg[4], (U32)gStats.cpu);
 
     if (xDebugModeGet() == 9 || (gDG.flags & 0x1)) {
-        for (i = 0; i < ARRAY_LENGTH(dg); i++)
+        for (i = 0; i < XDG_MAX_GRAPHS; i++)
             if (gDG.draw & (1 << i)) {
                 if (xDebugModeGet() == 9 && (gDG.flags & 0x4)) {
                     if (i < 4) {
@@ -1638,7 +1641,7 @@ void xDebugExit()
 
 #if DEBUG || RELEASE
 static U32 gReadBytes;
-static F32 gReadTime = 0.00001f;
+static F32 gReadTime = EPSILON;
 
 void xDebugReportLoadStats(char* msg, U32 flags)
 {
@@ -1664,17 +1667,17 @@ void xDebugReportLoadStats(char* msg, U32 flags)
 void xDebugTimestampScreen()
 {
 #if DEBUG || RELEASE
-    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES, FALSE);
+    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
     RwRGBA bg = { 0, 0, 0, 0 };
 
-    xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(21.0f), NSCREENY(22.0f), 0.0f, g_WHITE), screen_bounds, 0);
+    xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(21.0f), NSCREENY(22.0f), 0.0f), screen_bounds, 0);
     xColorInit(tb.font.color, 0xC0, 0xC0, 0xC0, 0xFF);
     tb.flags |= 0x2;
     tb.bounds.assign(0.0f, 0.4125f, 1.0f, 0.25f);
     tb.bounds.contract(0.01f);
 
     tb.set_text(timestamp);
-    tb.bounds.h = tb.yextent(true);
+    tb.bounds.h = tb.yextent();
     tb.bounds.y = 0.5f - 0.5f * tb.bounds.h;
     tb.font.clip = tb.bounds;
     tb.font.clip.expand(0.01f);
@@ -1703,14 +1706,14 @@ void xDebugTimestampScreen()
 #if DEBUG || RELEASE
 struct OldRenderState
 {
-    S32 fogenable;
-    S32 vertexalphaenable;
-    S32 zwriteenable;
-    S32 ztestenable;
-    S32 cullmode;
+    RwBool fogenable;
+    RwBool vertexalphaenable;
+    RwBool zwriteenable;
+    RwBool ztestenable;
+    RwInt32 cullmode;
     RwBlendFunction srcblend;
     RwBlendFunction destblend;
-    U32 shademode;
+    RwUInt32 shademode;
     RwTextureFilterMode filter;
 };
 
@@ -1718,7 +1721,7 @@ OldRenderState sOldRenderState;
 
 void xDebugAssertStartup()
 {
-    g_visass_cam = iCameraCreate(FB_XRES, FB_YRES, FALSE);
+    g_visass_cam = iCameraCreate(FB_XRES, FB_YRES);
 }
 
 void xDebugAssertShutdown()
@@ -1768,13 +1771,13 @@ void xDebugAssertScreen(const char* str1, const char* str2, const char* pretty_s
 
     in_this_function = true;
 
-    xtextbox tb = xtextbox::create(xfont::create(1, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, g_WHITE), screen_bounds, 0);
+    xtextbox tb = xtextbox::create(xfont::create(1, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f), screen_bounds, 0);
     xColorInit(tb.font.color, 0xC0, 0xC0, 0xC0, 0xFF);
     tb.flags |= 0x2;
     tb.bounds.assign(0.0f, 0.4125f, 1.0f, 0.25f);
     tb.bounds.contract(0.025f);
     tb.set_text(str);
-    tb.bounds.h = tb.yextent(true);
+    tb.bounds.h = tb.yextent();
     tb.bounds.y = 0.5f - 0.5f * tb.bounds.h;
     tb.font.clip = tb.bounds;
     tb.font.clip.expand(0.025f);
@@ -1844,39 +1847,39 @@ void debug_mode_page()
     }
 
     static S32 delay_switch = 0;
-    if (zPad::GetDebugPad()->Pressed(0x10)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_UP)) {
         selected--;
         delay_switch = 0;
     }
-    else if (zPad::GetDebugPad()->Pressed(0x40)) {
+    else if (zPad::GetDebugPad()->Pressed(k_XPAD_DOWN)) {
         selected++;
         delay_switch = 0;
     }
-    else if (zPad::GetDebugPad()->On(0x10)) {
+    else if (zPad::GetDebugPad()->On(k_XPAD_UP)) {
         if (delay_switch++ > 12) {
             selected--;
             delay_switch = 0;
         }
     }
-    else if (zPad::GetDebugPad()->On(0x40)) {
+    else if (zPad::GetDebugPad()->On(k_XPAD_DOWN)) {
         if (delay_switch++ > 12) {
             selected++;
             delay_switch = 0;
         }
     }
-    else if (zPad::GetDebugPad()->Pressed(0x80)) {
+    else if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT)) {
         selected -= 20;
         delay_switch = 0;
     }
-    else if (zPad::GetDebugPad()->Pressed(0x20)) {
+    else if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT)) {
         selected += 20;
         delay_switch = 0;
     }
-    else if (zPad::GetDebugPad()->Pressed(0x200)) {
+    else if (zPad::GetDebugPad()->Pressed(k_XPAD_L2)) {
         page += 2;
         delay_switch = 0;
     }
-    else if (zPad::GetDebugPad()->Pressed(0x2000)) {
+    else if (zPad::GetDebugPad()->Pressed(k_XPAD_R2)) {
         page += 2;
         delay_switch = 0;
     }
@@ -1913,7 +1916,7 @@ void debug_mode_page()
         page = numPages - 1;
     }
 
-    if (zPad::GetDebugPad()->Pressed(0x10000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         S32 mode = selected + page * 20;
         xDebugModeSet(sDebugModeData[mode].virtualID);
         return;
@@ -2056,8 +2059,8 @@ void xDebugTextureReport()
 
 static S32 sndcmp(const void* A, const void* B); // UNUSED
 static U32 found(U32 num, U32* list); // UNUSED
-static void SWAP16(S32 n, void* vaddr);
-static void SWAP32(S32 n, void* vaddr);
+static void SWAP16(S32 n, void* vaddr); // UNUSED
+static void SWAP32(S32 n, void* vaddr); // UNUSED
 static void xDebugDumpImage(const char* pDestFile, RwImage* pImage); // UNUSED
 static void xDebugDumpImageRAW(const char* pDestFile, RwImage* pImage); // UNUSED
 
@@ -2144,7 +2147,7 @@ void xDrawTextRender()
 
     for (U32 i = 0; i < _nDrawTextInfo; i++) {
         if (xDrawTextComputeScreenPt(vUnitScreen, _pInfo[i].vPosWS)) {
-            xfont font = xfont::create(1, NSCREENX(_pInfo[i].fWidth), NSCREENY(_pInfo[i].fHeight), 0.0f, g_WHITE);
+            xfont font = xfont::create(1, NSCREENX(_pInfo[i].fWidth), NSCREENY(_pInfo[i].fHeight), 0.0f);
             font.color = color;
             basic_rect<F32> bounds = font.bounds(_pInfo[i].pszText);
             font.render(_pInfo[i].pszText, vUnitScreen.x - 0.5f * bounds.w - bounds.x, vUnitScreen.y - bounds.y);
@@ -2174,7 +2177,8 @@ void xDrawText(const xVec3& vWorld, F32 fWidth, F32 fHeight, const char* pszText
         return;
     }
 
-    xDrawTextInfo* pIn = &_pInfo[_nDrawTextInfo]; _nDrawTextInfo++;
+    xDrawTextInfo* pIn = &_pInfo[_nDrawTextInfo];
+    _nDrawTextInfo++;
     if (_nDrawTextInfo >= _nDrawTextInfoMaxLines)
         _nDrawTextInfo = _nDrawTextInfoMaxLines - 1;
     pIn->fWidth = fWidth;

@@ -1,6 +1,8 @@
 #include "xCommon.h"
 #include "xHud.h"
 
+#include "containers.h"
+#include "i2dQuadBuffer.h"
 #include "xHudAsset.h"
 #include "xHudFontMeter.h"
 #include "xHudImage.h"
@@ -278,9 +280,9 @@ void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
 
     F32 dx = start_rc.loc.x - rc.loc.x;
     F32 dy = start_rc.loc.y - rc.loc.y;
-    F32 d2 = dx * dx + dy * dy;
+    F32 d2 = xsqr(dx) + xsqr(dy);
 
-    if (d2 <= 0.0001f * 0.0001f || bSkipShowMotive) {
+    if (d2 <= xsqr(0.0001f) || bSkipShowMotive) {
         rc.loc = start_rc.loc;
         rc.a = start_rc.a;
         return;
@@ -289,7 +291,7 @@ void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
     F32 d = xsqrt(d2);
     F32 vx = 10.0f * dx;
     F32 vy = 10.0f * dy;
-    F32 a = -(vx * vx + vy * vy) / (2.0f * d);
+    F32 a = -(xsqr(vx) + xsqr(vy)) / (2.0f * d);
     F32 ax = a * dx / d;
     F32 ay = a * dy / d;
 
@@ -344,7 +346,7 @@ void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
 
     ex = 0.5f + tx - rc.loc.x;
     ey = 0.5f + ty - rc.loc.y;
-    dist = xsqrt(ex * ex + ey * ey);
+    dist = xsqrt(xsqr(ex) + xsqr(ey));
     vx = dist * (5.0f * ex);
     vy = dist * (5.0f * ey);
 
@@ -537,9 +539,9 @@ void add_rc_tweaks(const char* prefix, render_context& rc)
     zAUTOTWEAK(prefix, "Location \001Z", &rc.loc.z, -100.0f, 100.0f, NULL, NULL, 2);
     zAUTOTWEAK(prefix, "Size \001Width", &rc.size.x, 0.001f, (F32)FB_XRES, &tweakConvertX, NULL, 2);
     zAUTOTWEAK(prefix, "Size \002Height", &rc.size.y, 0.001f, (F32)FB_YRES, &tweakConvertY, NULL, 2);
-    zAUTOTWEAK(prefix, "Rotate Yaw", &rc.rot.x, -2.0f * PI, 2.0f * PI, NULL, NULL, 2);
-    zAUTOTWEAK(prefix, "Rotate Pitch", &rc.rot.y, -PI, PI, NULL, NULL, 2);
-    zAUTOTWEAK(prefix, "Rotate Roll", &rc.rot.z, -2.0f * PI, 2.0f * PI, NULL, NULL, 2);
+    zAUTOTWEAK(prefix, "Rotate Yaw", &rc.rot.x, -2.0f * M_PI, 2.0f * M_PI, NULL, NULL, 2);
+    zAUTOTWEAK(prefix, "Rotate Pitch", &rc.rot.y, -M_PI, M_PI, NULL, NULL, 2);
+    zAUTOTWEAK(prefix, "Rotate Roll", &rc.rot.z, -2.0f * M_PI, 2.0f * M_PI, NULL, NULL, 2);
     zAUTOTWEAK(prefix, "Color \001Red", &rc.r, 0.0f, 1.0f, NULL, NULL, 2);
     zAUTOTWEAK(prefix, "Color \002Green", &rc.g, 0.0f, 1.0f, NULL, NULL, 2);
     zAUTOTWEAK(prefix, "Color \003Blue", &rc.b, 0.0f, 1.0f, NULL, NULL, 2);
@@ -572,7 +574,7 @@ void widget::add_tweaks()
 {
     char name[128];
     sprintf(name, "HUD|%s|%s", category(), xSTAssetName((void*)a));
-    static tweak_callback cb_explode = tweak_callback::create_expand(on_expand, NULL);
+    static tweak_callback cb_explode = tweak_callback::create_expand(on_expand);
     xTWEAK_BRANCH(name, &cb_explode, this, 2);
 }
 
@@ -611,8 +613,8 @@ xModelInstance* load_model(U32 id)
         return NULL;
 
     xModelInstance* loaded_model = NULL;
-    loaded_model = xModelInstanceAlloc(imodel, NULL, 0, 0, NULL);
-    xModelInstanceCheckAlloc_L(850, loaded_model, xSTAssetName(modelID)); loaded_model->modelID = modelID;
+    loaded_model = xModelInstanceAlloc(imodel, NULL, 0);
+    xModelInstanceSetID_L(850, loaded_model, modelID);
     return loaded_model;
 }
 
@@ -631,7 +633,7 @@ void render_one_model(xModelInstance& m, F32 alpha, const basic_rect<F32>& r, co
     xModelRender2D(m, r, from, to);
 
     if (m.LightKit) {
-        xLightKit_Enable(NULL, xglobals->currWorld, NULL, 0.0f);
+        xLightKit_Enable(NULL, xglobals->currWorld);
     }
 
     xModelSetMaterialAlpha(&m, 255);

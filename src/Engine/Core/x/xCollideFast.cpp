@@ -1,8 +1,10 @@
 #include "xCommon.h"
 #include "xCollideFast.h"
 
+#include "xBase.h"
 #include "xDebug.h"
 #include "xBound.h"
+#include "xRand.h"
 
 U32 xRayHitsSphereFast(const xRay3* r, const xSphere* s)
 {
@@ -11,12 +13,12 @@ U32 xRayHitsSphereFast(const xRay3* r, const xSphere* s)
 
     xVec3 diff;
     xVec3Sub(&diff, &r->origin, &s->center);
-    
+
 #if DEBUG
     F32 a = xVec3Dot(&r->dir, &r->dir);
     xVALIDATE_L(33, xabs(a-1) < 1e-3f);
 #endif
-    
+
     F32 c = xVec3Dot(&diff, &diff) - s->r * s->r;
     if (c <= 0.0f) {
         return TRUE;

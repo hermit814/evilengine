@@ -1,5 +1,6 @@
 #include "xCommon.h"
 #include "xEnt.h"
+#include "xFile.h"
 #include "xMemMgr.h"
 #include "xDebug.h"
 #include "xMath3.h"
@@ -65,7 +66,7 @@ struct xEnt::anim_coll_data
 #define ANIM_COLL_SETUP() ANIM_COLL_SETUP_L(__LINE__)
 
 char* g_xEnt_FMT = "";
-static F32 nsn_angle = PI / 6.0f;
+static F32 nsn_angle = M_PI / 6.0f;
 static xBox all_ents_box;
 static S32 all_ents_box_init;
 
@@ -403,7 +404,7 @@ void xEntInitForType(xEnt* ent)
         break;
     }
 
-    if ((ent->moreFlags & k_MORE_FLAGS_ANIM_COLL || ent->flags & 0x2) && !ent->frame) {
+    if ((ent->moreFlags & k_MORE_FLAGS_ANIM_COLL || ent->flags & k_XENT_IS_STACKED) && !ent->frame) {
         ent->frame = (xEntFrame*)xMEMALLOC_L(sizeof(xEntFrame), 0, eMemMgrTag_Anim, 0, 845);
         memset(ent->frame, 0, sizeof(xEntFrame));
     }
@@ -464,34 +465,34 @@ namespace
 
         xCollis coll;
         center.y = 1000.0f;
-        coll.flags = 0x100;
+        coll.flags = k_HIT_CALC_DIST;
         xRayHitsScene(&s, &ray, &coll);
         ent.bound.type = old_bound_type;
         ent.bound.sph.r = old_bound_radius;
         center.y = ray.origin.y;
 
-        if (coll.flags & 0x1) {
+        if (coll.flags & k_HIT_IT) {
             loc = ((xMat4x3*)ent.model->Mat)->pos;
             loc.y -= coll.dist - lower_bound_extent;
             hit = (xEnt*)coll.optr;
             return true;
         }
 
-        xSphere* spheres[5];
+        xSphere* spheres[zPlayer::MAX_EXTRA_SPHERES];
         S32 count = CURPLAYERS[0]->GetCollisionSpheres((const xSphere**)spheres);
         S32 i;
         for (i = 0; i < count; i++) {
             xBound b;
             xBoundFromSphere(b, *spheres[i]);
             xBoundHitsBound(&ent.bound, &b, &coll);
-            if (coll.flags & 0x1) {
+            if (coll.flags & k_HIT_IT) {
                 break;
             }
         }
 
         if (i != count) {
             xASSERT_FMT_L(979, zDestructibleGetFromEntity(&ent), "The stacked item \"%s\" fell and hit the player, but it is not destructible, so it will fall through the player. Please make it destructible", xSceneID2Name(xglobals->sceneCur, ent.id));
-            zEntEvent(&ent, eEventHit, 1000000.0f, 0.0f, 0.0f, 0.0f);
+            zEntEvent(&ent, eEventHit, 1000000.0f);
             loc = ((xMat4x3*)ent.model->Mat)->pos;
             loc.y -= coll.dist - lower_bound_extent;
             hit = CURPLAYERS[0];
@@ -605,17 +606,17 @@ namespace
 
         xVec3 destObjEuler;
         destObjEuler.x = initialObjEuler.x;
-        if (initialObjEuler.y > PI)
-            destObjEuler.y = 2.0f * PI;
-        else if (initialObjEuler.y < -PI)
-            destObjEuler.y = -2.0f * PI;
+        if (initialObjEuler.y > M_PI)
+            destObjEuler.y = 2.0f * M_PI;
+        else if (initialObjEuler.y < -M_PI)
+            destObjEuler.y = -2.0f * M_PI;
         else
             destObjEuler.y = 0.0f;
 
-        if (initialObjEuler.z > PI)
-            destObjEuler.z = 2.0f * PI;
-        else if (initialObjEuler.z < -PI)
-            destObjEuler.z = -2.0f * PI;
+        if (initialObjEuler.z > M_PI)
+            destObjEuler.z = 2.0f * M_PI;
+        else if (initialObjEuler.z < -M_PI)
+            destObjEuler.z = -2.0f * M_PI;
         else
             destObjEuler.z = 0.0f;
 
@@ -720,7 +721,7 @@ void xEntSetup(xEnt* ent)
 
     HackHoldableTurret(ent);
 
-    if (ent->flags & 0x2) {
+    if (ent->flags & k_XENT_IS_STACKED) {
         setup_stacked_entity(*ent);
     }
 }
@@ -821,8 +822,8 @@ void xEntReset(xEnt* ent, const xVec3& pos, const xVec3& ang)
     xBaseReset(ent, ent->asset);
 
     ent->baseFlags |= k_XBASE_IS_ENTITY;
-    ent->flags &= (U8)0x4;
-    ent->flags |= (U8)(ent->asset->flags & ~0x4);
+    ent->flags &= k_XENT_IS_VISIBILITY_CULLED;
+    ent->flags |= (U8)(ent->asset->flags & ~k_XENT_IS_VISIBILITY_CULLED);
     ent->miscflags = 0;
     ent->moreFlags = (ent->moreFlags & 0xff00) | ent->asset->moreFlags;
 
@@ -885,7 +886,7 @@ void xEntReset(xEnt* ent, const xVec3& pos, const xVec3& ang)
 
         minst = ent->model;
         xBox* combinedAnimBound = &minst->combinedAnimBound;
-        combinedAnimBound->upper.x = -1e38f;
+        combinedAnimBound->upper.x = -HUGE;
         while (minst) {
             U16 old_flags = minst->Flags;
             minst->Flags |= ModelInstance_Render;
@@ -920,7 +921,7 @@ void xEntReset(xEnt* ent, const xVec3& pos, const xVec3& ang)
         ent->bupdate(ent, &((xMat4x3*)ent->model->Mat)->pos);
     }
 
-    if (ent->flags & 0x2) {
+    if (ent->flags & k_XENT_IS_STACKED) {
         setup_stacked_entity(*ent);
     }
 
@@ -937,13 +938,13 @@ void xEntLoadModelFromDisk(xEnt* ent, const char* filename, xMemPool*)
 
     RpAtomic* imodel;
     U32 modelID = xStrHash(fullfilename);
-    imodel = (RpAtomic*)xSTFindAsset(modelID, NULL);
+    imodel = (RpAtomic*)xSTFindAsset(modelID);
 
-    ent->model = xModelInstanceAlloc(imodel, ent, 0, 0, NULL);
-    xModelInstanceCheckAlloc(ent->model, fullfilename);
+    ent->model = xModelInstanceAlloc(imodel, ent, 0);
+    xModelInstanceSetID(ent->model, modelID);
 
     while (imodel = iModelFile_RWMultiAtomic(imodel)) {
-        xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, 0x8, 0, NULL), ent->model);
+        xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, ModelInstance_ShareSkeleton), ent->model);
     }
 }
 
@@ -966,9 +967,9 @@ xModelInstance* xEntLoadModel(xEnt* ent, RpAtomic* imodel, xModelInstance* reuse
         if (nextModel) {
             reuseInstance = nextModel;
             nextModel = reuseInstance->Next;
-            xModelInstanceAttach(xModelInstanceAllocReuse(imodel, ent, 0x8, 0, NULL, reuseInstance), model);
+            xModelInstanceAttach(xModelInstanceAllocReuse(imodel, ent, ModelInstance_ShareSkeleton, 0, NULL, reuseInstance), model);
         } else {
-            xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, 0x8, 0, NULL), model);
+            xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, ModelInstance_ShareSkeleton), model);
         }
     }
 
@@ -1074,8 +1075,8 @@ void xEntSetupPipeline(xSurface* surf, RpAtomic* model)
         xFXanimUVSetScale(&pp->uvfx[0].scale);
         xFXanimUV2PSetScale(&pp->uvfx[1].scale);
 
-        xFXanimUVSetAngle((PI / 180.0f) * pp->uvfx[0].rot);
-        xFXanimUV2PSetAngle((PI / 180.0f) * pp->uvfx[1].rot);
+        xFXanimUVSetAngle(DEG2RAD(pp->uvfx[0].rot));
+        xFXanimUV2PSetAngle(DEG2RAD(pp->uvfx[1].rot));
     }
 
     if (setPipeline) {
@@ -1136,7 +1137,7 @@ void xEntRender(xEnt* ent)
 
     ent->isCulled = 0;
 
-    if (ent->baseType == eBaseTypePlayer || (ent->baseType == eBaseTypeNPCEntity && !(ent->flags & 0x20))) {
+    if (ent->baseType == eBaseTypePlayer || (ent->baseType == eBaseTypeNPCEntity && !(ent->flags & k_XENT_NO_SHADOW))) {
         S32 shadowOutside;
         xVec3 shadVec;
         shadVec.x = ((xMat4x3*)ent->model->Mat)->pos.x;
@@ -1156,7 +1157,7 @@ void xEntRender(xEnt* ent)
 
 #if DEBUG || RELEASE
     if (xDebugModeGet() == 4 && smcrecs && smcrecs[0].owner && ent->model->Data == smcrecs[0].owner->model->Data) {
-        ent->model->Flags |= 0x200;
+        ent->model->Flags |= ModelInstance_DrawWire;
     }
 
     if (gDrawInvisibleWalls && ent->collModel && ent->model != ent->collModel) {
@@ -1171,7 +1172,7 @@ void xEntRender(xEnt* ent)
 #endif
 
 shadow:
-    if ((ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypePlayer) && ent->entShadow && !(ent->flags & 0x20)) {
+    if ((ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypePlayer) && ent->entShadow && !(ent->flags & k_XENT_NO_SHADOW)) {
         xShadow_ListAdd(ent);
     }
 }
@@ -1180,7 +1181,7 @@ shadow:
 static void xEntRender_DebugInfo(xEnt* ent)
 {
     if (xDebugModeGet() == 4) {
-        ent->model->Flags &= (U16)~0x200;
+        ent->model->Flags &= (U16)~ModelInstance_DrawWire;
         xDrawSetColor(g_PIMP_GOLD);
         xBoundDraw(&ent->bound);
     }
@@ -1257,7 +1258,7 @@ void xEntUpdate(xEnt* ent, xScene* sc, F32 dt)
 
     xSTATS_BEGIN(t1);
 
-    if ((ent->flags & 0x2) && (ent->pflags & k_XENT_HAS_GRAVITY)) {
+    if ((ent->flags & k_XENT_IS_STACKED) && (ent->pflags & k_XENT_HAS_GRAVITY)) {
         update_stacked_entity(*sc, *ent, dt);
     }
 
@@ -1328,7 +1329,7 @@ void xEntDefaultBoundUpdate(xEnt* ent, xVec3* pos)
         bound->sph.r = 0.7f;
     } else if (bound->type == k_XBOUNDTYPE_BOX) {
     } else if (bound->type == k_XBOUNDTYPE_OBB) {
-        (void)0;
+        DECOMP_FORCEVREGS(0);
     }
 
     xBoundUpdate(bound);
@@ -1371,7 +1372,7 @@ static void xEntRotationToMatrix(xEntFrame* frame)
 {
     xASSERT_L(2661, frame);
 
-    if (frame->mode & 0x20) {
+    if (frame->mode & k_XENT_SET_DROT) {
         if (frame->mode & 0x400) {
             xVec3AddTo(&frame->rot.axis, &frame->drot.axis);
             xMat3x3Euler(&frame->mat, frame->rot.axis.x, frame->rot.axis.y, frame->rot.axis.z);
@@ -1397,7 +1398,7 @@ void xEntMotionToMatrix(xEnt* ent, xEntFrame* frame)
         xEntRotationToMatrix(frame);
     }
 
-    if (frame->mode & 0x2) {
+    if (frame->mode & k_XENT_SET_DPOS) {
         if (frame->mode & 0x800) {
             xMat3x3RMulVec(&frame->setDpos(), &frame->mat, &frame->getDpos());
         }
@@ -1525,7 +1526,7 @@ void xEntApplyPhysics(xEnt* ent, xScene* sc, F32 dt)
 
     if (dposvel.y < 0.0f) {
         F32 dposXZ = xsqrt(xsqr(dposvel.x) + xsqr(dposvel.z));
-        F32 scaleXZ = (dposXZ > 0.00001f) ? (0.63f * (30.0f * dt)) / dposXZ : 0.0f;
+        F32 scaleXZ = (dposXZ > EPSILON) ? (0.63f * (30.0f * dt)) / dposXZ : 0.0f;
         F32 scaleY = (0.63f * (30.0f * dt)) / xabs(dposvel.y);
         if (scaleXZ < 1.0f) {
             dposvel.x *= scaleXZ;
@@ -1540,7 +1541,7 @@ void xEntApplyPhysics(xEnt* ent, xScene* sc, F32 dt)
     }
 
     ent->frame->setDpos() += dposvel;
-    ent->frame->mode |= 0x2;
+    ent->frame->mode |= k_XENT_SET_DPOS;
 }
 
 #if DEBUG || RELEASE
@@ -1602,7 +1603,7 @@ void xEntCollide(xEnt* ent, xScene* sc, F32 dt)
         F32 sbr = (ent->bound.type == k_XBOUNDTYPE_SPHERE) ? ent->bound.sph.r : 0.7f;
         if (ent->pflags & 0x80) {
             xCollis* coll = &ent->collis->colls[0];
-            if (coll->flags & 0x1) {
+            if (coll->flags & k_HIT_IT) {
                 F32 h_dot_n = xVec3Dot(&coll->hdng, &coll->norm);
                 if (h_dot_n > 0.0f) {
                     DBprintf(DBML_VDBG, "xEntCollide: unexpected inverted normal in NORM_DEPEN xform ... fixing.\n");
@@ -1642,10 +1643,10 @@ void xEntBeginCollide(xEnt* ent, xScene*, F32)
 
     for (U8 idx = 0; idx < k_XENT_MAX_COLL; idx++) {
         xCollis* coll = &ent->collis->colls[idx];
-        coll->flags = 0x1f00;
+        coll->flags = k_HIT_CALC_ALL;
         coll->optr = NULL;
         coll->mptr = NULL;
-        coll->dist = 1e38f;
+        coll->dist = HUGE;
     }
 
     ent->collis->idx = 6;
@@ -1676,7 +1677,7 @@ void xEntEndCollide(xEnt* ent, xScene* sc, F32 dt)
         xVec3Copy(&start, &ent->frame->mat.pos);
         start.y += 3.0f * sbr;
 
-        if (ent->collis->colls[0].flags & 0x1) {
+        if (ent->collis->colls[0].flags & k_HIT_IT) {
             xVec3Add(&end, &start, &ent->collis->colls[0].norm);
             xDrawSetColor(g_NEON_BLUE);
             xDrawLine(&start, &end);
@@ -1685,7 +1686,7 @@ void xEntEndCollide(xEnt* ent, xScene* sc, F32 dt)
         for (U8 idx = 0; idx < 6; idx++) {
             coll = &ent->collis->colls[idx];
 
-            if (coll->flags & 0x1) {
+            if (coll->flags & k_HIT_IT) {
                 xVec3SMul(&end, &coll->depen, 3.0f);
                 xVec3AddTo(&end, &start);
                 xDrawSetColor(g_NEON_RED);
@@ -1710,9 +1711,9 @@ void xEntCollCheckEnv(xEnt* p, xScene* sc)
     p->collis->env_sidx = p->collis->idx;
 
     xCollis* coll = &p->collis->colls[p->collis->idx];
-    coll->flags = 0x1f00;
+    coll->flags = k_HIT_CALC_ALL;
 
-    U8 ncolls = xSphereHitsEnv3(&p->bound.sph, sc->env, coll, k_XENT_MAX_COLL - p->collis->idx, PI / 4.0f);
+    U8 ncolls = xSphereHitsEnv3(&p->bound.sph, sc->env, coll, k_XENT_MAX_COLL - p->collis->idx, M_PI_4);
 
     p->collis->idx = p->collis->idx + ncolls;
     p->collis->env_eidx = p->collis->idx;
@@ -1844,7 +1845,7 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
 
     if (ent->id == p->id) {
         if (ent == p && ent->collType == k_XENT_COLLTYPE_NPC) {
-            (void)0;
+            DECOMP_FORCEVREGS(0);
         }
 
         if (ent->baseType != eBaseTypeBoulder && ent->baseType != eBaseTypeProjBomb) {
@@ -1864,16 +1865,16 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
     if (modl_coll) {
         coll->flags = 0;
     } else {
-        coll->flags = 0x1f00;
+        coll->flags = k_HIT_CALC_ALL;
     }
 
     xBoundHitsBound(&p->bound, &ent->bound, coll);
 
-    if (coll->flags & 0x1) {
+    if (coll->flags & k_HIT_IT) {
         xBound tmp;
         xBound* bptr = &p->bound;
         if (modl_coll) {
-            coll->flags = 0x1f00;
+            coll->flags = k_HIT_CALC_ALL;
 
 #if DEBUG || RELEASE
             S64 t0 = iTimeGet();
@@ -1882,7 +1883,7 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
             U8 ncolls = 0;
             if (p->bound.type == k_XBOUNDTYPE_SPHERE) {
                 xModelInstance* collModel = ent->collModel ? ent->collModel : ent->model;
-                ncolls = xSphereHitsModel3(&p->bound.sph, collModel, coll, 15 - p->collis->idx, PI / 4.0f);
+                ncolls = xSphereHitsModel3(&p->bound.sph, collModel, coll, 15 - p->collis->idx);
             } else if (p->bound.type == k_XBOUNDTYPE_BOX || p->bound.type == k_XBOUNDTYPE_OBB) {
                 tmp.type = k_XBOUNDTYPE_SPHERE; xVec3* upper = &p->bound.box.box.upper, *lower = &p->bound.box.box.lower;
                 xVec3Add(&tmp.sph.center, upper, lower);
@@ -1890,7 +1891,7 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
                 tmp.sph.r = 0.167f * (upper->x + upper->y + upper->z - lower->x - lower->y - lower->z);
 
                 xModelInstance* collModel = ent->collModel ? ent->collModel : ent->model;
-                ncolls = xSphereHitsModel3(&p->bound.sph, collModel, coll, 15 - p->collis->idx, PI / 4.0f);
+                ncolls = xSphereHitsModel3(&p->bound.sph, collModel, coll, 15 - p->collis->idx);
             } else {
                 xFAIL_MSG_L(3415, "Expecting bound to be sphere or box");
             }
@@ -1962,7 +1963,7 @@ void xEntCollideFloor(xEnt* p, xScene* sc, F32 dt)
     for (idx = 6; idx < p->collis->idx; idx++) {
         xCollis* mf = &p->collis->colls[idx];
 
-        if (!(mf->flags & 0x1)) {
+        if (!(mf->flags & k_HIT_IT)) {
             continue;
         }
 
@@ -1983,7 +1984,7 @@ void xEntCollideFloor(xEnt* p, xScene* sc, F32 dt)
         }
 
         if (mf->dist < ml->dist)
-            if (mf->hdng.y < -icos(PI / 3.0f) && (mf->norm.y > icos(nsn_angle) || p->frame->oldmat.pos.y > p->frame->mat.pos.y + dt * (sc->gravity * dt))) {
+            if (mf->hdng.y < -icos(M_PI / 3.0f) && (mf->norm.y > icos(nsn_angle) || p->frame->oldmat.pos.y > p->frame->mat.pos.y + dt * (sc->gravity * dt))) {
                 ml = mf;
                 stepping = FALSE;
             } else if (mlen > 0.001f && mf->hdng.y < 0.65f / sbr - 1.0f && mf->norm.y > icos(nsn_angle)) {
@@ -2038,7 +2039,7 @@ void xEntCollideCeiling(xEnt* p, xScene* sc, F32 dt)
             }
         }
 
-        if (mf->hdng.y > icos(PI / 4.0f) && mf->dist < ml->dist) {
+        if (mf->hdng.y > icos(M_PI_4) && mf->dist < ml->dist) {
             ml = mf;
         }
     }
@@ -2365,7 +2366,7 @@ static void xEntDebugWrite(const xEnt* xent)
             xMat3x3Normalize(&mat_norm, mat);
             xVec3 ang;
             xMat3x3GetEuler(&mat_norm, &ang);
-            xprintf("ang:   <%6.1f   %6.1f   %6.1f  >   Y P R\n", (180.0f / PI) * xDangleClamp(ang.x), (180.0f / PI) * xDangleClamp(ang.y), (180.0f / PI) * xDangleClamp(ang.z));
+            xprintf("ang:   <%6.1f   %6.1f   %6.1f  >   Y P R\n", RAD2DEG(xDangleClamp(ang.x)), RAD2DEG(xDangleClamp(ang.y)), RAD2DEG(xDangleClamp(ang.z)));
         }
     }
 
@@ -2388,13 +2389,13 @@ static void xEntDebugWrite(const xEnt* xent)
                 xASSERT_L(4151, dbg_mode == DM_XENT_COLLB);
                 xCollis* scoll = &xent->collis->colls[0];
                 for (S32 i = 0; i < NUM_SCOLL_NAMES; i++, scoll++) {
-                    if (scoll->flags & 0x1) {
+                    if (scoll->flags & k_HIT_IT) {
                         xprintf("%s-hit", scoll_name[i]);
                     } else {
                         xprintf("no %s", scoll_name[i]);
                     }
 
-                    if (scoll->dist < 1e38f) {
+                    if (scoll->dist < HUGE) {
                         xprintf("   %.3f", scoll->dist);
                         xprintf(" <%.3f %.3f %.3f>\n", scoll->hdng.x, scoll->hdng.y, scoll->hdng.z);
                         xprintf("%s-oid:  %u", scoll_name[i], scoll->oid);
@@ -2437,13 +2438,13 @@ static void xEntDebugDraw(const xEnt* xent)
     }
 
     xVec3Add(&v, &t.pos, &t.right);
-    xDrawSetColor(255, 0, 0, 255);
+    xDrawSetColor(255, 0, 0);
     xDrawLine(&t.pos, &v);
     xVec3Add(&v, &t.pos, &t.up);
-    xDrawSetColor(0, 255, 0, 255);
+    xDrawSetColor(0, 255, 0);
     xDrawLine(&t.pos, &v);
     xVec3Add(&v, &t.pos, &t.at);
-    xDrawSetColor(0, 0, 255, 255);
+    xDrawSetColor(0, 0, 255);
     xDrawLine(&t.pos, &v);
 
     xDrawSetColor(g_PIMP_GOLD);
@@ -2458,17 +2459,17 @@ static void xEntDebugIPad(xEnt* xent)
     dbg_ltm = now;
 
     if (xent->model) {
-        if (zPad::GetDebugPad()->Pressed(0x10000)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
             sBoneIndex++;
             if (sBoneIndex > xent->model->BoneCount) sBoneIndex = 0;
-        } else if (zPad::GetDebugPad()->Pressed(0x80000)) {
+        } else if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) {
             sBoneIndex--;
             if (sBoneIndex < 0) sBoneIndex = xent->model->BoneCount;
         }
     }
 
-    if (zPad::GetDebugPad()->On(0x20)) {
-        if (zPad::GetDebugPad()->Pressed(0x20)) {
+    if (zPad::GetDebugPad()->On(k_XPAD_RIGHT)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT)) {
             dbg_holding_inc = TRUE;
             dbg_tmr = 0.0f;
         }
@@ -2489,8 +2490,8 @@ static void xEntDebugIPad(xEnt* xent)
         if (dbg_idx >= dbg_num) {
             dbg_idx = 0;
         }
-    } else if (zPad::GetDebugPad()->On(0x80)) {
-        if (zPad::GetDebugPad()->Pressed(0x80)) {
+    } else if (zPad::GetDebugPad()->On(k_XPAD_LEFT)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT)) {
             dbg_holding_dec = TRUE;
             dbg_tmr = 0.0f;
         }
@@ -2513,7 +2514,7 @@ static void xEntDebugIPad(xEnt* xent)
         }
     }
 
-    if (zPad::GetDebugPad()->Pressed(0x40000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
         if (dbg_mode == 1) {
             dbg_mode = 2;
             dbg_xents[dbg_idx]->miscflags |= 0x4;
@@ -2646,7 +2647,7 @@ static void xModCollCB()
     xModCollRec* mc;
     S32 i;
 
-    F32 poo = MAX(0.00001f, (F32)mctime);
+    F32 poo = MAX(EPSILON, (F32)mctime);
     F32 scale = 1.0f / poo;
 
     for (i = 0, mc = mcrecs; i < num_mcrecs; i++, mc++) {
@@ -2666,7 +2667,7 @@ static void xModCollCB()
                     xSceneID2Name(globals.sceneCur, mc->owner->id));
         }
 
-        if (zPad::GetDebugPad()->Pressed(0x40000))
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_C))
             mcmode = eModCollMode_LTime;
     }
     else if (mcmode == eModCollMode_LTime) {
@@ -2679,10 +2680,10 @@ static void xModCollCB()
                     xSceneID2Name(globals.sceneCur, mc->owner->id));
         }
 
-        if (zPad::GetDebugPad()->Pressed(0x40000))
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_C))
             mcmode = eModCollMode_None;
     } else {
-        if (zPad::GetDebugPad()->Pressed(0x40000)) {
+        if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
             mcmode = eModCollMode_CTime;
         }
     }
@@ -2742,7 +2743,7 @@ bool xEntTurnToFace(xEnt* ent, const xVec3* target, F32 speedLimit, F32 dt)
 
         ent->frame->drot.axis.assign(0.0f, 0.0f, 0.0f);
         ent->frame->drot.angle = angle;
-        ent->frame->mode |= 0x20;
+        ent->frame->mode |= k_XENT_SET_DROT;
 
         return false;
     }

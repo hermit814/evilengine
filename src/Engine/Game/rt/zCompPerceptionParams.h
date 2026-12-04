@@ -4,7 +4,18 @@
 #include "xDynAsset.h"
 #include "zCompParameters.h"
 
+// zCompPerceptionParams::flags
+#define k_ZCOMPPERCEPTIONPARAMS_SPHERE 0x1
+#define k_ZCOMPPERCEPTIONPARAMS_SOUND_SPHERE 0x2
+#define k_ZCOMPPERCEPTIONPARAMS_CYLINDER 0x4
+#define k_ZCOMPPERCEPTIONPARAMS_CONE 0x8
+#define k_ZCOMPPERCEPTIONPARAMS_TRI 0x10
+
+#if RT_FIRST_PLAYABLE
+class zCompPerceptionParams : public zCompParameters, public xDynAsset
+#else
 class zCompPerceptionParams : public xDynAsset, public zCompParameters
+#endif
 {
 public:
     U32 perceivedEntity;
@@ -34,13 +45,17 @@ public:
     U32 detectionAction;
     U32 lostAction;
 
+#if !RT_FIRST_PLAYABLE
     static const zCompPerceptionParams* spNPCGenericDefault;
     static const zCompPerceptionParams* spNPCInstaKillDefault;
     static zCompPerceptionParams sNPCGenericDefault;
     static zCompPerceptionParams sNPCInstaKillDefault;
+#endif
 
     zCompPerceptionParams();
+#if !RT_FIRST_PLAYABLE
     static void InitializeDefaults();
+#endif
     static zCompPerceptionParams* GetParamsFromAsset(U32 aid);
 };
 

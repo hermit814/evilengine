@@ -3,6 +3,7 @@
 
 #include "xDebug.h"
 #include "xDebugTweak.h"
+#include "xRand.h"
 
 #include "decomp.h"
 
@@ -84,7 +85,7 @@ DECOMP_FORCEACTIVE(xsqrt)
 #if DEBUG
 #include "xMathInlines.h"
 
-DECOMP_FORCEFLOAT(PI)
+DECOMP_FORCEFLOAT(M_PI)
 #endif
 
 DECOMP_FORCEBLOCK((S32 k) { *(F32*)0 = k; })
@@ -126,14 +127,14 @@ U32 xMathSolveQuadratic(F32 a, F32 b, F32 c, F32* x1, F32* x2)
     return 2;
 }
 
-DECOMP_FORCEFLOAT(PI)
+DECOMP_FORCEFLOAT(M_PI)
 DECOMP_FORCEFLOAT(-1.0f)
 
 F32 xAngleClamp(F32 a)
 {
-    F32 b = xfmod(a, 2.0f * PI);
+    F32 b = xfmod(a, 2.0f * M_PI);
     if (b < 0.0f) {
-        b += 2.0f * PI;
+        b += 2.0f * M_PI;
     }
 
     return b;
@@ -142,9 +143,9 @@ F32 xAngleClamp(F32 a)
 F32 xAngleClampFast(F32 a)
 {
     if (a < 0.0f) {
-        a += 2.0f * PI;
-    } else if (a >= 2.0f * PI) {
-        a -= 2.0f * PI;
+        a += 2.0f * M_PI;
+    } else if (a >= 2.0f * M_PI) {
+        a -= 2.0f * M_PI;
     }
 
     return a;
@@ -152,11 +153,11 @@ F32 xAngleClampFast(F32 a)
 
 F32 xDangleClamp(F32 a)
 {
-    F32 b = xfmod(a, 2.0f * PI);
-    if (b >= PI) {
-        b -= 2.0f * PI;
-    } else if (b < -PI) {
-        b += 2.0f * PI;
+    F32 b = xfmod(a, 2.0f * M_PI);
+    if (b >= M_PI) {
+        b -= 2.0f * M_PI;
+    } else if (b < -M_PI) {
+        b += 2.0f * M_PI;
     }
 
     return b;
@@ -170,7 +171,8 @@ static void xBinomInit()
     for (S32 i = 1; i < 32; i++) {
         row1[0] = row1[i] = 1;
 
-        const S32 *col00 = row0, *col01 = row0 + 1; S32 *col1 = row1 + 1, *end_col1 = row1 + i;
+        const S32 *col00 = row0, *col01 = row0 + 1;
+        S32 *col1 = row1 + 1, *end_col1 = row1 + i;
         for (; col1 < end_col1; ++col00, ++col01, ++col1)
             *col1 = *col00 + *col01;
 
@@ -338,13 +340,7 @@ void xAccelStop(F32& x, F32& v, F32 a, F32 dt)
         return;
     }
 
-    if (v < 0.0f) {
-        if (a > 0.0f) {
-            a = -a;
-        }
-    } else if (a < 0.0f) {
-        a = -a;
-    }
+    xMATCH_SIGN(a, v);
 
     a = -a;
 
@@ -637,7 +633,7 @@ void xResponseCurve::update_node_tweaks()
 
     for (size_t i = _nodes; i < 16; i++) {
         sprintf(tail, "%d ", i);
-        xDebugRemoveTweaks(prefix, NULL, NULL);
+        xDebugRemoveTweaks(prefix);
     }
 }
 

@@ -77,9 +77,14 @@ typedef enum _xCollsIdx
 
 // xCollis::flags
 #define k_HIT_IT ((U32)(1 << 0))
+#define k_HIT_CALC_DIST ((U32)(1 << 8))
+#define k_HIT_CALC_NORM ((U32)(1 << 9))
 #define k_HIT_CALC_TOHIT ((U32)(1 << 10))
+#define k_HIT_CALC_DEPEN ((U32)(1 << 11))
 #define k_HIT_CALC_HDNG ((U32)(1 << 12))
 #define k_HIT_CALC_TRI ((U32)(1 << 13))
+#define k_HIT_IGNORE_INVISIBLE ((U32)(1 << 14))
+#define k_HIT_CALC_ALL ((U32)0x1F00)
 
 xCollsIdx xCollideGetCollsIdx(const xCollis* coll, const xVec3* tohit, const xMat3x3* mat);
 xCollsIdx xCollideGetCollsIdxWithNormal(const xCollis* coll, const xVec3* tohit, const xVec3* normal, const xMat3x3* mat); // UNUSED
@@ -109,14 +114,14 @@ void xCollisTranslate(xCollis* c, const xVec3* v, F32 r); // UNUSED
 void xCollisTranslate(xCollis* c, F32 x, F32 y, F32 z, F32 r); // UNUSED
 void xCollideCalcTri(xCollis::tri_data& tri, const xModelInstance& model, const xVec3& center, const xVec3& heading);
 xVec3 xCollisTriHit(const xCollis::tri_data& tri, const xModelInstance& model);
-U8 xSphereHitsCapsule(const xVec3& center, F32 radius, const xVec3& v1, const xVec3& v2, F32 width); // UNUSED
+bool xSphereHitsCapsule(const xVec3& center, F32 radius, const xVec3& v1, const xVec3& v2, F32 width); // UNUSED
 bool xSphereHitsBox(const xVec3& c, F32 r, const xBox& b);
 bool xOBBHitsOBB(const xBox& a, const xMat4x3& amat, const xBox& b, const xMat4x3& bmat);
 bool xSphereHitsVCylinder(const xVec3& sc, F32 sr, const xVec3& cc, F32 cr, F32 ch);
 U32 xSphereHitsVCylinder(const xSphere* sph, const xCylinder* cyl, xCollis* coll);
 U32 xCylinderHitsSphere(const xCylinder* cyl, const xSphere* sph, xCollis* coll);
 bool xSphereHitsVCircle(const xVec3& sc, F32 sr, const xVec3& cc, F32 cr);
-U8 xSphereHitsCone(const xVec3& scenter, F32 sradius, const xVec3& kvert, const xVec3& kaxis, F32 krsin, F32 kcos2, F32 ksin2); // UNUSED
+bool xSphereHitsCone(const xVec3& scenter, F32 sradius, const xVec3& kvert, const xVec3& kaxis, F32 krsin, F32 kcos2, F32 ksin2); // UNUSED
 bool xSphereHitsCone(const xVec3& center, F32 radius, const xVec3& kv0, F32 kr0, const xVec3& kv1, F32 kr1);
 void xBoxForTriangle(xBox& box, const xVec3& p0, const xVec3& p1, const xVec3& p2);
 void xBoxForModel(xBox& o, const xModelInstance* m, bool childModels);
@@ -129,7 +134,7 @@ U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll);
 U32 xRayHitsJSP(const xRay3* r, const xJSPHeader* jsp, xCollis* coll);
 #endif
 U32 xRayHitsEnv(const xRay3* r, const xEnv* env, xCollis* coll);
-S32 xSphereHitsModel3(const xSphere* b, const xModelInstance* m, xCollis* colls, U8 ncolls, F32 sth);
+S32 xSphereHitsModel3(const xSphere* b, const xModelInstance* m, xCollis* colls, U8 ncolls, F32 sth = M_PI_4);
 S32 xSphereHitsEnv4(const xSphere* b, const xEnv* env, const xMat3x3* mat, xCollis* colls); // UNUSED
 S32 xSphereHitsEnv3(const xSphere* b, const xEnv* env, xCollis* colls, U8 ncolls, F32 sth);
 U32 xSphereHitsEnv(const xSphere* b, const xEnv* env, xCollis* coll);
@@ -203,6 +208,11 @@ inline bool xBoxHitsBox(const xBox& a, const xBox& b)
 {
     return a.upper.x >= b.lower.x && a.upper.y >= b.lower.y && a.upper.z >= b.lower.z &&
            a.lower.x <= b.upper.x && a.lower.y <= b.upper.y && a.lower.z <= b.upper.z;
+}
+
+inline bool xSphereHitsVCircle(const xSphere& o, const xVec3& cc, F32 cr)
+{
+    return xSphereHitsVCircle(o.center, o.r, cc, cr);
 }
 
 #endif

@@ -36,6 +36,18 @@ public:
         return (npcActiveFlags & (1 << npcType)) != 0;
     }
 
+    void SetActivate(bool activate, U32 npcType)
+    {
+        if (npcType >= eNPCType_CMG_PourNSwirl) {
+            return;
+        }
+
+        if (npcType == 0)
+            npcActiveFlags = activate ? 0xFFFF : 0;
+        else
+            npcActiveFlags = activate ? (npcActiveFlags |= 1 << npcType) : (npcActiveFlags &= ~(1 << npcType));
+    }
+
     zMeshCircle()
     {
         ownerEntity = NULL;
@@ -56,10 +68,25 @@ public:
         center2.assign(position.x, position.z);
     }
 
+    void SetRadius(F32 newRadius)
+    {
+        radius = newRadius;
+        radius2 = radius * radius;
+    }
+
     const xVec3& GetCenter() const
     {
         return center;
     }
+
+    const xVec2& GetCenter2() const
+    {
+        return center2;
+    }
+
+    F32 GetRadius() const { return radius; }
+
+    xNavigationMeshAsset* GetMesh() const { return mesh; }
 };
 
 #endif

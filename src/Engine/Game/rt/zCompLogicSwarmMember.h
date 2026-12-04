@@ -6,13 +6,19 @@
 class zCompLogicSwarmMember : public zICompLogic
 {
 public:
+    zCompLogicSwarmMember() {}
+
     virtual void Attached() {}
     virtual void AllAttached() {}
     virtual void Detached() {}
-#if RELEASE
+#if RT_FIRST_PLAYABLE
     virtual void Reset() {}
 #endif
     virtual void Update(xScene*, F32 dt);
+
+#if (DEBUG || RELEASE) && !RT_FIRST_PLAYABLE
+    static void AddStaticTweaks() {}
+#endif
 };
 
 #endif

@@ -3,8 +3,11 @@
 
 #include "iAsync.h"
 #include "xDebug.h"
+#include "xEnt.h"
 #include "xMath.h"
 #include "xModel.h"
+#include "xPad.h"
+#include "zPlayerContainer.h"
 
 #include "decomp.h"
 
@@ -50,9 +53,9 @@ xLightKit* xLightKit_Prepare(void* data)
         if (currlight->color.red > 1.0f || currlight->color.green > 1.0f || currlight->color.blue > 1.0f) {
             iprintf("BOGUS LIGHT COLOR:  % 5.2f % 5.2f % 5.2f\n",
                     currlight->color.red, currlight->color.green, currlight->color.blue);
-            
+
             RwReal s = MAX3(currlight->color.red, currlight->color.green, currlight->color.blue);
-            s = MAX(s, 0.00001f);
+            s = MAX(s, EPSILON);
             s = 1.0f / s;
 
             currlight->color.red *= s;
@@ -140,18 +143,21 @@ S32 xLightKit_Compare(xLightKitBlendInfo& lkitInfo1, xLightKitBlendInfo& lkitInf
 {
     if (lkitInfo1.lightKit < lkitInfo2.lightKit)
         return 1;
-    if (lkitInfo1.lightKit > lkitInfo2.lightKit)
+    if (lkitInfo1.lightKit > lkitInfo2.lightKit) {
         return -1;
+    }
 
     if (lkitInfo1.lightKitBlend < lkitInfo2.lightKitBlend)
         return 1;
-    if (lkitInfo1.lightKitBlend > lkitInfo2.lightKitBlend)
+    if (lkitInfo1.lightKitBlend > lkitInfo2.lightKitBlend) {
         return -1;
+    }
 
     if (lkitInfo1.blendPercentage < lkitInfo2.blendPercentage)
         return 1;
-    if (lkitInfo1.blendPercentage > lkitInfo2.blendPercentage)
+    if (lkitInfo1.blendPercentage > lkitInfo2.blendPercentage) {
         return -1;
+    }
     return 0;
 }
 
@@ -161,7 +167,7 @@ void xLightKit_Enable(const xModelInstance& model, RpWorld* world)
         xASSERT_L(441, model.BlendDuration);
         xLightKit_Enable(model.LightKit, world, model.LightKitBlend, model.BlendTimeRemaining / model.BlendDuration);
     } else {
-        xLightKit_Enable(model.LightKit, world, NULL, 0.0f);
+        xLightKit_Enable(model.LightKit, world);
     }
 }
 
@@ -248,5 +254,5 @@ void xLightKit_Destroy(xLightKit* lkit)
 
         currLight++;
     }
-    
+
 }

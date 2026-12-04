@@ -1,9 +1,11 @@
 #include "xCommon.h"
 #include "xCM.h"
 
+#include "containers.h"
 #include "xDebug.h"
 #include "xDraw.h"
 #include "xEvent.h"
+#include "xFile.h"
 #include "xFont.h"
 #include "xPad.h"
 #include "xRenderState.h"
@@ -137,8 +139,9 @@ static void Decrypt(void* buffer_, U32 size, const void* key_, U32 keySize)
 static void xCMprep(xCreditsData* data)
 {
     xCMheader* hdr = (xCMheader*)data;
-    if (hdr->magic != 0xBEEEEEEF)
+    if (hdr->magic != 0xBEEEEEEF) {
         return;
+    }
 
     xCMhunk* hp;
     char* dp;
@@ -189,7 +192,7 @@ static void xCMprep(xCreditsData* data)
 
         dp = (char*)hp;
     }
-    
+
     U32 newState = ((hdr->state & 0x1) == 0) ? 1 : 0;
     hdr->state &= ~0x1;
     hdr->state |= newState;
@@ -221,10 +224,7 @@ static xColor xCMcolor_scale(xColor color, F32 scale)
     xColor tmp = color;
     xColorUnpack tmp2 = *(xColorUnpack*)&tmp;
 
-    F32 r = (F32)tmp2.r;
-    F32 g = (F32)tmp2.g;
-    F32 b = (F32)tmp2.b;
-    F32 a = (F32)tmp2.a;
+    F32 r = (F32)tmp2.r, g = (F32)tmp2.g, b = (F32)tmp2.b, a = (F32)tmp2.a;
 
     a *= scale;
 
@@ -319,8 +319,9 @@ static U32 xCMrender(F32 time, xCreditsData* data)
 
     xCMheader* hdr = (xCMheader*)data;
 
-    if (!hdr || hdr->magic != 0xBEEEEEEF)
+    if (!hdr || hdr->magic != 0xBEEEEEEF) {
         return FALSE;
+    }
 
     char* dp;
     xCMcredits* cp;
@@ -342,8 +343,9 @@ static U32 xCMrender(F32 time, xCreditsData* data)
         cp = (xCMcredits*)dp;
 
 #if DEBUG || RELEASE
-        if (dumpit)
+        if (dumpit) {
             xCMdump_credits(cp);
+        }
 #endif
 
         pp = (xCMpreset*)(cp + 1);
@@ -391,7 +393,7 @@ static U32 xCMrender(F32 time, xCreditsData* data)
                 case CM_ALIGN_TEXTURE: {
                     xCMtexture* tex = (xCMtexture*)&preset->box[0];
                     if (!tex->texture)
-                        tex->texture = (RwTexture*)xSTFindAsset(tex->assetID, NULL);
+                        tex->texture = (RwTexture*)xSTFindAsset(tex->assetID);
                     if (tex->texture) {
                         RwRaster* raster = RwTextureGetRaster(tex->texture);
                         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)raster);
@@ -433,10 +435,10 @@ static U32 xCMrender(F32 time, xCreditsData* data)
                             0.0f,
                             color),
                         bounds);
-                    
+
                     tb.font.shadowColor.a = color.a;
                     tb.set_text(hp->text2);
-                    tb.render(true);
+                    tb.render();
 
                     xRenderStateBlendModesSet(oldSrcBlend, oldDestBlend);
                     break;
@@ -465,10 +467,10 @@ static U32 xCMrender(F32 time, xCreditsData* data)
                             0.0f,
                             color),
                         bounds);
-                    
+
                     tb.font.shadowColor.a = color.a;
                     tb.set_text(hp->text1);
-                    tb.render(true);
+                    tb.render();
 
                     xRenderStateBlendModesSet(oldSrcBlend, oldDestBlend);
                     break;
@@ -511,10 +513,10 @@ static U32 xCMrender(F32 time, xCreditsData* data)
                                 colorL),
                             bounds,
                             alignL);
-                        
+
                         tb.font.shadowColor.a = colorL.a;
                         tb.set_text(hp->text1);
-                        tb.render(true);
+                        tb.render();
                     }
 
                     {
@@ -532,10 +534,10 @@ static U32 xCMrender(F32 time, xCreditsData* data)
                                 colorR),
                             bounds,
                             alignR);
-                        
+
                         tb.font.shadowColor.a = colorR.a;
                         tb.set_text(hp->text2);
-                        tb.render(true);
+                        tb.render();
                     }
 
                     xRenderStateBlendModesSet(oldSrcBlend, oldDestBlend);
@@ -570,10 +572,9 @@ void xCMupdate(F32 dt)
 
     F32 scale = dtscale;
 
-    for (S32 i = 0; i < k_XPAD_MAX; i++) {
+    for (S32 i = 0; i < k_XPAD_MAX; i++)
         if (xTRCPadGetPadStatePort(i) == TRC_PadStateMissingDuringGameplay)
             return;
-    }
 
     S32 port = -1;
     if (globals.sceneCur->sceneID != IDTAG('M','N','U','S')) {
@@ -596,7 +597,7 @@ void xCMupdate(F32 dt)
         scale *= 2.0f * mPad[port].analog1.y / 128.0f + 1.0f;
 
     credits_time += dt * scale;
-    
+
     xCMheader* hdr = (xCMheader*)credits_data;
     if (credits_time >= hdr->total_time) {
         xCMstop();

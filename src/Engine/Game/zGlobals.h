@@ -5,6 +5,7 @@
 #include "xSndMgr.h"
 #include "zBrainTypes.h"
 #if GAME == RAT
+#include "zConfiguration.h"
 #include "zMiniGameManager.h"
 #endif
 
@@ -47,7 +48,7 @@ struct zGlobals : xGlobals
     zGlobalSettings settings;
     zCheckPoint checkPoint;
 #if GAME == RAT
-    U32 playerTag[9];
+    U32 playerTag[PLAYER_COUNT];
 #else
     U32 playerTag[2];
 #endif

@@ -2,9 +2,8 @@
 #include "iAsync.h"
 
 #include "iSystem.h"
-#if GAME != RAT
 #include "xPad.h"
-#endif
+#include "xRand.h"
 #include "xutil.h"
 
 #include <rwcore.h>

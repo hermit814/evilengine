@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xModelBlur.h"
 
+#include "containers.h"
 #include "xFXCameraTexture.h"
 #include "xDebugTweak.h"
 #include "xModel.h"
@@ -10,6 +11,7 @@
 #include "xDraw.h"
 #include "xMath.h"
 #include "xMemMgr.h"
+#include "xPad.h"
 #include "xRenderState.h"
 #include "iDraw.h"
 #include "zGlobals.h"
@@ -36,12 +38,12 @@ namespace {
         {
             const char* prefix = "FX|Model Blur|";
 
-            xAUTOTWEAK_BOOL(prefix, "render", &render, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "render_texture", &render_texture, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "render_opaque", &render_opaque, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "render_card_spheres", &render_card_spheres, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "alpha_compare", &alpha_compare, 0, 255, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "min_alpha", &min_alpha, 1, 255, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, render, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, render_texture, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, render_opaque, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, render_card_spheres, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, alpha_compare, 0, 255, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, min_alpha, 1, 255, NULL, NULL, 0, true);
         }
 
     }
@@ -440,7 +442,7 @@ bool xModelBlur::update(F32 dt)
                 U32 alpha = MIN((U32)(255.9f * card.alpha), 255);
                 xColor color = { 255, i * 5, alpha, 255 };
                 xDrawSetColor(color);
-                xDrawSphere(&card.center, activity->cfg->radius, 0xC0006);
+                xDrawSphere(&card.center, activity->cfg->radius);
             }
         }
     }
@@ -494,7 +496,7 @@ void xModelBlur::render()
 
     U32 oldFBMSK = iDrawGetFBMSK();
 
-    xLightKit_Enable(NULL, globals.currWorld, NULL, 0.0f);
+    xLightKit_Enable(NULL, globals.currWorld);
 
     RwRaster* draw_raster = RwCameraGetRaster(RwCameraGetCurrentCamera());
 
@@ -627,7 +629,7 @@ void xModelBlur::render()
 
     GXEnd();
 
-    iDrawSetFBMSK(oldFBMSK, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(oldFBMSK);
 
     if (tweak::render_texture) {
         xDrawCard(camtex.raster, tex_rect, scr_rect, true);

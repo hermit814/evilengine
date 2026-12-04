@@ -9,6 +9,7 @@ struct RpCollTree;
 struct xBound;
 struct xEnv;
 struct xScene;
+struct xSweptSphere;
 struct zPlayer;
 
 typedef RwBool (*RpCollTreeLeafCB)(RwInt32 numTriangles, RwInt32 triOffset, void* data);
@@ -20,6 +21,9 @@ enum xCollideSphereHitType
     exCOLLIDESPHEREHITTYPE_EDGE,
     exCOLLIDESPHEREHITTYPE_VERTEX
 };
+
+void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius, U32 filterFlags);
+void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius, U32 filterFlags);
 
 struct xSweptSphere
 {
@@ -47,8 +51,30 @@ struct xSweptSphere
     xCollideSphereHitType type;
     xPlane tri_plane;
 
-    xSweptSphere();
-    xSweptSphere(const xVec3& start, const xVec3& end, F32 radius, U16 filterFlags);
+    xSweptSphere() { xEntFilterFlags = 0; }
+
+    xSweptSphere(const xVec3& start, const xVec3& end, F32 radius, U16 filterFlags)
+    {
+        xSweptSpherePrepare(this, &start, &end, radius, filterFlags);
+    }
+};
+
+struct SphereCollisionResults
+{
+    xVec3 tested_dir;
+    F32 dist;
+    S32 collisionFlags;
+    xVec3 contact;
+    xVec3 normal;
+    F32 collidingSphereRadius;
+    U32 oid;
+    void* optr;
+    xModelInstance* mptr;
+    xJSPHeader* jsp;
+    xClumpCollBSPTriangle* bspTriangle;
+    xCollideSphereHitType hitTriangleType;
+    xPlane triPlane;
+    S32 sphereIndex;
 };
 
 struct xCollideLineSegment
@@ -71,8 +97,6 @@ struct xCollideProcessedTri
 };
 
 void xSweptSphereDetectInitialPenetration(xSweptSphere& sws);
-void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius, U32 filterFlags);
-void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius, U32 filterFlags);
 void xSweptSphereResetCollision(xSweptSphere* sws);
 void xSweptSphereGetResults(xSweptSphere* sws);
 S32 xSweptSphereToEnv(xSweptSphere* sws, xEnv* env);
@@ -91,7 +115,7 @@ S32 xSweptSphereToStatDyn(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collTyp
 S32 xNPCSweptSphereToStatDyn(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby, bool ignoreGoo);
 S32 xSweptSphereToPlayer(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby);
 S32 xSweptSphereToPlayer(xSweptSphere* sws, xScene* sc, xEnt* mover, zPlayer** player, U8 collType, S32 penby);
-S32 xSweptSphereToNPC(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby);
+S32 xSweptSphereToNPC(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby = 0);
 #if DEBUG || RELEASE
 void xSweptSphereDrawContact(xSweptSphere* sws); // UNUSED
 #endif
@@ -99,13 +123,6 @@ void xSweptSphereDrawContact(xSweptSphere* sws); // UNUSED
 inline S32 xSweptSphereToSphere(xSweptSphere* sws, const xSphere* sph)
 {
     return xSweptSphereToSphere(*sws, sph->center, sph->r);
-}
-
-inline xSweptSphere::xSweptSphere() { xEntFilterFlags = 0; }
-
-inline xSweptSphere::xSweptSphere(const xVec3& start, const xVec3& end, F32 radius, U16 filterFlags)
-{
-    xSweptSpherePrepare(this, &start, &end, radius, filterFlags);
 }
 
 #endif

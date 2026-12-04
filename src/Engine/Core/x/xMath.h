@@ -7,7 +7,13 @@
 #include <cmath>
 
 #define EPSILON 1e-5f
-#define PI 3.14159265358979323846f
+#define M_PI 3.14159265358979323846f
+#define M_PI_2 1.57079632679489661923f
+#define M_PI_4 0.78539816339744830962f
+#define M_1_PI 0.31830988618379067154f
+#define M_SQRT1_2 0.70710678118654752440f
+#define DEG2RAD(x) ((x) * (M_PI / 180.0f))
+#define RAD2DEG(x) ((x) * (180.0f / M_PI))
 #define HUGE 1e38f
 
 #define xabs(x) iabs(x)
@@ -21,12 +27,22 @@
 #define xsqr(x) ((x) * (x))
 #define xsignbit(x) ((x) < 0.0f ? 1 : 0)
 #define xsamesign(a,b) (xsignbit(a) == xsignbit(b))
+#define xMATCH_SIGN(x, s)                       \
+do {                                            \
+    if ((s) < 0.0f) {                           \
+        if ((x) > 0.0f) {                       \
+            (x) = -(x);                         \
+        }                                       \
+    } else if ((x) < 0.0f) {                    \
+        (x) = -(x);                             \
+    }                                           \
+} while (0)
 
 inline F32 xrmod(F32 ang)
 {
-    F32 frac = (1.0f / (2.0f * PI)) * ang;
-    if (frac < 0.0f) return 2.0f * PI * (1.0f + (frac - std::ceilf(frac)));
-    else if (frac >= 1.0f) return 2.0f * PI * (frac - std::floorf(frac));
+    F32 frac = (1.0f / (2.0f * M_PI)) * ang;
+    if (frac < 0.0f) return 2.0f * M_PI * (1.0f + (frac - std::ceilf(frac)));
+    else if (frac >= 1.0f) return 2.0f * M_PI * (frac - std::floorf(frac));
     return ang;
 }
 
@@ -100,7 +116,7 @@ F32 xAccelMoveTime(F32 dx, F32 a, F32, F32 maxv); // UNUSED
 void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 maxv); // UNUSED
 void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 endx, F32 maxv); // UNUSED
 void xAccelStop(F32& x, F32& v, F32 a, F32 dt); // UNUSED
-F32 xFuncPiece_Eval(xFuncPiece* func, F32 param, xFuncPiece** iterator);
+F32 xFuncPiece_Eval(xFuncPiece* func, F32 param, xFuncPiece** iterator = NULL);
 void xFuncPiece_Derivative(xFuncPiece* deriv, xFuncPiece* func);
 void xFuncPiece_Integral(xFuncPiece* integ, xFuncPiece* func); // UNUSED
 void xFuncPiece_EndPoints(xFuncPiece* func, F32 pi, F32 pf, F32 fi, F32 ff);
@@ -170,9 +186,11 @@ struct xResponseCurve
     void eval_smooth(F32 t, F32* value) const;
 #if DEBUG || RELEASE
     bool sorted() const; // UNUSED
-    void add_tweaks(const char* tweak_prefix, const char** value_names, const tweak_callback* cb, void* cb_context);
+    void add_tweaks(const char* tweak_prefix, const char** value_names, const tweak_callback* cb = NULL, void* cb_context = NULL);
     void update_node_tweaks();
     void format_curve();
+#else
+    void add_tweaks(const char* tweak_prefix, const char** value_names, const tweak_callback* cb = NULL, void* cb_context = NULL) {}
 #endif
 
     inode* get_node(size_t index) const
@@ -200,6 +218,33 @@ struct xResponseCurve
     {
         xASSERT_L(1010, valid());
         return get_node(_nodes - 1)->t;
+    }
+
+    F32 clamp_t_min_max(F32 t) const
+    {
+        return range_limit(t, min_t(), max_t());
+    }
+
+    F32 min_t() const
+    {
+        F32 min = get_node(0)->t;
+        for (U32 i = 1; i < _nodes; i++) {
+            F32 next_t = get_node(i)->t;
+            if (min > next_t)
+                min = next_t;
+        }
+        return min;
+    }
+
+    F32 max_t() const
+    {
+        F32 max = get_node(0)->t;
+        for (U32 i = 1; i < _nodes; i++) {
+            F32 next_t = get_node(i)->t;
+            if (max < next_t)
+                max = next_t;
+        }
+        return max;
     }
 
 private:

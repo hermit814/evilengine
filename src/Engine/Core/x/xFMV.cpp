@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xFMV.h"
 
+#include "xPad.h"
 #include "xSndMgr.h"
 #include "zGame.h"
 #include "zGlobals.h"
@@ -29,7 +30,7 @@ void xFMVPauseSound(bool doPause)
 static void DefaultFMVPauseSoundCB(bool doPause)
 {
     if (zGameIsPaused()) {
-        xSndMgrPauseSounds(xSndCat_UI, doPause, true);
+        xSndMgrPauseSounds(xSndCat_UI, doPause);
 
 #if GAME == RAT
         if (globals.sceneCur && globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {
@@ -37,15 +38,15 @@ static void DefaultFMVPauseSoundCB(bool doPause)
         if (globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {
 #endif
             if (zMenuRunning()) {
-                xSndMgrPauseSounds(xSndCat_ALL, doPause, true);
+                xSndMgrPauseSounds(xSndCat_ALL, doPause);
             }
         }
 
         if (doPause) {
-            xSndMgrStopSounds(xSndCat_DIALOG, true, false);
+            xSndMgrStopSounds(xSndCat_DIALOG, true);
         }
     } else {
-        xSndMgrPauseSounds(xSndCat_ALL, doPause, true);
+        xSndMgrPauseSounds(xSndCat_ALL, doPause);
     }
 }
 

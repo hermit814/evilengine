@@ -3,10 +3,13 @@
 
 #include "xAnim.h"
 #include "xModel.h"
+#include "xPad.h"
+#include "xPtankPool.h"
 #include "xutil.h"
 #include "iAnim.h"
 #include "iModel.h"
 #include "zCombatAttack.h"
+#include "zPlayerContainer.h"
 
 #include <cmath>
 
@@ -35,7 +38,7 @@ void fillInCache(zAnimCacheEntry* cacheEntry, RpAtomic* model, F32 startTime, F3
 
     xVec3* currentCachePos = cacheEntry->data;
     for (F32 time = startTime; time <= endTime; time += (1.0f / 240.0f)) {
-        xAnimFileEval(cacheEntry->animFile, time, NULL, 0, tempPositions, tempQuats, NULL);
+        xAnimFileEval(cacheEntry->animFile, time, NULL, 0, tempPositions, tempQuats);
         iModelAnimMatrices(model, tempQuats, tempPositions, (RwMatrix*)tempMats);
         *currentCachePos = tempMats[cacheEntry->bone + 1].pos;
         currentCachePos++;
@@ -59,11 +62,11 @@ void zAnimCacheCreateData(zCombatAttack* attackTableStates, U32 attackTableCount
 {
     xASSERT_FMT_L(84, attackTableStates && animPlay, "Invalid data passed into zAnimCacheCreateData");
     for (U32 i = 0; i < attackTableCount; i++) {
-        if (attackTableStates[i].effect != 1) {
+        if (attackTableStates[i].effect != zAE_SIMPLE_STREAK) {
             continue;
         }
 
-        for (U32 j = 0; j < ARRAY_LENGTH(attackTableStates[i].effectBones); j++) {
+        for (U32 j = 0; j < MAX_EFFECT_BONES; j++) {
             attackTableStates[i].effectBones[j].positionCache = NULL;
             if (attackTableStates[i].effectBones[j].bone != 0xFFFF) {
                 zAnimCacheEntry newCacheEntry;

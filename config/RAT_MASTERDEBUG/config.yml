@@ -120,6 +120,10 @@ add_relocations:
   type: sda21
   target: "@2032!.sdata2:0x803C59B0"
   addend: -4
+- source: .text:0x80092A60
+  type: sda21
+  target: "@2545!.sdata2:0x803C5BB8"
+  addend: -4
 - source: .text:0x800AE388
   type: sda21
   target: "@1214!.sbss2:0x803CAA30"
@@ -128,13 +132,41 @@ add_relocations:
   type: sda21
   target: "@1175!.sbss:0x803C1B78"
   addend: -4
+- source: .text:0x800D1520
+  type: sda21
+  target: "@2045!.sbss2:0x803CAB20"
+  addend: -4
+- source: .text:0x800D3434
+  type: sda21
+  target: "@2622!.sbss2:0x803CAB40"
+  addend: -4
 - source: .text:0x800E9638
   type: sda21
   target: "@1254!.sbss2:0x803CABA0"
   addend: -4
+- source: .text:0x800E965C
+  type: sda21
+  target: "@1255!.sbss2:0x803CABC0"
+  addend: -4
+- source: .text:0x800E9680
+  type: sda21
+  target: "@1256!.sbss2:0x803CABE0"
+  addend: -4
+- source: .text:0x800EBB88
+  type: sda21
+  target: "cb_change_texture$1514!.sdata:0x803BE3E4"
+  addend: -4
+- source: .text:0x800EBC18
+  type: sda21
+  target: "cb_change_textureB$1517!.sdata:0x803BE40C"
+  addend: -4
 - source: .text:0x800ED40C
   type: sda21
   target: "@724!.sbss2:0x803CAC00"
+  addend: -4
+- source: .text:0x800F6828
+  type: sda21
+  target: "@1689!.sdata2:0x803C6C50"
   addend: -4
 - source: .text:0x800FC8D8
   type: sda21
@@ -192,9 +224,33 @@ add_relocations:
   type: sda21
   target: "@1058!.sdata2:0x803C7F38"
   addend: -4
+- source: .text:0x8015B234
+  type: sda21
+  target: "@991!.sdata2:0x803C8040"
+  addend: -4
+- source: .text:0x8015B310
+  type: sda21
+  target: "@1008!.sdata2:0x803C8058"
+  addend: -4
+- source: .text:0x8019F684
+  type: sda21
+  target: "gThiefPickUpObjOrient!.sdata:0x803BF5F0"
+  addend: -4
 - source: .text:0x8019F688
   type: sda21
   target: "g_I3!.sbss:0x803C1010"
+  addend: -4
+- source: .text:0x801A1EB4
+  type: sda21
+  target: "@1565!.sdata2:0x803C8E2C"
+  addend: -4
+- source: .text:0x801A4FE8
+  type: sda21
+  target: "@1645!.sdata2:0x803C8F14"
+  addend: -4
+- source: .text:0x801AF14C
+  type: sda21
+  target: "@1841!.sdata2:0x803C9140"
   addend: -4
 # Hardcoded linker-symbol and TRK addresses dtk leaves as numbers (shiftability, 2026-10-25).
 - source: .text:0x80213B98

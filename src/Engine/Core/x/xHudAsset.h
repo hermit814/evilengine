@@ -36,7 +36,7 @@ struct image_asset : asset
 struct text_asset : asset
 {
     enum { VERSION = 1 };
-    
+
     U32 text_box;
     U32 text;
 
@@ -77,11 +77,13 @@ struct model_info
     xVec3 size;
 };
 
+#define NUM_METER_MODELS 2
+
 struct unit_meter_asset : meter_asset
 {
     enum { VERSION = 3 };
 
-    model_info model[2];
+    model_info model[NUM_METER_MODELS];
     xVec3 offset;
     U32 fill_forward;
 

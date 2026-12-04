@@ -3,6 +3,12 @@
 
 #include "xBase.h"
 #include "xVec3.h"
+#include "xMath3.h"
+#if GAME == RAT
+#include "zNPCAssetIN2.h"
+#else
+#include "zNPCAsset.h"
+#endif
 
 #if GAME != RAT
 #define zNPCAssetIN2 zNPCAsset
@@ -10,7 +16,6 @@
 #endif
 
 struct xModelAssetInfo;
-struct zNPCAssetIN2;
 
 struct zStoredSpawn
 {
@@ -60,12 +65,29 @@ protected:
     instance_flags flags;
 
 public:
+    void set_data(zNPCBaseIN2* data);
+    zNPCInstance(const xModelAssetInfo* model_asset, U32 type, zNPCAssetIN2* npc_asset, S32 npc_asset_size);
+    void Reset();
+    void SetMovementRadius(F32 inRadius);
+    void SetManualMovementRadiusCenter(xVec3* inCenter);
+    void ExitingSpawnState();
+    F32 get_update_dist2() const;
+    F32 get_surrender_dist2() const;
+    bool StoreSpawnInfo(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID); // UNUSED
+    void RespawnFromStoredInfo(); // UNUSED
+    bool ShouldHaveData();
+
     virtual void create_data(void* mem) = 0;
 
-    bool StoreSpawnInfo(xBase*, xBase*, U32, const F32*, xBase*, U32);
-    zNPCBaseIN2* get_data() { return npc_data; }
-
     zStoredSpawn storedSpawn;
+
+    void reset_last_frame()
+    {
+        xVec3Copy(&last_pos, &npc_asset->ent_asset.pos);
+        xVec3Copy(&last_orientation, &npc_asset->ent_asset.ang);
+    }
+
+    zNPCBaseIN2* get_data() { return npc_data; }
 
     zNPCBaseIN2* surrender_data()
     {
@@ -74,7 +96,14 @@ public:
         return old_data;
     }
 
+    void SetSpawnState(bool inState) { inSpawnState = inState; }
+    bool InSpawnState() { return inSpawnState; }
+
     instance_flags get_flags() const { return flags; }
+    void set_living(bool living) { flags.living = living; }
+    void set_activated(bool activated) { flags.activated = activated; }
+    void squelch_spawning(bool toSquelch) { noMoreSpawning = toSquelch; }
+    void set_visibility_cull(bool vbcull) { flags.visibilityCull = vbcull; }
     U32 get_type() const { return type; }
 
     zNPCAssetIN2* get_npc_asset() const
@@ -86,6 +115,29 @@ public:
     {
         return npc_asset_size;
     }
+
+    const xVec3& get_last_pos() const { return last_pos; }
+    const xVec3& get_last_orientation() const { return last_orientation; }
+    void update_matrix(const xMat4x3& orientation)
+    {
+        xVec3Copy(&last_pos, &orientation.pos);
+        xMat3x3GetEuler(&orientation, &last_orientation);
+    }
+
+    bool CanAttack() { return canAttack; }
+    bool CanDetect() { return canDetect; }
+    bool CanChase() { return canChase; }
+    bool HasNuke() { return hasNuke; }
+    inline F32 GetMoveRadius2(); // UNUSED
+    inline xVec3 GetMoveRadiusCenter(); // UNUSED
+    inline F32 GetMoveInnerRadius2(); // UNUSED
+
+    bool ShouldIgnoreAllDamage() { return ignoreAllDamage; }
+    void SetAttack(bool value) { canAttack = value; }
+    void SetDetect(bool value) { canDetect = value; }
+    void SetChase(bool value) { canChase = value; }
+    void SetNuke(bool value) { hasNuke = value; }
+    void SetIngoreAllDamage(bool value) { ignoreAllDamage = value; }
 };
 
 }

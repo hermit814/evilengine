@@ -101,8 +101,11 @@ public:
 
     void create(F32 minx, F32 miny, F32 maxx, F32 maxy, F32 min_width, F32 max_width, S32 max_entries);
     void clear();
+    bool full() const;
     void intersect_point(F32 x, F32 y, intersect_callback cb, void* context); // UNUSED
     S32 intersect_point(entry_data** results, S32 max_results, F32 x, F32 y); // UNUSED
+    inline void intersect_circle(F32 x, F32 y, F32 r, intersect_callback cb, void* context); // UNUSED
+    S32 intersect_circle(entry_data** results, S32 max_results, F32 x, F32 y, F32 r);
     void intersect_rect(F32 x0, F32 y0, F32 x1, F32 y1, intersect_callback cb, void* context);
     S32 intersect_rect(entry_data** results, S32 max_results, F32 x0, F32 y0, F32 x1, F32 y1);
     void intersect_line(F32 x0, F32 y0, F32 x1, F32 y1, intersect_callback cb, void* context); // UNUSED
@@ -119,6 +122,8 @@ public:
 
     entry_data* insert(void* value, S32 type, F32 x, F32 y, F32 r);
     entry_data* insert(void* value, S32 type, F32 x0, F32 y0, F32 x1, F32 y1);
+    void erase(entry_data* e);
+    void move(entry_data* e, F32 x, F32 y, F32 r);
     void insert_internal(entry_data* e, F32 x0, F32 y0, F32 x1, F32 y1, F32 width);
     void erase_internal(entry_data* e);
 
@@ -148,6 +153,7 @@ private:
     cell& grid_cell(S32 gx, S32 gy);
     const cell& grid_cell(S32 gx, S32 gy) const;
     entry_data* alloc_entry();
+    void free_entry(entry_data* e);
     entry_node* alloc_node();
     void free_node(entry_node* e);
     cell* alloc_children();
@@ -186,6 +192,11 @@ private:
     S32 cell_buffer_size;
 };
 
+inline bool xSpacePartitionTree2D::full() const
+{
+    return free_entries == NULL || free_cells_size < safety_free_cells_size;
+}
+
 inline xSpacePartitionTree2D::entry_data* xSpacePartitionTree2D::insert(void* value, S32 type, F32 x, F32 y, F32 r)
 {
     xASSERT_MSG_L(336, free_entries != 0, "Ran out of free entries");
@@ -194,7 +205,7 @@ inline xSpacePartitionTree2D::entry_data* xSpacePartitionTree2D::insert(void* va
     e->type = type;
     insert_internal(e, x - r, y - r, x + r, y + r, 2.0f * r);
 
-#if DEBUG || RELEASE
+#if DEBUG
     debug_validate();
 #endif
 
@@ -211,11 +222,31 @@ inline xSpacePartitionTree2D::entry_data* xSpacePartitionTree2D::insert(void* va
     xASSERT_L(354, (dx >= 0.0f) && (dy >= 0.0f));
     insert_internal(e, x0, y0, x1, y1, MAX(dx, dy));
 
-#if DEBUG || RELEASE
+#if DEBUG
     debug_validate();
 #endif
 
     return e;
+}
+
+inline void xSpacePartitionTree2D::erase(entry_data* e)
+{
+    erase_internal(e);
+    free_entry(e);
+
+#if DEBUG
+    debug_validate();
+#endif
+}
+
+inline void xSpacePartitionTree2D::move(entry_data* e, F32 x, F32 y, F32 r)
+{
+    erase_internal(e);
+    insert_internal(e, x - r, y - r, x + r, y + r, 2.0f * r);
+
+#if DEBUG
+    debug_validate();
+#endif
 }
 
 template <class T>
@@ -256,6 +287,11 @@ template <class T>
 void xSpacePartitionTree2D::intersect_circle(F32 x, F32 y, F32 r, T& cb)
 {
     intersect_rect(x - r, y - r, x + r, y + r, cb);
+}
+
+inline S32 xSpacePartitionTree2D::intersect_circle(entry_data** results, S32 max_results, F32 x, F32 y, F32 r)
+{
+    return intersect_rect(results, max_results, x - r, y - r, x + r, y + r);
 }
 
 template <class T>
@@ -311,12 +347,26 @@ inline xSpacePartitionTree2D::entry_data* xSpacePartitionTree2D::alloc_entry()
 {
     entry_data* e = free_entries;
     xASSERT_L(559, (e != 0) &&"Ran out of free entries");
+#if DEBUG || RELEASE
     xASSERT_L(561, e->type == -1);
     xASSERT_L(562, e->owner_size == 0);
     for (S32 i = 0; i < MAX_OWNERS; ++i)
         xASSERT_L(564, e->owner[i] == INVALID_INDEX);
+#endif
     free_entries = e->next_free_entry;
     return e;
+}
+
+inline void xSpacePartitionTree2D::free_entry(entry_data* e)
+{
+#if DEBUG || RELEASE
+    e->type = -1;
+    e->owner_size = 0;
+    for (S32 i = 0; i < MAX_OWNERS; ++i)
+        e->owner[i] = INVALID_INDEX;
+#endif
+    e->next_free_entry = free_entries;
+    free_entries = e;
 }
 
 inline xSpacePartitionTree2D::entry_node* xSpacePartitionTree2D::alloc_node()

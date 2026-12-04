@@ -5,6 +5,7 @@
 #include "xDraw.h"
 #include "xEnt.h"
 #include "xMemMgr.h"
+#include "xMemory.h"
 #include "xRand.h"
 #include "xRenderState.h"
 #include "xString.h"
@@ -131,40 +132,40 @@ namespace {
 
         void add_tweaks(const char* prefix)
         {
-            xAUTOTWEAK(prefix, "radius_cull", &radius_cull, 0.0f, 1.0f, &cb_tweak_force_lt, &radius_fade, 0, true);
-            xAUTOTWEAK(prefix, "radius_fade", &radius_fade, 0.0f, 1.0f, &cb_tweak_force_gt, &radius_cull, 0, true);
+            xAUTOTWEAK_VAR(prefix, radius_cull, 0.0f, 1.0f, &cb_tweak_force_lt, &radius_fade, 0, true);
+            xAUTOTWEAK_VAR(prefix, radius_fade, 0.0f, 1.0f, &cb_tweak_force_gt, &radius_cull, 0, true);
 
-            xAUTOTWEAK(prefix, "warble::mag", &warble::mag, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "ripple::mag", &ripple::mag, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "ripple::freq", &ripple::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "shockwave::mag", &shockwave::mag, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "shockwave::freq", &shockwave::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "shockwave::freq2", &shockwave::freq2, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "heat::mag", &heat::mag, 0.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "heat::freq", &heat::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "heat::dthetax", &heat::dthetax, -100000.0f, 100000.0f, &cb_heat_dtheta, NULL, 0, true);
-            xAUTOTWEAK(prefix, "heat::dthetay", &heat::dthetay, -100000.0f, 100000.0f, &cb_heat_dtheta, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, warble::mag, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, ripple::mag, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, ripple::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, shockwave::mag, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, shockwave::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, shockwave::freq2, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, heat::mag, 0.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, heat::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, heat::dthetax, -100000.0f, 100000.0f, &cb_heat_dtheta, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, heat::dthetay, -100000.0f, 100000.0f, &cb_heat_dtheta, NULL, 0, true);
 
-            xAUTOTWEAK_SELECT(prefix, "test::type", &test::type, common_warp_names, (const S32*)NULL, MAX_TYPE, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test::repeat_every", &test::repeat_every, 0.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test::radius", &test::radius, 0.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test::duration", &test::duration, 0.01f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test::intensity", &test::intensity, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test::freq", &test::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test::emit_height", &test::emit_height, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test::emit_random_offset", &test::emit_random_offset, 0.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_SELECT_VAR(prefix, test::type, common_warp_names, (const S32*)NULL, MAX_TYPE, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test::repeat_every, 0.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test::radius, 0.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test::duration, 0.01f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test::intensity, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test::emit_height, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test::emit_random_offset, 0.0f, 100000.0f, NULL, NULL, 0, true);
             xAUTOTWEAK_MESSAGE(prefix, "test|\1Emit", "Go!", &cb_debug_emit, NULL, 0, false);
 
-            xAUTOTWEAK_BOOL(prefix, "test_infinite::on", &test_infinite::on, NULL, NULL, 0, true);
-            xAUTOTWEAK_SELECT(prefix, "test_infinite::type", &test_infinite::type, common_warp_names, (const S32*)NULL, MAX_TYPE, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test_infinite::radius", &test_infinite::radius, 0.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test_infinite::duration", &test_infinite::duration, 0.01f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test_infinite::intensity", &test_infinite::intensity, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test_infinite::freq", &test_infinite::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "test_infinite::emit_height", &test_infinite::emit_height, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, test_infinite::on, NULL, NULL, 0, true);
+            xAUTOTWEAK_SELECT_VAR(prefix, test_infinite::type, common_warp_names, (const S32*)NULL, MAX_TYPE, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test_infinite::radius, 0.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test_infinite::duration, 0.01f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test_infinite::intensity, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test_infinite::freq, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, test_infinite::emit_height, -100000.0f, 100000.0f, NULL, NULL, 0, true);
 
-            xAUTOTWEAK_BOOL(prefix, "debug::enable", &debug::enable, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_bounds", &debug::render_bounds, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::enable, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_bounds, NULL, NULL, 0, true);
             xAUTOTWEAK_MESSAGE(prefix, "debug|\1Print Active", "Go!", &cb_debug_print_warps, NULL, 0, false);
         }
 
@@ -182,7 +183,10 @@ namespace {
     F32 uvmap_xdelta;
     F32 uvmap_ydelta;
     U32 common_warp_ids[MAX_TYPE];
-    warper warp_buffer[128];
+
+#define MAX_WARPS 128
+
+    warper warp_buffer[MAX_WARPS];
     warper warp_lists[MAX_TYPE];
     warper* warp_stack;
     bool render_this_frame;
@@ -389,7 +393,7 @@ namespace {
 
     void random_sphere_offset(xVec3& offset, F32 radius)
     {
-        F32 ang = 2.0f * PI * xurand();
+        F32 ang = 2.0f * M_PI * xurand();
         F32 uz = 2.0f * xurand() - 1.0f;
         F32 r = xsqrt(1.0f - uz * uz);
         F32 rr = xurand(); rr = 1.0f - rr * rr * rr;
@@ -550,7 +554,7 @@ void xScreenWarp::render(RwCamera* cam)
 void xScreenWarp::clear()
 {
     memset(warp_lists, 0, sizeof(warp_lists));
-    warper* warp = warp_buffer, *end_warp = warp + ARRAY_LENGTH(warp_buffer) - 1;
+    warper* warp = warp_buffer, *end_warp = warp + MAX_WARPS - 1;
     for (; warp != end_warp; warp++)
         warp->next = warp + 1;
     warp->next = NULL;
@@ -679,7 +683,7 @@ namespace {
 
     void warp_animate_lens(xVec2* uvmap, warper&, const xVec2& loc, F32 radius, F32 base_intensity, F32, F32 s)
     {
-        const F32 freq = 2.0f * PI * tweak::shockwave::freq;
+        const F32 freq = 2.0f * M_PI * tweak::shockwave::freq;
         F32 mag = tweak::shockwave::mag * (base_intensity * (s * isin((1.0f - s) * freq)));
 
         F32 r2 = radius * radius;
@@ -722,7 +726,7 @@ namespace {
 
         F32 umag = uvmap_uscale * mag;
         F32 vmag = uvmap_vscale * mag;
-        F32 freq = warp.freq * (2.0f * PI * tweak::ripple::freq);
+        F32 freq = warp.freq * (2.0f * M_PI * tweak::ripple::freq);
         F32 r2 = radius * radius;
         F32 ir2 = 1.0f / r2;
 
@@ -752,8 +756,8 @@ namespace {
 
     void warp_animate_shockwave(xVec2* uvmap, warper&, const xVec2& loc, F32 radius, F32 base_intensity, F32, F32 s)
     {
-        F32 freq = 2.0f * PI * tweak::shockwave::freq;
-        F32 freq2 = 2.0f * PI * -tweak::shockwave::freq2;
+        F32 freq = 2.0f * M_PI * tweak::shockwave::freq;
+        F32 freq2 = 2.0f * M_PI * -tweak::shockwave::freq2;
         F32 mag = tweak::shockwave::mag * (s * base_intensity);
         F32 umag = uvmap_uscale * mag;
         F32 vmag = uvmap_vscale * mag;
@@ -773,12 +777,12 @@ namespace {
                 F32 xoff = x - loc.x;
                 F32 yoff = y - loc.y;
                 F32 dist2 = xoff * xoff + yoff * yoff;
-                if (dist2 >= r2 || dist2 <= 0.00001f) continue;
+                if (dist2 >= r2 || dist2 <= EPSILON) continue;
 
                 F32 dist = xsqrt(dist2);
                 F32 t = dist * ir;
                 F32 theta = freq * t + freq2 * (1.0f - s);
-                theta = CLAMP(theta, -PI, PI);
+                theta = CLAMP(theta, -M_PI, M_PI);
                 F32 stheta;
                 xsinfast(stheta, theta);
                 F32 scale = stheta / dist;
@@ -795,7 +799,7 @@ namespace {
         F32 mag = uvmap_uscale * (base_intensity * tweak::heat::mag);
         if (!(warp.flags & FLAG_INFINITE))
             mag *= s;
-        F32 start_theta = 2.0f * PI * tweak::heat::freq * (s * warp.freq);
+        F32 start_theta = 2.0f * M_PI * tweak::heat::freq * (s * warp.freq);
 
         S32 istart, iend, jstart, jend;
         get_uvmap_range(istart, iend, jstart, jend, loc.x, loc.y, radius);
@@ -806,7 +810,7 @@ namespace {
         const F32 dxsin0 = tweak::heat::dxsin0;
         const F32 dycos0 = tweak::heat::dycos0;
         const F32 dysin0 = tweak::heat::dysin0;
-        F32 phase = xrmod(PI + (start_theta + dthetax * istart + dthetay * jstart)) - PI;
+        F32 phase = xrmod(M_PI + (start_theta + dthetax * istart + dthetay * jstart)) - M_PI;
         F32 startcos0 = mag * icos(phase);
         F32 startsin0 = mag * isin(phase);
 
@@ -846,7 +850,7 @@ namespace {
 
     void warp_animate_static_lens(xVec2* uvmap, warper&, const xVec2& loc, F32 radius, F32 base_intensity, F32, F32)
     {
-        F32 freq = 2.0f * PI * tweak::shockwave::freq;
+        F32 freq = 2.0f * M_PI * tweak::shockwave::freq;
         F32 mag = base_intensity * tweak::shockwave::mag;
 
         F32 r2 = radius * radius;

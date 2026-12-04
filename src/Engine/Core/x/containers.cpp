@@ -62,9 +62,9 @@ pool_list_base::node_base* pool_list_base::insert(node_base* it)
 {
 #if GAME == RAT
     node_base* alive = head.next;
-    for (; alive; alive = alive->next) {
-        if (it == alive) break;
-    }
+    for (; alive; alive = alive->next)
+        if (it == alive)
+            break;
     xASSERT_L(77, alive != 0);
 #endif
 
@@ -82,9 +82,9 @@ pool_list_base::node_base* pool_list_base::erase(node_base* it)
 {
 #if DEBUG || RELEASE
     node_base* alive = head.next;
-    for (; alive != &tail; alive = alive->next) {
-        if (it == alive) break;
-    }
+    for (; alive != &tail; alive = alive->next)
+        if (it == alive)
+            break;
     xASSERT_L(96, alive != &tail);
 
     xASSERT_L(98, it != &tail);
@@ -119,7 +119,7 @@ pool_list_base::node_base* pool_list_base::erase(node_base* first, node_base* la
         n = next;
         _size--;
     }
-    
+
     return last;
 }
 

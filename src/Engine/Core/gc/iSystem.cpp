@@ -1,7 +1,9 @@
 #include "xCommon.h"
 #include "iSystem.h"
 
+#include "xEnt.h"
 #include "xFX.h"
+#include "xFile.h"
 #include "xMath.h"
 #include "xPad.h"
 #include "xRenderState.h"
@@ -72,7 +74,8 @@ S32 iRwResourcesEmptyArena()
     RwInt32 arena_size = RwResourcesGetArenaSize();
     RwResEntry* entry = RwResourcesAllocateResEntry(NULL, NULL, arena_size, NULL);
     while (entry == NULL && arena_size > 0) {
-        arena_size -= 1024; entry = RwResourcesAllocateResEntry(NULL, NULL, arena_size, NULL);
+        arena_size -= 1024;
+        entry = RwResourcesAllocateResEntry(NULL, NULL, arena_size, NULL);
     }
     if (entry) {
         U32* p = (U32*)(entry + 1);
@@ -126,7 +129,7 @@ public:
     void Dump(); // UNUSED
 };
 
-#if RELEASE
+#if RT_FIRST_PLAYABLE
 DECOMP_FORCEACTIVE("%08x: %s + 0x%X\n", "%08x\n")
 #endif
 DECOMP_FORCEACTIVE(" ", "-- Build %d Exception %d (context %08X) --", "-- Build %d Exception %d (context %08X) --\n",
@@ -221,7 +224,7 @@ void iSystemExit()
     iFileExit();
     iTimeExit();
     xMemExit();
-    OSHalt_L("bye", RELEASE ? 836 : 794);
+    OSHalt_L("bye", RT_FIRST_PLAYABLE ? 836 : 794);
 }
 
 #if DEBUG || RELEASE
@@ -420,7 +423,7 @@ static U32 iRenderWareInit2()
 #endif
     RwTextureSetMipmapping(TRUE);
     RwTextureSetAutoMipmapping(TRUE);
-    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES, 0);
+    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
     RwRGBA bg = { 0, 0, 0, 0 };
     RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     RwCameraShowRaster(cam, NULL, 1);

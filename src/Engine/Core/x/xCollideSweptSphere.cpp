@@ -198,7 +198,7 @@ void xSweptSphereGetResults(xSweptSphere* sws)
     }
     xVec3Cross(&sws->worldTangent, &tanplane, &sws->worldNormal);
     xVec3Normalize(&sws->worldTangent, &sws->worldTangent);
-    tandot = sws->worldTangent.x * sws->dir.x + sws->worldTangent.y * sws->dir.y + sws->worldTangent.z * sws->dir.z;
+    tandot = v3dot(sws->worldTangent., sws->dir.);
     if (tandot < 0.0f) {
         sws->worldTangent.x = -sws->worldTangent.x;
         sws->worldTangent.y = -sws->worldTangent.y;
@@ -272,7 +272,7 @@ S32 xSweptSphereToEnv(xSweptSphere* sws, xEnv* env)
         xCollis coll; xSphere s;
         coll.optr = NULL;
         coll.mptr = NULL;
-        coll.flags = 0x600;
+        coll.flags = k_HIT_CALC_NORM | k_HIT_CALC_TOHIT;
         s.center = sws->start;
         s.r = sws->radius;
         xSphereHitsEnv(&s, env, &coll);
@@ -481,8 +481,8 @@ MACRO_START                                                                     
     (_it)->recip.z = ((_it)->delta.z != 0.0f) ? (1.0f / (_it)->delta.z) : 0.0f;                   \
     (_it)->radius = (_radius);                                                                    \
     (_it)->stack[0].sector = (_root);                                                             \
-    (_it)->stack[0].pa = (_pa) - 0.00001f;                                                        \
-    (_it)->stack[0].pb = (_pb) + 0.00001f;                                                        \
+    (_it)->stack[0].pa = (_pa) - EPSILON;                                                         \
+    (_it)->stack[0].pb = (_pb) + EPSILON;                                                         \
     (_it)->curr = (_it)->stack + 1;                                                               \
 }                                                                                                 \
 MACRO_STOP
@@ -525,11 +525,11 @@ inline void _rpCollCapsuleItStepMacro(RpCollSectorCapsuleIt* _it, RwUInt32 _axis
             _it->curr->pa = (_it->curr - 1)->pa;
             _it->curr->pb = (_it->curr - 1)->pb;
             if (_leftHi < end) {
-                _it->curr->pb += rec * (_leftHi - end) + 0.00001f;
+                _it->curr->pb += rec * (_leftHi - end) + EPSILON;
             }
             (_it->curr - 1)->sector = _right;
             if (_rightLo > sta) {
-                (_it->curr - 1)->pa += rec * (_rightLo - sta) - 0.00001f;
+                (_it->curr - 1)->pa += rec * (_rightLo - sta) - EPSILON;
             }
         }
     } else {
@@ -545,11 +545,11 @@ inline void _rpCollCapsuleItStepMacro(RpCollSectorCapsuleIt* _it, RwUInt32 _axis
             _it->curr->pa = (_it->curr - 1)->pa;
             _it->curr->pb = (_it->curr - 1)->pb;
             if (_rightLo > end) {
-                _it->curr->pb += rec * (_rightLo - end) + 0.00001f;
+                _it->curr->pb += rec * (_rightLo - end) + EPSILON;
             }
             (_it->curr - 1)->sector = _left;
             if (_leftHi < sta) {
-                (_it->curr - 1)->pa += rec * (_leftHi - sta) - 0.00001f;
+                (_it->curr - 1)->pa += rec * (_leftHi - sta) - EPSILON;
             }
         }
     }
@@ -593,11 +593,11 @@ MACRO_START                                                                     
             (_it)->curr->pa = ((_it)->curr - 1)->pa;                                              \
             (_it)->curr->pb = ((_it)->curr - 1)->pb;                                              \
             if ((_leftHi) < end) {                                                                \
-                (_it)->curr->pb += rec * ((_leftHi) - end) + 0.00001f;                            \
+                (_it)->curr->pb += rec * ((_leftHi) - end) + EPSILON;                             \
             }                                                                                     \
             ((_it)->curr - 1)->sector = (_right);                                                 \
             if ((_rightLo) > sta) {                                                               \
-                ((_it)->curr - 1)->pa += rec * ((_rightLo) - sta) - 0.00001f;                     \
+                ((_it)->curr - 1)->pa += rec * ((_rightLo) - sta) - EPSILON;                      \
             }                                                                                     \
         }                                                                                         \
     } else {                                                                                      \
@@ -612,11 +612,11 @@ MACRO_START                                                                     
             (_it)->curr->pa = ((_it)->curr - 1)->pa;                                              \
             (_it)->curr->pb = ((_it)->curr - 1)->pb;                                              \
             if ((_rightLo) > end) {                                                               \
-                (_it)->curr->pb += rec * ((_rightLo) - end) + 0.00001f;                           \
+                (_it)->curr->pb += rec * ((_rightLo) - end) + EPSILON;                            \
             }                                                                                     \
             ((_it)->curr - 1)->sector = (_left);                                                  \
             if ((_leftHi) < sta) {                                                                \
-                ((_it)->curr - 1)->pa += rec * ((_leftHi) - sta) - 0.00001f;                      \
+                ((_it)->curr - 1)->pa += rec * ((_leftHi) - sta) - EPSILON;                       \
             }                                                                                     \
         }                                                                                         \
     }                                                                                             \
@@ -768,17 +768,6 @@ S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat,
     return sSwsGlobal.hitFound;
 }
 
-#if DEBUG || RELEASE
-#define xFIX_NAN_VEC3_L(line, v)                \
-    xFIX_NAN_ELEM_L(line, (v).x);               \
-    xFIX_NAN_ELEM_L(line, (v).y);               \
-    xFIX_NAN_ELEM_L(line, (v).z)
-#else
-#define xFIX_NAN_VEC3_L(line, v)
-#endif
-
-#define xFIX_NAN_VEC3(v) xFIX_NAN_VEC3_L(__LINE__, v)
-
 S32 xSweptSphereToSphere(xSweptSphere& sws, const xVec3& center, F32 radius)
 {
     xFIX_NAN_VEC3_L(1423, (xVec3&)center);
@@ -886,7 +875,7 @@ static void SweptSphereHitsEntCB(xScene*, xRay3* ray, xQCData* qcd, xEnt* ent, v
 
     if (sSweptSphereIgnoreMovers) {
         xModelInstance* collmod = ent->collModel ? ent->collModel : ent->model;
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             return;
         }
 
@@ -935,7 +924,7 @@ static void NPCSweptSphereHitsEntCB(xScene*, xRay3* ray, xQCData* qcd, xEnt* ent
 
     if (sSweptSphereIgnoreMovers) {
         xModelInstance* collmod = ent->collModel ? ent->collModel : ent->model;
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             return;
         }
 
@@ -1038,7 +1027,7 @@ S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray)
 
         xModelInstance* collmod = ent->collModel ? ent->collModel : ent->model;
 
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             xModelAnimCollApply(*collmod);
         }
 
@@ -1052,7 +1041,7 @@ S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray)
             result = sphereToEntResults(sws, ent, react);
         }
 
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             xModelAnimCollRestore(*collmod);
         }
 
@@ -1160,7 +1149,7 @@ S32 xNPCSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray)
 
         xModelInstance* collmod = ent->collModel ? ent->collModel : ent->model;
 
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             xModelAnimCollApply(*collmod);
         }
 
@@ -1174,7 +1163,7 @@ S32 xNPCSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray)
             result = sphereToEntResults(sws, ent, react);
         }
 
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             xModelAnimCollRestore(*collmod);
         }
 
@@ -1211,7 +1200,7 @@ MACRO_START                                                                     
     xVec3Copy(&(ray).origin, &(sws)->start);                                                      \
     xVec3Sub(&(ray).dir, &(sws)->end, &(sws)->start);                                             \
     (ray).max_t = xVec3Length(&(ray).dir);                                                        \
-    F32 one_len = 1.0f / MAX((ray).max_t, 0.00001f);                                              \
+    F32 one_len = 1.0f / MAX((ray).max_t, EPSILON);                                               \
     xVec3SMul(&(ray).dir, &(ray).dir, one_len);                                                   \
     (ray).flags = XRAY3_USE_MAX;                                                                  \
 }                                                                                                 \
@@ -1255,7 +1244,7 @@ S32 xSweptSphereToNonMoving(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collT
 
     xVec3 diff;
     diff.Sub(sws->end, sws->start);
-    if (diff.length() <= 0.00001f) {
+    if (diff.length() <= EPSILON) {
         iprintf("The start and end positions of the swept sphere are the same. Returning no collision.");
         return envcollfound;
     }

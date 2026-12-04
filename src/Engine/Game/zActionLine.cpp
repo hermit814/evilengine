@@ -1,6 +1,10 @@
 #include "xCommon.h"
 #include "zActionLine.h"
 
+#include "xBase.h"
+#include "xPad.h"
+#include "xPtankPool.h"
+#include "xRand.h"
 #include "xRenderState.h"
 #include "xstransvc.h"
 #include "zHashes.h"
@@ -31,7 +35,7 @@ void zActionLineInit()
     }
 
     sActionLineRaster = NULL;
-    RwTexture* tex = (RwTexture*)xSTFindAsset(HASH_ACTIONLINES, NULL);
+    RwTexture* tex = (RwTexture*)xSTFindAsset(HASH_ACTIONLINES);
     if (tex) {
         sActionLineRaster = RwTextureGetRaster(tex);
     }

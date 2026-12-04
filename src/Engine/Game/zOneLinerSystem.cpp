@@ -1,6 +1,12 @@
 #include "xCommon.h"
 #include "zOneLinerSystem.h"
 
+#include "containers.h"
+#include "xBase.h"
+#include "xCam.h"
+#include "xEnt.h"
+#include "xPtankPool.h"
+#include "zPlayerContainer.h"
 #if GAME == ROTU
 #include "xOneLiner.h"
 #include "iTime.h"

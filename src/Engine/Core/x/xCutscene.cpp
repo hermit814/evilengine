@@ -183,18 +183,18 @@ S32 xCutscene_Destroy(xCutscene* csn)
     }
 
     for (U32 i = 0; i < csn->Info->NumData; i++) {
-        if (csn->Data[i].DataType & 0x80000000) {
+        if (csn->Data[i].DataType & k_XCUTSCENEDATA_LOADED) {
             xVALIDATE_L(381, csn->Data[i].DataPtr);
             if (!csn->Data[i].DataPtr) {
                 DBprintf(DBML_WARN, "CutSceneDestroy skipped unload model at idx %d\n", i);
                 continue;
             }
-            if ((csn->Data[i].DataType & 0x0FFFFFFF) == 6) {
+            if ((csn->Data[i].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 6) {
                 RwFree(csn->Data[i].DataPtr);
             } else {
                 iModelUnload((RpAtomic*)csn->Data[i].DataPtr);
             }
-            csn->Data[i].DataType &= 0x0FFFFFFF;
+            csn->Data[i].DataType &= k_XCUTSCENEDATA_TYPE_MASK;
         }
     }
 
@@ -261,7 +261,7 @@ S32 xCutscene_Update(xCutscene* csn, F32 dt)
 
     csn->CamTime = xCutsceneConvertBreak(csn->Time, csn->BreakList, csn->Info->BreakCount, -1);
 
-    if (csn->Time > 0.00001f + csn->Play->EndTime || csn->BadReadPause) {
+    if (csn->Time > EPSILON + csn->Play->EndTime || csn->BadReadPause) {
         if (csn->PlayIndex == csn->Info->NumTime - 1) {
             csn->Time = csn->Play->EndTime;
             if (sLastFrame) {
@@ -366,7 +366,7 @@ void xCutscene_SetCameraMatrix(xCutscene* csn, xMat4x3* mat)
             tmpXap = keys[0].aperture[0] * invlerp + keys[1].aperture[0] * lerp;
             tmpFoc = keys[0].focal * invlerp + keys[1].focal * lerp;
             camFOV = 2.0f * std::atan(12.7f * tmpXap / tmpFoc);
-            camFOV *= (180.0f/PI);
+            camFOV *= (180.0f/M_PI);
         }
         data = (xCutsceneData*)((U8*)data + sizeof(xCutsceneData) + ((data->ChunkSize + 15) & ~15));
         dataIndex++;
@@ -637,10 +637,10 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
             pipeCurr = NULL;
             if (!model) {
                 for (i = 0; i < csn->Info->NumData; i++) {
-                    if ((csn->Data[i].DataType & 0x0FFFFFFF) == 1 && data->AssetID == csn->Data[i].AssetID) {
+                    if ((csn->Data[i].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 1 && data->AssetID == csn->Data[i].AssetID) {
                         model = (RpAtomic*)csn->Data[i].DataPtr;
-                        tworoot = csn->Data[i].DataType & 0x20000000;
-                        noshadow = csn->Data[i].DataType & 0x10000000;
+                        tworoot = csn->Data[i].DataType & k_XCUTSCENEDATA_TWOROOT;
+                        noshadow = csn->Data[i].DataType & k_XCUTSCENEDATA_NOSHADOW;
                         xModelGetPipe(data->AssetID, 0, &pipeCurr);
                         break;
                     }
@@ -648,9 +648,9 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
             }
 
             xBox combinedAnimBound = { 0 };
-            combinedAnimBound.upper.x = -1e38f;
-            combinedAnimBound.upper.y = -1e38f;
-            combinedAnimBound.upper.z = -1e38f;
+            combinedAnimBound.upper.x = -HUGE;
+            combinedAnimBound.upper.y = -HUGE;
+            combinedAnimBound.upper.z = -HUGE;
 
             U32 tempSize;
             if (!model) {
@@ -671,11 +671,11 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                     zCutsceneHack& cutsceneHackTableData = zCutsceneMgrGetHackTableDataByIdx(h);
 
                     if (cutsceneHackTableData.cinnameID == csn->Info->AssetID) {
-                        if ((cutsceneHackTableData.flags & 0x4) && cutsceneHackTableData.modelnameID == csn->Data[i].AssetID) {
+                        if ((cutsceneHackTableData.flags & k_ZCUTSCENEHACK_SCALE) && cutsceneHackTableData.modelnameID == csn->Data[i].AssetID) {
                             scaleVec = &cutsceneHackTableData.scale;
                         }
 
-                        if ((cutsceneHackTableData.flags & 0x1) && model == cutsceneHackTableData.dataPtr) {
+                        if ((cutsceneHackTableData.flags & k_ZCUTSCENEHACK_ATOMICS) && model == cutsceneHackTableData.dataPtr) {
                             tableIdx = h; hacked_model = TRUE;
                             zCutsceneHack& cutsceneHackTableData2 = zCutsceneMgrGetHackTableDataByIdx(tableIdx);
                             tmpModel = (RpAtomic*)cutsceneHackTableData2.atomic_dataPtr[cutsceneHackTableData2.atomic_Idx[idx++]];
@@ -766,8 +766,8 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
 
                                     xASSERT_L(1297, mphRun[numRun-1].VertIdx + mphRun[numRun-1].VertCt - 1 < (S32)iModelVertCount(model));
 
-                                    S16* v_array[4] = { 0 };
-                                    S16 weight[4] = { 0 };
+                                    S16* v_array[MAX_MORPH_TARGETS] = { 0 };
+                                    S16 weight[MAX_MORPH_TARGETS] = { 0 };
 
                                     for (i = 1; i < numFrame - 1; i++) {
                                         if (mphFrame[i].Time >= breakTime) break;
@@ -806,7 +806,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                     void* deltaModel = NULL;
 
                                     for (i = 0; i < csn->Info->NumData; i++)
-                                        if ((csn->Data[i].DataType & 0x0FFFFFFF) == 6 && data->AssetID == csn->Data[i].AssetID) {
+                                        if ((csn->Data[i].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 6 && data->AssetID == csn->Data[i].AssetID) {
                                             deltaModel = csn->Data[i].DataPtr;
                                             break;
                                         }
@@ -858,7 +858,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                         culled = xModelBoxCull(&worldbox);
                                         iModelSetWorldBoundFromBox(model, &worldbox);
                                     } else {
-                                        iModelWorldBoundSphere(model, animMat, NULL);
+                                        iModelWorldBoundSphere(model, animMat);
                                     }
 
                                     if (!culled) {
@@ -926,7 +926,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                 culled = xModelBoxCull(&worldbox);
                                 iModelSetWorldBoundFromBox(model, &worldbox);
                             } else {
-                                iModelWorldBoundSphere(model, animMat, NULL);
+                                iModelWorldBoundSphere(model, animMat);
                             }
 
                             if (!culled) {
@@ -989,10 +989,10 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
 
                     xLightKitBlendInfo disabledLightKit;
                     disabledLightKit = gLastLightKit;
-                    xLightKit_Enable(NULL, xglobals->currWorld, NULL, 0.0f);
+                    xLightKit_Enable(NULL, xglobals->currWorld);
 
                     static xVec3 shadVec = { 0.0f, -1.0f, 0.0f };
-                    xShadowSetLight(&center, &shadVec, 1.0f);
+                    xShadowSetLight(&center, &shadVec);
                     xShadowVertical_FillCache(&scache, &center, fillCacheRadius, 6.0f, 0.0871557f, true, true);
 
                     xShadowCameraUpdate(&smod, (void (*)(void*))CutsceneShadowRender, &center, &radius, 0);

@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xSoundFX.h"
 
+#include "xPad.h"
 #include "zEvent.h"
 #include "xstransvc.h"
 #include "xRand.h"
@@ -25,7 +26,7 @@ static bool xSoundFXWillSendDone(xSoundFX* pSoundFX)
                 return true;
         }
     }
-    
+
     return false;
 }
 
@@ -182,7 +183,7 @@ static void xSoundFXPlay(xSoundFX* t)
             xSndMgrStop(t->sndHandle);
         }
     }
-    
+
     S32 sndFlags = 0;
 
     if (xSoundFXIsAttached(t->asset)) {
@@ -191,7 +192,7 @@ static void xSoundFXPlay(xSoundFX* t)
             xFAIL_FMT_L(394, "SoundFX '%s' can't find entity %X", xSTAssetName(t->id), t->asset->attachID);
         } else {
             sndFlags |= xSnd_FOLLOW;
-            t->sndHandle = xSndMgrPlay(t->asset->soundAsset, sndFlags, xEntGetPos(ent), NULL, ent, NULL, NULL);
+            t->sndHandle = xSndMgrPlay(t->asset->soundAsset, sndFlags, xEntGetPos(ent), NULL, ent);
         }
 #if GAME == RAT
     } else if (t->asset->soundAsset != ISND_INVALID_SND_GROUP_HANDLE) {
@@ -200,7 +201,7 @@ static void xSoundFXPlay(xSoundFX* t)
 #endif
         if (!zGameIsPaused() || !xSndMgrIsDialogPlaying() || xSndMgr_GetGroup(t->asset->soundAsset)->header.eSoundCategory != xSndCat_DIALOG) {
             if (!zGameIsPaused() || !xSndMgrIsStream(t->asset->soundAsset) || xSoundFXEnsureFreeAudioStream(true)) {
-                t->sndHandle = xSndMgrPlay(t->asset->soundAsset, sndFlags, &t->asset->pos, NULL, NULL, NULL, NULL);
+                t->sndHandle = xSndMgrPlay(t->asset->soundAsset, sndFlags, &t->asset->pos);
             }
         }
     }

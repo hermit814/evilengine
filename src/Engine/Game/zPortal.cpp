@@ -2,9 +2,7 @@
 #include "zPortal.h"
 
 #include "containers.h"
-#include "xCam.h"
 #include "xFont.h"
-#include "xParticleBatch.h"
 #include "zBase.h"
 #include "zEconomics.h"
 #include "zEvent.h"
@@ -59,8 +57,8 @@ void zPortalEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, 
     xASSERT_L(113, to);
 
     switch (toEvent) {
-    case eEventDebugReset:
     case eEventReset:
+    case eEventDebugReset:
         zPortalReset((zPortal*)to);
         break;
     case eEventTeleportPlayer:

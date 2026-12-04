@@ -1,9 +1,14 @@
 #include "xCommon.h"
 #include "xCollideSpherePolygonUnprocessed.h"
 
+#include "containers.h"
+#include "xEnt.h"
+#include "xPad.h"
+#include "xPtankPool.h"
 #if GAME == ROTU
 #include "xSpacePartitionTree.h"
 #endif
+#include "zPlayerContainer.h"
 
 namespace xCollideSpherePolygonUnprocessed {
 static F32 normalize(xVec3& v)

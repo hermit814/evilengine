@@ -83,7 +83,7 @@ void xParEmitterInit(xBase* b, xParEmitterAsset* pea)
 
     t->eventFunc = xParEmitterEventCB;
     t->tasset = pea;
-    t->prop = (xParEmitterPropsAsset*)xSTFindAsset(pea->propID, NULL);
+    t->prop = (xParEmitterPropsAsset*)xSTFindAsset(pea->propID);
     if (!t->prop) {
         t->prop = &sDummyProp;
     }
@@ -126,7 +126,7 @@ void xParEmitterInit(xBase* b, xParEmitterAsset* pea)
     t->rate_time = 0.0f;
     t->rate_fraction = 0.0f;
     t->rate_fraction_cull = 0.0f;
-    t->oocull_distance_sqr = (pea->emit_flags & 0x2) ? 1.0f / pea->cull_dist_sqr : 0.0f;
+    t->oocull_distance_sqr = (pea->emit_flags & k_XPAREMITTER_CULL_DIST) ? 1.0f / pea->cull_dist_sqr : 0.0f;
 
     t->emit_volume = NULL;
 
@@ -136,7 +136,7 @@ void xParEmitterInit(xBase* b, xParEmitterAsset* pea)
         else pea->e_circle.dir *= 1.0f / xsqrt(mag2);
     }
 
-    t->last_attach_loc = 1e38f;
+    t->last_attach_loc = HUGE;
 
     t->sortID = 0;
 
@@ -196,15 +196,15 @@ void xParEmitterEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
     xASSERT_L(375, to);
 
     switch (toEvent) {
-    case eEventDebugReset:
     case eEventReset:
+    case eEventDebugReset:
         xParEmitterReset(t);
         break;
     case eEventOn:
-        t->emit_flags |= 0x1;
+        t->emit_flags |= k_XPAREMITTER_ACTIVE;
         break;
     case eEventOff:
-        FLAG_REMOVE(t->emit_flags, 0x1);
+        FLAG_REMOVE(t->emit_flags, k_XPAREMITTER_ACTIVE);
         break;
     case eEventEmit:
         xParEmitterCustomSettings fake_settings;
@@ -308,7 +308,7 @@ static S32 xParEmitterCull(xParEmitter* pe, xPar* p)
     xASSERT_L(538, p);
 
     xParEmitterAsset* a = pe->tasset;
-    if (a->emit_flags & 0x2) {
+    if (a->emit_flags & k_XPAREMITTER_CULL_DIST) {
         xVec3 camera_pos;
         camera_pos = xglobals->cam->mat.pos;
 
@@ -348,14 +348,14 @@ F32 xParInterpCompute(S32 interp_mode, xParInterp* r, F32 time, S32 time_has_ela
     case eParInterpLinear:
         xASSERT_FMT_L(604, (r->freq>0.0f), "Linear Interp requires non-zero 'Freq' (eg use '1')");
 
-        if (r->freq < 0.00001f) val = r->val[0];
+        if (r->freq < EPSILON) val = r->val[0];
         else val = (r->val[1] - r->val[0]) * (time / r->freq) + r->val[0];
         break;
     case eParInterpSine:
-        val = (r->val[1] - r->val[0]) * (0.5f * isin(2.0f * PI * (time * r->oofreq)) + 0.5f) + r->val[0];
+        val = (r->val[1] - r->val[0]) * (0.5f * isin(2.0f * M_PI * (time * r->oofreq)) + 0.5f) + r->val[0];
         break;
     case eParInterpCosine:
-        val = (r->val[1] - r->val[0]) * (0.5f * icos(2.0f * PI * (time * r->oofreq)) + 0.5f) + r->val[0];
+        val = (r->val[1] - r->val[0]) * (0.5f * icos(2.0f * M_PI * (time * r->oofreq)) + 0.5f) + r->val[0];
         break;
     case eParInterpStep:
         if (time * r->freq >= 0.5f)
@@ -498,14 +498,14 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
                     emitAgain = FALSE;
 
                     if (!emitObj) {
-                        emitObj = (xBase*)xSTFindAsset(xGroupGetItem(g, get_rnd_group_idx), NULL);
+                        emitObj = (xBase*)xSTFindAsset(xGroupGetItem(g, get_rnd_group_idx));
                         if (emitObj)
                             marker = TRUE;
                     }
                 } else {
                     emitObj = xGroupGetItemPtr(g, attachGroupIndex);
                     if (!emitObj) {
-                        emitObj = (xBase*)xSTFindAsset(xGroupGetItem(g, attachGroupIndex), NULL);
+                        emitObj = (xBase*)xSTFindAsset(xGroupGetItem(g, attachGroupIndex));
                         if (emitObj) {
                             marker = TRUE;
                         }
@@ -533,7 +533,8 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
                     break;
                 default:
                     if (!xEntValidType(attach_ent->baseType) || !attach_ent->model) {
-                        attach_ent = NULL; emitPosition = 0.0f;
+                        attach_ent = NULL;
+                        emitPosition = 0.0f;
                     } else {
                         emitPosition = *xEntGetPos(attach_ent);
                     }
@@ -543,7 +544,7 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
             emitPosition = a->pos;
         }
 
-        if ((pe->emit_flags & 0x10) && attach_ent && !xEntIsVisible(attach_ent)) {
+        if ((pe->emit_flags & k_XPAREMITTER_ATTACH_VISIBILITY) && attach_ent && !xEntIsVisible(attach_ent)) {
             continue;
         }
 
@@ -555,11 +556,11 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
         }
 
         xVec3 add_vel;
-        if (pe->emit_flags & 0x8) {
+        if (pe->emit_flags & k_XPAREMITTER_ATTACH_VELOCITY) {
             add_vel.Sub(emitPosition, pe->last_attach_loc);
             pe->last_attach_loc = emitPosition;
 
-            if (add_vel.length2() > 25.0f)
+            if (add_vel.length2() > xsqr(5.0f))
                 add_vel = 0.0f;
         } else {
             add_vel = 0.0f;
@@ -585,10 +586,10 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
             if (p) {
                 last_p = p;
 
-                life = xParInterpCompute(prop->life.interp, &prop->life, pe->rate_time, TRUE, 0.0f);
+                life = xParInterpCompute(prop->life.interp, &prop->life, pe->rate_time);
 
-                size_birth = xParInterpCompute(prop->size_birth.interp, &prop->size_birth, pe->rate_time, TRUE, 0.0f);
-                size_death = xParInterpCompute(prop->size_death.interp, &prop->size_death, pe->rate_time, TRUE, 0.0f);
+                size_birth = xParInterpCompute(prop->size_birth.interp, &prop->size_birth, pe->rate_time);
+                size_death = xParInterpCompute(prop->size_death.interp, &prop->size_death, pe->rate_time);
 
                 p->m_lifetime = life;
                 p->totalLifespan = life;
@@ -606,8 +607,8 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
                 p->m_rotdeg[2] = pe->rot[2];
 
                 for (S32 c = 0; c < 4; c++) {
-                    F32 fc1 = xParInterpCompute(prop->color_birth[c].interp, &prop->color_birth[c], pe->rate_time, TRUE, 0.0f);
-                    F32 fc2 = xParInterpCompute(prop->color_death[c].interp, &prop->color_death[c], pe->rate_time, TRUE, 0.0f);
+                    F32 fc1 = xParInterpCompute(prop->color_birth[c].interp, &prop->color_birth[c], pe->rate_time);
+                    F32 fc2 = xParInterpCompute(prop->color_death[c].interp, &prop->color_death[c], pe->rate_time);
 
                     p->m_cfl[c] = fc1;
                     p->m_c[c] = fc1;
@@ -724,7 +725,7 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
 
                 p->m_vel.Lerp(p->m_vel, pe->last_emit_velocity, u);
 
-                if (initial_length > 0.00001f)
+                if (initial_length > EPSILON)
                     p->m_vel /= initial_length;
                 p->m_vel *= initial_length * (1.0f - u) + u * pe->last_emit_velocity.length();
 
@@ -777,7 +778,7 @@ void xParEmitterUpdate(xBase* to, xScene*, F32 dt)
     xASSERT_L(1302, pe->tasset);
 
     if (pe->parSys) {
-        if (pe->emit_flags & 0x1)
+        if (pe->emit_flags & k_XPAREMITTER_ACTIVE)
             xParEmitterEmit(pe, dt);
     }
 }
@@ -822,7 +823,7 @@ const char* interp_type_names[] = {
     "Step"
 };
 
-const char* render_type_names[] = {
+const char* render_type_names[eParSysRenderFuncCount] = {
     "Sprite",
     "Streak",
     "Flat",
@@ -1082,7 +1083,7 @@ void verify_tables()
             for (S32 i = 0; i < ARRAY_LENGTH(interp_type_names); i++) {
                 xASSERT(interp_type_names[i]);
             }
-            for (S32 i = 0; i < ARRAY_LENGTH(render_type_names); i++) {
+            for (S32 i = 0; i < eParSysRenderFuncCount; i++) {
                 xASSERT(render_type_names[i]);
             }
         }
@@ -1113,7 +1114,7 @@ void on_change_texture(const tweak_info& info)
     if (!asys.textureID)
         sys.txtr_particle = NULL;
     else
-        sys.txtr_particle = (RwTexture*)xSTFindAsset(asys.textureID, NULL);
+        sys.txtr_particle = (RwTexture*)xSTFindAsset(asys.textureID);
 }
 
 }
@@ -1133,7 +1134,7 @@ static void add_tweaks(xParEmitter& emit)
 
     char name[128];
     sprintf(name, "Particle Emitters|%s", get_asset_name(emit.tasset));
-    static tweak_callback cb_explode = tweak_callback::create_expand(on_expand_emitter, NULL);
+    static tweak_callback cb_explode = tweak_callback::create_expand(on_expand_emitter);
     xTWEAK_BRANCH(name, &cb_explode, &emit, 2);
 }
 
@@ -1147,9 +1148,9 @@ static void explode_tweaks(xParEmitter& emit)
     strcat(prefix, "|");
     char* end = prefix + strlen(prefix);
 
-    zAUTOTWEAK_FLAG(prefix, "Active", &emit.emit_flags, 0x1, NULL, NULL, 2);
-    zAUTOTWEAK_FLAG(prefix, "Attach Velocity", &emit.emit_flags, 0x8, NULL, NULL, 2);
-    zAUTOTWEAK_FLAG(prefix, "Attach Visibility", &emit.emit_flags, 0x10, NULL, NULL, 2);
+    zAUTOTWEAK_FLAG(prefix, "Active", &emit.emit_flags, k_XPAREMITTER_ACTIVE, NULL, NULL, 2);
+    zAUTOTWEAK_FLAG(prefix, "Attach Velocity", &emit.emit_flags, k_XPAREMITTER_ATTACH_VELOCITY, NULL, NULL, 2);
+    zAUTOTWEAK_FLAG(prefix, "Attach Visibility", &emit.emit_flags, k_XPAREMITTER_ATTACH_VISIBILITY, NULL, NULL, 2);
 
     strcpy(end, "\001Current|");
     zAUTOTWEAK(prefix, "\001Count", &emit.group->m_num_of_particles, 0, 0, NULL, NULL, 2);
@@ -1170,7 +1171,7 @@ static void explode_tweaks(xParEmitter& emit)
         zAUTOTWEAK_SELECT(prefix, "\002Region\001 Type", &asset.emit_type, region_type_names, NULL, ARRAY_LENGTH(region_type_names), &cb_emit_type, &emit, 2);
         zAUTOTWEAK(prefix, "Start Location ", &asset.pos, 0, 0, NULL, NULL, 2);
         zAUTOTWEAK(prefix, "Start Velocity ", &asset.vel, 0, 0, NULL, NULL, 2);
-        zAUTOTWEAK(prefix, "Velocity Angle Variation", &asset.vel_angle_variation, 0.0f, 2.0f * PI, NULL, NULL, 2);
+        zAUTOTWEAK(prefix, "Velocity Angle Variation", &asset.vel_angle_variation, 0.0f, 2.0f * M_PI, NULL, NULL, 2);
         zAUTOTWEAK_SELECT(prefix, "Attach To", &asset.attachToID, all_entity_labels, all_entity_ids, all_entity_count, &cb_attach_to, &emit, 2);
         add_region_tweaks(emit, false);
     }
@@ -1202,12 +1203,12 @@ static void explode_tweaks(xParEmitter& emit)
         zAUTOTWEAK(prefix, "Priority", &asys.priority, 0, 255, NULL, NULL, 2);
         zAUTOTWEAK(prefix, "Max Particles", &asys.maxPar, 0, 0xFFFF, NULL, NULL, 2);
 
-        zAUTOTWEAK_SELECT(prefix, "Blend: Source", &asys.renderSrcBlendMode, tweak_blend_mode_labels, NULL, ARRAY_LENGTH(tweak_blend_mode_labels), NULL, NULL, 2);
+        zAUTOTWEAK_SELECT(prefix, "Blend: Source", &asys.renderSrcBlendMode, tweak_blend_mode_labels, NULL, MAX_TWEAK_BLEND_MODES, NULL, NULL, 2);
 
-        zAUTOTWEAK_SELECT(prefix, "Blend: Destination", &asys.renderDstBlendMode, tweak_blend_mode_labels, NULL, ARRAY_LENGTH(tweak_blend_mode_labels), NULL, NULL, 2);
+        zAUTOTWEAK_SELECT(prefix, "Blend: Destination", &asys.renderDstBlendMode, tweak_blend_mode_labels, NULL, MAX_TWEAK_BLEND_MODES, NULL, NULL, 2);
         static tweak_callback cb_render_type = tweak_callback::create_change(on_change_render_type);
 
-        zAUTOTWEAK_SELECT(prefix, "Render Type", &asys.renderFunc, render_type_names, NULL, ARRAY_LENGTH(render_type_names), &cb_render_type, &sys, 2);
+        zAUTOTWEAK_SELECT(prefix, "Render Type", &asys.renderFunc, render_type_names, NULL, eParSysRenderFuncCount, &cb_render_type, &sys, 2);
         zAUTOTWEAK_FLAG(prefix, "Pivot \001Left", &asys.parFlags, 0x8, NULL, NULL, 2);
         zAUTOTWEAK_FLAG(prefix, "Pivot \002Top", &asys.parFlags, 0x10, NULL, NULL, 2);
         zAUTOTWEAK_FLAG(prefix, "Pivot \003Right", &asys.parFlags, 0x20, NULL, NULL, 2);

@@ -7,6 +7,8 @@
 
 struct xVec3;
 
+#define xToUpper(c) (((c) >= 'a' && (c) <= 'z') ? (c) - 32 : (c))
+
 struct substr
 {
     const char* text;
@@ -21,7 +23,7 @@ U32 xStrHashCat(U32 prefix, const char* str);
 char* xStrTok(char* string, const char* control, char** nextoken);
 U32 xStrTokCount(const char* string, const char* control, U32* maxsize);
 const char* xStrTokBuffer(const char* string, const char* control, void* buffer);
-const char* xStristr(const char* str1, const char* str2);
+char* xStristr(const char* str1, const char* str2);
 S32 xStricmp(const char* string1, const char* string2);
 S32 xMemicmp(const void* string1, const void* string2, size_t chars);
 char* xStrupr(char* string);
@@ -48,9 +50,16 @@ inline U32 xStrHashVerify(const char* str, U32 hash)
     xASSERT_MSG_L(78, correct_hash == hash, "XSTRHASH macro has incorrect hard-coded hash value, please fix this code.");
     return correct_hash;
 }
+
+#define XSTRHASH(var, str, hash)                                                                  \
+    static U32 value = xStrHashVerify((str), (hash));                                             \
+    U32 var = value
+#else
+#define XSTRHASH(var, str, hash) U32 var = (hash)
 #endif
 
 inline U32 atox(const substr& s) { size_t read_size; return atox(s, read_size); }
+inline U32 atox(const char* s) { return atox(substr::create(s, 8)); }
 
 inline bool is_ws(char c) { return c == ' ' || c == '\t' || c == '\n'; }
 
@@ -80,6 +89,21 @@ inline void trim_ws(const char*& text, size_t& size)
 }
 
 inline void trim_ws(substr& s) { trim_ws(s.text, s.size); }
+
+inline char* trim_ws(char* text)
+{
+    while (is_ws(*text))
+        text++;
+
+    char* tail = text;
+    for (char* s = text; *s; s++) {
+        if (!is_ws(*s))
+            tail = s + 1;
+    }
+
+    *tail = '\0';
+    return text;
+}
 
 inline const char* find_char(const substr& s, char c)
 {

@@ -2,6 +2,7 @@
 #define XSPRINGY_H
 
 #include "xVec3.h"
+#include "xutil.h"
 
 class xSpringy
 {
@@ -24,6 +25,7 @@ public:
     }
 
     void SetGoal(const xVec3& pos) { mGoal = pos; }
+    void SetGoal(F32 x, F32 y, F32 z) { mGoal.x = x; mGoal.y = y; mGoal.z = z; }
 
     void Reset()
     {
@@ -43,8 +45,17 @@ public:
     }
 
     const xVec3& Sprung() const { return mCurrent; }
+    const xVec3& Goal() const { return mGoal; }
 
     void operator=(const xVec3& v) { SetGoal(v); }
+
+    void operator=(const xSpringyVec3& sp)
+    {
+        mResponse = sp.mResponse;
+        mVelocity = sp.mVelocity;
+        mGoal = sp.mGoal;
+        mCurrent = sp.mCurrent;
+    }
 
     void Update(F32 dt);
 
@@ -74,6 +85,8 @@ public:
     {
         return mGoal;
     }
+
+    void SetMaxVelocity(F32 maxVelocity) { mVelocityMax = maxVelocity; }
 
     void Reset() { mCurrent = mGoal; mVelocity = 0.0f; }
 
@@ -111,6 +124,15 @@ public:
 
     void operator=(F32 value) { SetGoal(value); }
 
+    void operator=(const xSpringyF32& sv)
+    {
+        mResponse = sv.mResponse;
+        mVelocityMax = sv.mVelocityMax;
+        mVelocity = sv.mVelocity;
+        mGoal = sv.mGoal;
+        mCurrent = sv.mCurrent;
+    }
+
     operator const F32() const { return Sprung(); }
 
 protected:
@@ -123,6 +145,29 @@ protected:
 
 class xSpringyAngle : public xSpringyF32
 {
+public:
+    void Update(F32 dt)
+    {
+        F32 delta = xClampAnglePI_PI(mGoal - mCurrent);
+        if (xabs(mVelocity) > mVelocitySaveMax) {
+            mVelocitySaveMax = xabs(mVelocity);
+        }
+        if (mVelocityMax != 0.0f && xabs(mVelocity) > mVelocityMax) {
+            if (mVelocity < 0.0f)
+                mVelocity = -mVelocityMax;
+            else
+                mVelocity = mVelocityMax;
+        }
+        xDampSpring(delta, mVelocity, dt, mResponse);
+        mCurrent = xClampAngle0_2PI(mGoal - delta);
+    }
+
+    void operator=(F32 angle) { SetGoal(angle); }
+
+    void operator=(const xSpringyAngle& sa)
+    {
+        xSpringyF32::operator=(sa);
+    }
 };
 
 #endif

@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zFrozoneBlast.h"
 
+#include "containers.h"
 #include "iMath.h"
 #include "xCam.h"
 #include "xColor.h"
@@ -70,7 +71,7 @@ xTWEAKABLE F32 glintWidth = 0.02f;
 xTWEAKABLE F32 glintWidthRand = 0.0f;
 xTWEAKABLE F32 glintGravity = 20.0f;
 xTWEAKABLE F32 glintSplashDelay = 0.1f;
-xTWEAKABLE F32 glintDirVary = PI / 2;
+xTWEAKABLE F32 glintDirVary = M_PI_2;
 
 S32 sPowerupLevel;
 zFrozoneBlast blastEffect;
@@ -193,10 +194,10 @@ S32 zFrozoneBlast::createParticleSystem(S32 oldSystemId, U32, U32 srcBlend, U32 
 {
     xParticleBatchSystem system;
     system.pool_type = PGT_POS_COLOR_SIZE;
-    system.rs.texture = texture ? (RwTexture*)xSTFindAsset(texture, NULL) : NULL;
+    system.rs.texture = texture ? (RwTexture*)xSTFindAsset(texture) : NULL;
     system.rs.src_blend = srcBlend;
     system.rs.dst_blend = dstBlend;
-    system.rs.flags = 4;
+    system.rs.flags = ptank_pool::FLAG_ORDERED;
     system.order_group = 'HOBO';
     system.order_index = 7;
     system.stride = stride;
@@ -236,11 +237,7 @@ S32 zFrozoneBlast::updateBlastParticles(U8* mem, S32 count, ptank_pool& apool, F
             continue;
         }
 
-        RwSphere worldsph;
-        worldsph.center = p->loc.m_RwV3d;
-        worldsph.radius = MAX(p->scaleX, p->scaleY);
-
-        if (RwCameraFrustumTestSphere(xglobals->screen->icam, &worldsph) != rwSPHEREOUTSIDE) {
+        xIF_SPHERE_VISIBLE(p->loc.m_RwV3d, MAX(p->scaleX, p->scaleY)) {
             pool.next();
             if (!pool.valid()) {
                 end = p;
@@ -580,11 +577,7 @@ S32 zFrozoneBlast::updateMistParticles(U8* mem, S32 count, ptank_pool& apool, F3
         p->scale += mistGrowthRate * dt;
         p->loc.AddScale(p->dir, dt);
 
-        RwSphere worldsph;
-        worldsph.center = p->loc.m_RwV3d;
-        worldsph.radius = p->scale;
-
-        if (RwCameraFrustumTestSphere(xglobals->screen->icam, &worldsph) != rwSPHEREOUTSIDE) {
+        xIF_SPHERE_VISIBLE(p->loc.m_RwV3d, p->scale) {
             pool.next();
             if (!pool.valid()) {
                 end = p;
@@ -638,7 +631,7 @@ void zFrozoneBlast::emitSplashMist(const xVec3* pos, const xVec3*, F32 dt)
             part->lifetime = mistLifetime;
             part->loc = *pos;
 
-            F32 ang = 2.0f * PI * xrand_GenRandFloat();
+            F32 ang = 2.0f * M_PI * xrand_GenRandFloat();
             F32 uz = 2.0f * xrand_GenRandFloat() - 1.0f;
             F32 r = xsqrt(1.0f - xsqr(uz));
             part->dir.assign(r * icos(ang), r * isin(ang), uz);
@@ -655,7 +648,7 @@ void zFrozoneBlast::emitSplashMist(const xVec3* pos, const xVec3*, F32 dt)
 void zFrozoneBlast::emitSplashParticles(const xVec3* pos, const xVec3* normal, F32 dt)
 {
     mGlintSplashTimer -= dt;
-    if (mGlintSplashTimer > 0.0f || !normal || normal->length2() < 0.25f) {
+    if (mGlintSplashTimer > 0.0f || !normal || normal->length2() < xsqr(0.5f)) {
         return;
     }
 
@@ -682,7 +675,7 @@ void zFrozoneBlast::emitSplashParticles(const xVec3* pos, const xVec3* normal, F
         *locPtr = *pos;
         locPtr++;
 
-        F32 ang = 2.0f * PI * xurand();
+        F32 ang = 2.0f * M_PI * xurand();
         F32 uz = (1.0f - cosangle) * xurand() + cosangle;
         F32 r = xsqrt(1.0f - xsqr(uz));
         dirPtr->assign(r * icos(ang), r * isin(ang), -uz);

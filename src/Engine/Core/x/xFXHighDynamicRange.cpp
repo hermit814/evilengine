@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xFXHighDynamicRange.h"
 
+#include "containers.h"
 #include "xDebug.h"
 #include "xDebugTweak.h"
 #include "xColor.h"
@@ -8,6 +9,8 @@
 #include "xMath.h"
 #include "xMath3.h"
 #include "xMemMgr.h"
+#include "xPad.h"
+#include "xPtankPool.h"
 #include "xRenderState.h"
 #include "iDebug.h"
 #include "iDraw.h"
@@ -98,41 +101,41 @@ namespace {
         {
             const char* prefix = "FX|HDR|\1Globals|";
 
-            xAUTOTWEAK(prefix, "background_glow_default", &background_glow_default, 0, 255, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "background_darken_default", &background_darken_default, 0, 255, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "clamp_glow", &clamp_glow, 0, 63, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "preserve_glow", &preserve_glow, 0, 255, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "overbrighten", &overbrighten, 0.0f, 100.0f, &cb_refresh_blur, NULL, 0, true);
-            xAUTOTWEAK(prefix, "overbrighten_decay", &overbrighten_decay, 0.0f, 1.0f, &cb_refresh_blur, NULL, 0, true);
-            xAUTOTWEAK(prefix, "overbrighten_diminish", &overbrighten_diminish, 0.0f, 100.0f, &cb_refresh_blur, NULL, 0, true);
-            xAUTOTWEAK(prefix, "blur_offset", &blur_offset, -100.0f, 100.0f, &cb_refresh_blur, NULL, 0, true);
-            xAUTOTWEAK(prefix, "recombine", &recombine, 0.0f, 1.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "random_blur_offset", &random_blur_offset, -100.0f, 100.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "downsamples", &downsamples, 1, 5, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "render", &render, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "blur_faster", &blur_faster, &cb_refresh_blur, NULL, 0, true);
-            xAUTOTWEAK(prefix, "colorize_red", &colorize_red, 0.0f, 2.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "colorize_green", &colorize_green, 0.0f, 2.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "colorize_blue", &colorize_blue, 0.0f, 2.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "colorize_alpha", &colorize_alpha, 0.0f, 2.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "hdr_offset", &hdr_offset, -1000000.0f, 1000000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, background_glow_default, 0, 255, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, background_darken_default, 0, 255, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, clamp_glow, 0, 63, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, preserve_glow, 0, 255, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, overbrighten, 0.0f, 100.0f, &cb_refresh_blur, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, overbrighten_decay, 0.0f, 1.0f, &cb_refresh_blur, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, overbrighten_diminish, 0.0f, 100.0f, &cb_refresh_blur, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blur_offset, -100.0f, 100.0f, &cb_refresh_blur, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, recombine, 0.0f, 1.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, random_blur_offset, -100.0f, 100.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, downsamples, 1, 5, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, render, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, blur_faster, &cb_refresh_blur, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, colorize_red, 0.0f, 2.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, colorize_green, 0.0f, 2.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, colorize_blue, 0.0f, 2.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, colorize_alpha, 0.0f, 2.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, hdr_offset, -1000000.0f, 1000000.0f, NULL, NULL, 0, true);
 
-            xAUTOTWEAK(prefix, "blit::stress_test", &blit::stress_test, 0, 100000, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "blit::stress_test_u", &blit::stress_test_u, -1000000000.0f, 1000000000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "blit::stress_test_v", &blit::stress_test_v, -1000000000.0f, 1000000000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "blit::optimal_dst_width", &blit::optimal_dst_width, 1, 1000, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "blit::optimal_src_width", &blit::optimal_src_width, 1, 1000, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "blit::strips", &blit::strips, 0, 0, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "blit::strip_width", &blit::strip_width, 0.0f, 0.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blit::stress_test, 0, 100000, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blit::stress_test_u, -1000000000.0f, 1000000000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blit::stress_test_v, -1000000000.0f, 1000000000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blit::optimal_dst_width, 1, 1000, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blit::optimal_src_width, 1, 1000, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blit::strips, 0, 0, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, blit::strip_width, 0.0f, 0.0f, NULL, NULL, 0, true);
 
-            xAUTOTWEAK_BOOL(prefix, "debug::force_background_to_default", &debug::force_background_to_default, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::test_fade_time", &debug::test_fade_time, 0.0f, 100.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::test_fade_glow", &debug::test_fade_glow, 0, 255, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::test_fade_darken", &debug::test_fade_darken, 0, 255, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_blur_texture0", &debug::render_blur_texture0, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::skip_screen_render", &debug::skip_screen_render, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::test_uoffset", &debug::test_uoffset, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::test_voffset", &debug::test_voffset, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::force_background_to_default, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::test_fade_time, 0.0f, 100.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::test_fade_glow, 0, 255, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::test_fade_darken, 0, 255, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_blur_texture0, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::skip_screen_render, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::test_uoffset, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::test_voffset, -100000.0f, 100000.0f, NULL, NULL, 0, true);
 
             xAUTOTWEAK_MESSAGE(prefix, "debug|test_fade", "Go!", &cb_test_fade, NULL, 0, false);
             xAUTOTWEAK_MESSAGE(prefix, "debug|reset_background", "Go!", &cb_reset_background, NULL, 0, false);
@@ -235,7 +238,7 @@ namespace {
     {
         const char* prefix = "FX|HDR|\1Globals|";
 
-        xAUTOTWEAK_BOOL(prefix, "enabled", &enabled, NULL, NULL, 0, true);
+        xAUTOTWEAK_BOOL_VAR(prefix, enabled, NULL, NULL, 0, true);
     }
 #else
     inline void add_global_tweaks() {}
@@ -279,7 +282,7 @@ void xFXHighDynamicRangeStartRender()
     HDR_brightening = false;
 
     U32 mask = iDrawGetFBMSK();
-    iDrawSetFBMSK(0xFFFFFF, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(0xFFFFFF);
 
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, 0);
 
@@ -307,7 +310,7 @@ void xFXHighDynamicRangeStartRender()
     set_vert(verts[3], FB_XRES, FB_YRES, 0.0f, 0.0f, clearcolor, rcz, nsz);
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, verts, 4);
 
-    iDrawSetFBMSK(mask, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(mask);
 
     zRenderState(eRenderStateHDRBeginRender);
 
@@ -748,7 +751,7 @@ U32 xFXHighDynamicRangeBrightenPtank(RpAtomic*, bool bright, S32)
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &old_alpha_discard_value_gc);
 
     if (bright) {
-        iDrawSetFBMSK(0, 0xFFFFFFFF, true);
+        iDrawSetFBMSK(0);
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, background_glow.value);
         GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, background_glow.value);
         if (background_glow.value > 0) {
@@ -759,7 +762,7 @@ U32 xFXHighDynamicRangeBrightenPtank(RpAtomic*, bool bright, S32)
             GXSetZCompLoc(GX_TRUE);
         }
     } else {
-        iDrawSetFBMSK(0xFF000000, 0xFFFFFFFF, true);
+        iDrawSetFBMSK(0xFF000000);
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, 0);
         GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, 0);
 
@@ -775,7 +778,7 @@ void xFXHighDynamicRangeRestorePtank(RpAtomic*, U32 oldtest)
     if (!tweak::render)
         return;
 
-    iDrawSetFBMSK(0, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(0);
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, oldtest);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, oldtest);
     if ((U8)oldtest > 0) {

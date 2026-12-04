@@ -1,11 +1,13 @@
 #include "xCommon.h"
 #include "xSkyDome.h"
 
+#include "xPad.h"
 #if GAME == RAT
 #include "zBase.h"
 #endif
 #include "zEvent.h"
 #include "iCamera.h"
+#include "zPlayerContainer.h"
 #if GAME == RAT
 #include "zRenderState.h"
 #else
@@ -52,7 +54,7 @@ void xSkyDome_AddEntity(xEnt* ent, S32 sortorder, S32 lockY, S32 lockXZ)
         xASSERT_L(66, info.ent == ent);
         return;
     }
-    
+
     bool inList = false;
     S32 i, j;
     for (i = 0; i < sSkyCount; i++) {
@@ -90,7 +92,7 @@ void xSkyDome_AddEntity(xEnt* ent, S32 sortorder, S32 lockY, S32 lockXZ)
     ent->baseFlags &= (U16)~k_XBASE_RECEIVES_SHADOWS;
 #if GAME == RAT
     if (ent->baseType == eBaseTypePlatform) {
-        ent->baseFlags |= k_XBASE_UNK_0x80;
+        ent->baseFlags |= k_XBASE_NO_UPDATE_CULL;
     }
 #endif
 
@@ -130,7 +132,9 @@ void xSkyDome_Render()
             xEnt* ent = sSkyList[i].ent;
             ent->model->Flags &= (U16)~ModelInstance_Render;
 
-            if (!ent->model || !xEntIsVisible(ent)) continue;
+            if (!ent->model || !xEntIsVisible(ent)) {
+                continue;
+            }
 
             RwV3d oldpos;
             oldpos = ent->model->Mat->pos;
@@ -175,7 +179,7 @@ void xSkyDome_Render()
         RwCameraSetFarClipPlane(cam, far_clip);
 #if GAME == RAT
     }
-    
+
     RwRGBA color = { 0, 0, 0, 0 };
     RwCameraClear(cam, &color, (rwCAMERACLEARZ|rwCAMERACLEARSTENCIL));
 #endif

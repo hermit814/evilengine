@@ -52,7 +52,7 @@ S16 xFFXAddEffect(xEnt* ent, xFFX* f)
     f->flags |= 0x1;
 
     ent->ffx = f;
-    
+
     return ent->num_ffx++;
 }
 
@@ -172,9 +172,9 @@ DECOMP_FORCEACTIVE(
     "xModel.h",
     "model",
     "model->Mat",
-    RELEASE ? "xVec3Inlines.h" : 0,
-    RELEASE ? "o != a && o != b" : 0,
-    RELEASE ? "Sorry, but the input vector can't be the same as the output vector. You'll get the wrong answer" : 0
+    RT_FIRST_PLAYABLE ? "xVec3Inlines.h" : 0,
+    RT_FIRST_PLAYABLE ? "o != a && o != b" : 0,
+    RT_FIRST_PLAYABLE ? "Sorry, but the input vector can't be the same as the output vector. You'll get the wrong answer" : 0
 )
 
 static U32 rot_match_psize;

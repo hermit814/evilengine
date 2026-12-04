@@ -37,6 +37,11 @@ struct xEntFrame
         return dpos;
     }
 
+    void setDpos(const xVec3& val)
+    {
+        dpos = val;
+    }
+
     xVec3& setDpos()
     {
         return dpos;
@@ -47,11 +52,17 @@ typedef void(*xEntCollisPostCallback)(xEnt*, xScene*, F32, xEntCollis*);
 typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*);
 
 // xEntFrame::mode
+#define k_XENT_SET_DPOS (1 << 1)
 #define k_XENT_SET_ROT (1 << 4)
+#define k_XENT_SET_DROT (1 << 5)
 
 // xEnt::flags
 #define k_XENT_IS_VISIBLE ((U8)(1 << 0))
 #define k_XENT_IS_STACKED ((U8)(1 << 1))
+#define k_XENT_IS_VISIBILITY_CULLED ((U8)(1 << 2))
+#define k_XENT_NO_SHADOW ((U8)(1 << 5))
+#define k_XENT_IS_OBSTACLE ((U8)(1 << 6))
+#define k_XENT_IS_HIDDEN ((U8)(1 << 7))
 
 // xEnt::pflags
 #define k_XENT_IS_MOVING ((U8)(1 << 0))
@@ -68,6 +79,7 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 #define k_XENT_COLLTYPE_PC ((U8)(1 << (4)))
 #define k_XENT_COLLTYPE_INHIBIT ((U8)(1 << (5)))
 #define k_XENT_COLLTYPE_ENV ((U8)(1 << (6)))
+#define k_XENT_COLLTYPE_UNK_0x80 ((U8)(1 << (7)))
 
 // xEnt::collLev
 #define k_XENT_COLLLEV_FASTEST 0
@@ -78,8 +90,12 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 #define k_XENT_COLLLEV_MODEL 5
 
 // xEnt::moreFlags
-#define k_MORE_FLAGS_ANIM_COLL ((U8)1<<5)
+#define k_MORE_FLAGS_MODEL_COLL ((U8)1<<1)
+#define k_MORE_FLAGS_THROWABLE ((U8)1<<3)
 #define k_MORE_FLAGS_HITTABLE ((U8)1<<4)
+#define k_MORE_FLAGS_ANIM_COLL ((U8)1<<5)
+#define k_MORE_FLAGS_LEDGE_GRAB ((U8)1<<7)
+#define k_MORE_FLAGS_MAGNETIC ((U16)1<<9)
 
 #define k_XENT_MAX_COLL 18
 
@@ -179,67 +195,6 @@ struct xEnt : xBase
     void* user_data;
 };
 
-inline xVec3* xEntGetCenter(const xEnt* ent)
-{
-    return xBoundCenter(&ent->bound);
-}
-
-inline xVec3* xEntGetPos(const xEnt* ent)
-{
-    xASSERT_L(1078, ent->model);
-    return &xModelGetFrame(ent->model)->pos;
-}
-
-inline xVec3* xEntGetFacingDirection(const xEnt* ent)
-{
-    xASSERT_L(1083, ent->model);
-    return &xModelGetFrame(ent->model)->at;
-}
-
-inline xVec3* xEntGetUpDirection(const xEnt* ent)
-{
-    xASSERT_L(1088, ent->model);
-    return &xModelGetFrame(ent->model)->up;
-}
-
-inline void xEntDisable(xEnt* ent)
-{
-    xBaseDisable(ent);
-}
-
-inline U32 xEntIsEnabled(const xEnt* ent)
-{
-    return xBaseIsEnabled(ent);
-}
-
-inline void xEntVisibilityCullOn(xEnt* ent)
-{
-    ent->flags |= (U8)0x4;
-    if (ent->visUpdate) {
-        ent->visUpdate(ent);
-    }
-}
-
-inline void xEntVisibilityCullOff(xEnt* ent)
-{
-    ent->flags &= (U8)~0x4;
-    if (ent->visUpdate) {
-        ent->visUpdate(ent);
-    }
-}
-
-inline xMat4x3* xEntGetFrame(const xEnt* ent)
-{
-    xASSERT_L(1098, ent->model);
-    return xModelGetFrame(ent->model);
-}
-
-inline U32 xEntGetAnimFlags(const xEnt* ent)
-{
-    xASSERT_L(1103, ent->model != NULL && ent->model->Anim != NULL);
-    return ent->model->Anim->Single->State->UserFlags;
-}
-
 struct xEntOpacity
 {
     F32 startAlpha;
@@ -269,6 +224,12 @@ void xEntToString(char*, const xEnt* ent); // UNUSED
 void xEntLoadModelFromDisk(xEnt* ent, const char* filename, xMemPool*); // UNUSED
 void xEntLoadAnimFromDisk(xEnt* ent, const char* animname, const char* statename, xMemPool* mempool); // UNUSED
 xModelInstance* xEntLoadModel(xEnt* ent, RpAtomic* imodel, xModelInstance* reuseInstance);
+
+inline xModelInstance* xEntLoadModel(xEnt* ent, RpAtomic* imodel)
+{
+    return xEntLoadModel(ent, imodel, NULL);
+}
+
 void xEntLoadAnim(xEnt* ent, const void* data, U32, xMemPool* pool); // UNUSED
 void xEntLoadAnimGivenTable(xEnt* ent, xMemPool* pool, xAnimTable* table); // UNUSED
 void xEntSetupPipeline(xModelInstance* model);
@@ -321,6 +282,72 @@ void xEntInitShadow(xEnt& ent, xEntShadow& shadow); // UNUSED
 void xEntLoadCheckPoint();
 void xEntStoreCheckPoint();
 
+inline xVec3* xEntGetCenter(const xEnt* ent)
+{
+    return xBoundCenter(&ent->bound);
+}
+
+inline xVec3* xEntGetPos(const xEnt* ent)
+{
+    xASSERT_L(1078, ent->model);
+    return &xModelGetFrame(ent->model)->pos;
+}
+
+inline xVec3* xEntGetFacingDirection(const xEnt* ent)
+{
+    xASSERT_L(1083, ent->model);
+    return &xModelGetFrame(ent->model)->at;
+}
+
+inline xVec3* xEntGetUpDirection(const xEnt* ent)
+{
+    xASSERT_L(1088, ent->model);
+    return &xModelGetFrame(ent->model)->up;
+}
+
+inline xMat4x3* xEntGetFrame(const xEnt* ent)
+{
+    xASSERT_L(1098, ent->model);
+    return xModelGetFrame(ent->model);
+}
+
+inline U32 xEntGetAnimFlags(const xEnt* ent)
+{
+    xASSERT_L(1103, ent->model != NULL && ent->model->Anim != NULL);
+    return ent->model->Anim->Single->State->UserFlags;
+}
+
+inline void xEntEnable(xEnt* ent)
+{
+    xBaseEnable(ent);
+}
+
+inline void xEntDisable(xEnt* ent)
+{
+    xBaseDisable(ent);
+}
+
+inline U32 xEntIsEnabled(const xEnt* ent)
+{
+    return xBaseIsEnabled(ent);
+}
+
+inline void xEntVisibilityCullOn(xEnt* ent)
+{
+    ent->flags |= k_XENT_IS_VISIBILITY_CULLED;
+    if (ent->visUpdate) {
+        ent->visUpdate(ent);
+    }
+}
+
+inline void xEntVisibilityCullOff(xEnt* ent)
+{
+    ent->flags &= (U8)~k_XENT_IS_VISIBILITY_CULLED;
+    if (ent->visUpdate) {
+        ent->visUpdate(ent);
+    }
+}
+
 inline void xEntShow(xEnt* ent)
 {
     ent->flags |= k_XENT_IS_VISIBLE;
@@ -335,6 +362,14 @@ inline void xEntHide(xEnt* ent)
     if (ent->visUpdate) {
         ent->visUpdate(ent);
     }
+}
+
+inline void xEntSetMagnetic(xEnt* ent, bool bSet)
+{
+    if (bSet)
+        ent->moreFlags |= k_MORE_FLAGS_MAGNETIC;
+    else
+        ent->moreFlags &= (U16)~k_MORE_FLAGS_MAGNETIC;
 }
 
 extern S32 xent_entent;
@@ -352,6 +387,11 @@ void on_change_active_model(const tweak_info& info);
 void on_change_show_vertex(const tweak_info& info);
 #endif
 
+inline S32 xEntIsMagnetic(xEnt* ent)
+{
+    return ent->moreFlags & k_MORE_FLAGS_MAGNETIC;
+}
+
 inline bool xEntMoves(const xEnt& ent)
 {
     return ent.pflags & k_XENT_IS_MOVING || ent.collType & (k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC) ||
@@ -366,7 +406,7 @@ inline U32 xEntIsVisible(const xEnt* ent)
     }
 #endif
 
-    return (ent->flags & (k_XENT_IS_VISIBLE | 0x4 | 0x80)) == k_XENT_IS_VISIBLE;
+    return (ent->flags & (k_XENT_IS_VISIBLE | k_XENT_IS_VISIBILITY_CULLED | k_XENT_IS_HIDDEN)) == k_XENT_IS_VISIBLE;
 }
 
 #endif

@@ -14,13 +14,13 @@
 #include <string.h>
 
 namespace xhud {
-    
+
 void text_widget::load(xBase& data, xDynAsset& asset, size_t asset_size)
 {
     xDynAssetValidate_L(15, asset, asset_size, text_asset, text_asset::type_name());
 
     init_base(data, asset, sizeof(widget_chunk));
-    
+
     widget_chunk& wc = (widget_chunk&)data;
     new (&wc.w) text_widget((text_asset&)asset);
 }
@@ -46,7 +46,7 @@ void text_widget::setup()
         tb = xtextbox::create();
         return;
     }
-    
+
     ztb->refresh();
     tb = ztb->tb;
     ztb->get_text(text, sizeof(text));
@@ -104,10 +104,10 @@ void text_widget::update(F32 dt)
     tb.bounds.h = rc.size.y;
 
     if (rc.size.x < 1.0f)
-        tb.bounds.w = 640.0f * rc.size.x / FB_XRES;
+        tb.bounds.w = SCREEN_WIDTH * rc.size.x / FB_XRES;
 
     if (rc.size.y < 1.0f) {
-        tb.bounds.h = 480.0f * rc.size.y / FB_YRES;
+        tb.bounds.h = SCREEN_HEIGHT * rc.size.y / FB_YRES;
     }
 
     tb.font.clip = tb.bounds;
@@ -125,15 +125,15 @@ void text_widget::render()
         F32 rc_x1 = (rc_x0 + rc_x2) * 0.5f;
         F32 rc_y1 = (rc_y0 + rc_y2) * 0.5f;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-        xScrFxDrawBox(rc_x0, rc_y0, rc_x1, rc_y2, 192, 128, 128, 200, false);
-        xScrFxDrawBox(rc_x1, rc_y0, rc_x2, rc_y2, 144, 144, 192, 200, false);
+        xScrFxDrawBox(rc_x0, rc_y0, rc_x1, rc_y2, 192, 128, 128, 200);
+        xScrFxDrawBox(rc_x1, rc_y0, rc_x2, rc_y2, 144, 144, 192, 200);
         return;
     }
 #endif
 
     xASSERT_L(125, tb.font.width);
     xASSERT_L(126, tb.font.height);
-    tb.render(true);
+    tb.render();
 }
 
 void text_widget::set_text(const char* intext)

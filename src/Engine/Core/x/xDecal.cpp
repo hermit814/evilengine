@@ -19,6 +19,7 @@
 #include "xMath3.h"
 #include "xMemMgr.h"
 #include "xModel.h"
+#include "xPlatformAsset.h"
 #include "xPTankPool.h"
 #include "xQuickCull.h"
 #include "xRenderBuffer.h"
@@ -56,7 +57,7 @@ namespace
 {
     inline bool is_conveyor_belt(xEnt* ent)
     {
-        return ent && ent->baseType == eBaseTypePlatform && ent->subType == 6;
+        return ent && ent->baseType == eBaseTypePlatform && ent->subType == ePlatformTypeConvBelt;
     }
 
     namespace tweak
@@ -133,45 +134,45 @@ namespace
         {
             char prefix[] = "FX|Decals|\001Globals|";
 
-            xAUTOTWEAK_BOOL(prefix, "skip_backface", &skip_backface, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "zbias", &zbias, -100000.0f, 100000.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "conv_fade_time", &conv_fade_time, 0.0f, 100.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "skip_facing_away", &skip_facing_away, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "skip_facing_cos", &skip_facing_cos, 0.0f, 1.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, skip_backface, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, zbias, -100000.0f, 100000.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, conv_fade_time, 0.0f, 100.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, skip_facing_away, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, skip_facing_cos, 0.0f, 1.0f, NULL, NULL, 0, true);
 
-            xAUTOTWEAK(prefix, "debug::filter_tri", &debug::filter_tri, -1, 10000, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::invert_normals", &debug::invert_normals, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_hit_tests", &debug::render_hit_tests, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_volume", &debug::render_volume, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_normals", &debug::render_normals, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_tri_face", &debug::render_tri_face, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_tri_intersect", &debug::render_tri_intersect, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_tri_clipped", &debug::render_tri_clipped, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::render_tri_unclipped", &debug::render_tri_unclipped, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::filter_tri, -1, 10000, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::invert_normals, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_hit_tests, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_volume, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_normals, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_tri_face, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_tri_intersect, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_tri_clipped, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::render_tri_unclipped, NULL, NULL, 0, true);
 
-            xAUTOTWEAK_BOOL(prefix, "debug::cast_test::enable", &debug::cast_test::enable, NULL, NULL, 0, true);
-            xAUTOTWEAK_BOOL(prefix, "debug::cast_test::track_camera", &debug::cast_test::track_camera, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::cast_test::size", &debug::cast_test::size, 0.0f, 100.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::cast_test::dist_min", &debug::cast_test::dist_min, 0.0f, 100.0f, &cb_tweak_force_lteq, &debug::cast_test::dist_max, 0, true);
-            xAUTOTWEAK(prefix, "debug::cast_test::dist_max", &debug::cast_test::dist_max, 0.0f, 100.0f, &cb_tweak_force_gteq, &debug::cast_test::dist_min, 0, true);
-            xAUTOTWEAK(prefix, "debug::cast_test::sweep_arc", &debug::cast_test::sweep_arc, 0.0f, 180.0f, &cb_tweak_convert_degrees, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::cast_test::sweep_speed", &debug::cast_test::sweep_speed, 0.0f, 100.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK_SELECT(prefix, "debug::cast_test::blend_mode", &debug::cast_test::blend_mode, (const char**)blend_mode_labels, (S32*)NULL, MAX_BLEND_MODE, NULL, NULL, 0, true);
-            xAUTOTWEAK_SELECT(prefix, "debug::cast_test::texture", &debug::cast_test::texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::cast_test::enable, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::cast_test::track_camera, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::cast_test::size, 0.0f, 100.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::cast_test::dist_min, 0.0f, 100.0f, &cb_tweak_force_lteq, &debug::cast_test::dist_max, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::cast_test::dist_max, 0.0f, 100.0f, &cb_tweak_force_gteq, &debug::cast_test::dist_min, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::cast_test::sweep_arc, 0.0f, 180.0f, &cb_tweak_convert_degrees, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::cast_test::sweep_speed, 0.0f, 100.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_SELECT_VAR(prefix, debug::cast_test::blend_mode, (const char**)blend_mode_labels, (S32*)NULL, MAX_BLEND_MODE, NULL, NULL, 0, true);
+            xAUTOTWEAK_SELECT_VAR(prefix, debug::cast_test::texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
 
-            xAUTOTWEAK_BOOL(prefix, "debug::emit_test::cycle", &debug::emit_test::cycle, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::emit_test::life", &debug::emit_test::life, 0.0f, 100.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::emit_test::size", &debug::emit_test::size, 0.0f, 100.0f, NULL, NULL, 0, true);
-            xAUTOTWEAK(prefix, "debug::emit_test::dist_min", &debug::emit_test::dist_min, 0.0f, 100.0f, &cb_tweak_force_lteq, &debug::emit_test::dist_max, 0, true);
-            xAUTOTWEAK(prefix, "debug::emit_test::dist_max", &debug::emit_test::dist_max, 0.0f, 100.0f, &cb_tweak_force_gteq, &debug::emit_test::dist_min, 0, true);
-            xAUTOTWEAK_SELECT(prefix, "debug::emit_test::blend_mode", &debug::emit_test::blend_mode, (const char**)blend_mode_labels, (S32*)NULL, MAX_BLEND_MODE, NULL, NULL, 0, true);
-            xAUTOTWEAK_SELECT(prefix, "debug::emit_test::texture", &debug::emit_test::texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
+            xAUTOTWEAK_BOOL_VAR(prefix, debug::emit_test::cycle, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::emit_test::life, 0.0f, 100.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::emit_test::size, 0.0f, 100.0f, NULL, NULL, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::emit_test::dist_min, 0.0f, 100.0f, &cb_tweak_force_lteq, &debug::emit_test::dist_max, 0, true);
+            xAUTOTWEAK_VAR(prefix, debug::emit_test::dist_max, 0.0f, 100.0f, &cb_tweak_force_gteq, &debug::emit_test::dist_min, 0, true);
+            xAUTOTWEAK_SELECT_VAR(prefix, debug::emit_test::blend_mode, (const char**)blend_mode_labels, (S32*)NULL, MAX_BLEND_MODE, NULL, NULL, 0, true);
+            xAUTOTWEAK_SELECT_VAR(prefix, debug::emit_test::texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
             xAUTOTWEAK_MESSAGE(prefix, "debug|emit_test|\001Emit from Camera", "Go!", &cb_emit_from_camera, NULL, 0, false);
             xAUTOTWEAK_MESSAGE(prefix, "debug|emit_test|\001Clear", "Go!", &cb_emit_clear, NULL, 0, false);
 
             memset(test_curve_nodes, 0, sizeof(test_curve_nodes));
             test_curve.reset(sizeof(animix) / sizeof(F32), test_curve_nodes, ARRAY_LENGTH(test_curve_nodes));
-            test_curve.add_tweaks("FX|Decals|\001Globals|debug|emit_test|curve|", (const char**)animix_labels, NULL, NULL);
+            test_curve.add_tweaks("FX|Decals|\001Globals|debug|emit_test|curve|", (const char**)animix_labels);
         }
 #else
         void add_tweaks() {}
@@ -473,9 +474,8 @@ namespace
             }
 
             if (tweak::debug::render_normals) {
-                xVec3 tv[3];
+                xVec3 tv[3], l1, l2, norm, norm_loc;
                 debug_transform(tv, iv, 3);
-                xVec3 l1, l2, norm, norm_loc;
                 l1.Sub(tv[1], tv[0]);
                 l2.Sub(tv[2], tv[1]);
                 norm.cross(l1, l2);
@@ -1586,7 +1586,7 @@ namespace
         decal->blend_mode[1] = rwmodes[ec.blend_mode][1];
 
         if (ec.blend_mode == BLEND_MODE_BRIGHT) {
-            xFXHighDynamicRangeTunePalette(RwTextureGetRaster(ec.texture), 1.0f, true);
+            xFXHighDynamicRangeTunePalette(RwTextureGetRaster(ec.texture), 1.0f);
         }
 
         refresh_decal(*decal);
@@ -1665,7 +1665,7 @@ namespace
     void end_render(const xMat4x3*)
     {
         xRenderStateResetZBias();
-        xFXHighDynamicRangeBrighten(false, false);
+        xFXHighDynamicRangeBrighten(false);
     }
 
     void flush_render_immediate(const xMat4x3* mat)
@@ -1726,7 +1726,7 @@ namespace
         }
 
         if (decal.driver) {
-            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)decal.driver, NULL))) {
+            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)decal.driver))) {
                 return;
             }
 
@@ -1753,7 +1753,7 @@ namespace
                 heir->pMatrixArray = oldheirmat;
             }
         } else {
-            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)&g_I3, NULL))) {
+            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)&g_I3))) {
                 return;
             }
 
@@ -1872,12 +1872,12 @@ namespace
 
         RwLine line;
         F32 radius;
+        RwV3d delta;
+        xClumpCollV3dGradient grad;
         obb_to_capsule((xLine3&)line, radius, arg.box, *arg.mat);
 
-        RwV3d delta;
         RwV3dSub(&delta, &line.end, &line.start);
 
-        xClumpCollV3dGradient grad;
         xClumpCollV3dGradientMacro(&grad, &delta);
 
         for (S32 i = 0; i < env->geom->jsp_count && arg.v < arg.endv; i++) {
@@ -2006,7 +2006,7 @@ namespace
 
             xCollis coll;
             coll.dist = HUGE;
-            coll.flags = 0x1100;
+            coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
             xSphereHitsBound(&o, &ent.bound, &coll);
             if (!(coll.flags & k_HIT_IT)) {
                 return true;
@@ -2047,7 +2047,9 @@ namespace
         xBox box;
     };
 
-    debug_volume_type debug_volumes[10];
+#define MAX_DEBUG_VOLUMES ((U32)10)
+
+    debug_volume_type debug_volumes[MAX_DEBUG_VOLUMES];
 
     void debug_init()
     {
@@ -2110,7 +2112,7 @@ namespace
                     flush_render_immediate(prev_rendered);
                     driver = decal->driver;
                     xRenderStateBlendModesSet((RwBlendFunction)decal->blend_mode[0], (RwBlendFunction)decal->blend_mode[1]);
-                    xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT, false);
+                    xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
 
                     if (texture != decal->texture) {
                         texture = decal->texture;
@@ -2165,7 +2167,7 @@ namespace
         ec.max_dist = tweak::debug::cast_test::dist_max - tweak::debug::cast_test::dist_min;
         ec.size = tweak::debug::cast_test::size;
         if (tweak::debug::cast_test::texture) {
-            ec.texture = (RwTexture*)xSTFindAsset(tweak::debug::cast_test::texture, NULL);
+            ec.texture = (RwTexture*)xSTFindAsset(tweak::debug::cast_test::texture);
         }
         ec.owner = IDTAG('D','C','S','T');
         ec.flags = (emit_context::FLAG_NO_MOUNT | emit_context::FLAG_PERMANENT);
@@ -2208,7 +2210,7 @@ namespace
         }
 
         if (tweak::debug::emit_test::texture) {
-            ec.texture = (RwTexture*)xSTFindAsset(tweak::debug::emit_test::texture, NULL);
+            ec.texture = (RwTexture*)xSTFindAsset(tweak::debug::emit_test::texture);
         }
 
         xDecal::emit(ec, mat, 0x5E);
@@ -2238,7 +2240,7 @@ namespace
         xColor color = g_WHITE;
         for (S32 i = 0; i < debug_volumes_size; i++) {
             xDrawSetColor(color);
-            S32 index = (debug_volumes_start + i) % ARRAY_LENGTH(debug_volumes);
+            S32 index = (debug_volumes_start + i) % MAX_DEBUG_VOLUMES;
             xDrawOBB(&debug_volumes[index].box, &debug_volumes[index].mat);
             color.r -= 20;
             color.g -= 20;
@@ -2249,12 +2251,12 @@ namespace
     {
         if (!tweak::debug::render_volume) return;
 
-        if (debug_volumes_size >= ARRAY_LENGTH(debug_volumes)) {
+        if (debug_volumes_size >= MAX_DEBUG_VOLUMES) {
             debug_volumes_size--;
-            debug_volumes_start = (debug_volumes_start + 1) % ARRAY_LENGTH(debug_volumes);
+            debug_volumes_start = (debug_volumes_start + 1) % MAX_DEBUG_VOLUMES;
         }
 
-        S32 index = (debug_volumes_start + debug_volumes_size) % ARRAY_LENGTH(debug_volumes);
+        S32 index = (debug_volumes_start + debug_volumes_size) % MAX_DEBUG_VOLUMES;
         debug_volumes[index].box = box;
         debug_volumes[index].mat = mat;
         debug_volumes_size++;
@@ -2331,7 +2333,7 @@ namespace xDecal
             xBound* bound = &driver_plat->bound;
             xASSERT_FMT_L(2898, bound->type == k_XBOUNDTYPE_OBB, "Conveyor belts should have OBB bounds");
             if (decal->type == DECAL_TYPE_ATOMIC) {
-                xSphere* sphere = iModelWorldBoundSphere(decal->data.atomic, (RwMatrix*)decal->driver, NULL);
+                xSphere* sphere = iModelWorldBoundSphere(decal->data.atomic, (RwMatrix*)decal->driver);
 
                 xVec3 pos;
                 xMat4x3ToLocal(&pos, bound->mat, &sphere->center);
@@ -2435,7 +2437,7 @@ void xDecal::render_all()
             if (blend_mode != decal->blend_mode_id) {
                 blend_mode = decal->blend_mode_id;
                 xRenderStateBlendAndZModesSet((RwBlendFunction)decal->blend_mode[0], (RwBlendFunction)decal->blend_mode[1], FALSE, TRUE);
-                xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT, false);
+                xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
             }
 
             render_decal_atomic(*decal);
@@ -2466,7 +2468,7 @@ void xDecal::render_all()
                 if (blend_mode != decal->blend_mode_id) {
                     blend_mode = decal->blend_mode_id;
                     xRenderStateBlendModesSet((RwBlendFunction)decal->blend_mode[0], (RwBlendFunction)decal->blend_mode[1]);
-                    xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT, false);
+                    xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
                 }
             }
 
@@ -2544,9 +2546,9 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
     if (check_flags & k_XENT_COLLTYPE_PC) {
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             coll.dist = HUGE;
-            coll.flags = 0x1100;
+            coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
 
-            const xSphere* extra_spheres[5];
+            const xSphere* extra_spheres[zPlayer::MAX_EXTRA_SPHERES];
             S32 num_spheres = CURPLAYERS[i]->GetCollisionSpheres(extra_spheres);
             for (S32 j = 0; j < num_spheres; j++) {
                 xBound tempBound;
@@ -2564,7 +2566,7 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
     }
 
     if (check_flags & k_XENT_COLLTYPE_ENV) {
-        coll.flags = 0x1100;
+        coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
         coll.dist = HUGE;
         if (xSphereHitsEnv(&o, xglobals->sceneCur->env, &coll) && coll.dist < o.r && coll.dist > 0.0f) {
             xMat3x3LookVec(&mat, &coll.hdng.negate());
@@ -2635,7 +2637,7 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
     iModelVertEval(model, 0, vert_size, (RwMatrix*)model_mat, vert, decal_vert);
     mmat = oldmmat;
 
-    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE, 0);
+    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE);
     xASSERT_L(3276, temp_scratch != 0);
     U8* mem = temp_scratch;
     clip_decal_indexed_params* arg = (clip_decal_indexed_params*)mem;
@@ -2793,7 +2795,7 @@ void xDecal::emit_env(const emit_context& ec, const xMat4x3& mat)
 
     xMEMMGR_PUSH_TAG(eMemMgrTag_DecalRWMalloc);
 
-    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE, 0);
+    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE);
     xASSERT_L(3475, temp_scratch != 0);
     U8* mem = temp_scratch;
     intersect_env_params* iarg = (intersect_env_params*)mem;
@@ -3043,7 +3045,7 @@ void xDecalEmitter::set_texture(U32 id)
 #if DEBUG || RELEASE
     debug->texture = id;
 #endif
-    set_texture(!id ? (RwTexture*)NULL : (RwTexture*)xSTFindAsset(id, NULL));
+    set_texture(!id ? (RwTexture*)NULL : (RwTexture*)xSTFindAsset(id));
 }
 
 void xDecalEmitter::set_texture(RwTexture* texture)
@@ -3192,11 +3194,7 @@ void xDecalEmitter::update(F32 dt)
         lerp(scale, unit.frac, node0.scale, node1.scale);
 
         (F32&)unit.mat.pad3 = unit.cull_size * scale;
-        RwSphere worldsph;
-        worldsph.center = (const RwV3d&)unit.mat.pos;
-        worldsph.radius = (const F32&)unit.mat.pad3;
-
-        if (RwCameraFrustumTestSphere(xglobals->screen->icam, &worldsph)) {
+        xIF_SPHERE_VISIBLE((const RwV3d&)unit.mat.pos, (const F32&)unit.mat.pad3) {
             pool.next();
             if (!pool.valid()) {
                 break;
@@ -3322,7 +3320,7 @@ void xDecalEmitter::debug_update(F32 dt)
         debug->spiral.emitted = emit;
 
         F32 frac = debug->spiral.time / debug->spiral.duration;
-        F32 ang = 2.0f * PI * (frac * debug->spiral.freq);
+        F32 ang = 2.0f * M_PI * (frac * debug->spiral.freq);
         F32 radius = frac * debug->spiral.radius;
         xVec3 tan = { isin(ang), 0.0f, icos(ang) }, loc;
         loc.AddScale(debug->spiral.center, tan, radius);
@@ -3344,7 +3342,7 @@ void xDecalEmitter::debug_update_curve()
         return;
     }
 
-    if (curve_size > ARRAY_LENGTH(debug->curve)) curve_size = ARRAY_LENGTH(debug->curve);
+    if (curve_size > MAX_CURVE_NODES) curve_size = MAX_CURVE_NODES;
     memcpy(debug->curve, curve, curve_size * sizeof(curve_node));
     curve = debug->curve;
     update_curve_tweaks();
@@ -3363,11 +3361,11 @@ void xDecalEmitter::add_tweaks(const char* prefix)
     zAUTOTWEAK_FLAG(prefix, "orient at camera", &cfg.flags, FLAG_ORIENT_CAMERA, NULL, NULL, 0x2);
     zAUTOTWEAK_FLAG(prefix, "bright", &cfg.flags, FLAG_BRIGHT, NULL, NULL, 0x2);
     zAUTOTWEAK(prefix, "life_time", &cfg.life_time, 0.01f, 100000.0f, &cb_config, this, 0x2);
-    zAUTOTWEAK_SELECT(prefix, "blend_src", &cfg.blend_src, tweak_blend_mode_labels, tweak_blend_mode_values, ARRAY_LENGTH(tweak_blend_mode_labels), &cb_config, this, 0x2);
-    zAUTOTWEAK_SELECT(prefix, "blend_dst", &cfg.blend_dst, tweak_blend_mode_labels, tweak_blend_mode_values, ARRAY_LENGTH(tweak_blend_mode_labels), &cb_config, this, 0x2);
+    zAUTOTWEAK_SELECT(prefix, "blend_src", &cfg.blend_src, tweak_blend_mode_labels, tweak_blend_mode_values, MAX_TWEAK_BLEND_MODES, &cb_config, this, 0x2);
+    zAUTOTWEAK_SELECT(prefix, "blend_dst", &cfg.blend_dst, tweak_blend_mode_labels, tweak_blend_mode_values, MAX_TWEAK_BLEND_MODES, &cb_config, this, 0x2);
 
     static tweak_callback cb_curve = tweak_callback::create_change(on_change_curve);
-    zAUTOTWEAK(prefix, "Curv\001e Size", &curve_size, (U32)2, (U32)ARRAY_LENGTH(debug->curve), &cb_curve, this, 0x2);
+    zAUTOTWEAK(prefix, "Curv\001e Size", &curve_size, (U32)2, (U32)MAX_CURVE_NODES, &cb_curve, this, 0x2);
 
     static tweak_callback cb_change_texture = tweak_callback::create_change(on_change_texture);
     zAUTOTWEAK_SELECT(prefix, "texture|\001asset", &debug->texture, all_texture_labels, all_texture_ids, all_texture_count, &cb_change_texture, this, 0x2);
@@ -3378,8 +3376,8 @@ void xDecalEmitter::add_tweaks(const char* prefix)
     zAUTOTWEAK(prefix, "texture|\001uv1_v", &cfg.texture.uv[1].y, 0.0f, 1.0f, &cb_config, this, 0x2);
     zAUTOTWEAK(prefix, "texture|\002\001rows", &cfg.texture.rows, 1, 128, &cb_config, this, 0x2);
     zAUTOTWEAK(prefix, "texture|\002cols", &cfg.texture.cols, 1, 128, &cb_config, this, 0x2);
-    static char* tm_labels[] = { "Explicit", "Random", "Cycle" };
-    zAUTOTWEAK_SELECT(prefix, "texture|\003mode", (U32*)&cfg.texture.mode, (const char**)tm_labels, (const U32*)NULL, ARRAY_LENGTH(tm_labels), &cb_config, this, 0x2);
+    static char* tm_labels[MAX_TM] = { "Explicit", "Random", "Cycle" };
+    zAUTOTWEAK_SELECT(prefix, "texture|\003mode", (U32*)&cfg.texture.mode, (const char**)tm_labels, (const U32*)NULL, MAX_TM, &cb_config, this, 0x2);
 
     zAUTOTWEAK(prefix, "texture|\004\001units", &texture.units, 0, 0, NULL, NULL, 0x2);
     zAUTOTWEAK(prefix, "texture|\004\002width", &texture.size.x, 0, 0, NULL, NULL, 0x2);
@@ -3414,7 +3412,7 @@ void xDecalEmitter::update_curve_tweaks()
     char* tail = prefix + strlen(prefix);
     curve_node* curve = debug->curve;
 
-    for (size_t i = 0; i < ARRAY_LENGTH(debug->curve); i++) {
+    for (size_t i = 0; i < MAX_CURVE_NODES; i++) {
         sprintf(tail, "%02d", i);
         if (i < curve_size) {
             if (xDebugGetTweak(prefix)) continue;
@@ -3433,7 +3431,7 @@ void xDecalEmitter::update_curve_tweaks()
 void xDecalEmitter::create_test_curve(size_t size)
 {
     if (size < 2) size = 2;
-    else if (size > ARRAY_LENGTH(debug->curve)) size = ARRAY_LENGTH(debug->curve);
+    else if (size > MAX_CURVE_NODES) size = MAX_CURVE_NODES;
 
     curve_size = size;
     curve_node* curve = debug->curve;
@@ -3510,10 +3508,10 @@ xTWEAKABLE S32 MAX_FRAMES_TO_SKIP = 10;
 void xDecalSimple::AddStaticTweaks()
 {
     const char* prefix = "FX|Decals|Simple|";
-    xAUTOTWEAK(prefix, "sDirDecalMoveUp", &sDirDecalMoveUp, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "sDirDecalDepth", &sDirDecalDepth, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK(prefix, "sDirDecalMinNormY", &sDirDecalMinNormY, 0.0f, 1000.0f, NULL, NULL, 0, true);
-    xAUTOTWEAK_BOOL(prefix, "DRAW_BOX", &DRAW_BOX, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, sDirDecalMoveUp, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, sDirDecalDepth, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_VAR(prefix, sDirDecalMinNormY, 0.0f, 1000.0f, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, DRAW_BOX, NULL, NULL, 0, true);
 }
 #endif
 
@@ -3523,7 +3521,7 @@ void xDecalSimple::Setup(U32 textureID)
     AddStaticTweaks();
 #endif
 
-    RwTexture* texture = (RwTexture*)xSTFindAsset(textureID, NULL);
+    RwTexture* texture = (RwTexture*)xSTFindAsset(textureID);
     if (texture) {
         raster = RwTextureGetRaster(texture);
     } else {

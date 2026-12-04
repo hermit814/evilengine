@@ -1,9 +1,14 @@
 #include "xCommon.h"
 #include "xCollideSpherePolygon.h"
 
+#include "containers.h"
+#include "xEnt.h"
+#include "xPad.h"
+#include "xPtankPool.h"
 #if GAME == ROTU
 #include "xSpacePartitionTree.h"
 #endif
+#include "zPlayerContainer.h"
 
 #include "decomp.h"
 
@@ -57,7 +62,7 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
     shear.norm.cross(sphere.dir, segment_dir);
 
     F32 shear_normal_len2 = shear.norm.length2();
-    if (shear_normal_len2 < 0.00001f) {
+    if (shear_normal_len2 < EPSILON) {
         return false;
     }
 
@@ -159,7 +164,7 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
 
     if (proj_center_above_seg_d0 > 0.0f) {
         F32 travel_total = proj_center_above_seg_d0 - proj_center_above_seg_de;
-        if (travel_total < 0.00001f) {
+        if (travel_total < EPSILON) {
             return false;
         }
 
@@ -174,7 +179,7 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
         return true;
     } else {
         F32 travel_total = proj_center_above_seg_de - proj_center_above_seg_d0;
-        if (travel_total < 0.00001f) {
+        if (travel_total < EPSILON) {
             return false;
         }
 
@@ -241,15 +246,14 @@ bool xSweptSphereToPolygon(const xSweptSphere& sphere, const xPlane& surface, co
 
         return false;
     }
-    
+
     return PolygonTestSphereOnPlane(surface, edges, num_edges, sphere, results, vertical_d0);
 }
 
 static bool PolygonTestSphereOnPlane(const xPlane& surface, const xCollideProcessedTri::xEdge* edges, S32 num_edges, const xSweptSphere& sphere, xCollideSphereToPolygonResults& results, F32 vertical_d0)
 {
     F32 above_edge_d0 = edges[0].edge.Dist(sphere.start);
-    F32 above_edge_vel;
-    F32 above_edge_de;
+    F32 above_edge_vel, above_edge_de;
     xCollideSphereToLineSegmentResults edge_collide;
     xCollideSphereToPointResults vertex_collide;
 
@@ -289,7 +293,7 @@ static bool PolygonTestSphereOnPlane(const xPlane& surface, const xCollideProces
                     if (above_edge_de >= sphere.radius && above_edge_d0 >= sphere.radius) {
                         return false;
                     }
-                    
+
                     if (xSweptSphereToLineSement(sphere, edges[i].segment, edge_collide) == true) {
                         results.dist = edge_collide.dist;
                         results.contact = edge_collide.contact;
@@ -308,7 +312,7 @@ static bool PolygonTestSphereOnPlane(const xPlane& surface, const xCollideProces
                         if (above_edge_de >= sphere.radius && above_edge_d0 >= sphere.radius) {
                             return false;
                         }
-                        
+
                         if (xSweptSphereToLineSement(sphere, edges[i].segment, edge_collide) == true) {
                             results.dist = edge_collide.dist;
                             results.contact = edge_collide.contact;
@@ -332,7 +336,7 @@ static bool PolygonTestSphereOnPlane(const xPlane& surface, const xCollideProces
             if (above_edge_de >= sphere.radius && above_edge_d0 >= sphere.radius) {
                 return false;
             }
-            
+
             if (xSweptSphereToLineSement(sphere, edges[i].segment, edge_collide) == true) {
                 results.dist = edge_collide.dist;
                 results.contact = edge_collide.contact;
@@ -357,7 +361,7 @@ static bool PolygonTestSphereOnPlane(const xPlane& surface, const xCollideProces
             if (above_edge_de >= sphere.radius && above_edge_d0 >= sphere.radius) {
                 return false;
             }
-            
+
             if (xSweptSphereToLineSement(sphere, edges[i].segment, edge_collide) == true) {
                 results.dist = edge_collide.dist;
                 results.contact = edge_collide.contact;
@@ -381,7 +385,7 @@ static bool PolygonTestSphereOnPlane(const xPlane& surface, const xCollideProces
 
                     return false;
                 }
-                
+
                 if (xSweptSphereToLineSement(sphere, edges[i].segment, edge_collide) == true) {
                     results.dist = edge_collide.dist;
                     results.contact = edge_collide.contact;
@@ -437,7 +441,7 @@ static bool PolygonTestAH0a(S32 i, F32 closest_dist_squ, const xPlane&, const xC
             results.type = exCOLLIDESPHEREHITTYPE_VERTEX;
             return true;
         }
-        
+
         if (xSweptSphereToLineSement(sphere, edges[i].segment, edge_collide) == true) {
             results.dist = edge_collide.dist;
             results.contact = edge_collide.contact;
@@ -449,7 +453,7 @@ static bool PolygonTestAH0a(S32 i, F32 closest_dist_squ, const xPlane&, const xC
             UPDATE_CLOSEST_VERTEX(i);
         }
     }
-    
+
     if (xSweptSphereToPoint(sphere, edges[0].segment.start, vertex_collide) == true) {
         results.dist = vertex_collide.dist;
         results.contact = edges[0].segment.start;
@@ -497,7 +501,7 @@ static bool PolygonTestAH0c(S32 i, F32 closest_dist_squ, const xPlane& surface, 
 
             return PolygonTestBH0a(i, closest_dist_squ, surface, edges, num_edges, sphere, results);
         }
-        
+
         if (xSweptSphereToLineSement(sphere, edges[i].segment, edge_collide) == true) {
             results.dist = edge_collide.dist;
             results.contact = edge_collide.contact;
@@ -509,7 +513,7 @@ static bool PolygonTestAH0c(S32 i, F32 closest_dist_squ, const xPlane& surface, 
             UPDATE_CLOSEST_VERTEX(i);
         }
     }
-    
+
     xFAIL_L(1127);
 
     results.type = exCOLLIDESPHEREHITTYPE_VERTEX;

@@ -1,6 +1,8 @@
 #include "xCommon.h"
 #include "xModel.h"
 
+#include "containers.h"
+#include "iAsync.h"
 #include "xDebug.h"
 #include "xDebugTweak.h"
 #include "xEnt.h"
@@ -14,6 +16,7 @@
 #include "xMemMgr.h"
 #include "xMemory.h"
 #include "xMorph.h"
+#include "xPad.h"
 #include "xString.h"
 #include "xstransvc.h"
 #include "xutil.h"
@@ -37,8 +40,8 @@ RpMorphTarget anim_coll_old_mt;
 static xModelPool* sxModelPoolList;
 static RwCamera* subcamera;
 S32 xModelPipeNumTables;
-S32 xModelPipeCount[16];
-xModelPipeTable* xModelPipeData[16];
+S32 xModelPipeCount[MAX_PIPE_TABLES];
+xModelPipeTable* xModelPipeData[MAX_PIPE_TABLES];
 S32 xModelLookupCount;
 xModelPipeLookup* xModelLookupList;
 S32 xModelInstStaticAlloc;
@@ -176,7 +179,7 @@ xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags
         xASSERT_L(546, dude->BoneCount + 1 + ((flags & ModelInstance_ChildTransform) != 0) <= (S32)matCount);
     } else {
         if (xModelInstStaticAlloc) {
-            if (flags & 0x2000) {
+            if (flags & ModelInstance_NoMatrices) {
                 dude = (xModelInstance*)xMEMALLOC_L(sizeof(xModelInstance), 0, eMemMgrTag_Model, 'XMDL', 555);
                 dude->Pool = NULL;
                 dude->Mat = NULL;
@@ -187,9 +190,9 @@ xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags
                 dude->Mat = allocmats;
             }
         } else {
-            if (flags & 0x2000) {
-                flags &= (U16)~0x2000;
-                flags |= 0x8;
+            if (flags & ModelInstance_NoMatrices) {
+                flags &= (U16)~ModelInstance_NoMatrices;
+                flags |= ModelInstance_ShareSkeleton;
             }
 
             curr = sxModelPoolList;
@@ -221,7 +224,7 @@ xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags
     dude->Anim = NULL;
     dude->Data = data;
     dude->Object = object;
-    dude->Flags = flags | ModelInstance_Render | 0x2;
+    dude->Flags = flags | ModelInstance_Render | ModelInstance_Eval;
     dude->BoneCount = boneCount;
     dude->BoneIndex = boneIndex;
     dude->BoneRemap = boneRemap;
@@ -240,7 +243,7 @@ xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags
     dude->Alpha = data->geometry->matList.materials[0]->color.alpha / 255.0f;
     dude->Surf = NULL;
     dude->FadeStart = 9e37f;
-    dude->FadeEnd = 1e38f;
+    dude->FadeEnd = HUGE;
 
     if (dude->Mat) {
         for (i = 0; i < (S32)matCount; i++)
@@ -275,7 +278,7 @@ xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags
 void xModelDebugPrintPoolUsage()
 {
     xprintf("ModelInst Pool Usage\n\n");
-    for (U32 i = 0; i < ARRAY_LENGTH(poolSize); i++) {
+    for (U32 i = 0; i < IANIM_MAX_BONES + 1; i++) {
         if (poolSize[i]) {
             xprintf("    Bones:%d   %d/%d\n", i, poolUsed[i], poolSize[i]);
         }
@@ -368,7 +371,7 @@ void xModelInstanceAttach(xModelInstance* inst, xModelInstance* parent)
     curr->Next = inst;
     inst->Parent = parent;
 
-    if (inst->Flags & 0x2000) {
+    if (inst->Flags & ModelInstance_NoMatrices) {
         inst->Mat = parent->Mat;
     }
 }
@@ -378,8 +381,8 @@ void xModelUpdate(xModelInstance* modelInst, F32 timeDelta)
     xSTATS_BEGIN(t0);
 
     while (modelInst) {
-        if (modelInst->Anim && (modelInst->Flags & 0x4)) {
-            if (modelInst->Flags & 0x100) {
+        if (modelInst->Anim && (modelInst->Flags & ModelInstance_UpdateAnim)) {
+            if (modelInst->Flags & ModelInstance_ChooseTransition) {
                 xAnimPlayChooseTransition(modelInst->Anim);
             }
             xAnimPlayUpdate(modelInst->Anim, timeDelta);
@@ -403,8 +406,8 @@ void xModelEvalSingle(xModelInstance* modelInst, xBox* combinedAnimBound)
     S32 i;
     U16 flags = modelInst->Flags;
 
-    if (flags & 0x2) {
-        modelInst->Flags &= (U16)~0x1000;
+    if (flags & ModelInstance_Eval) {
+        modelInst->Flags &= (U16)~ModelInstance_AnimCollValid;
 
         if (modelInst->Anim) {
             xAnimPlayEval(modelInst->Anim);
@@ -413,10 +416,10 @@ void xModelEvalSingle(xModelInstance* modelInst, xBox* combinedAnimBound)
         if (modelInst->Parent) {
             xModelInstance* dad = modelInst->Parent;
 
-            if (flags & 0x8) {
+            if (flags & ModelInstance_ShareSkeleton) {
                 xASSERT_L(891, modelInst->BoneCount == dad->BoneCount);
                 xMemoryCopyUpA128(modelInst->Mat, dad->Mat, (modelInst->BoneCount + 1) * sizeof(RwMatrix));
-            } else if (flags & 0x10) {
+            } else if (flags & ModelInstance_RemapSkeleton) {
                 U8* remap = modelInst->BoneRemap;
                 xASSERT_L(898, remap);
                 xMemoryCopyUpA128(modelInst->Mat, dad->Mat, sizeof(RwMatrix));
@@ -425,7 +428,7 @@ void xModelEvalSingle(xModelInstance* modelInst, xBox* combinedAnimBound)
                     xASSERT_L(902, remap[i]+1 < dad->BoneCount);
                     xMemoryCopyUpA128(&modelInst->Mat[i + 1], &dad->Mat[remap[i] + 1], sizeof(RwMatrix));
                 }
-            } else if (flags & 0x20) {
+            } else if (flags & ModelInstance_AttachToBone) {
                 if (dad->BoneCount && modelInst->BoneIndex) {
                     xASSERT_L(910, modelInst->BoneIndex < dad->BoneCount);
                     xMat4x3Mul((xMat4x3*)modelInst->Mat, (xMat4x3*)&dad->Mat[modelInst->BoneIndex + 1], (xMat4x3*)dad->Mat);
@@ -461,7 +464,7 @@ void xModelEval(xModelInstance* modelInst)
     xSTATS_BEGIN(t0);
 
     xBox* combinedAnimBound = &modelInst->combinedAnimBound;
-    combinedAnimBound->upper.x = -1e38f;
+    combinedAnimBound->upper.x = -HUGE;
 
     while (modelInst) {
         xModelEvalSingle(modelInst, combinedAnimBound);
@@ -521,11 +524,11 @@ void xModelRenderSingle(xModelInstance* modelInst)
                 xModelSetMaterialAlpha(modelInst, alpha);
             }
 
-            if (modelInst->Flags & 0x80) {
+            if (modelInst->Flags & ModelInstance_Morph) {
                 xAnimPlay* a = modelInst->Anim;
 
                 for (U16 i = 0; i < a->NumSingle; i++)
-                    if (a->Single[i].SingleFlags & 0x8000) {
+                    if (a->Single[i].SingleFlags & AnimSingle_Morph) {
                         if (a->Single[i].State) {
                             xMorphRender((xMorphSeqFile*)a->Single[i].State->Data->RawData[0], modelInst->Mat, xAnimFileRawTime(a->Single[i].State->Data, a->Single[i].Time));
                         }
@@ -533,7 +536,7 @@ void xModelRenderSingle(xModelInstance* modelInst)
                     }
             }
 #if DEBUG
-            else if (modelInst->Flags & 0x200)
+            else if (modelInst->Flags & ModelInstance_DrawWire)
                 iModelDrawWire(modelInst->Data, modelInst->Mat, g_WHITE);
 #endif
             else {
@@ -800,7 +803,7 @@ void xModel_SceneExit(RpWorld* world)
 
 void xModelAnimCollStart(xModelInstance& m)
 {
-    m.Flags = (m.Flags & ~0x1000) | 0x800;
+    m.Flags = (m.Flags & ~ModelInstance_AnimCollValid) | ModelInstance_AnimColl;
     if (m.anim_coll.verts)
         return;
 
@@ -822,7 +825,7 @@ void xModelAnimCollRefresh(const xModelInstance& cm)
     xASSERT_L(1650, m.anim_coll.verts != 0);
     iModelVertEval(m.Data, 0, size, m.Mat, NULL, m.anim_coll.verts);
     mat = old_mat;
-    m.Flags |= 0x1000;
+    m.Flags |= ModelInstance_AnimCollValid;
 }
 
 void xModelGetBoneLocation(xVec3& loc, const xModelInstance& model, size_t index)
@@ -973,7 +976,7 @@ S32 xModelBoxCullPlusShadow(xBox* box, xVec3* shadowVec, S32* shadowOutside)
     RwCamera* camera = RwCameraGetCurrentCamera();
     F32 nearDot;
 
-    if (box->upper.x == -1e38f) {
+    if (box->upper.x == -HUGE) {
         return TRUE;
     }
 
@@ -1042,7 +1045,7 @@ S32 xModelCullGroup(xModelInstance* minst)
         return xModelBoxCull(&minst->combinedAnimBound);
     }
 
-    return xModelSphereCull(iModelWorldBoundSphere(minst->Data, minst->Mat, NULL));
+    return xModelSphereCull(iModelWorldBoundSphere(minst->Data, minst->Mat));
 }
 
 S32 xModelCullGroupPlusShadow(xModelInstance* minst, F32 shadowDepth, S32* shadowOutside)
@@ -1060,7 +1063,7 @@ S32 xModelCullGroupPlusShadow(xModelInstance* minst, F32 shadowDepth, S32* shado
     shadVec.x = minst->Mat->pos.x;
     shadVec.y = minst->Mat->pos.y - 10.0f;
     shadVec.z = minst->Mat->pos.z;
-    return xModelSphereCullPlusShadow(iModelWorldBoundSphere(minst->Data, minst->Mat, NULL), &shadVec, shadowOutside);
+    return xModelSphereCullPlusShadow(iModelWorldBoundSphere(minst->Data, minst->Mat), &shadVec, shadowOutside);
 }
 
 S32 xModelCullSingle(xModelInstance* minst)
@@ -1074,7 +1077,7 @@ S32 xModelCullSingle(xModelInstance* minst)
         return result;
     }
 
-    return xModelSphereCull(iModelWorldBoundSphere(minst->Data, minst->Mat, NULL));
+    return xModelSphereCull(iModelWorldBoundSphere(minst->Data, minst->Mat));
 }
 
 void xModelSetLightKit(xModelInstance* minst, xLightKit* lightKit, F32 transitionTime)
@@ -1151,7 +1154,7 @@ RpAtomic* find_first_atomic(xModelAssetInfo* minf)
         if (!inst->ModelID)
             continue;
 
-        void* data = xSTFindAsset(inst->ModelID, NULL);
+        void* data = xSTFindAsset(inst->ModelID);
         if (!data)
             continue;
 
@@ -1174,13 +1177,13 @@ RpAtomic* xModelFindAtomic(U32 id, U32* actual_id)
     U32 aid = id;
 
     if (id) {
-        atomic = (RpAtomic*)xSTFindAsset(aid, NULL);
+        atomic = (RpAtomic*)xSTFindAsset(aid);
         if (!atomic) {
             aid = xStrHashCat(id, ".dff");
-            atomic = (RpAtomic*)xSTFindAsset(aid, NULL);
+            atomic = (RpAtomic*)xSTFindAsset(aid);
             if (!atomic) {
                 aid = xStrHashCat(id, ".minf");
-                xModelAssetInfo* minf = (xModelAssetInfo*)xSTFindAsset(aid, NULL);
+                xModelAssetInfo* minf = (xModelAssetInfo*)xSTFindAsset(aid);
                 if (minf)
                     atomic = find_first_atomic(minf);
             }

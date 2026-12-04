@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zNPCAnimViewer.h"
 
+#include "zCompStateMachine.h"
 #include "zComponentPool.h"
 #include "zCompLogicAnimViewer.h"
 #include "zICompNPCEntity.h"
@@ -22,7 +23,7 @@ bool zNPCAnimViewer::Activate()
     return true;
 }
 
-#if !RELEASE
+#if !RT_FIRST_PLAYABLE
 void zNPCAnimViewer::Deactivate()
 {
     DetachAllComponents();

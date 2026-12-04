@@ -5,10 +5,12 @@
 #include "xEnt.h"
 #include "xFont.h"
 #include "xModel.h"
+#include "xPad.h"
 #include "xRand.h"
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zHashes.h"
+#include "zPlayerContainer.h"
 
 #include "decomp.h"
 
@@ -23,7 +25,7 @@ namespace
     xTWEAKABLE F32 DECAL_MAX_SIZE = 2.0f;
     xTWEAKABLE F32 DECAL_MIN_SIZE = 0.5f;
 
-    F32 sEmitTimer = 1e38f;
+    F32 sEmitTimer = HUGE;
 }
 
 static zFrostEffect sFrostEmitter;
@@ -53,7 +55,7 @@ void zFrostEffect::_Init()
     mDecalEmitContext.uv[0].assign(0.0f, 0.0f);
     mDecalEmitContext.uv[1].assign(1.0f, 1.0f);
     mDecalEmitContext.curve = &mDecalResponseCurve;
-    mDecalEmitContext.texture = (RwTexture*)xSTFindAsset(HASH_frost_decal, NULL);
+    mDecalEmitContext.texture = (RwTexture*)xSTFindAsset(HASH_frost_decal);
     mDecalEmitContext.emitAtomicCB = zFrostIcicle::DecalCreateAtomicCB;
     mDecalEmitContext.emitVertListCB = zFrostIcicle::DecalCreateVertListCB;
     mDecalEmitContext.destAtomicCB = NULL;
@@ -108,7 +110,7 @@ void zFrostEffect::_ApplyFrost(xRay3& ray, F32 emitRate, F32 emitDistance)
     xMat3x3LookVec3(mat, vec);
 
     xMat3x3 rotZ;
-    xMat3x3RotZ(&rotZ, 2.0f * PI * xrand_RandomFloat());
+    xMat3x3RotZ(&rotZ, 2.0f * M_PI * xrand_RandomFloat());
 
     xMat4x3 rotMat;
     xMat4x3RMul3x3(&rotMat, &rotZ, &mat);
@@ -161,12 +163,11 @@ DECOMP_FORCEACTIVE("cfg")
 // UNUSED: needed to match (code from RotU GC)
 void zFrostIcicle::Init()
 {
-    RpAtomic* imodel = (RpAtomic*)xSTFindAsset(HASH_iced_foe_iceblooms, NULL);
+    RpAtomic* imodel = (RpAtomic*)xSTFindAsset(HASH_iced_foe_iceblooms);
 
     for (S32 i = 0; i < MAX_ICICLES; i++) {
-        icicleList[i].model = imodel ? xModelInstanceAlloc(imodel, NULL, 0, 0, NULL) : NULL;
-        xModelInstanceCheckAlloc(icicleList[i].model, xSTAssetName(HASH_iced_foe_iceblooms));
-        icicleList[i].model->modelID = HASH_iced_foe_iceblooms;
+        icicleList[i].model = imodel ? xModelInstanceAlloc(imodel, NULL, 0) : NULL;
+        xModelInstanceSetID(icicleList[i].model, HASH_iced_foe_iceblooms);
         icicleList[i].lifetime = 0.0f;
     }
 

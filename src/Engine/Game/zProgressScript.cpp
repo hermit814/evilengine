@@ -3,6 +3,9 @@
 
 #include "xEvent.h"
 #include "xMemMgr.h"
+#include "xPad.h"
+#include "xPtankPool.h"
+#include "xRand.h"
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zEvent.h"
@@ -169,8 +172,8 @@ void zProgressScript_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*,
     xASSERT_L(259, to->baseType == eBaseTypeProgressScript);
 
     switch (toEvent) {
-    case eEventDebugReset:
     case eEventReset:
+    case eEventDebugReset:
     case eEventScriptReset:
         zProgressScript_Reset(s);
         break;

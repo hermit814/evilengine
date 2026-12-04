@@ -12,6 +12,7 @@ public:
     void AllAttached();
     void PreUpdate(xScene*, F32);
     xVec3* GetFlockingCenter() { return &flockingCenter; }
+    xVec3* GetFlockingAlignment() { return &flockingAlignment; }
     void ApplySteering(zICompNPCEntity*, F32) {}
     void SetAttractor(xEnt*) {}
     void SetRepeller(xEnt*) {}
@@ -21,10 +22,14 @@ public:
     void SetArriverV(xVec3*) {}
     void Attached() {}
     void Detached() {}
-#if RELEASE
+#if RT_FIRST_PLAYABLE
     void Reset() {}
 #endif
     void Update(xScene*, F32) {}
+
+#if (DEBUG || RELEASE) && !RT_FIRST_PLAYABLE
+    static void AddStaticTweaks() {}
+#endif
 };
 
 #endif

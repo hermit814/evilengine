@@ -46,10 +46,11 @@ void xMemoryManagerGeneral::Init(void* start, U32 size, Dir dir, Strategy strate
 
 void* xMemoryManagerGeneral::GetCurrentEnd() const
 {
-    if (dir == Up)
+    if (dir == Up) {
         return freeEnd == NULL ? GetArenaEnd() : NextBlockOfMemory(freeEnd);
-    else
+    } else {
         return freeEnd == NULL ? GetArenaStart() : freeEnd + 1;
+    }
 }
 
 #if DEBUG || RELEASE
@@ -83,7 +84,8 @@ void xMemoryManagerGeneral::DumpAllocatedHeap() const
         return;
     }
 
-    while (it->next) it = it->next;
+    while (it->next)
+        it = it->next;
 
     S32 count = 0;
     while (it) {
@@ -99,9 +101,7 @@ void* xMemoryManagerGeneral::DoAllocate(U32 size, U32 options, const char*, cons
 
     xASSERT_L(127, (options & xMEMORYOPT_ALIGN_MASK) >> xMEMORYOPT_ALIGN_SHIFT <= 4);
 
-#if DEBUG || RELEASE
     bool updateLargestBlock = false;
-#endif
 
     FreeNode* node;
 
@@ -393,8 +393,7 @@ void* xMemoryManagerGeneral::DoReallocate(void* pointer, U32 size, U32 options, 
     }
 
     FreeNode* beforeNode = afterNode ? afterNode->prev : freeEnd;
-    U32 sizeBeforeNode = 0;
-    U32 sizeAfterNode = 0;
+    U32 sizeBeforeNode = 0, sizeAfterNode = 0;
     if (dir == Up) {
         if (beforeNode && NextBlockOfMemory(beforeNode) == (FreeNode*)allocatedNode) {
             sizeBeforeNode = beforeNode->size;
@@ -565,14 +564,14 @@ void xMemoryManagerGeneral::SetOrigSize(void* pointer, U32 size) const
 {
     xASSERT_L(767, pointer);
     xASSERT_L(768, ((U32)pointer & 3) == 0);
-    AllocatedNode& node = *((AllocatedNode*)pointer - 1);
+    AllocatedNode& node = ((AllocatedNode*)pointer)[-1];
     xASSERT_L(770, size <= 0xFFFF);
     node.origSize = size;
 }
 
 U32 xMemoryManagerGeneral::GetOrigSize(void* pointer) const
 {
-    AllocatedNode& node = *((AllocatedNode*)pointer - 1);
+    AllocatedNode& node = ((AllocatedNode*)pointer)[-1];
     return node.origSize;
 }
 #endif

@@ -2,6 +2,7 @@
 #include "xFunctionGenerator.h"
 
 #include "xDebugTweak.h"
+#include "xPad.h"
 #include "xScene.h"
 #include "xGlobals.h"
 #include "zEvent.h"
@@ -62,14 +63,16 @@ xFunctionGenerator::xFunctionGenerator(const xFunctionGeneratorAsset* asset)
     char name[128];
     sprintf(name, "Widgets|Function Generator|%s", xSceneID2Name((xScene*)xglobals->sceneCur, asset->id));
 
-    static tweak_callback cb = tweak_callback::create_expand(FunctionGeneratorExpandTweaks, NULL);
+    static tweak_callback cb = tweak_callback::create_expand(FunctionGeneratorExpandTweaks);
     xTWEAK_BRANCH(name, &cb, this, 0x2);
 #endif
 }
 
 void xFunctionGenerator::Update(F32 dt)
 {
-    if (!IsEnabled()) return;
+    if (!IsEnabled()) {
+        return;
+    }
 
     currentTime += dt;
 
@@ -114,7 +117,9 @@ void xFunctionGenerator::Update(F32 dt)
                 currentState = true;
                 firedAny = true;
                 zEntEvent(this, this, eEventTrue);
-                if (!IsEnabled()) return;
+                if (!IsEnabled()) {
+                    return;
+                }
                 lastUpTime = lastDownTime + currentOffWidth;
             }
         }
@@ -124,12 +129,14 @@ void xFunctionGenerator::Update(F32 dt)
                 currentState = false;
                 firedAny = true;
                 zEntEvent(this, this, eEventFalse);
-                if (!IsEnabled()) return;
+                if (!IsEnabled()) {
+                    return;
+                }
                 lastDownTime = lastUpTime + currentPulseWidth;
             }
         }
     } while (firedAny);
-    
+
 #if DEBUG || RELEASE
     xDebugGraphAdd(graphName, currentState ? 1 : 0);
     xDebugGraphSetOriginValue(graphName, 0.5f);

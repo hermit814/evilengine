@@ -36,7 +36,10 @@ struct tweak_callback
     static tweak_callback create_change(event_callback on_change)
     { tweak_callback cb = { on_change, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL }; return cb; }
 
-    static tweak_callback create_expand(event_callback on_expand, event_callback on_collapse)
+    static tweak_callback create_edit(event_callback on_start_edit, event_callback on_stop_edit)
+    { tweak_callback cb = { NULL, NULL, NULL, on_start_edit, on_stop_edit, NULL, NULL, NULL, NULL, NULL }; return cb; }
+
+    static tweak_callback create_expand(event_callback on_expand, event_callback on_collapse = NULL)
     { tweak_callback cb = { NULL, NULL, NULL, NULL, NULL, on_expand, on_collapse, NULL, NULL, NULL }; return cb; }
 
     static tweak_callback create_update(event_callback on_update)
@@ -123,7 +126,7 @@ void xDebugExpandTweak(const char* name);
 void xDebugCollapseTweak(const char* name); // UNUSED
 tweak_info* xDebugGetSelectedTweak();
 bool xDebugTweakSelected(const char* name);
-U8 xDebugTweakExpanded(const char* name); // UNUSED
+bool xDebugTweakExpanded(const char* name); // UNUSED
 
 void xDebugAddTweak(const char* name, S32* v, S32 vmin, S32 vmax, const tweak_callback* cb, void* context, U32 flags);
 void xDebugAddTweak(const char* name, S16* v, S16 vmin, S16 vmax, const tweak_callback* cb, void* context, U32 flags);
@@ -138,15 +141,15 @@ void xDebugAddSelectTweak(const char* name, S16* v, const char** labels, const S
 void xDebugAddSelectTweak(const char* name, S8* v, const char** labels, const S8* values, U32 labels_size, const tweak_callback* cb, void* context, U32 flags);
 void xDebugAddSelectTweak(const char* name, U32* v, const char** labels, const U32* values, U32 labels_size, const tweak_callback* cb, void* context, U32 flags);
 void xDebugAddSelectTweak(const char* name, U16* v, const char** labels, const U16* values, U32 labels_size, const tweak_callback* cb, void* context, U32 flags);
-void xDebugAddSelectTweak(const char* name, U8* v, const char** labels, const U8* values, U32 labels_size, const tweak_callback* cb, void* context, U32 flags);
+void xDebugAddSelectTweak(const char* name, U8* v, const char** labels, const U8* values, U32 labels_size, const tweak_callback* cb = NULL, void* context = NULL, U32 flags = 0x2);
 void xDebugAddSelectTweak(const char* name, F32* v, const char** labels, const F32* values, U32 labels_size, const tweak_callback* cb, void* context, U32 flags);
-void xDebugAddFlagTweak(const char* name, U32* v, U32 mask, const tweak_callback* cb, void* context, U32 flags);
+void xDebugAddFlagTweak(const char* name, U32* v, U32 mask, const tweak_callback* cb = NULL, void* context = NULL, U32 flags = 0x2);
 void xDebugAddFlagTweak(const char* name, U16* v, U16 mask, const tweak_callback* cb, void* context, U32 flags); // UNUSED
 void xDebugAddFlagTweak(const char* name, U8* v, U8 mask, const tweak_callback* cb, void* context, U32 flags);
 U32 xDebugCountChildTweaks(const tweak_info& info);
 void xDebugAddTweak(const char* name, xVec3* v, const tweak_callback* cb, void* context, U32 flags);
 void xDebugAddTweak(const char* name, xColor* v, const tweak_callback* cb, void* context, U32 flags);
-void xDebugAddBranchTweak(const char* name, const tweak_callback* cb, void* context, U32 flags);
+void xDebugAddBranchTweak(const char* name, const tweak_callback* cb, void* context, U32 flags = 0x2);
 void xDebugAddTweak(const char* name, bool* v, const tweak_callback* cb, void* context, U32 flags);
 void xDebugAddTweak(const char* name, const char* message, const tweak_callback* cb, void* context, U32 flags);
 
@@ -171,7 +174,7 @@ void _auto_tweak_flag(const char* prefix, const char* name, U8* v, U8 mask, cons
 void _auto_tweak(const char* prefix, const char* name, xVec3* v, const tweak_callback* cb, void* context, U32 flags, bool process);
 void _auto_tweak(const char* prefix, const char* name, xColor* v, const tweak_callback* cb, void* context, U32 flags, bool process);
 void _auto_tweak(const char* prefix, const char* name, bool* v, const tweak_callback* cb, void* context, U32 flags, bool process);
-void _auto_tweak(const char* prefix, const char* name, const char* message, const tweak_callback* cb, void* context, U32 flags, bool process);
+void _auto_tweak(const char* prefix, const char* name, const char* message, const tweak_callback* cb, void* context, U32 flags = 0, bool process = false);
 
 void tweak_rtod(const tweak_info& info, void* value);
 void tweak_dtor(const tweak_info& info, void* value);
@@ -190,8 +193,10 @@ extern const tweak_callback cb_tweak_force_gteq;
 extern const tweak_callback cb_tweak_convert_degrees;
 extern const tweak_callback cb_tweak_convert_cos;
 
-extern const char* tweak_blend_mode_labels[11];
-extern const U32 tweak_blend_mode_values[11];
+#define MAX_TWEAK_BLEND_MODES 11
+
+extern const char* tweak_blend_mode_labels[MAX_TWEAK_BLEND_MODES];
+extern const U32 tweak_blend_mode_values[MAX_TWEAK_BLEND_MODES];
 
 void xDebugRemoveTweak(const substr& name);
 void xDebugRemoveTweaks(const substr& name, xDebugRemoveTweaksCallback cb, void* context);
@@ -204,7 +209,7 @@ inline void xDebugAddFlagTweak(const char* name, S32* v, S32 mask, const tweak_c
 inline void xDebugRemoveTweak(const char* name)
 { xDebugRemoveTweak(substr::create(name, strlen(name))); }
 
-inline void xDebugRemoveTweaks(const char* name, xDebugRemoveTweaksCallback cb, void* context)
+inline void xDebugRemoveTweaks(const char* name, xDebugRemoveTweaksCallback cb = NULL, void* context = NULL)
 { xDebugRemoveTweaks(substr::create(name, strlen(name)), cb, context); }
 
 inline void _auto_tweak_flag(const char* prefix, const char* name, S32* v, S32 mask, const tweak_callback* cb, void* context, U32 flags)
@@ -226,6 +231,14 @@ template <>
 inline void _t_auto_tweak(const char* prefix, const char* name, bool* v, S32 vmin, S32 vmax, const tweak_callback* cb, void* context, U32 flags, bool process)
 { _auto_tweak(prefix, name, v, cb, context, flags, process); }
 
+template <>
+inline void _t_auto_tweak(const char* prefix, const char* name, xVec3* v, S32 vmin, S32 vmax, const tweak_callback* cb, void* context, U32 flags, bool process)
+{ _auto_tweak(prefix, name, v, cb, context, flags, process); }
+
+template <>
+inline void _t_auto_tweak(const char* prefix, const char* name, xColor* v, S32 vmin, S32 vmax, const tweak_callback* cb, void* context, U32 flags, bool process)
+{ _auto_tweak(prefix, name, v, cb, context, flags, process); }
+
 #define xTWEAK(name, v, vmin, vmax, cb, context, flags) xDebugAddTweak(name, v, vmin, vmax, cb, context, flags)
 #define xTWEAK_SELECT(name, v, labels, values, labels_size, cb, context, flags) xDebugAddSelectTweak(name, v, labels, values, labels_size, cb, context, flags)
 #define xTWEAK_FLAG(name, v, mask, cb, context, flags) xDebugAddFlagTweak(name, v, mask, cb, context, flags)
@@ -241,6 +254,12 @@ inline void _t_auto_tweak(const char* prefix, const char* name, bool* v, S32 vmi
 #define xAUTOTWEAK_SELECT(prefix, name, v, labels, values, labels_size, cb, context, flags, process) _t_auto_tweak_select(prefix, name, v, labels, values, labels_size, cb, context, flags, process)
 #define xAUTOTWEAK_FLAG(prefix, name, v, mask, cb, context, flags) _t_auto_tweak_flag(prefix, name, v, mask, cb, context, flags)
 #define xAUTOTWEAK_MESSAGE(prefix, name, message, cb, context, flags, process) _auto_tweak(prefix, name, message, cb, context, flags, process)
+#define xAUTOTWEAK_MEMBER(prefix, o, m, vmin, vmax, cb, context, flags, process) xAUTOTWEAK(prefix, _xSTR(o m), &o m, vmin, vmax, cb, context, flags, process)
+#define xAUTOTWEAK_BOOL_MEMBER(prefix, o, m, cb, context, flags, process) xAUTOTWEAK_BOOL(prefix, _xSTR(o m), &o m, cb, context, flags, process)
+#define xAUTOTWEAK_SELECT_MEMBER(prefix, o, m, labels, values, labels_size, cb, context, flags, process) xAUTOTWEAK_SELECT(prefix, _xSTR(o m), &o m, labels, values, labels_size, cb, context, flags, process)
+#define xAUTOTWEAK_VAR(prefix, v, vmin, vmax, cb, context, flags, process) xAUTOTWEAK(prefix, #v, &v, vmin, vmax, cb, context, flags, process)
+#define xAUTOTWEAK_BOOL_VAR(prefix, v, cb, context, flags, process) xAUTOTWEAK_BOOL(prefix, #v, &v, cb, context, flags, process)
+#define xAUTOTWEAK_SELECT_VAR(prefix, v, labels, values, labels_size, cb, context, flags, process) xAUTOTWEAK_SELECT(prefix, #v, &v, labels, values, labels_size, cb, context, flags, process)
 
 #define xTEMPTWEAKS_BEGIN(prefix_name)                                                            \
     static bool _temp_tweaks_registered = false;                                                  \
@@ -251,12 +270,16 @@ inline void _t_auto_tweak(const char* prefix, const char* name, bool* v, S32 vmi
 #define xTEMPTWEAKS_END }
 
 #else
+inline void xDebugAddTweak(const char*, const S32*, S32, S32, const tweak_callback*, void*, U32) {}
 inline void xDebugAddTweak(const char*, const U32*, U32, U32, const tweak_callback*, void*, U32) {}
+inline void xDebugAddTweak(const char*, const U8*, U8, U8, const tweak_callback*, void*, U32) {}
 inline void xDebugAddTweak(const char*, const F32*, F32, F32, const tweak_callback*, void*, U32) {}
-inline void xDebugAddBranchTweak(const char*, const tweak_callback*, void*, U32) {}
+inline void xDebugAddBranchTweak(const char*, const tweak_callback*, void*, U32 = 0x2) {}
 
 inline void xDebugRemoveTweak(const char*) {}
-inline void xDebugRemoveTweaks(const char*, xDebugRemoveTweaksCallback, void*) {}
+inline void xDebugRemoveTweaks(const char*, xDebugRemoveTweaksCallback = NULL, void* = NULL) {}
+
+inline void xDebugSelectTweak(const char*) {}
 
 #define xTWEAK(name, v, vmin, vmax, cb, context, flags) xDebugAddTweak(name, v, vmin, vmax, cb, context, flags)
 #define xTWEAK_SELECT(name, v, labels, values, labels_size, cb, context, flags)
@@ -273,6 +296,12 @@ inline void xDebugRemoveTweaks(const char*, xDebugRemoveTweaksCallback, void*) {
 #define xAUTOTWEAK_SELECT(prefix, name, v, labels, values, labels_size, cb, context, flags, process)
 #define xAUTOTWEAK_FLAG(prefix, name, v, mask, cb, context, flags)
 #define xAUTOTWEAK_MESSAGE(prefix, name, message, cb, context, flags, process)
+#define xAUTOTWEAK_MEMBER(prefix, o, m, vmin, vmax, cb, context, flags, process)
+#define xAUTOTWEAK_BOOL_MEMBER(prefix, o, m, cb, context, flags, process)
+#define xAUTOTWEAK_SELECT_MEMBER(prefix, o, m, labels, values, labels_size, cb, context, flags, process)
+#define xAUTOTWEAK_VAR(prefix, v, vmin, vmax, cb, context, flags, process)
+#define xAUTOTWEAK_BOOL_VAR(prefix, v, cb, context, flags, process)
+#define xAUTOTWEAK_SELECT_VAR(prefix, v, labels, values, labels_size, cb, context, flags, process)
 #endif
 
 #endif

@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xEntMotion.h"
 
+#include "containers.h"
 #include "xCam.h"
 #include "xDebug.h"
 #include "xDraw.h"
@@ -68,34 +69,34 @@ void xEntMotionInit(xEntMotion* motion, xEnt* owner, xEntMotionAsset* asset)
         xVec3Copy(&motion->orb.c, &asset->orb.center);
         motion->orb.a = asset->orb.w;
         motion->orb.b = asset->orb.h;
-        if (asset->orb.period <= 0.00001f) {
+        if (asset->orb.period <= EPSILON) {
             DBprintf(DBML_DBG, "xEntMotionInit: orb.period too small; adjusting [asset] ...\n");
             asset->orb.period = 1.0f;
         }
         motion->orb.p = asset->orb.period;
-        motion->orb.w = 2.0f * PI / asset->orb.period;
+        motion->orb.w = 2.0f * M_PI / asset->orb.period;
     }
     else if (motion->type == k_XENTMOTIONTYPE_MP) {
     } else if (motion->type == k_XENTMOTIONTYPE_SPLINE) {
     } else if (motion->type == k_XENTMOTIONTYPE_PEN) {
-        if (asset->pen.period <= 0.00001f) {
+        if (asset->pen.period <= EPSILON) {
             asset->pen.period = 1.0f;
         }
-        motion->pen.w = 2.0f * PI / asset->pen.period;
+        motion->pen.w = 2.0f * M_PI / asset->pen.period;
     }
     else if (motion->type == k_XENTMOTIONTYPE_MECH) {
         xEntMotionMechData* mkasst = &asset->mech;
 
-        if (mkasst->sld_tm < 0.00001f) {
+        if (mkasst->sld_tm < EPSILON) {
             mkasst->sld_tm = 1.0f;
         }
         if (mkasst->sld_acc_tm + mkasst->sld_dec_tm > mkasst->sld_tm) {
             mkasst->sld_dec_tm = mkasst->sld_acc_tm = 0.5f * mkasst->sld_tm;
         }
-        if (mkasst->rot_tm < 0.00001f) {
+        if (mkasst->rot_tm < EPSILON) {
             mkasst->rot_tm = 1.0f;
         }
-        if (mkasst->scale_duration < 0.00001f) {
+        if (mkasst->scale_duration < EPSILON) {
             mkasst->scale_duration = 1.0f;
         }
         if (mkasst->type == k_XENTMOTIONMECH_SLIDE_ROT) {
@@ -147,7 +148,7 @@ void xEntMotionSetup(xEntMotion* motion, xScene*)
     else if (motion->type == k_XENTMOTIONTYPE_ORBIT) {
     } else if (motion->type == k_XENTMOTIONTYPE_MP) {
     } else if (motion->type == k_XENTMOTIONTYPE_SPLINE) {
-        motion->spl.spline = (xNurbs*)xSTFindAsset(motion->asset->spl.spline_id, NULL);
+        motion->spl.spline = (xNurbs*)xSTFindAsset(motion->asset->spl.spline_id);
         xASSERT_FMT_L(256, motion->spl.spline, "Specified spline cannot be found");
         motion->spl.u = motion->spl.spline->start();
     }
@@ -197,7 +198,7 @@ void xEntMotionReset(xEntMotion* motion, xScene* sc)
         }
         xEntSpeedDataReset(&motion->spl.speed_data);
         motion->spl.speed_data.speed = motion->asset->spl.speed;
-        motion->spl.arrived = 0;
+        motion->spl.arrived = false;
         motion->spl.position_blend_v = 0.0f;
         motion->spl.orient_blend_v = 0.0f;
         if (motion->spl.spline) {
@@ -300,7 +301,7 @@ void xEntMotionReset(xEntMotion* motion, xScene* sc)
         }
         mech->original_rotation = *mech->entity_rotation_angle;
 
-        F32 drot = (PI / 180.0f) * mkasst->rot_dist;
+        F32 drot = DEG2RAD(mkasst->rot_dist);
 
         mech->destination_rotation = xAngleClamp(mech->original_rotation + drot);
 
@@ -378,7 +379,7 @@ static void xEntERMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
             xVec3Sub(frame->setDpos(), motion->er.b, motion->er.a);
             xVec3SMulBy(frame->setDpos(), scale);
         }
-        frame->mode = 2;
+        frame->mode = k_XENT_SET_DPOS;
         motion->er.state = 0;
     }
     else if (xEntERIsExtended(motion)) {
@@ -393,7 +394,7 @@ static void xEntERMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
             xVec3Sub(frame->setDpos(), motion->er.a, motion->er.b);
             xVec3SMulBy(frame->setDpos(), scale);
         }
-        frame->mode = 2;
+        frame->mode = k_XENT_SET_DPOS;
         motion->er.state = 2;
     }
     else if (xEntERIsRetracted(motion)) {
@@ -423,7 +424,7 @@ static void xEntOrbitMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
         frame->setDpos().z = -2.0f * s * motion->orb.b * icos(u);
     }
 
-    frame->mode = 2;
+    frame->mode = k_XENT_SET_DPOS;
 }
 
 static void xEntMPGetNext(xEntMotion* motion, xMovePoint* prev, xScene*)
@@ -431,7 +432,8 @@ static void xEntMPGetNext(xEntMotion* motion, xMovePoint* prev, xScene*)
     xEntMPData* mp = &motion->mp;
     xVec3 tempdir;
 
-    mp->spl = NULL; mp->curdist = 0.0f;
+    mp->spl = NULL;
+    mp->curdist = 0.0f;
 
     mp->dist = xMovePointGetNext(mp->src, prev, &mp->dest, &tempdir);
     if (mp->dest == mp->src) {
@@ -492,7 +494,7 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
 
     xEntSpeedDataUpdate(&mp->speed_data, dt);
 
-    frame->mode = 2;
+    frame->mode = k_XENT_SET_DPOS;
 
     F32 newdist = mp->curdist + mp->speed_data.speed * dt;
 
@@ -571,7 +573,7 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
             }
             if (qdot > 1.0f) qdot = 1.0f;
             qdot = 2.0f * xacos(qdot);
-            if (qdot <= PI * dt) {
+            if (qdot <= M_PI * dt) {
                 frame->mode |= k_XENT_SET_ROT;
                 *(xMat3x3*)&frame->mat = tmpmat;
 
@@ -579,7 +581,7 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
                 xVec3SMulBy(&frame->mat.up, scale.y);
                 xVec3SMulBy(&frame->mat.at, scale.z);
             } else {
-                qdot = PI * dt / qdot;
+                qdot = M_PI * dt / qdot;
                 xQuatSlerp(&quat, &qold, &quat, qdot);
                 xQuatNormalize(&quat, &quat);
                 xQuatToMat(&quat, &frame->mat);
@@ -609,7 +611,7 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
 static void xEntSplineMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
 {
     xEntSplineData* spline_data = &motion->spl;
-    if (spline_data->arrived == 1) {
+    if (spline_data->arrived == true) {
         return;
     }
 
@@ -621,16 +623,16 @@ static void xEntSplineMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame
         if (motion->asset->ent_motion_flags & k_XENTMOTION_LOOP) {
             spline_data->u = spline_data->spline->start();
         } else {
-            spline_data->arrived = 1;
+            spline_data->arrived = true;
         }
     }
 
     xVec3 target_position;
     spline_data->spline->evaluate(spline_data->u, target_position);
 
-    frame->mode |= 2;
+    frame->mode |= k_XENT_SET_DPOS;
 
-    if (spline_data->arrived == 1) {
+    if (spline_data->arrived == true) {
         frame->setDpos().Sub(target_position, frame->mat.pos);
     } else {
         xVec3 new_position;
@@ -929,19 +931,19 @@ static U32 xEntSldMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
     } else {
         F32 speed;
         if (mech->state == k_XENTMECHSTATE_SLIDE_FORTH || (mech->state == k_XENTMECHSTATE_SCALE_FORTH && mkasst->type == k_XENTMOTIONMECH_SLIDE_SCALE)) {
-            if (tmradj < mkasst->sld_acc_tm && mkasst->sld_acc_tm > 0.00001f) {
+            if (tmradj < mkasst->sld_acc_tm && mkasst->sld_acc_tm > EPSILON) {
                 speed = mech->sliding_speed * tmradj / mkasst->sld_acc_tm;
             }
-            else if (tmradj > mech->sliding_forth_decel_time && mkasst->sld_dec_tm > 0.00001f) {
+            else if (tmradj > mech->sliding_forth_decel_time && mkasst->sld_dec_tm > EPSILON) {
                 speed = mech->sliding_speed * rem / mkasst->sld_dec_tm;
             } else {
                 speed = mech->sliding_speed;
             }
         } else {
-            if (tmradj < mkasst->sld_dec_tm && mkasst->sld_dec_tm > 0.00001f) {
+            if (tmradj < mkasst->sld_dec_tm && mkasst->sld_dec_tm > EPSILON) {
                 speed = mech->sliding_speed * tmradj / mkasst->sld_dec_tm;
             }
-            else if (tmradj > mech->sliding_back_decel_time && mkasst->sld_acc_tm > 0.00001f) {
+            else if (tmradj > mech->sliding_back_decel_time && mkasst->sld_acc_tm > EPSILON) {
                 speed = mech->sliding_speed * rem / mkasst->sld_acc_tm;
             } else {
                 speed = mech->sliding_speed;
@@ -983,7 +985,7 @@ static U32 xEntSldMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
         last = FALSE;
     }
 
-    frame->mode |= 2;
+    frame->mode |= k_XENT_SET_DPOS;
     return last;
 }
 
@@ -1005,19 +1007,19 @@ static U32 xEntRotMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
     } else {
         F32 speed;
         if (mech->state == k_XENTMECHSTATE_ROT_FORTH || (mkasst->type == k_XENTMOTIONMECH_SLIDE_ROT && mech->state == k_XENTMECHSTATE_SLIDE_FORTH)) {
-            if (tmradj < mkasst->rot_acc_tm && mkasst->rot_acc_tm > 0.00001f) {
+            if (tmradj < mkasst->rot_acc_tm && mkasst->rot_acc_tm > EPSILON) {
                 speed = mech->rotation_speed * tmradj / mkasst->rot_acc_tm;
             }
-            else if (tmradj > mech->rotation_forth_decel_time && mkasst->rot_dec_tm > 0.00001f) {
+            else if (tmradj > mech->rotation_forth_decel_time && mkasst->rot_dec_tm > EPSILON) {
                 speed = mech->rotation_speed * rem / mkasst->rot_dec_tm;
             } else {
                 speed = mech->rotation_speed;
             }
         } else {
-            if (tmradj < mkasst->rot_dec_tm && mkasst->rot_dec_tm > 0.00001f) {
+            if (tmradj < mkasst->rot_dec_tm && mkasst->rot_dec_tm > EPSILON) {
                 speed = mech->rotation_speed * tmradj / mkasst->rot_dec_tm;
             }
-            else if (tmradj > mech->rotating_back_decel_time && mkasst->rot_acc_tm > 0.00001f) {
+            else if (tmradj > mech->rotating_back_decel_time && mkasst->rot_acc_tm > EPSILON) {
                 speed = mech->rotation_speed * rem / mkasst->rot_acc_tm;
             } else {
                 speed = mech->rotation_speed;
@@ -1399,13 +1401,13 @@ static void xEntMotionDebugWrite(const xEntMotion* xem)
             xprintf("rot_axis:   %s", xem->asset->mech.rot_axis == 0 ? "X" : xem->asset->mech.rot_axis == 1 ? "Y" : "Z");
             xprintf("       rot_dist:   %.3f\n", xem->asset->mech.rot_dist);
             xprintf("rot_tm:     %.3f", xem->asset->mech.rot_tm);
-            xprintf("   rot_speed:  %.3f\n", (180.0f / PI) * xem->mech.rotation_speed);
+            xprintf("   rot_speed:  %.3f\n", RAD2DEG(xem->mech.rotation_speed));
             xprintf("rot_acc_tm: %.3f", xem->asset->mech.rot_acc_tm);
             xprintf("   rot_dec_tm: %.3f\n", xem->asset->mech.rot_dec_tm);
             xprintf("rot_bd_tm:  %.3f", xem->mech.rotating_back_decel_time);
             xprintf("   rot_fd_tm:  %.3f\n", xem->mech.rotation_forth_decel_time);
-            xprintf("original_rotation:       %.3f\n", (180.0f / PI) * xem->mech.original_rotation);
-            xprintf("destination_rotation:       %.3f\n", (180.0f / PI) * xem->mech.destination_rotation);
+            xprintf("original_rotation:       %.3f\n", RAD2DEG(xem->mech.original_rotation));
+            xprintf("destination_rotation:       %.3f\n", RAD2DEG(xem->mech.destination_rotation));
         }
         if (xem->asset->mech.type != k_XENTMOTIONMECH_SCALE) {
             xprintf("rot_axis:   %s", xem->asset->mech.rot_axis == 0 ? "X" : xem->asset->mech.scale_axis == 1 ? "Y" : xem->asset->mech.scale_axis == 2 ? "Z" : xem->asset->mech.scale_axis == 3 ? "XY" : xem->asset->mech.scale_axis == 4 ? "XZ" : xem->asset->mech.scale_axis == 5 ? "YZ" : "XYZ");
@@ -1417,8 +1419,8 @@ static void xEntMotionDebugWrite(const xEntMotion* xem)
         xprintf("top:    <%.3f %.3f %.3f>\n", xem->pen.top.x, xem->pen.top.y, xem->pen.top.z);
         xprintf("length: %.3f\n", xem->asset->pen.len);
         xprintf("period: %.3f\n", xem->asset->pen.period);
-        xprintf("phase:  %.3f\n", (180.0f / PI) * xem->asset->pen.phase);
-        xprintf("range:  %.3f\n", (180.0f / PI) * xem->asset->pen.range);
+        xprintf("phase:  %.3f\n", RAD2DEG(xem->asset->pen.phase));
+        xprintf("range:  %.3f\n", RAD2DEG(xem->asset->pen.range));
         xprintf("w:      %.3f\n", xem->pen.w);
         break;
     }
@@ -1446,7 +1448,7 @@ static void xEntMotionDebugDraw(const xEntMotion* xem)
         xDrawSetColor(g_PIMP_GOLD);
 
         xMovePoint* xmp = xem->mp.dest;
-        (void)xmp;
+        DECOMP_FORCEVREGS(xmp);
         if (xmp) {
             for (U16 idx = 0; idx < xMovePointGetNumPoints(xmp); idx++) {
                 xMovePoint* omp = xMovePointGetPoint(xmp, idx);
@@ -1479,28 +1481,28 @@ static void xEntMotionDebugDraw(const xEntMotion* xem)
 
 static void xEntMotionDebugIPad(xEntMotion* xem)
 {
-    if (zPad::GetDebugPad()->Pressed(0x20)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT)) {
         ent_motion_dbg_idx++;
         if (ent_motion_dbg_idx >= ent_motion_dbg_num) {
             ent_motion_dbg_idx = 0;
         }
     }
 
-    if (zPad::GetDebugPad()->Pressed(0x80)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT)) {
         ent_motion_dbg_idx--;
         if (ent_motion_dbg_idx < 0) {
             ent_motion_dbg_idx = ent_motion_dbg_num - 1;
         }
     }
 
-    if (zPad::GetDebugPad()->Pressed(0x10000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         if (xem->owner) {
             xEntReset(xem->owner);
         }
         xEntMotionReset(xem, globals.sceneCur);
     }
 
-    if (zPad::GetDebugPad()->Pressed(0x20000)) {
+    if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
         if (xEntMotionIsStopped(xem)) {
             xEntMotionRun(xem);
         } else {

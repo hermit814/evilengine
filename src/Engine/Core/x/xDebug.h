@@ -64,6 +64,7 @@ do {                                                                            
 
 #if DEBUG || RELEASE
 #define _xSTR(x) #x
+#define xSTR(x) _xSTR(x)
 
 #define _xFAIL(line, condstr, ...)                                                                \
 {                                                                                                 \
@@ -86,6 +87,13 @@ do {                                            \
 #define xASSERT_MSG_L(line, cond, msg) _xASSERT(line, cond, _xSTR(cond), "%s", msg)
 #define xASSERT_FMT(cond, ...) _xASSERT(__LINE__, cond, #cond, __VA_ARGS__)
 #define xASSERT_FMT_L(line, cond, ...) _xASSERT(line, cond, #cond, __VA_ARGS__)
+#if DEBUG
+#define xASSERT_FMT_DEBUG(cond, ...) _xASSERT(__LINE__, cond, #cond, __VA_ARGS__)
+#define xASSERT_FMT_DEBUG_L(line, cond, ...) _xASSERT(line, cond, #cond, __VA_ARGS__)
+#else
+#define xASSERT_FMT_DEBUG(cond, ...)
+#define xASSERT_FMT_DEBUG_L(line, cond, ...)
+#endif
 
 #define xFAIL_MSG_L(line, msg) do { _xFAIL(line, "*always*", "%s", msg) } while (0)
 #define xFAIL_FMT_L(line, ...) do { _xFAIL(line, "*always*", __VA_ARGS__) } while (0)
@@ -121,8 +129,8 @@ do {                                                                            
     }                                                                                             \
 } while (0)
 
-#define xASSERT_DESIGN(cond, ...) _xASSERT_DESIGN(__LINE__, cond, _xSTR(cond), __VA_ARGS__)
-#define xASSERT_DESIGN_L(line, cond, ...) _xASSERT_DESIGN(line, cond, _xSTR(cond), __VA_ARGS__)
+#define xASSERT_DESIGN(cond, ...) _xASSERT_DESIGN(__LINE__, cond, #cond, __VA_ARGS__)
+#define xASSERT_DESIGN_L(line, cond, ...) _xASSERT_DESIGN(line, cond, #cond, __VA_ARGS__)
 
 #define _xASSERT_EQ(line, a, b, msg)                                                              \
 do {                                                                                              \
@@ -150,6 +158,24 @@ do {                                                                            
 
 #define xASSERT_LT(a, b) _xASSERT_LT(__LINE__, a, b, #a "<" #b)
 #define xASSERT_LT_L(line, a, b) _xASSERT_LT(line, a, b, #a "<" #b)
+
+#define _xASSERT_GT(line, a, b, msg)                                                              \
+do {                                                                                              \
+    size_t il = (a), ir = (b);                                                                    \
+    _xASSERT(line, il > ir, _xSTR(il > ir), "%s", msg);                                           \
+} while (0)
+
+#define xASSERT_GT(a, b) _xASSERT_GT(__LINE__, a, b, #a ">" #b)
+#define xASSERT_GT_L(line, a, b) _xASSERT_GT(line, a, b, #a ">" #b)
+
+#define _xASSERT_GE(line, a, b, msg)                                                              \
+do {                                                                                              \
+    size_t il = (a), ir = (b);                                                                    \
+    _xASSERT(line, il >= ir, _xSTR(il >= ir), "%s", msg);                                         \
+} while (0)
+
+#define xASSERT_GE(a, b) _xASSERT_GE(__LINE__, a, b, #a ">=" #b)
+#define xASSERT_GE_L(line, a, b) _xASSERT_GE(line, a, b, #a ">=" #b)
 #else
 #define _xFAIL(line, condstr, ...)
 #define xASSERT(cond)
@@ -158,6 +184,8 @@ do {                                                                            
 #define xASSERT_MSG_L(line, cond, msg)
 #define xASSERT_FMT(cond, ...)
 #define xASSERT_FMT_L(line, cond, ...)
+#define xASSERT_FMT_DEBUG(cond, ...)
+#define xASSERT_FMT_DEBUG_L(line, cond, ...)
 #define xFAIL_MSG_L(line, msg)
 #define xFAIL_FMT_L(line, ...)
 #define xFAIL_RETURN_VALUE_L(line, retval) return (retval)
@@ -172,6 +200,10 @@ do {                                                                            
 #define xASSERT_LE_L(line, a, b)
 #define xASSERT_LT(a, b)
 #define xASSERT_LT_L(line, a, b)
+#define xASSERT_GT(a, b)
+#define xASSERT_GT_L(line, a, b)
+#define xASSERT_GE(a, b)
+#define xASSERT_GE_L(line, a, b)
 #endif
 
 #define xFAIL_L(line) xFAIL_MSG_L(line, "*always*")
@@ -212,11 +244,24 @@ if ((x) && !((x) > 0.0f) && !((x) < 0.0f)) {    \
     xFAIL_MSG_L(line, "NAN");                   \
     (x) = 0.0f;                                 \
 }
+#define xFIX_NAN_ELEM_MSG_L(line, x, msg)       \
+if ((x) && !((x) > 0.0f) && !((x) < 0.0f)) {    \
+    xFAIL_MSG_L(line, msg);                     \
+    (x) = 0.0f;                                 \
+}
+#define xFIX_NAN_VEC3_L(line, v)                \
+    xFIX_NAN_ELEM_L(line, (v).x);               \
+    xFIX_NAN_ELEM_L(line, (v).y);               \
+    xFIX_NAN_ELEM_L(line, (v).z)
 #else
 #define xFIX_NAN_ELEM_L(line, x)
+#define xFIX_NAN_ELEM_MSG_L(line, x, msg)
+#define xFIX_NAN_VEC3_L(line, v)
 #endif
 
 #define xFIX_NAN_ELEM(x) xFIX_NAN_ELEM_L(__LINE__, x)
+#define xFIX_NAN_ELEM_MSG(x, msg) xFIX_NAN_ELEM_MSG_L(__LINE__, x, msg)
+#define xFIX_NAN_VEC3(v) xFIX_NAN_VEC3_L(__LINE__, v)
 
 typedef void(*xDebugModeCallback)();
 
@@ -294,7 +339,6 @@ enum xScreenDump
 };
 
 extern xScreenDump gScreenDump;
-extern char gScreenDumpPath[256];
 extern U32 xprintf_display;
 extern U32 xprintf_display_modes;
 #else
@@ -380,9 +424,13 @@ extern xStats gPendingStats;
 
 #define xSTATS_BEGIN(t) iTime t = iTimeGet()
 #define xSTATS_END(t, stat) gPendingStats.stat += iTimeGet() - (t)
+#define xSTATS_BEGIN_CPU() gPendingStats.cpu = iTimeGet()
+#define xSTATS_END_CPU() gPendingStats.cpu = iTimeGet() - gPendingStats.cpu
 #else
 #define xSTATS_BEGIN(t)
 #define xSTATS_END(t, stat)
+#define xSTATS_BEGIN_CPU()
+#define xSTATS_END_CPU()
 #endif
 
 #if DEBUG || RELEASE

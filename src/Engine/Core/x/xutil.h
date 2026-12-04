@@ -2,13 +2,15 @@
 #define XUTIL_H
 
 #include "xDebug.h"
+#include "xMath.h"
+#include "xRand.h"
 
 #define IDTAG(a,b,c,d) (((U32)(a)<<24)|((U32)(b)<<16)|((U32)(c)<<8)|((U32)(d)))
 #define ARRAY_LENGTH(a) (sizeof(a) / sizeof(a[0]))
 
 S32 xUtilStartup();
 S32 xUtilShutdown();
-char* xUtil_idtag2string(U32 srctag, S32 bufidx);
+char* xUtil_idtag2string(U32 srctag, S32 bufidx = 0);
 #if DEBUG
 void xUtil_niceBufDump(char* membuf, S32 bytcnt, S32 ashex, S32 rptoff);
 #else
@@ -36,17 +38,95 @@ void xUtil_spit_flagbits(S32 flag, S32 toScreen, S32 numbytes);
 #else
 #define xUtil_spit_flagbits(...)
 #endif
-F32 xClampAngle0_2PI(F32 angle);
 void quicksort_int(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_uint(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_float(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_str(void* base, size_t num, size_t width, size_t key_offset); // UNUSED
-void quicksort_istr(void* base, size_t num, size_t width, size_t key_offset);
+void quicksort_istr(void* base, size_t num, size_t width, size_t key_offset = 0);
 void isort_int(void* base, size_t num, size_t width, size_t key_offset); // UNUSED
 void isort_float(void* base, size_t num, size_t width, size_t key_offset);
 void isort_str(void* base, size_t num, size_t width, size_t key_offset); // UNUSED
 void isort_istr(void* base, size_t num, size_t width, size_t key_offset); // UNUSED
 void xTouchObject(void*); // UNUSED
+
+template <class T>
+static inline T xUtil_choose(const T* list, S32 cnt, const F32* wts)
+{
+    xASSERT_L(235, cnt>0);
+    xASSERT_L(236, list);
+    if (!list) {
+        return 0;
+    }
+    if (cnt < 1) {
+        return 0;
+    }
+
+    S32 idx = 0;
+    F32 pt = xurand();
+
+    if (!wts) idx = pt * cnt;
+    else {
+        F32 hi = 0.0f;
+        for (S32 i = 0; i < cnt; i++) {
+            xVALIDATE_L(251, wts[i]>0.0f);
+            F32 lo = hi;
+            hi += wts[i];
+            if (pt >= lo && pt <= hi) {
+                idx = i;
+                break;
+            }
+        }
+    }
+
+    if (idx >= cnt) {
+        idx = cnt - 1;
+    }
+    if (idx < 0) {
+        idx = 0;
+    }
+    return list[idx];
+}
+
+template <class T>
+static inline T* xUtil_select(T** list, S32 cnt, const F32* wts)
+{
+    S32 idx = 0;
+    S32 i;
+    F32 lo, hi, pt;
+
+    xASSERT_L(280, cnt>0);
+    xASSERT_L(281, list);
+    if (!list) {
+        return NULL;
+    }
+    if (cnt < 1) {
+        return NULL;
+    }
+
+    pt = xurand();
+
+    if (!wts) idx = pt * cnt;
+    else {
+        hi = 0.0f;
+        for (i = 0; i < cnt; i++) {
+            xVALIDATE_L(298, wts[i]>0.0f);
+            lo = hi;
+            hi += wts[i];
+            if (pt >= lo && pt <= hi) {
+                idx = i;
+                break;
+            }
+        }
+    }
+
+    if (idx >= cnt) {
+        idx = cnt - 1;
+    }
+    if (idx < 0) {
+        idx = 0;
+    }
+    return list[idx];
+}
 
 template <class T, class V, class C>
 T binary_find(T first, T last, const V& value, C cmp)
@@ -63,6 +143,22 @@ T binary_find(T first, T last, const V& value, C cmp)
             return mid;
     }
     return notfound;
+}
+
+template <class T, class V, class C>
+T binary_find_partial(T first, T last, const V& value, C cmp)
+{
+    while (first < last) {
+        const T mid = first + (last - first) / 2;
+        S32 c = cmp(value, *mid);
+        if (c < 0)
+            last = mid;
+        else if (c > 0)
+            first = mid + 1;
+        else
+            return mid;
+    }
+    return first;
 }
 
 #define XUTIL_SWAP(a, b, width)                 \
@@ -156,6 +252,16 @@ void isort(void* base, size_t num, size_t width, T cmp)
             v -= width;
         }
     }
+}
+
+inline F32 xClampAngle0_2PI(F32 angle)
+{
+    return angle < 0.0f ? 2.0f * M_PI + angle : angle >= 2.0f * M_PI ? angle - 2.0f * M_PI : angle;
+}
+
+inline F32 xClampAnglePI_PI(F32 angle)
+{
+    return angle < -M_PI ? 2.0f * M_PI + angle : angle >= M_PI ? angle - 2.0f * M_PI : angle;
 }
 
 #endif

@@ -4,6 +4,8 @@
 #include "rwcore.h"
 
 typedef struct RpAtomic RpAtomic;
+typedef struct RpBuildMesh RpBuildMesh;
+typedef struct RpBuildMeshTriangle RpBuildMeshTriangle;
 typedef struct RpClump RpClump;
 typedef struct RpGeometry RpGeometry;
 typedef struct RpInterpolator RpInterpolator;
@@ -29,6 +31,19 @@ typedef struct RpGameCubeVtxFmt RpGameCubeVtxFmt;
 
 typedef void* (*RxGameCubeAllInOneCallBack)(void* object, RxGameCubePipeData* pipeData);
 typedef void (*RxGameCubeMatFunc)(RwRGBAReal* ambientColor, RwRGBA* materialColor, RwReal ambientCoef);
+
+enum RpMeshHeaderFlags
+{
+    rpMESHHEADERTRISTRIP = 0x1,
+    rpMESHHEADERTRIFAN = 0x2,
+    rpMESHHEADERLINELIST = 0x4,
+    rpMESHHEADERPOLYLINE = 0x8,
+    rpMESHHEADERPOINTLIST = 0x10,
+    rpMESHHEADERPRIMMASK = 0xFF,
+    rpMESHHEADERUNINDEXED = 0x100,
+    rpMESHHEADERFLAGSFORCEENUMSIZEINT = RWFORCEENUMSIZEINT,
+};
+typedef enum RpMeshHeaderFlags RpMeshHeaderFlags;
 
 enum RpGeometryFlag
 {
@@ -124,6 +139,23 @@ struct RpMaterialList
     RpMaterial** materials;
     RwInt32 numMaterials;
     RwInt32 space;
+};
+
+struct RpBuildMeshTriangle
+{
+    RwUInt16 vertIndex[3];
+    RpMaterial* material;
+    RwUInt16 matIndex;
+    RwUInt16 textureIndex;
+    RwUInt16 rasterIndex;
+    RwUInt16 pipelineIndex;
+};
+
+struct RpBuildMesh
+{
+    RwUInt32 triangleBufferSize;
+    RwUInt32 numTriangles;
+    RpBuildMeshTriangle* meshTriangles;
 };
 
 struct RpMesh
@@ -367,6 +399,7 @@ struct RxGameCubeVertexBuffer
 typedef RpAtomic* (*RpAtomicCallBack)(RpAtomic* atomic, void* data);
 typedef RpMaterial* (*RpMaterialCallBack)(RpMaterial* material, void* data);
 typedef RpMesh* (*RpMeshCallBack)(RpMesh* mesh, RpMeshHeader* meshHeader, void* pData);
+typedef RpMeshHeader* (*RpTriStripMeshCallBack)(RpBuildMesh* buildMesh, void* data);
 
 #define RpGeometryGetTrianglesMacro(_geometry) ((_geometry)->triangles)
 #define rpATOMIC 1
@@ -386,6 +419,7 @@ typedef RpMesh* (*RpMeshCallBack)(RpMesh* mesh, RpMeshHeader* meshHeader, void* 
 #define RpAtomicGetGeometryMacro(_atomic) ((_atomic)->geometry)
 #define RpAtomicGetRenderCallBackMacro(_atomic) ((_atomic)->renderCallBack)
 #define RpAtomicRenderMacro(_atomic) ((_atomic)->renderCallBack(_atomic))
+#define RpAtomicSetFlagsMacro(_atomic, _flags) (rwObjectSetFlags(_atomic, _flags), (_atomic))
 
 #define RpAtomicSetRenderCallBackMacro(_atomic, _callback)            \
     MACRO_START                                                       \
@@ -455,7 +489,10 @@ RpGeometry* RpGeometryCreate(RwInt32 numVert, RwInt32 numTriangles, RwUInt32 for
 RwBool RpGeometryDestroy(RpGeometry* geometry);
 RpGeometry* RpGeometryForAllMaterials(RpGeometry* geometry, RpMaterialCallBack fpCallBack, void* pData);
 RpGeometry* RpGeometryLock(RpGeometry* geometry, RwInt32 lockMode);
+RpMaterial* RpGeometryTriangleGetMaterial(const RpGeometry* geometry, const RpTriangle* triangle);
+const RpGeometry* RpGeometryTriangleGetVertexIndices(const RpGeometry* geometry, const RpTriangle* triangle, RwUInt16* vert1, RwUInt16* vert2, RwUInt16* vert3);
 RpGeometry* RpGeometryTriangleSetMaterial(RpGeometry* geometry, RpTriangle* triangle, RpMaterial* material);
+const RpGeometry* RpGeometryTriangleSetVertexIndices(const RpGeometry* geometry, RpTriangle* triangle, RwUInt16 vert1, RwUInt16 vert2, RwUInt16 vert3);
 RpGeometry* RpGeometryUnlock(RpGeometry* geometry);
 RpLight* RpLightCreate(RwInt32 type);
 RwBool RpLightDestroy(RpLight* light);
@@ -465,6 +502,8 @@ RpLight* RpLightSetRadius(RpLight* light, RwReal radius);
 RpMaterial* RpMaterialCreate(void);
 RwBool RpMaterialDestroy(RpMaterial* material);
 RpMaterial* RpMaterialSetTexture(RpMaterial* material, RwTexture* texture);
+RwBool RpMeshGetTriStripMethod(RpTriStripMeshCallBack* callback, void** data);
+RwBool RpMeshSetTriStripMethod(RpTriStripMeshCallBack callback, void* data);
 const RpMorphTarget* RpMorphTargetCalcBoundingSphere(const RpMorphTarget* morphTarget, RwSphere* boundingSphere);
 RpWorld* RpWorldAddCamera(RpWorld* world, RwCamera* camera);
 RpWorld* RpWorldAddLight(RpWorld* world, RpLight* light);
@@ -474,11 +513,13 @@ RwBool RpWorldPluginAttach(void);
 RpWorld* RpWorldRemoveCamera(RpWorld* world, RwCamera* camera);
 RpWorld* RpWorldRemoveLight(RpWorld* world, RpLight* light);
 RpWorld* RpWorldRender(RpWorld* world);
+RpWorld* RpWorldStreamRead(RwStream* stream);
 RwBool RpWorldValidatePlugins(RpWorld* world);
 RpWorld* RwCameraGetWorld(const RwCamera* camera);
 void RxGameCubeAllInOneSetRenderCallBack(RxPipelineNode* node, RxGameCubeAllInOneCallBack callback);
 RxNodeDefinition* RxNodeDefinitionGetGameCubeAtomicAllInOne(void);
 void _rpAtomicResyncInterpolatedSphere(RpAtomic* atomic);
+RpMeshHeader* _rpMeshHeaderCreate(RwUInt32 size);
 RpMeshHeader* _rpMeshHeaderForAllMeshes(RpMeshHeader* meshHeader, RpMeshCallBack fpCallBack, void* pData);
 RxGameCubeMatFunc _rwDlObjectRenderSetup(RwUInt32 flags, RwUInt32 lightMask, RwInt32 ambient, RwBool prelightAlpha);
 void _rwDlVtxFmtSetup(RpGameCubeVtxFmt* fmt, RxGameCubePipeData* pipeData);
@@ -491,6 +532,7 @@ RwFrame* RpAtomicGetFrame(const RpAtomic* atomic);
 RpGeometry* RpAtomicGetGeometry(const RpAtomic* atomic);
 RpAtomicCallBackRender RpAtomicGetRenderCallBack(const RpAtomic* atomic);
 RpAtomic* RpAtomicRender(RpAtomic* atomic);
+RpAtomic* RpAtomicSetFlags(RpAtomic* atomic, RwUInt32 flags);
 void RpAtomicSetRenderCallBack(RpAtomic* atomic, RpAtomicCallBackRender callback);
 RwFrame* RpClumpGetFrame(const RpClump* clump);
 RpClump* RpClumpSetFrame(RpClump* clump, RwFrame* frame);
@@ -533,6 +575,7 @@ RwInt32 RpWorldGetNumMaterials(const RpWorld* world);
 #define RpAtomicGetGeometry(_atomic) RpAtomicGetGeometryMacro(_atomic)
 #define RpAtomicGetRenderCallBack(_atomic) RpAtomicGetRenderCallBackMacro(_atomic)
 #define RpAtomicRender(_atomic) RpAtomicRenderMacro(_atomic)
+#define RpAtomicSetFlags(_atomic, _flags) RpAtomicSetFlagsMacro(_atomic, _flags)
 #define RpAtomicSetRenderCallBack(_atomic, _callback) RpAtomicSetRenderCallBackMacro(_atomic, _callback)
 #define RpClumpGetFrame(_clump) RpClumpGetFrameMacro(_clump)
 #define RpClumpSetFrame(_clump, _frame) RpClumpSetFrameMacro(_clump, _frame)

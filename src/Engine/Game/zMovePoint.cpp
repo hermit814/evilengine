@@ -3,9 +3,9 @@
 
 #include "containers.h"
 #include "xFont.h"
+#include "xPad.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-#include "zPlayer.h"
 #include "zScene.h"
 
 #include "decomp.h"
@@ -93,8 +93,8 @@ void zMovePointEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
     case eEventOff:
         m->on = 0;
         break;
-    case eEventDebugReset:
     case eEventReset:
+    case eEventDebugReset:
         zMovePointReset(m);
         break;
     }

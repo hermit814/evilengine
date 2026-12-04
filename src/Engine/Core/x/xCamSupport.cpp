@@ -13,6 +13,7 @@
 #include "xGrid.h"
 #include "xMath.h"
 #include "xMemMgr.h"
+#include "xPtankPool.h"
 #include "xQuickCull.h"
 #include "xScene.h"
 #if GAME == ROTU
@@ -27,10 +28,6 @@
 #include <string.h>
 
 #define MAX_SUBDIV_SIZE 16
-
-#define xMATCH_SIGN(x, s)                                                                         \
-    if ((s) < 0.0f) { if ((x) > 0.0f) (x) = -(x); }                                               \
-    else { if ((x) < 0.0f) (x) = -(x); }
 
 #if DEBUG || RELEASE
 struct xCamSupportPath::debug_context
@@ -146,7 +143,7 @@ void xCamSupportPath::smooth(S32 start, S32 size)
 
     static path_node prev_path[33];
 
-    path_node* pp = prev_path + ARRAY_LENGTH(prev_path) - 1, *end_pp = pp - cfg.smooth_passes - 1;
+    path_node* pp = prev_path + 33 - 1, *end_pp = pp - cfg.smooth_passes - 1;
     S32 r = start + front, end_r = front;
     for (; pp > end_pp; --pp, --r) {
         if (r < end_r)
@@ -306,7 +303,7 @@ S32 xCamSupportPath::polar_subdivide(path_node* vert, S32 vert_size, const xCamC
         F32 dx = isubdiv * (end.origin.x - x);
         F32 dy = isubdiv * (end.origin.y - y);
         F32 dz = isubdiv * (end.origin.z - z);
-        F32 dtheta = isubdiv * (xrmod(PI + (end.theta - theta)) - PI);
+        F32 dtheta = isubdiv * (xrmod(M_PI + (end.theta - theta)) - M_PI);
         F32 dphi = isubdiv * (end.phi - phi);
         F32 ddist = isubdiv * (end.dist - dist);
 
@@ -489,12 +486,12 @@ xTWEAKABLE bool render_coll_compress = false;
 
 void add_tweaks(const char* prefix)
 {
-    xAUTOTWEAK_BOOL(prefix, "enable_collision", &enable_collision, NULL, NULL, 0, true);
-    xAUTOTWEAK_BOOL(prefix, "enable_coll_entity", &enable_coll_entity, NULL, NULL, 0, true);
-    xAUTOTWEAK_BOOL(prefix, "render_coll_cache_ent", &render_coll_cache_ent, NULL, NULL, 0, true);
-    xAUTOTWEAK_BOOL(prefix, "render_coll_cache_tri", &render_coll_cache_tri, NULL, NULL, 0, true);
-    xAUTOTWEAK_BOOL(prefix, "render_coll_pivot", &render_coll_pivot, NULL, NULL, 0, true);
-    xAUTOTWEAK_BOOL(prefix, "render_coll_compress", &render_coll_compress, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, enable_collision, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, enable_coll_entity, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, render_coll_cache_ent, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, render_coll_cache_tri, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, render_coll_pivot, NULL, NULL, 0, true);
+    xAUTOTWEAK_BOOL_VAR(prefix, render_coll_compress, NULL, NULL, 0, true);
 }
 
 }
@@ -684,7 +681,8 @@ bool capsule_hits_scene(const xCapsule& cap, xCollis& coll)
         return true;
     }
 
-    xBox box; xQCData qcd;
+    xBox box;
+    xQCData qcd;
     xBoxFromCapsule(box, cap);
     xQuickCullForBox(&qcd, &box);
 
@@ -731,7 +729,8 @@ bool swept_sphere_hits_scene(xSweptSphere& sws, const xVec3& start, const xVec3&
         return true;
     }
 
-    xBox box; xQCData qcd;
+    xBox box;
+    xQCData qcd;
     xBoxFromCapsule(box, start, end, radius);
     xQuickCullForBox(&qcd, &box);
 
@@ -767,7 +766,7 @@ bool swept_sphere_hits_scene(xSweptSphere& sws, const xVec3& start, const xVec3&
 bool sphere_hits_scene(const xSphere& o, xCollis& coll)
 {
     coll.dist = HUGE;
-    coll.flags |= 0x100;
+    coll.flags |= k_HIT_CALC_DIST;
     xSphereHitsEnv(&o, ((xScene*)xglobals->sceneCur)->env, &coll);
     if (coll.dist <= 0.0f) {
         return true;
@@ -805,7 +804,7 @@ bool sphere_hits_scene(const xSphere& o, xCollis& coll)
 #if DEBUG || RELEASE
 void draw_arc(const xMat4x3& circle_mat, F32 radius, F32 min_ang, F32 max_ang, S32 segments)
 {
-    F32 dang = (xrmod(PI + (max_ang - min_ang)) - PI) / segments;
+    F32 dang = (xrmod(M_PI + (max_ang - min_ang)) - M_PI) / segments;
     F32 ang = min_ang;
     for (S32 i = 0; i < segments; i++, ang += dang) {
         xVec3 loc0 = { radius * icos(ang), radius * isin(ang), 0.0f };
@@ -927,7 +926,7 @@ bool xCamSupportLOSBar::collide_pivot()
             xMATCH_SIGN(vrot, vcircle_mat.up.y);
 
             F32 oldpitch = xasin(vcircle_mat.right.y);
-            F32 newpitch = range_limit(oldpitch + vrot, -89.0f * (PI/180.0f), 89.0f * (PI/180.0f));
+            F32 newpitch = range_limit(oldpitch + vrot, DEG2RAD(-89.0f), DEG2RAD(89.0f));
 
             F32 dx = to_cap.start.x - to_cap.end.x, dz = to_cap.start.z - to_cap.end.z;
             F32 xzdist = xsqrt(dx * dx + dz * dz);
@@ -1056,7 +1055,7 @@ bool xCamSupportLOSBar::collide_pivot()
             xDrawSetColor(g_YELLOW);
             xDrawCapsule(&from_cap.start, &from_cap.end, from_cap.r, 8);
             xDrawSetColor(g_RED);
-            xDrawSphere(&impact, 0.05f, 0xC0006);
+            xDrawSphere(&impact, 0.05f);
             tohit0.Lerp(from_cap.start, from_cap.end, from_t);
             tohit1.Add(tohit0, from_tohit);
             xDrawLine(&tohit0, &tohit1);
@@ -1129,11 +1128,11 @@ bool xCamSupportLOSBar::collide_compress()
     o.r = cfg.compress_ball_radius;
 
     xCollis coll;
-    coll.flags = 0x800;
+    coll.flags = k_HIT_CALC_DEPEN;
     sphere_hits_scene(o, coll);
     if (losbar_tweak::render_coll_compress && (coll.flags & k_HIT_IT)) {
         xDrawSetColor(g_MAGENTA);
-        xDrawSphere(&o, 0xC0006);
+        xDrawSphere(&o);
     }
 
     start.assign(origin.x, origin.y + rail_yoffset, origin.z);
@@ -1153,7 +1152,7 @@ bool xCamSupportLOSBar::collide_compress()
         xDrawCapsule(&sws.start, &sws.end, sws.radius, 10);
         xDrawSetColor(g_LAVENDER);
         xSweptSphereGetResults(&sws);
-        xDrawSphere(&sws.worldContact, 0.25f, 0xC0006);
+        xDrawSphere(&sws.worldContact, 0.25f);
     }
 
     F32 dist = sws.curdist;

@@ -3,6 +3,7 @@
 
 #include "xFile.h"
 #include "xPad.h"
+#include "xRand.h"
 #include "xString.h"
 #include "xTRC.h"
 #include "xutil.h"
@@ -211,7 +212,7 @@ U32 iFileRead(xFile* file, void* buf, U32 size)
     iFileSyncAsyncReadActive = TRUE;
 
     for (;;) {
-        S32 result = iFileReadAsync(file, buf, size, ifilereadCB, 0);
+        S32 result = iFileReadAsync(file, buf, size, ifilereadCB);
         if (result != -1) {
             break;
         }

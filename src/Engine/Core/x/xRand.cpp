@@ -70,7 +70,8 @@ inline void next_state()
     U32* p = state;
     S32 j;
 
-    left = N; next = state;
+    left = N;
+    next = state;
 
     for (j = N - M + 1; --j; p++)
         *p = p[M] ^ TWIST(p[0], p[1]);
@@ -154,6 +155,7 @@ U32 xrand_RandomChoice(U32& randomChoiceData, U8& randomChoiceDataSize, U32 maxC
         choice = xrand_RandomChoice(maxCount);
         break;
     case xRandomChoiceRule_ANY_NOT_CHOSEN:
+    {
         xASSERT_FMT_L(298, maxCount < 32, "xRandomChoiceRule_ANY_NOT_CHOSEN only works for sets that have 32 elements or less in them. Only first 32 will work!");
         if (maxCount >= 32)
             maxCount = 32;
@@ -181,6 +183,7 @@ U32 xrand_RandomChoice(U32& randomChoiceData, U8& randomChoiceDataSize, U32 maxC
             }
         }
         break;
+    }
     case xRandomChoiceRule_IN_ORDER:
         choice = randomChoiceData;
         if (choice >= maxCount)
@@ -212,7 +215,7 @@ void xRandUniformSpherePoints(xVec3* loc, S32 amount, F32 zmin, F32 zmax)
     S32 sectors = yaw_sectors * z_sectors;
     xASSERT_L(368, sectors >= amount);
 
-    F32 dyaw = 2.0f * PI / yaw_sectors;
+    F32 dyaw = 2.0f * M_PI / yaw_sectors;
     F32 dz = (zmax - zmin) / z_sectors;
 
     struct sector_type
@@ -224,7 +227,7 @@ void xRandUniformSpherePoints(xVec3* loc, S32 amount, F32 zmin, F32 zmax)
     sector_type* sector_buffer = (sector_type*)xMEMPUSHTEMP_L(sectors * sizeof(sector_type), 0, 378);
 
     sector_type* sector = sector_buffer;
-    F32 sector_yaw = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32();
+    F32 sector_yaw = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
     F32 sector_z;
     for (S32 lat_index = 0; lat_index < yaw_sectors; lat_index++) {
         sector_z = zmin;
