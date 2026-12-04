@@ -7,6 +7,10 @@ struct xDynAsset;
 struct xIniFile;
 struct xScene;
 
+#if GAME != RAT
+#define zNPCBaseIN2 zNPCBase
+#endif
+
 namespace zNPC {
 class zNPCBaseIN2;
 }
