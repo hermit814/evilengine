@@ -5,6 +5,9 @@
 #include "xDraw.h"
 #include "xEnt.h"
 #include "xGroup.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "zBase.h"
 #include "zCommonPlayer.h"
 #include "zEntSimpleObj.h"
