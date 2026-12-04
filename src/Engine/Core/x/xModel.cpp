@@ -444,17 +444,31 @@ void xModelEvalSingle(xModelInstance* modelInst, xBox* combinedAnimBound)
     }
 
     if ((flags & ModelInstance_Render) && modelInst->BoneCount) {
+#if GAME == RAT
         RwMatrix* modelMat = modelInst->Mat;
+#endif
         if (modelInst->Scale.x != 0.0f) {
+#if GAME == RAT
             xMat4x3& mat = *(xMat4x3*)modelMat;
+#else
+            xMat4x3& mat = *(xMat4x3*)modelInst->Mat;
+#endif
 
             xMat3x3 temp_mat = mat;
             xMat3x3MulScale(&mat, &mat, &modelInst->Scale);
+#if GAME == RAT
             iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelMat, modelMat + 1);
+#else
+            iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelInst->Mat, modelInst->Mat + 1);
+#endif
 
             (xMat3x3&)mat = temp_mat;
         } else {
+#if GAME == RAT
             iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelMat, modelMat + 1);
+#else
+            iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelInst->Mat, modelInst->Mat + 1);
+#endif
         }
     }
 }
@@ -840,6 +854,17 @@ void xModelGetBoneLocation(xVec3& loc, const xModelInstance& model, size_t index
         xMat4x3ToWorld(&loc, &root_mat, &anim_mat.pos);
 }
 
+void xModelGetBoneMat(xMat3x3& mat, const xModelInstance& model, size_t index)
+{
+    xASSERT(index <= model.BoneCount);
+    const xMat3x3& root_mat = *(const xMat3x3*)model.Mat;
+    if (index == 0) mat = root_mat;
+    else {
+        const xMat3x3& anim_mat = *(const xMat3x3*)(model.Mat + index);
+        xMat3x3Mul(&mat, &anim_mat, &root_mat);
+    }
+}
+
 void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index)
 {
     xASSERT_L(1682, index <= model.BoneCount);
@@ -849,6 +874,21 @@ void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index)
         const xMat4x3& anim_mat = *(const xMat4x3*)(model.Mat + index);
         xMat4x3Mul(&mat, &anim_mat, &root_mat);
     }
+}
+
+void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index, const xVec3& offset)
+{
+    xASSERT(index <= model.BoneCount);
+    const xMat4x3& root_mat = *(const xMat4x3*)model.Mat;
+    if (index == 0) mat = root_mat;
+    else {
+        const xMat4x3& anim_mat = *(const xMat4x3*)(model.Mat + index);
+        xMat4x3Mul(&mat, &anim_mat, &root_mat);
+    }
+
+    xVec3 newOffset;
+    xMat3x3RMulVec(&newOffset, &mat, &offset);
+    mat.pos.Add(newOffset);
 }
 
 void xModelGetBoneLocationScaled(xVec3& loc, const xModelInstance& model, size_t index)

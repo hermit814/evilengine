@@ -212,9 +212,9 @@ extern RpMorphTarget anim_coll_old_mt;
 void xModelAnimCollStart(xModelInstance& m);
 void xModelAnimCollRefresh(const xModelInstance& cm);
 void xModelGetBoneLocation(xVec3& loc, const xModelInstance& model, size_t index);
-void xModelGetBoneMat(xMat3x3& mat, const xModelInstance& model, size_t index); // UNUSED
+void xModelGetBoneMat(xMat3x3& mat, const xModelInstance& model, size_t index);
 void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index);
-void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index, const xVec3& offset); // UNUSED
+void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index, const xVec3& offset);
 void xModelGetBoneLocationScaled(xVec3& loc, const xModelInstance& model, size_t index);
 void xModelGetBoneMatScaled(xMat3x3& mat, const xModelInstance& model, size_t index); // UNUSED
 void xModelGetBoneMatScaled(xMat4x3& mat, const xModelInstance& model, size_t index); // UNUSED
