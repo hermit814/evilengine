@@ -909,7 +909,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFXShared.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFXTableSceneUT11.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFXTableTest.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zCollGeom.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCollGeom.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCombat.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCombatAttack.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCombatEffects.cpp", sym="on"),

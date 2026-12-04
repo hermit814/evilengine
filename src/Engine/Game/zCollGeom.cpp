@@ -80,7 +80,11 @@ U32 zCollGeom_EntSetup(xEnt* ent)
     }
 
     if (auto_cam_coll && !ent->camcollModel) {
+#if GAME == RAT
         ent->camcollModel = ent->collModel ? ent->collModel : ent->model;
+#else
+        ent->camcollModel = ent->model;
+#endif
     }
 
     if (ent->collModel) {
@@ -154,7 +158,11 @@ void zCollGeom_Init()
 void zCollGeom_CamEnable(xEnt* ent)
 {
     if (!ent->camcollModel) {
+#if GAME == RAT
         ent->camcollModel = ent->collModel;
+#else
+        ent->camcollModel = ent->model;
+#endif
     }
 }
 
