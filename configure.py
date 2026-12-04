@@ -26,23 +26,13 @@ from tools.project import (
     is_windows,
 )
 
-# Game versions
-DEFAULT_VERSION = 0
-VERSIONS = [
-    "RAT_DEBUG",       # 0: Ratatouille (Jan 18, 2006 prototype), ratsgc_d.elf
-    "RAT_RELEASE",     # 1: ratsgc_r.elf
-    "RAT_MASTERDEBUG", # 2: ratsgc_md.elf
-    "RAT_MASTER",      # 3: ratsgc_m.elf
-    "ROTU",            # 4: The Incredibles: Rise of the Underminer (GC, USA), GIQE78
-]
-# The game each version builds (include/game.h)
+# Versions: a game (include/game.h) and a config. A config with a target DOL (config/<GAME>/<CONFIG>/) links and
+# checks its SHA; one without (RotU DEBUG, RELEASE, MASTERDEBUG) is compile-only: its game's units, no link.
 GAMES = {
-    "RAT_DEBUG": "RAT",
-    "RAT_RELEASE": "RAT",
-    "RAT_MASTERDEBUG": "RAT",
-    "RAT_MASTER": "RAT",
-    "ROTU": "ROTU",
-}
+    "RAT": "DEBUG",   # Ratatouille (Jan 18, 2006 prototype), ratsgc_d/r/md/m.elf
+    "ROTU": "MASTER", # The Incredibles: Rise of the Underminer (GC, USA), GIQE78
+}  # each game's default config
+CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -53,12 +43,16 @@ parser.add_argument(
     nargs="?",
 )
 parser.add_argument(
+    "--game",
+    choices=list(GAMES),
+    type=str.upper,
+    help="game to build (default: RAT)",
+)
+parser.add_argument(
     "-v",
     "--version",
-    choices=VERSIONS,
     type=str.upper,
-    default=VERSIONS[DEFAULT_VERSION],
-    help="version to build",
+    help="config to build (" + ", ".join(CONFIGS) + "; default: the game's own), or GAME/CONFIG",
 )
 parser.add_argument(
     "--build-dir",
@@ -147,11 +141,22 @@ parser.add_argument(
 args = parser.parse_args()
 
 config = ProjectConfig()
-config.version = str(args.version)
-GAME = GAMES[config.version]
-# Rat's per-build lists below are indexed by version_num: another game's version reads MASTER's, unused while it
-# links every object from its splits
-version_num = VERSIONS.index(config.version) if GAME == "RAT" else VERSIONS.index("RAT_MASTER")
+GAME, _, CONFIG = (args.version or "").rpartition("/")
+if not GAME and CONFIG in GAMES:  # -v ROTU: the game at its own config
+    GAME, CONFIG = CONFIG, ""
+if GAME and args.game and GAME != args.game:
+    parser.error(f"--game {args.game} contradicts -v {args.version}")
+GAME = GAME or args.game or "RAT"
+CONFIG = CONFIG or GAMES.get(GAME, "")
+if GAME not in GAMES or CONFIG not in CONFIGS:
+    parser.error(f"unknown version {GAME}/{CONFIG} (games: {', '.join(GAMES)}; configs: {', '.join(CONFIGS)})")
+config.version = f"{GAME}/{CONFIG}"
+COMPILE_ONLY = not (Path("config") / config.version / "config.yml").is_file()
+if COMPILE_ONLY:
+    print(f"{config.version}: compile-only (no target DOL): ninja builds all_source, no link or SHA")
+# Per-config lists below are indexed by version_num (Rat's builds; another game's version links its SDK and other
+# units from its splits)
+version_num = CONFIGS.index(CONFIG)
 if GAME == "RAT":
     config.orig_elf = Path("orig/RELSAB/files") / f"ratsgc_{['d', 'r', 'md', 'm'][version_num]}.elf"
 
@@ -181,8 +186,11 @@ config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.0.3"
 
 # Project
-config.config_path = Path("config") / config.version / "config.yml"
-config.check_sha_path = Path("config") / config.version / "build.sha1"
+# A compile-only version splits its game's target DOL for the objects it compiles
+config_dir = Path("config") / (f"{GAME}/{GAMES[GAME]}" if COMPILE_ONLY else config.version)
+config.config_path = config_dir / "config.yml"
+config.check_sha_path = config_dir / "build.sha1"
+config.compile_only = COMPILE_ONLY
 config.asflags = [
     "-mgekko",
     "--strip-local-absolute",
@@ -469,58 +477,62 @@ cflags_rat_base = [
     "-DGAME=RAT",
     "-prefix prefix.mch",
 ]
-cflags_rat_d = [
-    *cflags_rat_base,
-    "-DDEBUG=1",
-    "-DBUILDNUM=129",
-    r'-D__DATE__="\"Jan 11 2006\""',
-    r'-D__TIME__="\"00:29:14\""',
-    "-DRWDEBUG",
-    "-opt peep, speed",
-    "-sdata 20",
-    "-sdata2 20",
+# Each config's flags (HI's EvilEngine set, Rat's builds), then each game's own defines. Another game's D/R/MD are an
+# assumption (no binary): the same set, with its game macro and Game subfolder
+cflags_cfg_list = [
+    [
+        *cflags_rat_base,
+        "-DDEBUG=1",
+        "-DRWDEBUG",
+        "-opt peep, speed",
+        "-sdata 20",
+        "-sdata2 20",
+    ],
+    [
+        *cflags_rat_base,
+        "-DRELEASE=1",
+        "-opt level=4, peep, speed",
+        "-sdata 24",
+        "-sdata2 24",
+    ],
+    [
+        *cflags_rat_base,
+        "-DMASTERDEBUG=1",
+        "-opt level=4, peep, space",
+        "-sdata 64",
+        "-sdata2 64",
+    ],
+    [
+        *cflags_rat_base,
+        "-DMASTER=1",
+        "-opt level=4, peep, space",
+        "-sdata 64",
+        "-sdata2 64",
+        "-sym off",
+    ],
 ]
-cflags_rat_r = [
-    *cflags_rat_base,
-    "-DRELEASE=1",
-    "-DRT_FIRST_PLAYABLE=1",
-    "-DRT_GRC=1",
-    "-DBUILDNUM=135",
-    r'-D__DATE__="\"Jan 18 2006\""',
-    r'-D__TIME__="\"15:52:40\""',
-    "-opt level=4, peep, speed",
-    "-sdata 24",
-    "-sdata2 24",
+cflags_rat_extra_list = [
+    [
+        "-DBUILDNUM=129",
+        r'-D__DATE__="\"Jan 11 2006\""',
+        r'-D__TIME__="\"00:29:14\""',
+    ],
+    [
+        "-DRT_FIRST_PLAYABLE=1",
+        "-DRT_GRC=1",
+        "-DBUILDNUM=135",
+        r'-D__DATE__="\"Jan 18 2006\""',
+        r'-D__TIME__="\"15:52:40\""',
+    ],
+    ["-DBUILDNUM=135"],
+    ["-DBUILDNUM=135"],
 ]
-cflags_rat_md = [
-    *cflags_rat_base,
-    "-DMASTERDEBUG=1",
-    "-DBUILDNUM=135",
-    "-opt level=4, peep, space",
-    "-sdata 64",
-    "-sdata2 64",
-]
-cflags_rat_m = [
-    *cflags_rat_base,
-    "-DMASTER=1",
-    "-DBUILDNUM=135",
-    "-opt level=4, peep, space",
-    "-sdata 64",
-    "-sdata2 64",
-    "-sym off",
-]
-cflags_rat_list = [
-    cflags_rat_d,
-    cflags_rat_r,
-    cflags_rat_md,
-    cflags_rat_m,
-]
-cflags_rat = cflags_rat_list[version_num]
-# RotU (GIQE78): Rat MASTER's flags with its own game macro and Game subfolder
-cflags_rotu = [
-    {"-i src/Engine/Game/rt": "-i src/Engine/Game/in2", "-DGAME=RAT": "-DGAME=ROTU"}.get(f, f) for f in cflags_rat_m
-]
-cflags_game = cflags_rat if GAME == "RAT" else cflags_rotu
+# RotU (GIQE78): Rat MASTER's BUILDNUM in every config (xTimestamp.cpp, linked by ROTU MASTER)
+cflags_rotu_extra = ["-DBUILDNUM=135"]
+cflags_game = [
+    {"-i src/Engine/Game/rt": "-i src/Engine/Game/in2", "-DGAME=RAT": "-DGAME=ROTU"}.get(f, f) if GAME == "ROTU" else f
+    for f in cflags_cfg_list[version_num]
+] + (cflags_rat_extra_list[version_num] if GAME == "RAT" else cflags_rotu_extra)
 
 config.linker_version = "GC/2.6"
 
@@ -1388,7 +1400,7 @@ config.libs = [
         "gx",
         [
             Object(Matching, "dolphin/src/gx/GXInit.c"),
-            Object(MatchingFor("RAT_RELEASE", "RAT_MASTERDEBUG", "RAT_MASTER"), "dolphin/src/gx/GXFifo.c"),
+            Object(MatchingFor("RAT/RELEASE", "RAT/MASTERDEBUG", "RAT/MASTER"), "dolphin/src/gx/GXFifo.c"),
             Object(Matching, "dolphin/src/gx/GXAttr.c"),
             Object(Matching, "dolphin/src/gx/GXMisc.c"),
             Object(Matching, "dolphin/src/gx/GXGeometry.c"),

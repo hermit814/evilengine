@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from progress import GAMES, VERSIONS, is_game
+from progress import GAMES, VERSIONS, is_game, report_path
 
 WIDTH, HEIGHT = 1000, 420
 MARGIN = 4
@@ -40,7 +40,7 @@ CHANGED = (0xff, 0xd3, 0x3d)
 
 def load(d, ver):
     """{unit path without the build's prefix: its measures and metadata} of the Game units, or None without a report."""
-    path = Path(d) / f"{ver}_report" / "report.json"
+    path = report_path(d, ver)
     if not path.exists():
         return None
     units = {}

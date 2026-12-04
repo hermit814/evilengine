@@ -139,6 +139,7 @@ class ProjectConfig:
         self.build_dir: Path = Path("build")  # Output build files
         self.src_dir: Path = Path("src")  # C/C++/asm source files
         self.orig_elf: Optional[Path] = None  # Original ELF to build the DOL from (Rat), else the config's DOL
+        self.compile_only: bool = False  # No target DOL for this version: the default target is all_source
         self.tools_dir: Path = Path("tools")  # Python scripts
         self.asm_dir: Optional[Path] = Path(
             "asm"
@@ -1554,7 +1555,9 @@ def generate_build_ninja(
     ###
     n.comment("Default rule")
     if build_config:
-        if config.non_matching:
+        if config.compile_only:
+            n.default("all_source")
+        elif config.non_matching:
             n.default(link_outputs)
         elif config.progress:
             n.default("progress")

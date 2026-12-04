@@ -24,13 +24,20 @@ AI-assisted: new code is decompiled with the help of an LLM, then reviewed and c
 Matching code is byte-identical to the original, but names, types and source structure beyond what the binaries
 and their debug info prove may be guesses.
 
-Supported versions:
+Supported games, each built in the configs `DEBUG`, `RELEASE`, `MASTERDEBUG`, and `MASTER`:
 
-- `RAT_DEBUG` - Ratatouille (Jan 18, 2006 prototype), ratsgc_d.elf
-- `RAT_RELEASE` - ratsgc_r.elf
-- `RAT_MASTERDEBUG` - ratsgc_md.elf
-- `RAT_MASTER` - ratsgc_m.elf
-- `ROTU` - The Incredibles: Rise of the Underminer (GC, USA), GIQE78
+- `RAT` - Ratatouille (Jan 18, 2006 prototype): every config matches its own ELF (ratsgc_d.elf, ratsgc_r.elf,
+  ratsgc_md.elf, ratsgc_m.elf)
+- `ROTU` - The Incredibles: Rise of the Underminer (GC, USA), GIQE78: `MASTER` matches the retail DOL; `DEBUG`,
+  `RELEASE`, and `MASTERDEBUG` are compile-only for now (below)
+
+The goal is every game linked in every config, so the engine's debug code (asserts, tweaks, the memory tracker) runs
+in each game, not only in Rat. A game whose only original is a retail `MASTER` build can't link its other configs
+yet: its DOL still takes every object not decompiled yet from that original, and those can't be mixed with objects
+built for another config (`DEBUG` and `RELEASE` add members to shared structures). Once a game's code is fully
+decompiled, its other configs will link too, most likely with the debug SDK and RenderWare objects from Rat's `DEBUG`
+build. Until then they are compile-only: their objects are built but not linked, so a change to the shared code that
+breaks another game's build in one of them shows up right away instead of when that link is added.
 
 Layout
 ======
@@ -55,8 +62,8 @@ Layout
   #endif
   ```
 
-- `config/<version>/` - each version's dtk config. A version links every object from its split until its first unit
-  is merged.
+- `config/<GAME>/<CONFIG>/` - the dtk config of each version with an original to match (a compile-only config has
+  none). A version links every object from its split until its first unit is merged.
 
 Dependencies
 ============
@@ -120,9 +127,11 @@ Building
 - Configure:
 
   ```sh
-  python configure.py -v VERSION
+  python configure.py --game GAME -v CONFIG
   ```
-  Replace `VERSION` with `RAT_DEBUG`, `RAT_RELEASE`, `RAT_MASTERDEBUG`, `RAT_MASTER`, or `ROTU`.
+  Replace `GAME` with `RAT` (the default) or `ROTU`, and `CONFIG` with `DEBUG`, `RELEASE`, `MASTERDEBUG`, or
+  `MASTER` (the default: `DEBUG` for `RAT`, `MASTER` for `ROTU`). `-v GAME/CONFIG` works too. A config without an
+  original to match only compiles: `ninja` builds its objects, with no link.
 
 - Build:
 

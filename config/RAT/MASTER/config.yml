@@ -1,10 +1,10 @@
-object: build/RAT_MASTER/orig/ratsgc_m.dol
+object: build/RAT/MASTER/orig/ratsgc_m.dol
 hash: 674613ef86a955fa6a661d027e80adaf192b24f2
-symbols: config/RAT_MASTER/symbols.txt
-splits: config/RAT_MASTER/splits.txt
+symbols: config/RAT/MASTER/symbols.txt
+splits: config/RAT/MASTER/splits.txt
 symbols_known: true
 fill_gaps: false
-ldscript_template: config/RAT_MASTER/ldscript.tpl
+ldscript_template: config/RAT/MASTER/ldscript.tpl
 
 # Pool references taken minus 4 that dtk attributes to the previous object or symbol.
 add_relocations:

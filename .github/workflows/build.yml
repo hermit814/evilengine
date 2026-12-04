@@ -24,15 +24,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: RAT_DEBUG
+          - game: RAT
+            config: DEBUG
             image: rat-build
-          - version: RAT_RELEASE
+          - game: RAT
+            config: RELEASE
             image: rat-build
-          - version: RAT_MASTERDEBUG
+          - game: RAT
+            config: MASTERDEBUG
             image: rat-build
-          - version: RAT_MASTER
+          - game: RAT
+            config: MASTER
             image: rat-build
-          - version: ROTU
+          - game: ROTU
+            config: MASTER
             image: rotu-build
 
     steps:
@@ -51,12 +56,12 @@ jobs:
       # The default target (progress) depends on the SHA-1 check of the DOL.
       - name: Build
         run: |
-          python configure.py --map --version ${{ matrix.version }} \
+          python configure.py --map --game ${{ matrix.game }} --version ${{ matrix.config }} \
               --binutils /binutils --compilers /compilers
-          ninja all_source progress build/${{ matrix.version }}/report.json
+          ninja all_source progress build/${{ matrix.game }}/${{ matrix.config }}/report.json
 
       - name: Upload report
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.version }}_report
-          path: build/${{ matrix.version }}/report.json
+          name: ${{ matrix.game }}-${{ matrix.config }}_report
+          path: build/${{ matrix.game }}/${{ matrix.config }}/report.json

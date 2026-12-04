@@ -1,0 +1,49 @@
+name: Compile
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The configs without a target DOL (RotU DEBUG, RELEASE, MASTERDEBUG): compiled only, one job per game. A workflow of
+  # its own, so a break here leaves Build (the target DOLs) and its Discord progress post alone.
+  compile:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    container:
+      image: ghcr.io/seilc/${{ matrix.image }}:main
+      credentials:
+        username: ${{ github.repository_owner }}
+        password: ${{ secrets.GHCR_TOKEN }}
+
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: ROTU
+            configs: DEBUG RELEASE MASTERDEBUG
+            image: rotu-build
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Git config
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Prepare
+        run: cp -a /orig .
+
+      - name: Compile
+        run: |
+          for config in ${{ matrix.configs }}; do
+            python configure.py --game ${{ matrix.game }} --version $config \
+                --binutils /binutils --compilers /compilers
+            ninja all_source
+          done
