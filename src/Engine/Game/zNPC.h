@@ -105,6 +105,9 @@ public:
     void squelch_spawning(bool toSquelch) { noMoreSpawning = toSquelch; }
     void set_visibility_cull(bool vbcull) { flags.visibilityCull = vbcull; }
     U32 get_type() const { return type; }
+#if GAME == ROTU
+    xVec3* get_last_pos_ptr() { return &last_pos; }
+#endif
 
     zNPCAssetIN2* get_npc_asset() const
     {

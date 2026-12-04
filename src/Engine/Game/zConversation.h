@@ -5,12 +5,7 @@
 #include "xJaw.h"
 #include "xSnd.h"
 #include "zBrainTypes.h"
-#if GAME == RAT
 #include "zConversationAsset.h"
-#else
-struct xDynAsset;
-struct zConversationAsset;
-#endif
 
 class zConversation : public xBase
 {
