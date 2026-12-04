@@ -64,7 +64,11 @@ void xEntBoulder_Render(xEnt* ent)
         return;
     }
 
+#if GAME == RAT
     if (ent->flags & k_XENT_NO_SHADOW) {
+#else
+    if (ent->flags & 0x40) {
+#endif
         xModelRender(model);
     } else {
         S32 shadowResult;
