@@ -724,7 +724,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xModelWarp.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xMorph.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xMovePoint.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Core/x/xNavigationMeshAsset.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xNavigationMeshAsset.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xOneLiner.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xordarray.cpp"),
             GameObject(Matching, "Engine/Core/x/xOutputMgr.cpp"),

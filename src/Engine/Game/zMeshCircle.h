@@ -25,20 +25,22 @@ public:
     {
 #if GAME == RAT
         if (npcType >= eNPCType_CMG_PourNSwirl) {
-            return false;
-        }
 #else
         if (npcType >= eNPCType_BossUnderminerUM) {
+#endif
             return false;
         }
-#endif
 
         return (npcActiveFlags & (1 << npcType)) != 0;
     }
 
     void SetActivate(bool activate, U32 npcType)
     {
+#if GAME == RAT
         if (npcType >= eNPCType_CMG_PourNSwirl) {
+#else
+        if (npcType >= eNPCType_BossUnderminerUM) {
+#endif
             return;
         }
 
