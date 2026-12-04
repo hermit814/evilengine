@@ -930,7 +930,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zEnt.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEntButton.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zEntSimpleObj.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zEntTrigger.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEntTrigger.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEnv.cpp"),
             GameObject(Matching, "Engine/Game/zEvent.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zExplosion.cpp"),

@@ -12,7 +12,11 @@
 #include "zAutoTweak.h"
 #include "zEvent.h"
 #include "zGlobals.h"
+#if GAME == RAT
 #include "zINPC.h"
+#else
+#include "zNPC.h"
+#endif
 #include "zPad.h"
 #include "zScene.h"
 
@@ -181,10 +185,17 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
                 xBase* chkBase = zSceneFindObject(link->chkAssetID);
                 xASSERT_FMT_L(247, chkBase, "Unable to find entity with ID 0x%X. Make sure it is in the scene %s by searching the LIP/LOP.", link->chkAssetID, xUtil_idtag2string(globals.sceneCur->sceneID));
 
+#if GAME == RAT
                 if (zINPC::IsNPCBase(chkBase)) {
                     zNPCBase* npcBase = (zNPCBase*)chkBase;
                     if (zINPC::IsNPCActive(npcBase))
                         chkEnt = zINPC::GetNPCEnt(npcBase);
+#else
+                if (chkBase->baseType == eBaseTypeNPC) {
+                    zNPC::zNPCInstance* inst = (zNPC::zNPCInstance*)chkBase;
+                    if (inst->ShouldHaveData() && inst->get_flags().activated && inst->get_data())
+                        chkEnt = (xEnt*)inst->get_data();
+#endif
                 } else {
                     chkEnt = (xEnt*)chkBase;
                 }
