@@ -8,6 +8,8 @@ struct zPlayer;
 
 #if GAME == RAT
 #define MAX_PLAYERS_PER_SCENE 4
+#else
+#define MAX_PLAYERS_PER_SCENE 2
 #endif
 
 class zPlayerContainer

@@ -244,7 +244,9 @@ static xMemMgrUsageTrackerLookup xMemMgrUsageTrackerLookupTable[eMemMgrTag_NumTa
     { eMemMgrTag_Bomb, eMemMgrDeptTag_Design, "Small Throwable Bombs" },
     { eMemMgrTag_Camera, eMemMgrDeptTag_Design, "Camera" },
     { eMemMgrTag_Cinematic, eMemMgrDeptTag_Anim, "Cinematic" },
+#if GAME == RAT
     { eMemMgrTag_Components, eMemMgrDeptTag_Prog, "Components System" },
+#endif
     { eMemMgrTag_Destructible, eMemMgrDeptTag_Design, "Destructible Objects" },
     { eMemMgrTag_Debug, eMemMgrDeptTag_Prog, "Debug" },
     { eMemMgrTag_Decal, eMemMgrDeptTag_Prog, "Decal (Internal)" },
@@ -279,8 +281,10 @@ static xMemMgrUsageTrackerLookup xMemMgrUsageTrackerLookupTable[eMemMgrTag_NumTa
     { eMemMgrTag_MovePoint, eMemMgrDeptTag_Design, "Move Point" },
     { eMemMgrTag_NavigationMesh, eMemMgrDeptTag_Art, "Navigation Mesh" },
     { eMemMgrTag_NPCFX, eMemMgrDeptTag_Anim, "NPC FX" },
+#if GAME == RAT
     { eMemMgrTag_NPCWalls, eMemMgrDeptTag_Design, "NPC Walls" },
     { eMemMgrTag_NPCGate, eMemMgrDeptTag_Design, "NPC Gate" },
+#endif
     { eMemMgrTag_OneLiner, eMemMgrDeptTag_Prog, "Oneliner" },
     { eMemMgrTag_OrdArrayMgr, eMemMgrDeptTag_Prog, "Ord Array Manager" },
     { eMemMgrTag_Packer, eMemMgrDeptTag_Prog, "Packer Other" },
