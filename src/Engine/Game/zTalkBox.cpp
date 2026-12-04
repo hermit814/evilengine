@@ -12,6 +12,9 @@
 #include "xPad.h"
 #include "xScene.h"
 #include "xSndMgr.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xString.h"
 #include "xTextAsset.h"
 #include "xTRC.h"

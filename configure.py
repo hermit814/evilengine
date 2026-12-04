@@ -1053,7 +1053,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zSpotlight.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zSurface.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSymbol.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zTalkBox.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTalkBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTaskBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTextBox.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zThrowableSystem.cpp", sym="on"),
