@@ -1030,7 +1030,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zPlayerContainer.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zPlayerInput.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zPlayerOneLinerData.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zPortal.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zPortal.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zProgressScript.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zReactiveAnimation.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zReference.cpp"),

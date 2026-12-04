@@ -7,8 +7,14 @@
 #include "zEconomics.h"
 #include "zEvent.h"
 #include "zGlobals.h"
+#if GAME == ROTU
+#include "zHashes.h"
+#endif
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "zUICustomLevelManager.h"
+#endif
 
 void zPortalInit(void* portal, void* passet)
 {
@@ -62,11 +68,40 @@ void zPortalEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, 
         zPortalReset((zPortal*)to);
         break;
     case eEventTeleportPlayer:
+#if GAME == RAT
         zSceneSwitch((zPortal*)to, toParam[0] != 0.0f, toParam[1] != 0.0f, 0);
+#else
+        if (CURPLAYERS.GetMrI()->IsDead() && CURPLAYERS.GetFrozone()->IsDead()) {
+            break;
+        }
+
+        // BUG: playerNum unset when sameScene and no player widget
+        S32 playerNum;
+
+        if (*(const U32*)&toParam[4] == HASH_MRI_PLYR) {
+            playerNum = 0;
+        } else if (*(const U32*)&toParam[4] == HASH_FRO_PLYR) {
+            playerNum = 1;
+        } else if (toParam[1] == 0.0f) {
+            playerNum = 0;
+        }
+
+        zSceneSwitch((zPortal*)to, toParam[0] != 0.0f, toParam[1] != 0.0f, playerNum);
+#endif
 
         if (toParam[1] == 0.0f) {
-            globals.economics->GiveLevelCompletionBonus();
+#if GAME == ROTU
+            if (!zUIIncrediblesSceneIsCompleted(zUIIncrediblesGetCurrentSceneNumber())) {
+#endif
+                globals.economics->GiveLevelCompletionBonus();
+#if GAME == ROTU
+            }
+#endif
         }
+
+#if GAME == ROTU
+        CURPLAYERS[playerNum]->Portaling(((zPortal*)to)->passet->sceneID);
+#endif
         break;
     }
 }

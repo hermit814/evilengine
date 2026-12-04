@@ -277,6 +277,7 @@ struct zPlayer : zEnt
     bool CanSayOneLiner(); // UNUSED
 #if GAME == ROTU
     bool IsUsingLeftHUD();
+    void Portaling(U32);
 
     static void ClearGalleryPickupPoints() { galleryPickupPoints = 0; }
     static void SwitchedNavmeshes();

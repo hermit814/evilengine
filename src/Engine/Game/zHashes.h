@@ -84,6 +84,9 @@
 #define HASH_floor_ice_bsp02                    0x1E373896 // xStrHash("floor_ice_bsp02")
 #define HASH_floor_ice_bsp03                    0x1E373897 // xStrHash("floor_ice_bsp03")
 #define HASH_Floor_Live_A2                      0x8E5A52C5 // xStrHash("Floor_Live_A2")
+#if GAME == ROTU
+#define HASH_FRO_PLYR                           0xB33EB409 // xStrHash("FRO_PLYR")
+#endif
 #define HASH_frost_decal                        0xBEDA8642 // xStrHash("frost_decal")
 #define HASH_fx_boomball_smoke_RW3              0x1D33B0BB // xStrHash("fx_boomball_smoke.RW3")
 #define HASH_fx_bot_dust                        0xDCDD4B8B // xStrHash("fx_bot_dust")
@@ -131,6 +134,9 @@
 #define HASH_Medium                             0x6B2CBBF5 // xStrHash("Medium")
 #define HASH_metal_prison_glow_ft               0x2D92E260 // xStrHash("metal_prison_glow_ft")
 #define HASH_MissionSelect                      0x1C45CD0C // xStrHash("MissionSelect")
+#if GAME == ROTU
+#define HASH_MRI_PLYR                           0x11ED2FA4 // xStrHash("MRI_PLYR")
+#endif
 #define HASH_None                               0x0A887D30 // xStrHash("None")
 #define HASH_NORMAL                             0x181B66F3 // xStrHash("NORMAL")
 #define HASH_NPC                                0x001495F1 // xStrHash("NPC")
