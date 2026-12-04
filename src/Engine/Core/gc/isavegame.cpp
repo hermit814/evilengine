@@ -624,6 +624,73 @@ S32 iSGTgtHaveRoom(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, const ch
     return result;
 }
 
+S32 iSGTgtHaveRoomStartup(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, const char* fname, S32* needbyte,
+                          S32* availbyte, S32* needFile)
+{
+    S32 result = 0;
+    st_ISG_MEMCARD_DATA* mcdata = NULL;
+    S32 i = 0;
+
+    if (isgdata->idx_actvcard < 0) return result;
+
+    mcdata = &isgdata->physcard[isgdata->idx_actvcard];
+
+    if (!mcdata->ismounted) return result;
+
+    S32 gameFileCount = 0;
+    if (!fname) {
+        for (i = 0; i < ISG_MAX_SAVEGAME; i++) {
+            iTRC_CHECK();
+
+            fname = iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, i);
+            if (iSG_get_finfo(mcdata, fname)) {
+                gameFileCount++;
+            }
+        }
+    }
+
+    result = iSG_isSpaceForFile(mcdata, fsize, fname, needbyte, availbyte, needFile);
+
+    if (gameFileCount > 0 && *needbyte > *availbyte) {
+        if (needFile && *needbyte > *availbyte) {
+            *needFile = 0;
+            return 0;
+        }
+        return 1;
+    }
+
+    S32 fileCount = 0;
+    for (i = 0; i < CARD_MAX_FILE && isgdata->idx_actvcard >= 0 && isgdata->idx_actvcard < ISG_MAX_TARGET; i++) {
+        CARDFileInfo fileInfo;
+        S32 gcResult = CARDFastOpen(isgdata->idx_actvcard, i, &fileInfo);
+        if (gcResult == CARD_RESULT_READY) {
+            fileCount++;
+            CARDClose(&fileInfo);
+        }
+    }
+
+    if (fileCount >= CARD_MAX_FILE) {
+        if (gameFileCount > 0) {
+            if (needFile) {
+                *needFile = 0;
+            }
+            return 0;
+        }
+        *needFile = -1;
+        return 0;
+    }
+
+    if (*needbyte > *availbyte) {
+        return 0;
+    }
+
+    if (gameFileCount >= ISG_MAX_SAVEGAME) {
+        return 0;
+    }
+
+    return result;
+}
+
 #if DEBUG
 DECOMP_FORCEACTIVE("%s(%d) : (isgdata->idx_actvcard>=0) in '%s'\n",
                    "%s(%d) : (mcdata->myphys == isgdata->idx_actvcard) in '%s'\n");
@@ -1481,6 +1548,7 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
             } else
                 strcpy((char*)game_name, "The Incredibles: RotU");
 
+#if GAME == RAT
             U32 langConfig = xSTGetDiscLanguageConfig();
             if (langConfig == 0x110 || langConfig == 0x100100) {
                 strcpy((char*)game_name, "Les Indestructibles : LTADD");
@@ -1494,8 +1562,11 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
                     ak = memcmp(blkmap->Title, game_name, strlen((char*)game_name) - 1);
                 }
             } else {
+#endif
                 ak = memcmp(blkmap->Title, game_name, strlen((char*)game_name) - 1);
+#if GAME == RAT
             }
+#endif
 
             if (ak) {
                 isok = 0;
@@ -2442,6 +2513,34 @@ S32 iSGCheckForWrongDevice()
     RwFree(workArea);
 
     return badCard;
+}
+
+S32 iSGCheckForCorruptFiles(st_ISGSESSION* isgdata, char (*fileName)[64])
+{
+    S32 result = 1, i = 0, rc = 0;
+    const char* fname = NULL;
+    st_ISG_MEMCARD_DATA* mcdata = NULL;
+
+    if (isgdata->idx_actvcard < 0) {
+        return 0;
+    }
+
+    mcdata = &isgdata->physcard[isgdata->idx_actvcard];
+    S32 fileCount = 0;
+
+    // BUG: clears only the first 12 bytes
+    memset(fileName, 0, sizeof(fileName) * ISG_MAX_SAVEGAME);
+
+    for (i = 0; i < ISG_MAX_SAVEGAME; i++) {
+        fname = iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, i);
+        rc = iSG_fileKosher(mcdata, fname, 0, NULL);
+        if (rc == 0) {
+            strcpy(fileName[fileCount], fname);
+            fileCount++;
+        }
+    }
+
+    return fileCount;
 }
 
 bool iSGIsGameCorrupt(st_ISGSESSION* sess, S32 gidx)

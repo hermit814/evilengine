@@ -83,7 +83,7 @@ st_ISGTHUMDATA* iSGTgtIconThum(st_ISGSESSION*, S32); // UNUSED
 S32 iSGTgtHaveRoom(st_ISGSESSION* isgdata, S32 tgtidx, S32 fsize, const char* dpath, const char* fname, S32* needbyte,
                    S32* availbyte, S32* needFile);
 S32 iSGTgtHaveRoomStartup(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, const char* fname, S32* needbyte,
-                          S32* availbyte, S32* needFile); // UNUSED
+                          S32* availbyte, S32* needFile);
 S32 iSGFileCount(st_ISGSESSION* isgdata); // UNUSED
 char* iSGFileName(st_ISGSESSION* isgdata, S32 fidx); // UNUSED
 S32 iSGFileSize(st_ISGSESSION* isgdata, S32 fidx); // UNUSED
@@ -111,7 +111,7 @@ void CheckExCallback(s32, s32 result);
 void CardCreateCallback(s32, s32 result);
 void CardDeleteCallback(s32, s32 result);
 S32 iSGCheckForWrongDevice();
-S32 iSGCheckForCorruptFiles(st_ISGSESSION* isgdata, char (*fileName)[64]); // UNUSED
+S32 iSGCheckForCorruptFiles(st_ISGSESSION* isgdata, char (*fileName)[64]);
 bool iSGIsGameCorrupt(st_ISGSESSION* sess, S32 gidx);
 bool iSGCheckMemoryCard(st_ISGSESSION* isgdata, S32 index);
 void iSGAutoSave_Startup();
