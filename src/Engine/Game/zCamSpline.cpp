@@ -4,6 +4,9 @@
 #include "containers.h"
 #include "xMovePoint.h"
 #include "xPtankPool.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "zAutoTweak.h"
 #include "zCam.h"
 #include "zGlobals.h"
