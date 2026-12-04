@@ -103,10 +103,9 @@ struct sphericalEmitter : emitterBase
 
     virtual bool GetIntensity(const xVec3& playerPos, F32& intensity) const;
     virtual void UpdatePosition(const xVec3& playerPos) const;
-    F32 GetTimeLeft(); // UNUSED
+    F32 GetTimeLeft();
 };
 
-// UNUSED: needed to match (code from RotU GC)
 struct FreezableObjectEffect : emitterBase
 {
     sphericalEmitterAsset mModifiableAsset;

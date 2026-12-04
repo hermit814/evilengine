@@ -8,6 +8,9 @@
 #include "xGlobals.h"
 #include "zScene.h"
 #include "zPlayer.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 namespace {
 
@@ -165,11 +168,15 @@ bool boxEmitter::GetIntensity(const xVec3& playerPos, F32& intensity) const
 {
     intensity = 0.0f;
 
+#if GAME == RAT
     S32 charIndex = 0;
     if (CURPLAYERS[1]->Get_humanPlayer() && !CURPLAYERS[1]->IsDead())
         charIndex = 1;
 
     if (pAsset->onlyOnFloor && !(CURPLAYERS[charIndex]->collis->colls[0].flags & k_HIT_IT)) {
+#else
+    if (pAsset->onlyOnFloor && !(CURPLAYERS[0]->collis->colls[0].flags & k_HIT_IT)) {
+#endif
         return false;
     }
 
@@ -221,11 +228,15 @@ bool sphericalEmitter::GetIntensity(const xVec3& playerPos, F32& intensity) cons
         return false;
     }
 
+#if GAME == RAT
     S32 charIndex = 0;
     if (CURPLAYERS[1]->Get_humanPlayer() && !CURPLAYERS[1]->IsDead())
         charIndex = 1;
     
     if (pAsset->onlyOnFloor && !CURPLAYERS[charIndex]->IsFloorColliding()) {
+#else
+    if (pAsset->onlyOnFloor && !CURPLAYERS[0]->IsFloorColliding()) {
+#endif
         return false;
     }
 
@@ -244,7 +255,6 @@ void sphericalEmitter::UpdatePosition(const xVec3& playerPos) const
     pAsset->position = playerPos;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 F32 sphericalEmitter::GetTimeLeft()
 {
     F32 timeLeft = 0.0f;
@@ -258,7 +268,6 @@ F32 sphericalEmitter::GetTimeLeft()
     return timeLeft;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 FreezableObjectEffect::FreezableObjectEffect()
     : emitterBase()
 {
@@ -266,7 +275,6 @@ FreezableObjectEffect::FreezableObjectEffect()
     pEffectAsset = NULL;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void FreezableObjectEffect::Init(U32 sphereEmitterID)
 {
     mDefaultSphericalEmitterAsset = (sphericalEmitterAsset*)xSTFindAsset(sphereEmitterID, NULL);
@@ -285,7 +293,6 @@ void FreezableObjectEffect::Init(U32 sphereEmitterID)
     mRadiusSqrd = xsqr(mModifiableAsset.radius);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool FreezableObjectEffect::GetIntensity(const xVec3& position, F32& intensity) const
 {
     intensity = 0.0f;
@@ -317,7 +324,6 @@ bool FreezableObjectEffect::GetIntensity(const xVec3& position, F32& intensity) 
     return true;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void FreezableObjectEffect::UpdatePosition(xVec3& newPosition)
 {
     mModifiableAsset.position = newPosition;
