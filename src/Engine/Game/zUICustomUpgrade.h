@@ -50,6 +50,9 @@ private:
 
 extern zUICustomUpgrade* pUICustomUpgradeManager;
 
+#if GAME == ROTU
+bool zUICustomUpgradeScreenSwapEventsHack();
+#endif
 void zSystemMessageUpgradeCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID); // UNUSED
 
 #endif

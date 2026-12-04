@@ -9,6 +9,9 @@
 #include "xMemory.h"
 #include "xPad.h"
 #include "xScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xTRC.h"
 #include "xstransvc.h"
 #include "zBase.h"
@@ -20,6 +23,9 @@
 #include "zScene.h"
 #include "zUICustomControllerManager.h"
 #include "zUICustomSysMessage.h"
+#if GAME == ROTU
+#include "zUICustomUpgrade.h"
+#endif
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zUIMotionAsset.h"
@@ -327,9 +333,11 @@ void zUI::DoUpdate(F32 dt)
                 pad = &mPad[port];
                 region = xSTGetLocalizationEnum();
 
+#if GAME == RAT
                 if (!pSysMessageManager_Custom) {
                     return;
                 }
+#endif
 
                 portInitiatedSysMsg = ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->GetPortInititatedSystemMessage();
 
@@ -379,7 +387,16 @@ void zUI::DoUpdate(F32 dt)
                             }
                         }
 
+#if GAME == ROTU
+                        if (!gSysMessageManager_active && zUICustomUpgradeScreenSwapEventsHack()) {
+                            Signal(eEventPadPressSelect);
+                            zUISetTimer(0.7f);
+                        } else {
+#endif
                         Signal(eEventPadPressStart);
+#if GAME == ROTU
+                        }
+#endif
                         xTRCClearPadMsg();
                         break;
                     } else if (pad->pressed & k_XPAD_A) {
@@ -398,7 +415,15 @@ void zUI::DoUpdate(F32 dt)
                             break;
                         }
 
+#if GAME == ROTU
+                        if (!gSysMessageManager_active && zUICustomUpgradeScreenSwapEventsHack()) {
+                            Signal(eEventPadPressSelect);
+                        } else {
+#endif
                         Signal(eEventPadPressTriangle);
+#if GAME == ROTU
+                        }
+#endif
                         break;
                     } else if (pad->pressed & k_XPAD_C) {
                         Signal(eEventPadPressSquare); break;
