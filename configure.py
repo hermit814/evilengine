@@ -936,7 +936,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zExplosion.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zFire.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zFlameEmitter.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zFlameThrower.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zFlameThrower.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zFMV.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zForceFieldEffect.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zFrostEffect.cpp", sym="on"),

@@ -13,6 +13,9 @@
 #include "xPtankPool.h"
 #include "xRand.h"
 #include "xScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "zBase.h"
