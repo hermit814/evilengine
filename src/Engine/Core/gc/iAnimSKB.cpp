@@ -176,6 +176,7 @@ static S32 CmpBoneTime(const void* a, const void* b); // UNUSED
 static void* ConvertCommon(SKAKey* copykey, U32 keyCount, U32* size); // UNUSED
 
 DECOMP_FORCEFLOAT(32767.0f)
+DECOMP_FORCEBLOCK((F32 x) { std::sqrtf(x); })
 
 #if DEBUG || RELEASE
 DECOMP_FORCEACTIVE("iAnimSKB.cpp", "finalData", "%s", "keyIndex < keyCount", "key[keyIndex].Frame == 0", "copykey",

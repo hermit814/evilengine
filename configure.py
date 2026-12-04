@@ -615,7 +615,7 @@ config.libs = [
         "objects": [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/i2dQuadBuffer.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iAnim.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Core/gc/iAnimSKB.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iAnimSKB.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iARAMTmp.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iAsync.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iCutscene.cpp"),

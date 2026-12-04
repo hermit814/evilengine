@@ -26,6 +26,27 @@ inline float logf(float x) { return log(x); }
 inline float powf(float x, float y) { return pow(x, y); }
 inline float sinf(float x) { return sin(x); }
 inline float sinhf(float x) { return sinh(x); }
+inline float sqrtf(float x)
+{
+	static const double _half=.5;
+	static const double _three=3.0;
+
+	if(x > 0.0f)
+	{
+		double xd = (double)x;
+		double guess = __frsqrte(xd);
+		guess = _half*guess*(_three - guess*guess*xd);
+		guess = _half*guess*(_three - guess*guess*xd);
+		guess = _half*guess*(_three - guess*guess*xd);
+		return (float)(xd * guess);
+	}
+	else if (x < 0.0)
+		return NAN;
+	else if (isnan(x))
+		return NAN;
+	else
+		return x;
+}
 inline float tanf(float x) { return tan(x); }
 inline float tanhf(float x) { return tanh(x); }
 
