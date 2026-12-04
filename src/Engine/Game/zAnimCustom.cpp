@@ -121,6 +121,27 @@ void zAnimCustomAdd(U32 id, xAnimFile* data, bool hasPhysics)
     sAnimCustomCount++;
 }
 
+U32 zAnimCustomGetNextID(U32 previd)
+{
+    zAnimCustomFile* file = sAnimCustomList;
+    while (file) {
+        if (file->id == previd && file->next) {
+            return file->next->id;
+        } else if (file->id == previd && !file->next) {
+            return 0;
+        }
+
+        file = file->next;
+    }
+
+    return 0;
+}
+
+bool zAnimCustomInAnimState(U32 id, xModelInstance* model)
+{
+    return model->Anim->Single->State->ID == id;
+}
+
 void zAnimCustomPlay(U32 id, xModelInstance* model, U32 outStateID, bool loopAnim, F32 inBlend, F32 outBlend,
                      F32 speed)
 {
