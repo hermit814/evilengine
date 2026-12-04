@@ -11,6 +11,9 @@
 #include "xModelBucket.h"
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xstransvc.h"
 #include "xString.h"
 #include "zBase.h"
