@@ -6,6 +6,9 @@
 #include "xDraw.h"
 #include "xEnt.h"
 #include "xGlobals.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xSplineAsset.h"
 #include "xstransvc.h"
 #include "zAutoTweak.h"
