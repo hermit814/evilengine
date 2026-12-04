@@ -15,6 +15,9 @@
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
 #include "xSndMgr.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xstransvc.h"
 #include "zCam.h"
 #include "zCombat.h"
@@ -495,9 +498,11 @@ static void UpdateLightning(zLightning* l, F32 dt)
         }
     }
 
+#if GAME == RAT
     if (!(l->flags & f_LIGHTNING_BRANCH)) {
         zLightningCollision(l, l->func.endPoint[0], l->func.endPoint[1]);
     }
+#endif
 }
 
 void zLightningUpdate(F32 dt)
