@@ -35,6 +35,9 @@ bool zCamGetDebugMode(xMat4x3** ppDebugCamMtx);
 xMat4x3& zCamGetMatrix();
 void zCamExitDebugCam();
 
-inline void zCamTrackGround(bool);
+inline void zCamTrackGround(bool track)
+{
+    static bool sTrackGround = track;
+}
 
 #endif
