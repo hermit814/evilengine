@@ -7,6 +7,9 @@
 #include "xGlobals.h"
 #include "xHud.h"
 #include "xNavigationMeshAsset.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xutil.h"
 #include "zCombat.h"
 #include "zCommonPlayer.h"
@@ -221,6 +224,11 @@ bool zNPCMove::have_arrived() const
     }
 
     return owner->navigation_behavior->have_arrived();
+}
+
+bool zNPCMove::PickRandomPos(const xVec3& centerPos, F32 minRadius, F32 maxRadius, xVec3& pointOnMesh) const
+{
+    return owner->navigation_behavior->PickRandomPos(centerPos, minRadius, maxRadius, pointOnMesh);
 }
 
 void zNPCMove::step_move(const xVec3& direction, F32 distance, F32 dt)
