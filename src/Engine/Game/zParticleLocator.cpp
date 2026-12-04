@@ -11,6 +11,9 @@
 #include "xMemMgr.h"
 #include "xModel.h"
 #include "xRand.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xVec3.h"
 #include "iModel.h"
 #include "zHashes.h"
