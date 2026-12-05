@@ -8,7 +8,27 @@
 #include "xstransvc.h"
 #include "zAutoTweak.h"
 #include "zCineFXShared.h"
+#if GAME == ROTU
+#include "zCineFXTableSceneB111.h"
+#include "zCineFXTableSceneB211.h"
+#include "zCineFXTableSceneB212.h"
+#include "zCineFXTableSceneB312.h"
+#include "zCineFXTableSceneCC12.h"
+#include "zCineFXTableSceneDD12.h"
+#include "zCineFXTableSceneDD13.h"
+#include "zCineFXTableSceneMM12.h"
+#include "zCineFXTableSceneMT13.h"
+#include "zCineFXTableSceneRF11.h"
+#include "zCineFXTableSceneRF13.h"
+#endif
 #include "zCineFXTableSceneUT11.h"
+#if GAME == ROTU
+#include "zCineFXTableSceneUT13.h"
+#include "zCineFXTableSceneUT14.h"
+#include "zCineFXTableSceneUT15.h"
+#include "zCineFXTableSceneUW12.h"
+#include "zCineFXTableSceneUW13.h"
+#endif
 #include "zCineFXTableTest.h"
 #include "zCutsceneMgr.h"
 #include "zParEmitter.h"
@@ -356,5 +376,25 @@ static void zCineFXTweakThisTable(const char* prefix_root, NCINEntry* fxtab)
 static void AddTables()
 {
     zCineFX_Register_TestTable();
+#if GAME == ROTU
+    zCineFX_Register_SceneB111();
+    zCineFX_Register_SceneB211();
+    zCineFX_Register_SceneB212();
+    zCineFX_Register_SceneB312();
+    zCineFX_Register_SceneCC12();
+    zCineFX_Register_SceneDD12();
+    zCineFX_Register_SceneDD13();
+    zCineFX_Register_SceneMM12();
+    zCineFX_Register_SceneMT13();
+    zCineFX_Register_SceneRF11();
+    zCineFX_Register_SceneRF13();
+#endif
     zCineFX_Register_SceneUT11();
+#if GAME == ROTU
+    zCineFX_Register_SceneUT13();
+    zCineFX_Register_SceneUT14();
+    zCineFX_Register_SceneUT15();
+    zCineFX_Register_SceneUW12();
+    zCineFX_Register_SceneUW13();
+#endif
 }

@@ -905,7 +905,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCamTargetSpline.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCheat.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCheckpoint.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zCineFX.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFX.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFXShared.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFXTableSceneUT11.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFXTableTest.cpp", sym="on"),
