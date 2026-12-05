@@ -12,10 +12,17 @@
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"
 #include "xutil.h"
+#if GAME == ROTU
+#include "zBomb.h"
+#endif
 #include "zEnv.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zNPCCommon.h"
+#if GAME == ROTU
+#include "zNPCRobotTank.h"
+#include "zNPCTypes.h"
+#endif
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
@@ -161,6 +168,21 @@ bool zNPCProjectileMetalSheet::Setup(void* configData)
     return true;
 }
 
+void zNPCProjectileMetalSheet::FlyAway(const xVec3& dir)
+{
+    currentState = 1;
+    xVec3Copy(&direction, &dir);
+    if (model) {
+        xSndGroupHandle soundGroupHandle = xSndMgrGetSoundGroup(HASH_TANK_SHEET_SOUND_GROUP);
+        if (soundGroupHandle) {
+            xMat4x3* modelFrame = (xMat4x3*)model->Mat;
+            sheetSoundHandle = xSndMgrPlay(soundGroupHandle, 0, &modelFrame->pos);
+        } else {
+            sheetSoundHandle = XSNDMGR_INVALID_SND_HANDLE;
+        }
+    }
+}
+
 // UNUSED: needed to match (speculative code)
 void zNPCProjectileMetalSheet::GetCurrentDirection(xVec3& dir)
 {
@@ -215,6 +237,18 @@ void zNPCProjectileMetalSheet::Collide(const xVec3& dpos, F32)
             return;
         }
 
+#if GAME == ROTU
+        if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_PC, 0)) {
+            xSweptSphereGetResults(&sws);
+            zNPC::zNPCCommon* npc = (zNPC::zNPCCommon*)sws.optr;
+            if (npc->GetNPCType() != eNPCType_RobotTank) {
+                npc->damage(zCombatDamageInfo(NULL, npc->get_combat()->maximumHitPoints, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+            }
+            Hit();
+            return;
+        }
+#endif
+
         U32 previousFlags = xClumpColl_SetFilterFlags(0, 8, 8);
         S32 hitEnv = xSweptSphereToEnv(&sws, xglobals->sceneCur->env);
         xClumpColl_RestoreFilterFlags(previousFlags);
@@ -228,6 +262,14 @@ void zNPCProjectileMetalSheet::Collide(const xVec3& dpos, F32)
 
 void zNPCProjectileMetalSheet::Hit()
 {
+#if GAME == ROTU
+    if (((zNPC::zNPCRobotTank*)owner)->IsBoss()) {
+        sphere_damage(owner, bound.box.center, radius, 30, 30, 0, 10.0f, 10.0f, zHS_EXPLOSION);
+    } else {
+        sphere_damage(owner, bound.box.center, radius, 24, 24, 0, 10.0f, 10.0f, zHS_EXPLOSION);
+    }
+#endif
+
     xVec3 vel = { 0.0f, 0.0f, 0.0f };
     if (explosion_shrapnel)
         explosion_shrapnel->initCB(explosion_shrapnel, model, NULL, &vel, NULL);

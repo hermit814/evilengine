@@ -35,7 +35,7 @@ public:
     virtual void Render();
     virtual void Destroy();
     virtual bool Setup(void* configData);
-    void FlyAway(const xVec3& dir); // UNUSED
+    void FlyAway(const xVec3& dir);
     void GetCurrentDirection(xVec3& dir); // UNUSED
     void Collide(const xVec3& dpos, F32);
     void Hit();

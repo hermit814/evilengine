@@ -255,6 +255,7 @@
 #define HASH_SysMsgManager                      0x0DA3B859 // xStrHash("SysMsgManager")
 #define HASH_TANK_SHEET_DESTROY_SOUND_GROUP     0xD2A423CD // xStrHash("TANK SHEET DESTROY SOUND GROUP")
 #define HASH_tank_sheet_explode_shrapnel        0xB33FC4C0 // xStrHash("tank_sheet_explode_shrapnel")
+#define HASH_TANK_SHEET_SOUND_GROUP             0xF8AE5E83 // xStrHash("TANK SHEET SOUND GROUP")
 #define HASH_target_reticle                     0x830D6516 // xStrHash("target_reticle")
 #define HASH_THIS_CAM_TARGET                    0xB3BB6012 // xStrHash("THIS_CAM_TARGET")
 #define HASH_THIS_PLYR                          0x6F7EC01E // xStrHash("THIS_PLYR")
