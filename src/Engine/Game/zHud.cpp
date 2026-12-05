@@ -11,11 +11,21 @@
 namespace {
 
 void EventHandlerFunc(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
-                      U32 toParamWidgetID); // UNUSED
+                      U32 toParamWidgetID)
+{
+    zHud::hud_element* element = (zHud::hud_element*)to;
+    element->handle_event(from, toEvent, toParam, toParamWidget, toParamWidgetID);
+}
 
 } // namespace
 
 namespace zHud {
+
+void hud_element::init()
+{
+    eventFunc = EventHandlerFunc;
+    xBaseEnable(this);
+}
 
 void hud_system::Startup()
 {
@@ -90,6 +100,13 @@ void hud_system::hide()
             element->hide();
         }
     }
+}
+
+void hud_system::add(hud_element* element)
+{
+    element->setup();
+    element->_next = elements;
+    elements = element;
 }
 
 void hud_system::destroy()

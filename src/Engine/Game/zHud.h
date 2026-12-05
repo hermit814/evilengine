@@ -12,7 +12,7 @@ class hud_element : public xBase
     hud_element* _next;
 
 public:
-    virtual void init(); // UNUSED
+    virtual void init();
     virtual void setup() {}
     virtual void update(F32) {}
     virtual void destroy() {}
@@ -51,7 +51,7 @@ public:
     void render();
     void show();
     void hide();
-    void add(hud_element* element); // UNUSED
+    void add(hud_element* element);
     void destroy();
     static hud_system& instance();
     bool is_shown() { return hide_count == 0; }
