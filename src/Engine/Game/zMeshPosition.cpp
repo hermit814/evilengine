@@ -157,7 +157,6 @@ S32 zMeshPosition::GetPortal(const zMeshPosition& destination, xVec3* portal, F3
     return portalIndex;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zMeshPosition::SetPoint(const xVec3& newPoint)
 {
     xASSERT_FMT(CheckInTriangle(newPoint, currentSubMesh, currentTriangle, NULL, NULL) == true, "The point you are setting is not on the mesh position's triangle");
@@ -250,6 +249,12 @@ void zMeshPosition::AdvanceThroughPortal(S32 side)
     mesh->CheckSubMeshExits(currentSubMesh, currentTriangle);
 }
 
+void zMeshPosition::AdvanceThroughPortal(S32 side, const xVec3& newPos)
+{
+    currentPosition = newPos;
+    AdvanceThroughPortal(side);
+}
+
 bool zMeshPosition::UpdatePositionAutoY(const xVec3& newPos, U16 entFilter)
 {
     zEntTrigger* trigger = zSpecialTriggersTree::IntersectingSphere(newPos, 0.0f, eHeightVolume, entFilter);
@@ -276,6 +281,24 @@ bool zMeshPosition::UpdatePositionAutoY(const xVec3& newPos, const xEnt& ent)
     }
 
     return UpdatePositionAutoY(newPos);
+}
+
+bool zMeshPosition::SwitchNavMesh(F32 triggerSearchRadius, U16 triggerEntFilter, bool findClosestValid)
+{
+    if (!IsMeshEnabled() || !Valid()) {
+        zEntTrigger* trigger = zSpecialTriggersTree::IntersectingSphere(currentPosition, triggerSearchRadius, eHeightVolume, triggerEntFilter);
+
+        if (trigger) {
+            F32 toleranceHigh, toleranceLow;
+
+            zSpecialTriggersTree::GetTolerance(trigger, toleranceLow, toleranceHigh);
+            return FindAnyValid(currentPosition, &toleranceLow, &toleranceHigh, findClosestValid);
+        }
+
+        return FindAnyValid(currentPosition, NULL, NULL, findClosestValid);
+    }
+
+    return true;
 }
 
 bool zMeshPosition::UpdatePosition(const xVec3& newPos, const F32* overrideYLow, const F32* overrideYHigh)
@@ -468,6 +491,34 @@ bool zMeshPosition::FindNeighborOnPath(const xVec3& startPos, const xVec3& endPo
 
         v0 = v1;
         v1++;
+    }
+
+    return false;
+}
+
+bool zMeshPosition::QuickCanMoveToPoint(const xVec3& position)
+{
+    if (!Valid()) {
+        return false;
+    }
+
+    if (CheckInTriangle(position, currentSubMesh, currentTriangle, NULL, NULL) == true) {
+        return true;
+    }
+
+    S32 testSubMesh = currentSubMesh;
+    S32 testTriangle = currentTriangle;
+
+    for (;;) {
+        if (!FindNeighborOnPath(currentPosition, position, testSubMesh, testTriangle, testTriangle)) {
+            break;
+        }
+
+        mesh->CheckSubMeshExits(testSubMesh, testTriangle);
+
+        if (CheckInTriangle(position, testSubMesh, testTriangle, NULL, NULL) == true) {
+            return true;
+        }
     }
 
     return false;

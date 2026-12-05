@@ -975,7 +975,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zMenu.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zMeshCollision.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zMeshNavigation.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zMeshPosition.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMeshPosition.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMovePoint.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMusic.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNavigationMesh.cpp", sym="on"),
