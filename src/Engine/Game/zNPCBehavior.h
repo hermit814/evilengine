@@ -72,7 +72,10 @@ public:
 class npc_death : public zBehaviorImplementation<zNPCCommon>
 {
 public:
+    virtual const char* getName() { return "npc_death"; }
     void Kill();
+    virtual S32 GetDeathType() { return -1; }
+    virtual void SetDeathType(S32) {}
 };
 
 class npc_nuke : public zBehaviorImplementation<zNPCCommon>

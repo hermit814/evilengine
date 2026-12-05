@@ -2,10 +2,12 @@
 #define ZNPCMGR_H
 
 #include "xVec3.h"
+#include "zNPCTypes.h"
 
 struct st_XORDEREDARRAY;
 struct xBase;
 struct xDynAsset;
+struct xEnt;
 struct xEntAsset;
 struct xScene;
 struct zCommonPlayer;
@@ -27,6 +29,15 @@ enum ezNPCRumbleType
 
 #define k_MAX_SURROUNDED_BY 32
 
+#if GAME != RAT
+struct zNPCMgrGroupTarget
+{
+    bool valid;
+    xVec3 center;
+    F32 distance2;
+};
+#endif
+
 struct zSurroundedBy
 {
     zNPC::zNPCCommon* npc;
@@ -35,6 +46,7 @@ struct zSurroundedBy
 
 void zNPCSetupFreezeAndThawTimeTable();
 zNPCMgr* zNPCMgrSelf();
+bool zNPCMgr_isThisScientistInDanger(zNPC::zNPCCommon* npc);
 void zNPCMgr_PlayerDefeated(zCommonPlayer* player); // UNUSED
 void zNPCMgr_findRumbles();
 st_XORDEREDARRAY* zNPCMgr_GetNPCList();
@@ -58,11 +70,14 @@ void zNPCMgr_sceneRenderFreezing();
 void zNPCMgr_scenePostRender();
 void zNPCMgr_scenePostRenderCleanup();
 S32 zNPCMgr_preCreateNPCs();
+void zNPCMgrStartNukeMoveVisual(xEnt* ent, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius);
+void zNPCMgrFreezeInRadius(xVec3* pos, F32 radius, F32 intensity);
 #if DEBUG || RELEASE
 void zNPCMgr_KillAll();
 void zNPCMgr_ResetAll(); // UNUSED
 #endif
 xBase* zNPCMgr_createDynNPCInst(const xEntAsset* assdat, const xDynAsset* dynass, S32 siz_dynass);
+void zNPCMgr_findFX();
 void zNPCMgr_SurroundedReset();
 void zNPCMgr_SurroundedAdd(zNPC::zNPCCommon* npc, xVec3* pos); // UNUSED
 void zNPCMgr_SurroundedUpdate(F32);
@@ -73,8 +88,11 @@ S32 zNPCMgr_OrdComp_npcid(void* vkey, void* vitem);
 void zNPCMgr_MGRScreenLog(); // UNUSED
 void zNPCMgr_NPCScreenLog(); // UNUSED
 
-extern F32 zNPCFreezeTimeTable[3][2];
-extern F32 zNPCThawTimeTable[3][2];
+#if GAME != RAT
+extern zNPCMgrGroupTarget gNPCMgrGroupTarget;
+#endif
+extern F32 zNPCFreezeTimeTable[NPC_TYPE_COUNT][2];
+extern F32 zNPCThawTimeTable[NPC_TYPE_COUNT][2];
 extern zSurroundedBy gSurroundedBy[k_MAX_SURROUNDED_BY];
 extern S32 gSurroundedByTotal;
 
