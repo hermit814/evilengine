@@ -99,6 +99,7 @@
 #define HASH_fx_frozone_disc                    0x54E8E502 // xStrHash("fx_frozone_disc")
 #define HASH_fx_iceglide_debris                 0xF8D7ADBB // xStrHash("fx_iceglide_debris")
 #define HASH_fx_nuke_bob_shock                  0xE03DB3D3 // xStrHash("fx_nuke_bob_shock")
+#define HASH_fx_nuke_crack                      0xF122A59D // xStrHash("fx_nuke_crack")
 #define HASH_fx_streak1                         0x9F681A2A // xStrHash("fx_streak1")
 #define HASH_fx_streak2                         0x9F681A2B // xStrHash("fx_streak2")
 #define HASH_fx_tank_ice_block                  0x9CAFA2D1 // xStrHash("fx_tank_ice_block")

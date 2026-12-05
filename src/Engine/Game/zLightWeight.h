@@ -313,6 +313,16 @@ public:
         return &list.front();
     }
 
+    S32 FreeCount()
+    {
+        return list.max_size() - list.size();
+    }
+
+    bool IsFull()
+    {
+        return list.size() >= list.max_size();
+    }
+
 protected:
     pool_list<T> list;
 };
