@@ -18,13 +18,20 @@ struct zScene;
 
 enum zInteractionType
 {
+#if GAME == RAT
     eInteractionTypeSwitchLever,
     eInteractionTypeLaunch,
     eInteractionTypeLookoutPoint,
     eInteractionTypeDistractionPoint,
+#else
+    eInteractionTypeLift,
+    eInteractionTypeIceBridge,
+    eInteractionTypeSwitchLever,
+#endif
     eInteractionTypeCount
 };
 
+#if GAME == RAT
 class zInteraction : public xBase
 {
 protected:
@@ -175,6 +182,7 @@ public:
     xMat4x3 playerMat;
     LeavesState leaves;
 };
+#endif
 
 void zInteraction_SceneInit(zScene* zsc);
 void zInteraction_SceneReset(zScene* zsc);

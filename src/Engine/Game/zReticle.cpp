@@ -21,6 +21,9 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "zShrapnel.h"
+#endif
 
 #include <rwcore.h>
 
@@ -58,6 +61,18 @@ static F32 sSwirlMinV = 0.01f;
 static U8 sSwirlRed = 0x43;
 static U8 sSwirlGreen = 0xD8;
 static U8 sSwirlBlue = 0xFF;
+static U8 sSwirlRedLift1 = 0xB4;
+static U8 sSwirlGreenLift1 = 0;
+static U8 sSwirlBlueLift1 = 0x01;
+static U8 sSwirlRedLift2 = 0xB4;
+static U8 sSwirlGreenLift2 = 0;
+static U8 sSwirlBlueLift2 = 0x01;
+static U8 sSwirlRedIceBridge1 = 0x43;
+static U8 sSwirlGreenIceBridge1 = 0xD8;
+static U8 sSwirlBlueIceBridge1 = 0xFF;
+static U8 sSwirlRedIceBridge2 = 0x43;
+static U8 sSwirlGreenIceBridge2 = 0xD8;
+static U8 sSwirlBlueIceBridge2 = 0xFF;
 static U8 sSwirlRedSwitchLever1 = 0xB4;
 static U8 sSwirlGreenSwitchLever1 = 0;
 static U8 sSwirlBlueSwitchLever1 = 0x01;
@@ -74,6 +89,8 @@ static U8 sLetterBlue = 0x01;
 static F32 sXMult = 1.0f;
 static F32 sZBias = 0.01f;
 static zReticle reticle[MAX_RETICLES];
+static S32 activeReticle = -1;
+static S32 nextReticle;
 static RwRaster* reticleRast;
 
 void zReticle_Init()
@@ -368,6 +385,52 @@ void zReticle_Render()
     xFXHighDynamicRangeResetGlowClamp();
 }
 
+void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color)
+{
+    if (activeReticle >= 0) {
+        zReticle_ActiveOff();
+    }
+
+    activeReticle = nextReticle;
+    nextReticle = (nextReticle + 1) % MAX_RETICLES;
+
+    reticle[activeReticle].flags &= ~k_ZRETICLE_FADING_OUT;
+    reticle[activeReticle].flags |= k_ZRETICLE_ACTIVE | k_ZRETICLE_FADING_IN;
+    reticle[activeReticle].currFade = 0.0f;
+    reticle[activeReticle].currPulse = 0.0f;
+    xVec3Copy(&reticle[activeReticle].pos, pos);
+    reticle[activeReticle].radius = radius;
+
+    if (color) {
+        reticle[activeReticle].color.r = color->r;
+        reticle[activeReticle].color.g = color->g;
+        reticle[activeReticle].color.b = color->b;
+    } else {
+        reticle[activeReticle].color.r = sSwirlRed;
+        reticle[activeReticle].color.g = sSwirlGreen;
+        reticle[activeReticle].color.b = sSwirlBlue;
+    }
+}
+
+void zReticle_ActiveOff()
+{
+    if (activeReticle >= 0) {
+        reticle[activeReticle].flags &= ~k_ZRETICLE_FADING_IN;
+        reticle[activeReticle].flags |= k_ZRETICLE_FADING_OUT;
+        activeReticle = -1;
+    }
+}
+
+void zReticle_MoveActive(const xVec3* pos, F32 radius)
+{
+    if (activeReticle < 0) {
+        zReticle_NewActive(pos, radius, NULL);
+    } else {
+        xVec3Copy(&reticle[activeReticle].pos, pos);
+        reticle[activeReticle].radius = radius;
+    }
+}
+
 #if DEBUG || RELEASE
 void zReticle_AddTweaks()
 {
@@ -523,6 +586,7 @@ void zIcon_Render()
 
 void zIcon_Render(const xMat4x3& mat, F32 alpha, zInteractionType type)
 {
+#if GAME == RAT
     switch (type) {
     case eInteractionTypeLaunch:
         break;
@@ -535,6 +599,38 @@ void zIcon_Render(const xMat4x3& mat, F32 alpha, zInteractionType type)
     color2.r = sSwirlRedSwitchLever2;
     color2.g = sSwirlGreenSwitchLever2;
     color2.b = sSwirlBlueSwitchLever2;
+#else
+    xColor color1, color2;
+
+    switch (type) {
+    case eInteractionTypeLift:
+    default:
+        color1.r = sSwirlRedLift1;
+        color1.g = sSwirlGreenLift1;
+        color1.b = sSwirlBlueLift1;
+        color2.r = sSwirlRedLift2;
+        color2.g = sSwirlGreenLift2;
+        color2.b = sSwirlBlueLift2;
+        break;
+    case eInteractionTypeIceBridge:
+        color1.r = sSwirlRedIceBridge1;
+        color1.g = sSwirlGreenIceBridge1;
+        color1.b = sSwirlBlueIceBridge1;
+        color2.r = sSwirlRedIceBridge2;
+        color2.g = sSwirlGreenIceBridge2;
+        color2.b = sSwirlBlueIceBridge2;
+        break;
+    case eInteractionTypeSwitchLever:
+        color1.r = sSwirlRedSwitchLever1;
+        color1.g = sSwirlGreenSwitchLever1;
+        color1.b = sSwirlBlueSwitchLever1;
+        color2.r = sSwirlRedSwitchLever2;
+        color2.g = sSwirlGreenSwitchLever2;
+        color2.b = sSwirlBlueSwitchLever2;
+        break;
+    }
+#endif
+
     color1.a = 255.0f * alpha;
     color2.a = 255.0f * alpha;
     zIcon_Render(mat, color1, color2);
