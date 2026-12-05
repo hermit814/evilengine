@@ -73,8 +73,8 @@ public:
     void ExitingSpawnState();
     F32 get_update_dist2() const;
     F32 get_surrender_dist2() const;
-    bool StoreSpawnInfo(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID); // UNUSED
-    void RespawnFromStoredInfo(); // UNUSED
+    bool StoreSpawnInfo(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+    void RespawnFromStoredInfo();
     bool ShouldHaveData();
 
     virtual void create_data(void* mem) = 0;

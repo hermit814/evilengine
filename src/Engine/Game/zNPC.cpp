@@ -18,11 +18,13 @@
 
 namespace zNPC {
 
+#if GAME == RAT
 void zNPCInstance::set_data(zNPCBaseIN2* data)
 {
     data->change_instance(this);
     npc_data = data;
 }
+#endif
 
 zNPCInstance::zNPCInstance(const xModelAssetInfo* model_asset, U32 type, zNPCAssetIN2* npc_asset, S32 npc_asset_size)
     : type(type), npc_asset(npc_asset), npc_asset_size(npc_asset_size), model_asset(model_asset)
@@ -123,7 +125,6 @@ F32 zNPCInstance::get_surrender_dist2() const
     return xsqr(surrenderDist);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool zNPCInstance::StoreSpawnInfo(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID)
 {
     xASSERT_FMT(npc_data, "an npc is spawning without having data.  This should never happen, contact programming.");
@@ -157,6 +158,13 @@ bool zNPCInstance::StoreSpawnInfo(xBase* from, xBase* to, U32 toEvent, const F32
     return true;
 }
 
+void zNPCInstance::RespawnFromStoredInfo()
+{
+    if (storedSpawn.valid) {
+        npc_data->systemEvent(storedSpawn.from, storedSpawn.to, storedSpawn.toEvent, storedSpawn.toParam, storedSpawn.toParamWidget, storedSpawn.toParamWidgetID);
+    }
+}
+
 static void sNPCInstanceSetMatchingEntityVisibilityCullFlag(zNPCBaseIN2* npc, U32 visibilityCullFlag)
 {
     if (!(npc->flags & k_XENT_IS_VISIBILITY_CULLED) && visibilityCullFlag) {
@@ -179,6 +187,13 @@ bool zNPCInstance::ShouldHaveData()
         sNPCInstanceSetMatchingEntityVisibilityCullFlag(get_data(), flags.visibilityCull);
         return flags.living && !flags.visibilityCull;
 
+#if GAME == ROTU
+    case NPC_TYPE_HUMANOID:
+    case NPC_TYPE_DRILLER:
+    case NPC_TYPE_SHOOTER:
+    case NPC_TYPE_BOMBER:
+    case NPC_TYPE_ENFORCER:
+#endif
         zNPCCommon* npc = (zNPCCommon*)get_data();
         F32 distToArea2 = npc->frame->mat.pos.Distance2(moveRadiusCenter);
         if (distToArea2 > moveRadius2) {
