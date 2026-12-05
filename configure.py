@@ -1105,7 +1105,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zVentType.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zVolume.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zWater.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zWaterhose.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zWaterhose.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zWireFrameAsset.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zZipLine.cpp"),
         ],

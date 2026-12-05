@@ -12,6 +12,9 @@
 #include "xRand.h"
 #include "xRenderState.h"
 #include "xSndMgr.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "zAutoTweak.h"
@@ -19,6 +22,9 @@
 #include "zCam.h"
 #include "zCombat.h"
 #include "zEvent.h"
+#if GAME == ROTU
+#include "zGlobals.h"
+#endif
 #include "zPlayer.h"
 #include "zScene.h"
 
@@ -843,6 +849,35 @@ void zWaterhose::BeginRender()
 void zWaterhose::EndRender()
 {
 }
+
+#if GAME == ROTU
+// UNUSED: needed to match (speculative code)
+void zWaterhose::RenderCard(xVec3 pos, F32 w, F32 h)
+{
+    RwIm3DVertex vert[4];
+    xColor color = this->color;
+    xVec3& up = globals.cam->mat.up;
+    xVec3& right = globals.cam->mat.right;
+    xVec3 location;
+
+    if (textureRaster) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)textureRaster);
+    }
+
+    location.AddCombine(pos, right, -w, up, -h);
+    SetVert(vert[0], location, 0.0f, 1.0f, color);
+    location.AddCombine(pos, right, -w, up, h);
+    SetVert(vert[1], location, 0.0f, 0.0f, color);
+    location.AddCombine(pos, right, w, up, -h);
+    SetVert(vert[2], location, 1.0f, 1.0f, color);
+    location.AddCombine(pos, right, w, up, h);
+    SetVert(vert[3], location, 1.0f, 0.0f, color);
+
+    RwIm3DTransform(vert, 4, NULL, rwIM3D_VERTEXRGBA | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXUV);
+    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+    RwIm3DEnd();
+}
+#endif
 
 zWaterhoseMgr* zWaterhoseMgr::waterhoseMgr;
 
