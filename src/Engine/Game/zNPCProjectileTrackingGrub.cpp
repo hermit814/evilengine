@@ -21,6 +21,9 @@
 #include "zNPCProjectileFrozen.h"
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileGrubFX.h"
+#if GAME == ROTU
+#include "zNPCTypes.h"
+#endif
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
@@ -173,7 +176,13 @@ void zNPCProjectileTrackingGrub::Update(F32 dt)
 
     xVec3 trail_pos;
     xVec3Copy(&trail_pos, &position);
-    trail_pos.AddScale(((xMat4x3*)bugModel->Mat)->at, TGRUB_TRAIL_OFFSET);
+#if GAME == ROTU
+    if (bugModel) {
+#endif
+        trail_pos.AddScale(((xMat4x3*)bugModel->Mat)->at, TGRUB_TRAIL_OFFSET);
+#if GAME == ROTU
+    }
+#endif
 
     if (lifetime > TGRUB_LIFETIME - 0.5f) {
         xVec3 vel0 = { 0.0f, 0.0f, 0.0f };
@@ -369,7 +378,15 @@ void zNPCProjectileTrackingGrub::Collide(const xVec3& dpos, F32)
     if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_PC)) {
         xSweptSphereGetResults(&sws);
 
-        Explode(false, (xEnt*)sws.optr);
+#if GAME == ROTU
+        if (((zNPC::zNPCCommon*)sws.optr)->GetNPCType() == eNPCType_Scientist) {
+            Explode(true, (xEnt*)sws.optr);
+        } else {
+#endif
+            Explode(false, (xEnt*)sws.optr);
+#if GAME == ROTU
+        }
+#endif
         return;
     }
 
@@ -453,7 +470,11 @@ bool zNPCProjectileTrackingGrub::LaunchFromEnt(xEnt* ent, const xVec3* localOffs
     F32 closestDist2 = HUGE;
     S32 tgt = target;
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+#if GAME == RAT
         if (tgt == 0 && CURPLAYERS[i]->brain_id == eBrainType_Player_Remy) {
+#else
+        if ((tgt == 0 && CURPLAYERS[i]->brain_id == 13) || (tgt == 1 && CURPLAYERS[i]->brain_id == 14)) {
+#endif
             config.target = CURPLAYERS[i];
             break;
         }
