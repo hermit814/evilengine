@@ -25,6 +25,16 @@ class zInteraction;
 struct xSweptSphere;
 struct SphereCollisionResults;
 
+#if GAME == ROTU
+namespace zHud {
+
+class HealthMeter;
+class SuperMoveVials;
+class ExperiencePointMeter;
+
+} // namespace zHud
+#endif
+
 struct zPlayerCheckPoint
 {
     xVec3 position;
@@ -391,6 +401,8 @@ struct zPlayer : zEnt
         return floor_surface;
     }
 
+    F32 GetHealthRatio() const;
+
     zCombat* GetCombat() const
     {
         return zCombatGetFrom(this);
@@ -451,6 +463,11 @@ struct zPlayer : zEnt
     };
 
     xVec3 trigLastFramePos;
+#if GAME == ROTU
+    zHud::HealthMeter* pHealthMeter;
+    zHud::SuperMoveVials* pSuperMoveVials;
+    zHud::ExperiencePointMeter* pExperiencePointMeter;
+#endif
     xScene* sc;
     xMat4x3 lastmat;
     PlayerStats playStats;
