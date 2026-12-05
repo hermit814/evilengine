@@ -15,6 +15,16 @@ public:
 
     zUIModelAsset* GetAsset() const { return (zUIModelAsset*)zUI::GetAsset(); }
 
+    xModelInstance* GetModel() const
+    {
+        return model;
+    }
+
+    F32* GetUVs() const
+    {
+        return uvCoords;
+    }
+
     virtual void DoInit();
     virtual void DoReset();
     virtual void DoRender() const;
