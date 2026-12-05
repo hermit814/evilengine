@@ -49,6 +49,7 @@
 #define HASH_CarryThrow01                       0xC1027758 // xStrHash("CarryThrow01")
 #define HASH_checkpoint_bind                    0x8D398D0C // xStrHash("checkpoint_bind")
 #define HASH_Checkpoints                        0x7D8CCF1B // xStrHash("Checkpoints")
+#define HASH_CHICKEN_L_IDLE02                   0xD8AA8913 // xStrHash("CHICKEN_L_IDLE02")
 #define HASH_CHKPOINT_RES_SCRIPT_07             0x8F02AD77 // xStrHash("CHKPOINT_RES_SCRIPT_07")
 #define HASH_computer_blank_glow_rs             0x605BD458 // xStrHash("computer_blank_glow_rs")
 #define HASH_computer_blank_rs                  0xAEF2576C // xStrHash("computer_blank_rs")
