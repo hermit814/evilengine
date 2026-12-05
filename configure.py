@@ -781,6 +781,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xVolume.cpp"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneCC12.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneRF13.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in2/zFreezableObject.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXFreezeNPC.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXFrozoneSkis.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zHudExperiencePointMeter.cpp", sym="on"),
