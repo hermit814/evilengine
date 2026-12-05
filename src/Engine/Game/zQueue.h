@@ -35,6 +35,23 @@ public:
         size--;
     }
 
+    S32 add_queue(T& elem)
+    {
+        S32 index = next_offset(size);
+        data[index] = elem;
+        next();
+        return index;
+    }
+
+    void next()
+    {
+        if (size >= max_size) {
+            first = next_offset(1);
+        } else {
+            size++;
+        }
+    }
+
 protected:
     S32 first;
     S32 size;
