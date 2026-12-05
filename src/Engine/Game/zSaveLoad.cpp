@@ -16,6 +16,9 @@
 #include "xserializer.h"
 #include "xSnd.h"
 #include "xSndMgr.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "xTextAsset.h"
@@ -2269,6 +2272,11 @@ U32 zSaveLoad_SaveLoop()
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventInvisible);
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
                 UnselectGameSlot(false);
+#if GAME == ROTU
+                if (saveState == 12) {
+                    pUICustomNewGameManager->HandleEvent(NULL, eEventUISysMessageActionDeclined, NULL, NULL, 0);
+                }
+#endif
             }
             saveState = 6;
             break;
