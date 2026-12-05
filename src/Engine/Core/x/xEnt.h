@@ -309,6 +309,12 @@ inline xVec3* xEntGetUpDirection(const xEnt* ent)
     return &xModelGetFrame(ent->model)->up;
 }
 
+inline xVec3* xEntGetRightDirection(const xEnt* ent)
+{
+    xASSERT(ent->model);
+    return &xModelGetFrame(ent->model)->right;
+}
+
 inline xMat4x3* xEntGetFrame(const xEnt* ent)
 {
     xASSERT_L(1098, ent->model);
