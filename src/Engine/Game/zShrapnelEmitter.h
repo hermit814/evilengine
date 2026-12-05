@@ -48,7 +48,7 @@ public:
 #endif
 
     void create();
-    void reset(); // UNUSED
+    void reset();
     bool active() const { return act != NULL; }
     void activate(const config_type& cfg);
     void deactivate();

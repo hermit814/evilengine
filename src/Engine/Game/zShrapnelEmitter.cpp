@@ -418,6 +418,11 @@ void zShrapnelEmitterSphere::create()
     act = NULL;
 }
 
+void zShrapnelEmitterSphere::reset()
+{
+    act = NULL;
+}
+
 void zShrapnelEmitterSphere::activate(const config_type& cfg)
 {
     xASSERT_L(441, module != 0);
