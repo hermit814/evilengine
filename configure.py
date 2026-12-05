@@ -779,6 +779,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xutil.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xVec3.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xVolume.cpp"),
+            GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneCC12.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zHudExperiencePointMeter.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zHudHealthMeter.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zHudSuperMoveVials.cpp", sym="on"),
