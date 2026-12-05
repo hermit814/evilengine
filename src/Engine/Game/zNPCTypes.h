@@ -71,6 +71,7 @@ enum eNPCType
     eNPCTypeForceInt = FORCEENUMSIZEINT
 };
 
+#if GAME == RAT
 class zNPCBase;
 struct xAnimTable;
 struct xDynAsset;
@@ -105,5 +106,18 @@ zNPCTypesTable* zNPCTypes_GetTableEntry(eNPCType npcType);
 eBrainType zNPCTypes_GetNPCBrainType(eNPCType npcType); // UNUSED
 eNPCType zNPCTypes_GetNPCType(eBrainType brainType);
 void zNPCTypes_Prepare();
+#else
+struct zNPCTypeInfo
+{
+    U32 id;
+    void(*scene_init)();
+    void(*scene_enter)();
+    void(*setup)();
+    void(*reset)();
+    void(*scene_exit)();
+};
+
+const zNPCTypeInfo* zNPCTypesGetInfo();
+#endif
 
 #endif

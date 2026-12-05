@@ -4,7 +4,11 @@
 #include "types.h"
 #include "xBaseAsset.h"
 #include "xMath3.h"
+#if GAME == RAT
 #include "zBrainTypes.h"
+#else
+#include "zNPCTypes.h"
+#endif
 
 class xNurbs;
 
@@ -51,7 +55,11 @@ void TextureRW3_Unload(void* userdata, U32);
 #if DEBUG || RELEASE
 const char* GetBrainName(eBrainType brainType);
 #endif
+#if GAME == RAT
 eBrainType GetBrainType(U32 brainNameHash, U32 assetid);
+#else
+en_npctyp GetBrainID(U32 brainNameHash, U32 assetid);
+#endif
 void zAssetStartup();
 void zAssetShutdown();
 

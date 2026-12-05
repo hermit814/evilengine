@@ -8,6 +8,8 @@
 #include "zNPCSquad.h"
 #include "zNPCTypes.h"
 
+struct xAnimTable;
+struct xEnt;
 struct xScene;
 struct zCommonPlayer;
 
@@ -46,16 +48,20 @@ struct zNPCMgr : RyzMemData
     void SwitchedNavmeshes();
     void Startup();
     void Shutdown();
+    xAnimTable* CreateAnimTable(en_npctyp type);
     void FindRumbleFx();
-    zNPCRumble* GetFreeRumble(ezNPCRumbleType type); // UNUSED
-    void StartRumble(ezNPCRumbleType type, xVec3* pos); // UNUSED
-    void StartRumbleWithTime(xVec3* pos, F32 inTime); // UNUSED
+    zNPCRumble* GetFreeRumble(ezNPCRumbleType type);
+    void StartRumble(ezNPCRumbleType type, xVec3* pos);
+    void StartRumbleWithTime(xVec3* pos, F32 inTime);
     void SceneInit();
     void ScenePrepare(S32 cnt);
     void SceneFinish();
     void SceneExit();
     void SceneReset();
     void FillInAllocOrder(zNPC::zNPCInstance** array, en_npctyp type);
+    void StartNukeMoveVisual(xEnt* ent, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius);
+    void FreezeInRadiusOfType(en_npctyp type, xVec3* pos, F32 radius2, F32 intensity);
+    void FreezeInRadius(xVec3* pos, F32 radius, F32 intensity);
     void ScenePostInit();
     void SceneSetup();
     void ScenePostRender();
@@ -66,11 +72,10 @@ struct zNPCMgr : RyzMemData
     void KillAll();
     void ResetAll(); // UNUSED
 #endif
-    zNPC::zNPCInstance* FindNPC(U32 aid); // UNUSED
+    zNPC::zNPCInstance* FindNPC(U32 aid);
     void PreCreate();
     void PostCreate(zNPC::zNPCInstance* npc);
     S32 PreCreateNPCs();
-    // UNUSED: needed to match (code from RotU GC)
     S32 GetInstanceCount(S32 type) { return instanceCount[type]; }
     zNPC::zNPCInstance* GetInstance(en_npctyp type, S32 index);
     zNPC::zNPCBaseIN2* GetData(en_npctyp type, S32 index);
@@ -79,11 +84,15 @@ struct zNPCMgr : RyzMemData
     void CalculateUsefulInfo(xScene*, F32);
     bool GetFreePoolData(zNPC::zNPCInstance* inst, S32 freeIndex);
     void SceneTimestep(xScene* xscn, F32 dt);
-    void PlayerDefeated(zCommonPlayer* player); // UNUSED
-    void NPCProjectileCollisionOnAll(); // UNUSED
-    void NPCProjectileCollisionOffAll(); // UNUSED
+    U8 IsThisScientistInDanger(zNPC::zNPCCommon* npc, en_npctyp type);
+    bool IsThisScientistInDanger(zNPC::zNPCCommon* npc);
+    void PlayerDefeated(zCommonPlayer* player);
+    void NPCProjectileCollisionOnAll();
+    void NPCProjectileCollisionOffAll();
 };
 
+#if GAME == RAT
 void zNPCIncidentalAddPossibleFromType(en_npctyp npcType, zNPC::zNPCCommon** possibleActor, S32* totalPossible); // UNUSED
+#endif
 
 #endif

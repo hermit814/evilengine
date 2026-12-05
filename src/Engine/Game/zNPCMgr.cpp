@@ -19,10 +19,30 @@
 #include "xString.h"
 #include "zNPCAsset.h"
 #include "xstransvc.h"
+#if GAME == RAT
 #include "zNPCChef.h"
+#else
+#include "zNPCBlurFX.h"
+#include "zNPCBomber.h"
+#include "zNPCBossUnderminerDrill.h"
+#include "zNPCBossUnderminerUM.h"
+#include "zNPCChicken.h"
+#endif
 #include "zNPCDodgeList.h"
+#if GAME != RAT
+#include "zNPCDrillMovementDust.h"
+#include "zNPCDriller.h"
+#include "zNPCEnforcer.h"
+#include "zNPCFireball.h"
+#endif
 #include "zNPCFootsteps.h"
+#if GAME != RAT
+#include "zNPCGroundShooter.h"
+#endif
 #include "zNPCLevelSpecific.h"
+#if GAME != RAT
+#include "zNPCMelee.h"
+#endif
 #include "zNPCMgrpv.h"
 #include "zNPCNavigation.h"
 #include "zEnt.h"
@@ -30,8 +50,15 @@
 #include "zNPCPerception.h"
 #include "zOneLinerSystem.h"
 #include "zNPCProjectileFrozen.h"
+#if GAME == RAT
 #include "zNPCThiefOld.h"
 #include "zNPCTypesIN2.h"
+#else
+#include "zNPCRat.h"
+#include "zNPCRobotTank.h"
+#include "zNPCScientist.h"
+#include "zNPCTypes.h"
+#endif
 #include "zPlayer.h"
 #include "zScene.h"
 
@@ -44,12 +71,14 @@
 
 using namespace zNPC;
 
+#if GAME == RAT
 struct zNPCMgrGroupTarget
 {
     bool valid;
     xVec3 center;
     F32 distance2;
 };
+#endif
 
 enum ezIncidentalState
 {
@@ -83,7 +112,7 @@ namespace {
 
 struct creationData
 {
-#if DEBUG || RELEASE
+#if (DEBUG || RELEASE) && GAME == RAT
     void (*addStaticTweaks)();
 #endif
     void (*createTable)(xAnimTable*);
@@ -101,6 +130,7 @@ inline zNPCInstance* create(void* object, const xModelAssetInfo* model_asset, U3
 
 creationData g_creationData[NPC_TYPE_COUNT] = {
     {},
+#if GAME == RAT
     {
 #if DEBUG || RELEASE
         zNPCThiefOld::AddStaticTweaks,
@@ -121,9 +151,92 @@ creationData g_creationData[NPC_TYPE_COUNT] = {
         sizeof(zNPCChef::inst_type),
         sizeof(zNPCChef),
     },
+#else
+    {
+        zNPCMelee::create_anim_table,
+        zNPCMelee::InitCombatAttacks,
+        create<zNPCMelee::inst_type>,
+        sizeof(zNPCMelee::inst_type),
+        sizeof(zNPCMelee),
+    },
+    {
+        zNPCRat::create_anim_table,
+        zNPCRat::InitCombatAttacks,
+        create<zNPCRat::inst_type>,
+        sizeof(zNPCRat::inst_type),
+        sizeof(zNPCRat),
+    },
+    {
+        zNPCChicken::create_anim_table,
+        zNPCChicken::InitCombatAttacks,
+        create<zNPCChicken::inst_type>,
+        sizeof(zNPCChicken::inst_type),
+        sizeof(zNPCChicken),
+    },
+    {
+        zNPCDriller::create_anim_table,
+        zNPCDriller::InitCombatAttacks,
+        create<zNPCDriller::inst_type>,
+        sizeof(zNPCDriller::inst_type),
+        sizeof(zNPCDriller),
+    },
+    {
+        zNPCGroundShooter::create_anim_table,
+        zNPCGroundShooter::InitCombatAttacks,
+        create<zNPCGroundShooter::inst_type>,
+        sizeof(zNPCGroundShooter::inst_type),
+        sizeof(zNPCGroundShooter),
+    },
+    {
+        zNPCBomber::create_anim_table,
+        zNPCBomber::InitCombatAttacks,
+        create<zNPCBomber::inst_type>,
+        sizeof(zNPCBomber::inst_type),
+        sizeof(zNPCBomber),
+    },
+    {
+        zNPCRobotTank::create_anim_table,
+        zNPCRobotTank::InitCombatAttacks,
+        create<zNPCRobotTank::inst_type>,
+        sizeof(zNPCRobotTank::inst_type),
+        sizeof(zNPCRobotTank),
+    },
+    {
+        zNPCEnforcer::create_anim_table,
+        zNPCEnforcer::InitCombatAttacks,
+        create<zNPCEnforcer::inst_type>,
+        sizeof(zNPCEnforcer::inst_type),
+        sizeof(zNPCEnforcer),
+    },
+    {
+        zNPCScientist::create_anim_table,
+        zNPCScientist::InitCombatAttacks,
+        create<zNPCScientist::inst_type>,
+        sizeof(zNPCScientist::inst_type),
+        sizeof(zNPCScientist),
+    },
+    {
+        zNPCBossUnderminerDrill::create_anim_table,
+        zNPCBossUnderminerDrill::InitCombatAttacks,
+        create<zNPCBossUnderminerDrill::inst_type>,
+        sizeof(zNPCBossUnderminerDrill::inst_type),
+        sizeof(zNPCBossUnderminerDrill),
+    },
+    {
+        zNPCBossUnderminerUM::create_anim_table,
+        zNPCBossUnderminerUM::InitCombatAttacks,
+        create<zNPCBossUnderminerUM::inst_type>,
+        sizeof(zNPCBossUnderminerUM::inst_type),
+        sizeof(zNPCBossUnderminerUM),
+    },
+#endif
 };
 
+#if GAME == RAT
 S32 g_poolSize[NPC_TYPE_COUNT] = { 0, 10, 10 };
+#else
+S32 g_poolSize[NPC_TYPE_COUNT] = { 0, 20, 10, 10, 20, 20, 10, 5, 10, 10, 1, 1 };
+#endif
 S32 g_modinit;
 zNPCMgr* g_npcmgr;
 #if DEBUG || RELEASE
@@ -136,10 +249,67 @@ const F32 ONE_LINER_NO_ENEMIES_TIME = 10.0f;
 
 void zNPCSetupFreezeAndThawTimeTable()
 {
+#if GAME == RAT
     zNPCFreezeTimeTable[NPC_TYPE_THIEF][0] = 0.0f;
     zNPCFreezeTimeTable[NPC_TYPE_THIEF][1] = 0.0f;
     zNPCThawTimeTable[NPC_TYPE_THIEF][0] = 0.0f;
     zNPCThawTimeTable[NPC_TYPE_THIEF][1] = 0.0f;
+#else
+    zNPCFreezeTimeTable[NPC_TYPE_HUMANOID][0] = 0.5f;
+    zNPCFreezeTimeTable[NPC_TYPE_HUMANOID][1] = 0.75f;
+    zNPCThawTimeTable[NPC_TYPE_HUMANOID][0] = 5.0f;
+    zNPCThawTimeTable[NPC_TYPE_HUMANOID][1] = 4.5f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_RAT][0] = 0.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_RAT][1] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_RAT][0] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_RAT][1] = 0.0f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_CHICKEN][0] = 0.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_CHICKEN][1] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_CHICKEN][0] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_CHICKEN][1] = 0.0f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_DRILLER][0] = 1.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_DRILLER][1] = 1.0f;
+    zNPCThawTimeTable[NPC_TYPE_DRILLER][0] = 5.0f;
+    zNPCThawTimeTable[NPC_TYPE_DRILLER][1] = 4.5f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_SHOOTER][0] = 0.5f;
+    zNPCFreezeTimeTable[NPC_TYPE_SHOOTER][1] = 0.75f;
+    zNPCThawTimeTable[NPC_TYPE_SHOOTER][0] = 5.0f;
+    zNPCThawTimeTable[NPC_TYPE_SHOOTER][1] = 4.5f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_BOMBER][0] = 1.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_BOMBER][1] = 1.0f;
+    zNPCThawTimeTable[NPC_TYPE_BOMBER][0] = 2.5f;
+    zNPCThawTimeTable[NPC_TYPE_BOMBER][1] = 2.0f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_ROBOTTANK][0] = 5.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_ROBOTTANK][1] = 5.0f;
+    zNPCThawTimeTable[NPC_TYPE_ROBOTTANK][0] = 10.0f;
+    zNPCThawTimeTable[NPC_TYPE_ROBOTTANK][1] = 10.0f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_ENFORCER][0] = 2.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_ENFORCER][1] = 2.0f;
+    zNPCThawTimeTable[NPC_TYPE_ENFORCER][0] = 2.0f;
+    zNPCThawTimeTable[NPC_TYPE_ENFORCER][1] = 2.0f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_SCIENTIST][0] = 0.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_SCIENTIST][1] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_SCIENTIST][0] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_SCIENTIST][1] = 0.0f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_BOSSUNDERMINERDRILL][0] = 3.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_BOSSUNDERMINERDRILL][1] = 3.0f;
+    zNPCThawTimeTable[NPC_TYPE_BOSSUNDERMINERDRILL][0] = 7.0f;
+    zNPCThawTimeTable[NPC_TYPE_BOSSUNDERMINERDRILL][1] = 7.0f;
+
+    zNPCFreezeTimeTable[NPC_TYPE_BOSSUNDERMINERUM][0] = 0.0f;
+    zNPCFreezeTimeTable[NPC_TYPE_BOSSUNDERMINERUM][1] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_BOSSUNDERMINERUM][0] = 0.0f;
+    zNPCThawTimeTable[NPC_TYPE_BOSSUNDERMINERUM][1] = 0.0f;
+#endif
 }
 
 namespace {
@@ -217,15 +387,21 @@ void event_wrapper(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBas
         return;
     case eEventNPCSetMovementRadius:
     {
+#if GAME == RAT
         xASSERT_FMT_L(301, toParam[ 0 ] > 0.f, "NPCSetMovementRadius on %s has invalid radius parameter.", xSceneID2Name(xglobals->sceneCur, inst->id));
-
-        xVec3* pos;
-        if (toParamWidget->baseType == eBaseTypeMovePoint) {
-            pos = xMovePointGetPos((xMovePoint*)toParamWidget);
-        } else {
-            pos = xEntGetPos((xEnt*)toParamWidget);
+#else
+        if (toParamWidget) {
+#endif
+            xVec3* pos;
+            if (toParamWidget->baseType == eBaseTypeMovePoint) {
+                pos = xMovePointGetPos((xMovePoint*)toParamWidget);
+            } else {
+                pos = xEntGetPos((xEnt*)toParamWidget);
+            }
+            inst->SetManualMovementRadiusCenter(pos);
+#if GAME != RAT
         }
-        inst->SetManualMovementRadiusCenter(pos);
+#endif
 
         inst->SetMovementRadius(toParam[0]);
         return;
@@ -272,6 +448,18 @@ zNPCMgr* zNPCMgrSelf()
     return g_npcmgr;
 }
 
+#if GAME != RAT
+bool zNPCMgr_isThisScientistInDanger(zNPCCommon* npc)
+{
+    return zNPCMgrSelf()->IsThisScientistInDanger(npc);
+}
+
+void zNPCMgr_PlayerDefeated(zCommonPlayer* player)
+{
+    zNPCMgrSelf()->PlayerDefeated(player);
+}
+#endif
+
 void zNPCMgr_findRumbles()
 {
     zNPCMgrSelf()->FindRumbleFx();
@@ -291,6 +479,9 @@ void zNPCMgr_Startup()
 
     g_npcmgr = new (IDTAG('N','P','C','M'), eMemMgrTag_Enemy, NULL) zNPCMgr;
     xASSERT_L(404, g_npcmgr);
+#if GAME != RAT
+    zNPCBlurFXSetup();
+#endif
 
     g_npcmgr->Startup();
 
@@ -361,6 +552,32 @@ void zNPCMgr_sceneTimestep(xScene* xscn, F32 dt)
     mgr->SceneTimestep(xscn, dt);
 }
 
+#if GAME != RAT
+void zNPCMgr_startRumble(ezNPCRumbleType type, xVec3* pos)
+{
+    zNPCMgr* mgr = zNPCMgrSelf();
+    mgr->StartRumble(type, pos);
+}
+
+void zNPCMgr_startRumbleWithTime(xVec3* pos, F32 inTime)
+{
+    zNPCMgr* mgr = zNPCMgrSelf();
+    mgr->StartRumbleWithTime(pos, inTime);
+}
+
+void zNPCMgr_ProjectileCollisionOnAll()
+{
+    zNPCMgr* mgr = zNPCMgrSelf();
+    mgr->NPCProjectileCollisionOnAll();
+}
+
+void zNPCMgr_ProjectileCollisionOffAll()
+{
+    zNPCMgr* mgr = zNPCMgrSelf();
+    mgr->NPCProjectileCollisionOffAll();
+}
+#endif
+
 void zNPCMgr_switchedNavmeshes()
 {
     zNPCMgr* mgr = zNPCMgrSelf();
@@ -420,6 +637,18 @@ void zNPCMgr_KillAll()
 }
 #endif
 
+#if GAME != RAT
+void zNPCMgrStartNukeMoveVisual(xEnt* ent, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius)
+{
+    zNPCMgrSelf()->StartNukeMoveVisual(ent, sourcePos, inTime, inRadius, outRadius);
+}
+
+void zNPCMgrFreezeInRadius(xVec3* pos, F32 radius, F32 intensity)
+{
+    zNPCMgrSelf()->FreezeInRadius(pos, radius, intensity);
+}
+#endif
+
 xBase* zNPCMgr_createDynNPCInst(const xEntAsset* assdat, const xDynAsset* dynass, S32 siz_dynass)
 {
     zNPCMgr* mgr = zNPCMgrSelf();
@@ -435,6 +664,36 @@ void zNPCMgr::Startup()
 void zNPCMgr::Shutdown()
 {
 }
+
+#if GAME != RAT
+xAnimTable* zNPCMgr::CreateAnimTable(en_npctyp type)
+{
+    if (type <= NPC_TYPE_UNKNOWN || type >= NPC_TYPE_COUNT || !g_creationData[type].createTable) {
+        return NULL;
+    }
+
+    xAnimTable* table = xAnimTableNew("AnimTable", 0x2b);
+    g_creationData[type].createTable(table);
+    g_creationData[type].initCombatDamage();
+    return table;
+}
+
+static xModelInstance* _findFXFindModel(U32 aid)
+{
+    xModelInstance* model = NULL;
+    RpAtomic* atomic = (RpAtomic*)xSTFindAsset(aid, NULL);
+    if (atomic) {
+        model = xModelInstanceAlloc(atomic, NULL, 0, 0, NULL);
+        model->modelID = aid;
+    }
+    return model;
+}
+
+void zNPCMgr_findFX()
+{
+    gBlurFXModelSpinAttack = _findFXFindModel(xStrHash("fx_driller_spin_blur.dff"));
+}
+#endif
 
 void zNPCMgr::FindRumbleFx()
 {
@@ -472,7 +731,6 @@ void zNPCMgr::FindRumbleFx()
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 zNPCRumble* zNPCMgr::GetFreeRumble(ezNPCRumbleType type)
 {
     S32 lowestTimeLeftIdx = -1;
@@ -499,7 +757,6 @@ zNPCRumble* zNPCMgr::GetFreeRumble(ezNPCRumbleType type)
     return NULL;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zNPCMgr::StartRumble(ezNPCRumbleType type, xVec3* pos)
 {
     zNPCRumble* rumble = GetFreeRumble(type);
@@ -512,13 +769,31 @@ void zNPCMgr::StartRumble(ezNPCRumbleType type, xVec3* pos)
     }
 }
 
+#if GAME != RAT
+void zNPCMgr::StartRumbleWithTime(xVec3* pos, F32 inTime)
+{
+    zNPCRumble* rumble = GetFreeRumble(ezNPCRT_Time);
+    if (rumble && rumble->emitter) {
+        rumble->emitter->pAsset->position = *pos;
+        rumble->emitter->pAsset->radius = 20.0f;
+        rumble->emitter->pEffectAsset->time = inTime;
+        rumble->emitter->radiusSqrd = xsqr(rumble->emitter->pAsset->radius);
+        zEntEvent(rumble->emitter, eEventStartRumbleEffect, 0.0f);
+    }
+}
+#endif
+
 void zNPCMgr::SceneInit()
 {
     zNPCFootstepsManager::Init();
 
     zNPCCommon::SceneSetup();
 
+#if GAME == RAT
     const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
+#else
+    const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
+#endif
     for (; npctype->id; npctype++) {
         if (npctype->scene_init)
             npctype->scene_init();
@@ -533,9 +808,17 @@ void zNPCMgr::ScenePrepare(S32 cnt)
 
     zNPCOneLinerSceneReset();
 
+#if GAME != RAT
+    gzNPCDrillerMgr.Reset(true);
+#endif
+
     XOrdInit(&npclist, cnt, eMemMgrTag_Enemy);
 
+#if GAME == RAT
     const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
+#else
+    const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
+#endif
     for (; npctype->id; npctype++) {
         if (npctype->scene_enter)
             npctype->scene_enter();
@@ -562,7 +845,11 @@ void zNPCMgr::SceneExit()
     xTWEAK_REMOVE("NPC OLD|Bones-N-Verts");
 #endif
 
+#if GAME == RAT
     const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
+#else
+    const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
+#endif
     for (; npctype->id; npctype++) {
         if (npctype->scene_exit)
             npctype->scene_exit();
@@ -573,9 +860,19 @@ void zNPCMgr::SceneReset()
 {
     gNotSentPoolCreatedEvent = true;
     zNPCIncidentalReset();
+#if GAME != RAT
+    gzNPCDrillerMgr.Reset(true);
+#endif
     zNPCDodgeListReset();
+#if GAME != RAT
+    zFX::zNPCDrillMovementDust::Reset();
+#endif
 
+#if GAME == RAT
     const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
+#else
+    const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
+#endif
     for (; npctype->id; npctype++) {
         if (npctype->reset)
             npctype->reset();
@@ -817,11 +1114,55 @@ static const tweak_callback listAllToggleTweakCB = { _OnSelectListAllToggle };
 static const tweak_callback bonesNVertsTweakCB = { _OnExpandBonesNVerts };
 #endif
 
+#if GAME != RAT
+void zNPCMgr::StartNukeMoveVisual(xEnt* ent, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius)
+{
+    for (en_npctyp type = NPC_TYPE_UNKNOWN; type < NPC_TYPE_COUNT; ((S32&)type)++) {
+        if (instanceCount[type] > 0) {
+            for (S32 i = 0; i < poolCount[type]; i++) {
+                zNPCCommon* data = (zNPCCommon*)GetData(type, i);
+                data->manager.nuke(ent, sourcePos, inTime, inRadius, outRadius);
+            }
+        }
+    }
+}
+
+void zNPCMgr::FreezeInRadiusOfType(en_npctyp type, xVec3* pos, F32 radius2, F32 intensity)
+{
+    if (instanceCount[type] > 0) {
+        for (S32 i = 0; i < poolCount[type]; i++) {
+            zNPCCommon* data = (zNPCCommon*)GetData(type, i);
+            if (pos->Distance2(*xEntGetPos(data)) <= radius2) {
+                data->Freeze(intensity);
+            }
+        }
+    }
+}
+
+void zNPCMgr::FreezeInRadius(xVec3* pos, F32 radius, F32 intensity)
+{
+    radius = xsqr(radius);
+    FreezeInRadiusOfType(NPC_TYPE_HUMANOID, pos, radius, intensity);
+    FreezeInRadiusOfType(NPC_TYPE_DRILLER, pos, radius, intensity);
+    FreezeInRadiusOfType(NPC_TYPE_SHOOTER, pos, radius, intensity);
+    FreezeInRadiusOfType(NPC_TYPE_BOMBER, pos, radius, intensity);
+    FreezeInRadiusOfType(NPC_TYPE_ENFORCER, pos, radius, intensity);
+}
+#endif
+
 void zNPCMgr::ScenePostInit()
 {
     zNPCProjectileFrozenInit(20);
+#if GAME != RAT
+    zNPCFireballSetup();
+    zFX::zNPCDrillMovementDust::setup();
+#endif
 
+#if GAME == RAT
     const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
+#else
+    const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
+#endif
     for (; npctype->id; npctype++) {
         if (npctype->setup)
             npctype->setup();
@@ -981,6 +1322,18 @@ void zNPCMgr::KillAll()
 }
 #endif
 
+#if GAME != RAT
+zNPCInstance* zNPCMgr::FindNPC(U32 aid)
+{
+    S32 idx = XOrdLookup(&npclist, (void*)aid, zNPCMgr_OrdTest_npcid);
+    if (idx < 0) {
+        return NULL;
+    }
+
+    return (zNPCInstance*)npclist.list[idx];
+}
+#endif
+
 void zNPCMgr::PreCreate()
 {
 }
@@ -1041,7 +1394,11 @@ xBase* zNPCMgr::CreateDynNPC(const xEntAsset* ent_asset, const xDynAsset* dyn_as
     xEntAsset* hackiness = (xEntAsset*)ent_asset;
     hackiness->modelInfoID = aid_minf;
 
+#if GAME == RAT
     en_npctyp nt = (en_npctyp)GetBrainType(modelInfoAsset->BrainID, dyn_asset->id);
+#else
+    en_npctyp nt = GetBrainID(modelInfoAsset->BrainID, dyn_asset->id);
+#endif
 
     S32 prevCount = instanceCount[nt];
     instanceCount[nt]++;
@@ -1165,6 +1522,10 @@ void zNPCMgr::SceneTimestep(xScene* xscn, F32 dt)
         }
     }
 
+#if GAME != RAT
+    gzNPCDrillerMgr.SceneTimestep(dt);
+#endif
+
     sNPCMgrSortCamPosition = globals.cam->mat.pos;
     const xVec3& centerPos = globals.cam->mat.pos;
 
@@ -1244,7 +1605,11 @@ void zNPCMgr::SceneTimestep(xScene* xscn, F32 dt)
     } else {
         npcOutOfRangeTimer += dt;
         if (npcOutOfRangeTimer > ONE_LINER_NO_ENEMIES_TIME) {
+#if GAME == RAT
             zOneLinerSystemPlay(NULL, (zOneLinerTypes)0x1B);
+#else
+            zOneLinerSystemPlay(NULL, (zOneLinerTypes)0x36);
+#endif
             npcOutOfRangeTimer -= ONE_LINER_NO_ENEMIES_TIME;
         }
     }
@@ -1254,7 +1619,62 @@ void zNPCMgr::SceneTimestep(xScene* xscn, F32 dt)
     zNPCOneLinerSystemPostUpdate(dt);
 }
 
-// UNUSED: needed to match (code from RotU GC)
+#if GAME != RAT
+U8 zNPCMgr::IsThisScientistInDanger(zNPCCommon* npc, en_npctyp type)
+{
+    xVec3* pos = xEntGetPos(npc);
+    for (S32 i = 0; i < instanceCount[type]; i++) {
+        zNPCInstance* inst = GetInstance(type, i);
+        zNPCCommon* data = (zNPCCommon*)inst->get_data();
+        if (data && inst && xEntIsEnabled(data) && data->alive()) {
+            xEnt* target = data->perception.GetPriorityTarget();
+            if (target && target == npc && pos->Distance2(*xEntGetPos(data)) <= xsqr(6.0f)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+bool zNPCMgr::IsThisScientistInDanger(zNPCCommon* npc)
+{
+    if (IsThisScientistInDanger(npc, NPC_TYPE_HUMANOID)) {
+        return true;
+    }
+
+    if (IsThisScientistInDanger(npc, NPC_TYPE_DRILLER)) {
+        return true;
+    }
+
+    if (IsThisScientistInDanger(npc, NPC_TYPE_SHOOTER)) {
+        return true;
+    }
+
+    if (IsThisScientistInDanger(npc, NPC_TYPE_BOMBER)) {
+        return true;
+    }
+
+    if (IsThisScientistInDanger(npc, NPC_TYPE_ENFORCER)) {
+        return true;
+    }
+
+    return IsThisScientistInDanger(npc, NPC_TYPE_ROBOTTANK);
+}
+
+void zNPCMgr::PlayerDefeated(zCommonPlayer* player)
+{
+    for (en_npctyp type = NPC_TYPE_UNKNOWN; type < NPC_TYPE_COUNT; ((S32&)type)++) {
+        for (S32 i = 0; i < instanceCount[type]; i++) {
+            zNPCInstance* npcinst = GetInstance(type, i);
+            zNPCCommon* data = (zNPCCommon*)npcinst->get_data();
+            if (data) {
+                data->perception.PlayerDefeated(player);
+            }
+        }
+    }
+}
+#endif
+
 void zNPCMgr::NPCProjectileCollisionOnAll()
 {
     for (en_npctyp type = NPC_TYPE_UNKNOWN; type < NPC_TYPE_COUNT; ((S32&)type)++) {
@@ -1268,7 +1688,6 @@ void zNPCMgr::NPCProjectileCollisionOnAll()
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zNPCMgr::NPCProjectileCollisionOffAll()
 {
     for (en_npctyp type = NPC_TYPE_UNKNOWN; type < NPC_TYPE_COUNT; ((S32&)type)++) {
@@ -1287,7 +1706,6 @@ void zNPCMgr_SurroundedReset()
     gSurroundedByTotal = 0;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zNPCMgr_SurroundedAdd(zNPCCommon* npc, xVec3* pos)
 {
     xASSERT(gSurroundedByTotal < k_MAX_SURROUNDED_BY);
@@ -1347,8 +1765,11 @@ void zNPCIncidentalReset()
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
+#if GAME == RAT
 void zNPCIncidentalAddPossibleFromType(en_npctyp npcType, zNPCCommon** possibleActor, S32* totalPossible)
+#else
+static void zNPCIncidentalAddPossibleFromType(en_npctyp npcType, zNPCCommon** possibleActor, S32* totalPossible)
+#endif
 {
     S32 instanceCount = zNPCMgrSelf()->GetInstanceCount(npcType);
     for (S32 idx = 0; idx < instanceCount; idx++) {
@@ -1377,9 +1798,49 @@ void zNPCIncidentalUpdate(F32 dt)
             break;
         case ezINCIDENTALSTATE_Testing:
         {
+#if GAME != RAT
+            zNPCCommon* possibleActor[k_POSSIBLE_ACTOR_MAX];
+#endif
             S32 totalPossible = 0;
 
+#if GAME == RAT
             if (totalPossible <= 1) {
+#else
+            zNPCIncidentalAddPossibleFromType(NPC_TYPE_HUMANOID, possibleActor, &totalPossible);
+            zNPCIncidentalAddPossibleFromType(NPC_TYPE_DRILLER, possibleActor, &totalPossible);
+
+            if (totalPossible > 1) {
+                incidental->lastTestedIdx++;
+                if (incidental->lastTestedIdx >= totalPossible) {
+                    incidental->lastTestedIdx = 0;
+                }
+
+                F32 closestDist2 = xsqr(1000.0f);
+                S32 closestIdx = -1;
+                xVec3* pos = xEntGetPos(possibleActor[incidental->lastTestedIdx]);
+                for (S32 i = 0; i < totalPossible; i++) {
+                    if (i != incidental->lastTestedIdx) {
+                        F32 dist2 = xEntGetPos(possibleActor[i])->Distance2(*pos);
+                        if (dist2 <= closestDist2) {
+                            closestDist2 = dist2;
+                            closestIdx = i;
+                        }
+                    }
+                }
+
+                if (closestIdx >= 0 && closestDist2 <= xsqr(4.0f)) {
+                    zNPCMelee* actorA = (zNPCMelee*)possibleActor[closestIdx];
+                    zNPCMelee* actorB = (zNPCMelee*)possibleActor[incidental->lastTestedIdx];
+
+                    actorA->SetIncidentalPartner(actorB);
+                    actorB->SetIncidentalPartner(actorA);
+                    actorA->SetIncidentalActionTimer(5.0f);
+                    actorB->SetIncidentalActionTimer(5.0f);
+                    actorA->manager.setBehavior((behavior*)actorA->incidentalMoveToState);
+                    actorB->manager.setBehavior((behavior*)actorB->incidentalMoveToState);
+                }
+            } else {
+#endif
                 incidental->state = ezINCIDENTALSTATE_Completed;
             }
             break;
@@ -1397,6 +1858,25 @@ void zNPCIncidentalUpdate(F32 dt)
         incidental++;
     }
 }
+
+#if GAME != RAT
+S32 zNPCMgr_OrdTest_npcid(const void* vkey, void* vitem)
+{
+    S32 rc;
+    U32 key = (U32)vkey;
+    zNPCInstance* item = (zNPCInstance*)vitem;
+
+    if (key < item->id) {
+        rc = -1;
+    } else if (key > item->id) {
+        rc = 1;
+    } else {
+        rc = 0;
+    }
+
+    return rc;
+}
+#endif
 
 S32 zNPCMgr_OrdComp_npcid(void* vkey, void* vitem)
 {

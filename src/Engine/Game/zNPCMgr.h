@@ -47,7 +47,7 @@ struct zSurroundedBy
 void zNPCSetupFreezeAndThawTimeTable();
 zNPCMgr* zNPCMgrSelf();
 bool zNPCMgr_isThisScientistInDanger(zNPC::zNPCCommon* npc);
-void zNPCMgr_PlayerDefeated(zCommonPlayer* player); // UNUSED
+void zNPCMgr_PlayerDefeated(zCommonPlayer* player);
 void zNPCMgr_findRumbles();
 st_XORDEREDARRAY* zNPCMgr_GetNPCList();
 void zNPCMgr_Startup();
@@ -60,10 +60,10 @@ void zNPCMgr_sceneExit();
 void zNPCMgr_sceneReset();
 void zNPCMgr_scenePostInit();
 void zNPCMgr_sceneTimestep(xScene* xscn, F32 dt);
-void zNPCMgr_startRumble(ezNPCRumbleType type, xVec3* pos); // UNUSED
-void zNPCMgr_startRumbleWithTime(xVec3* pos, F32 inTime); // UNUSED
-void zNPCMgr_ProjectileCollisionOnAll(); // UNUSED
-void zNPCMgr_ProjectileCollisionOffAll(); // UNUSED
+void zNPCMgr_startRumble(ezNPCRumbleType type, xVec3* pos);
+void zNPCMgr_startRumbleWithTime(xVec3* pos, F32 inTime);
+void zNPCMgr_ProjectileCollisionOnAll();
+void zNPCMgr_ProjectileCollisionOffAll();
 void zNPCMgr_switchedNavmeshes();
 void zNPCMgr_sceneRender();
 void zNPCMgr_sceneRenderFreezing();
@@ -79,11 +79,11 @@ void zNPCMgr_ResetAll(); // UNUSED
 xBase* zNPCMgr_createDynNPCInst(const xEntAsset* assdat, const xDynAsset* dynass, S32 siz_dynass);
 void zNPCMgr_findFX();
 void zNPCMgr_SurroundedReset();
-void zNPCMgr_SurroundedAdd(zNPC::zNPCCommon* npc, xVec3* pos); // UNUSED
+void zNPCMgr_SurroundedAdd(zNPC::zNPCCommon* npc, xVec3* pos);
 void zNPCMgr_SurroundedUpdate(F32);
 void zNPCIncidentalReset();
 void zNPCIncidentalUpdate(F32 dt);
-S32 zNPCMgr_OrdTest_npcid(const void* vkey, void* vitem); // UNUSED
+S32 zNPCMgr_OrdTest_npcid(const void* vkey, void* vitem);
 S32 zNPCMgr_OrdComp_npcid(void* vkey, void* vitem);
 void zNPCMgr_MGRScreenLog(); // UNUSED
 void zNPCMgr_NPCScreenLog(); // UNUSED
