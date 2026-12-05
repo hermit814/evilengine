@@ -9,6 +9,9 @@
 #include "xEvent.h"
 #include "xHud.h"
 #include "xNavigationMeshAsset.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "zBase.h"
 #include "zEvent.h"
 #include "zGlobals.h"
@@ -116,7 +119,6 @@ bool zMeshNavigationGetDirection(const zMeshPosition& start, const zMeshPosition
     return true;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool zMeshNavigationFindRandomPosition(xNavigationMeshAsset* mesh, const xVec3& shellCenter, F32 innerRadius, F32 outerRadius, xVec3& pointOnMesh, U16 entFilter)
 {
     xFAIL_RETURN_VALUE_IF(mesh == NULL, false);

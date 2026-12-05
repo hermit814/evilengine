@@ -27,7 +27,7 @@ public:
     static void SimpleSweptSphereCollide(xEnt& ent, const xSphere& sphere, const xVec3& initialDisp, xVec3& dpos);
 };
 
-bool zMeshNavigationFindRandomPosition(xNavigationMeshAsset* mesh, const xVec3& shellCenter, F32 innerRadius, F32 outerRadius, xVec3& pointOnMesh, U16 entFilter); // UNUSED
+bool zMeshNavigationFindRandomPosition(xNavigationMeshAsset* mesh, const xVec3& shellCenter, F32 innerRadius, F32 outerRadius, xVec3& pointOnMesh, U16 entFilter);
 bool zMeshNavigationGetDirection(const zMeshPosition& start, const zMeshPosition& destination, F32 radius, xVec3& direction);
 
 #if DEBUG || RELEASE
