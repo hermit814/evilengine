@@ -6,9 +6,24 @@
 #include "xstransvc.h"
 #include "xString.h"
 #include "xutil.h"
+#if GAME == RAT
 #include "zNPCAssetChef.h"
 #include "zNPCAssetIN2.h"
 #include "zNPCAssetThiefOld.h"
+#else
+#include "zNPC.h"
+#include "zNPCAssetBomber.h"
+#include "zNPCAssetBossUnderminerDrill.h"
+#include "zNPCAssetBossUnderminerUM.h"
+#include "zNPCAssetChicken.h"
+#include "zNPCAssetDriller.h"
+#include "zNPCAssetEnforcer.h"
+#include "zNPCAssetGroundShooter.h"
+#include "zNPCAssetMelee.h"
+#include "zNPCAssetRat.h"
+#include "zNPCAssetRobotTank.h"
+#include "zNPCAssetScientist.h"
+#endif
 #include "zNPCBaseIN2.h"
 #include "zNPCMgr.h"
 #include "zNPCTypes.h"
@@ -37,8 +52,22 @@ static S32 Valid##name(const xDynAsset* dynAsset, U32 dynAssetSize)             
 #define NPC_VALIDATOR(name, T) _NPC_VALIDATOR(__LINE__, name, #name, T)
 #define NPC_VALIDATOR_L(line, name, T) _NPC_VALIDATOR(line, name, #name, T)
 
+#if GAME == RAT
 NPC_VALIDATOR_L(87, Thief, zNPCAssetThiefOld)
 NPC_VALIDATOR_L(88, Chef, zNPCAssetChef)
+#else
+NPC_VALIDATOR(Chicken, zNPCAssetChicken)
+NPC_VALIDATOR(Rat, zNPCAssetRat)
+NPC_VALIDATOR(Humanoid, zNPCAssetMelee)
+NPC_VALIDATOR(Driller, zNPCAssetDriller)
+NPC_VALIDATOR(Enforcer, zNPCAssetEnforcer)
+NPC_VALIDATOR(Shooter, zNPCAssetGroundShooter)
+NPC_VALIDATOR(RobotTank, zNPCAssetRobotTank)
+NPC_VALIDATOR(Bomber, zNPCAssetBomber)
+NPC_VALIDATOR(Scientist, zNPCAssetScientist)
+NPC_VALIDATOR(BossUnderminerDrill, zNPCAssetBossUnderminerDrill)
+NPC_VALIDATOR(BossUnderminerUM, zNPCAssetBossUnderminerUM)
+#endif
 
 static S32 ValidTest(const xDynAsset* dynAsset, U32); // UNUSED
 static S32 ValidTurret(const xDynAsset*, U32); // UNUSED
@@ -47,8 +76,22 @@ static S32 ValidViolet(const xDynAsset*, U32); // UNUSED
 static xBase* MakeNPCGeneric(const xDynAsset* dynAsset, U32 dynAssetSize);
 
 static DynNPCInfo g_DynNPCInfo[] = {
+#if GAME == RAT
     { NPC_TYPE_THIEF, "Enemy:IN2:Thief", ValidThief, MakeNPCGeneric, 0 },
     { NPC_TYPE_CHEF, "Enemy:IN2:Chef", ValidChef, MakeNPCGeneric, 0 },
+#else
+    { NPC_TYPE_HUMANOID, "Enemy:IN2:Humanoid", ValidHumanoid, MakeNPCGeneric, 0 },
+    { NPC_TYPE_RAT, "Enemy:IN2:Rat", ValidRat, MakeNPCGeneric, 0 },
+    { NPC_TYPE_CHICKEN, "Enemy:IN2:Chicken", ValidChicken, MakeNPCGeneric, 0 },
+    { NPC_TYPE_DRILLER, "Enemy:IN2:Driller", ValidDriller, MakeNPCGeneric, 0 },
+    { NPC_TYPE_SHOOTER, "Enemy:IN2:Shooter", ValidShooter, MakeNPCGeneric, 0 },
+    { NPC_TYPE_BOMBER, "Enemy:IN2:Bomber", ValidBomber, MakeNPCGeneric, 0 },
+    { NPC_TYPE_ROBOTTANK, "Enemy:IN2:RobotTank", ValidRobotTank, MakeNPCGeneric, 0 },
+    { NPC_TYPE_ENFORCER, "Enemy:IN2:Enforcer", ValidEnforcer, MakeNPCGeneric, 0 },
+    { NPC_TYPE_SCIENTIST, "Enemy:IN2:Scientist", ValidScientist, MakeNPCGeneric, 0 },
+    { NPC_TYPE_BOSSUNDERMINERDRILL, "Enemy:IN2:BossUnderminerDrill", ValidBossUnderminerDrill, MakeNPCGeneric, 0 },
+    { NPC_TYPE_BOSSUNDERMINERUM, "Enemy:IN2:BossUnderminerUM", ValidBossUnderminerUM, MakeNPCGeneric, 0 },
+#endif
     { NPC_TYPE_UNKNOWN, NULL, NULL, NULL, 0 },
 };
 
