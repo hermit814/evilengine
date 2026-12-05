@@ -160,6 +160,76 @@ void zFX::light_dust::emit(const xVec3& position, const xVec3& normal, F32& emit
     }
 }
 
+void zFX::light_dust::emit_line(const xVec3& startPos, const xVec3& endPos, const xVec3& normal, F32& emit_remaining,
+                                const xVec3& velocity, F32 dt, config* cfg)
+{
+    if (need_setup) {
+        need_setup = false;
+        scene_setup();
+    }
+
+    F32 totaldt = dt;
+    F32 time_passed = (1.0f - emit_remaining) / cfg->emit_rate;
+
+    emit_remaining += xParticleBatchRequest(system_id, cfg->emit_rate * dt);
+
+    S32 emit = emit_remaining;
+    emit_remaining -= emit;
+
+    while (emit > 0) {
+        particle* p;
+        S32 count = xParticleBatchEmit(system_id, emit, (U8**)&p);
+        if (count == 0) {
+            emit_remaining = 0.0f;
+            break;
+        }
+
+        particle* end = p + count;
+
+        while (p != end) {
+            p->life = xurand() * (cfg->max_life - cfg->min_life) + cfg->min_life - time_passed;
+            p->size = xurand() * (cfg->max_size - cfg->min_size) + cfg->min_size;
+
+            p->vel.assign(xurand() - 0.5f, xurand() - 0.5f, xurand() - 0.5f);
+            p->vel.AddScale(normal, -p->vel.dot(normal));
+            p->vel.safe_normalize(g_O3);
+
+            p->vel *= xurand() * (cfg->velocity_max - cfg->velocity_min) + cfg->velocity_min;
+            p->vel += cfg->start_velocity;
+            p->rot = M_PI * (xurand() - 0.5f);
+            p->rot_delta = xurand() * (cfg->max_rot - cfg->min_rot) + cfg->min_rot;
+
+            F32 dir_dot = p->vel.dot(normal);
+            if (dir_dot < 0.0f) {
+                p->vel.AddScale(normal, -2.0f * dir_dot);
+            }
+
+            p->texture_index = 4.0f * xurand();
+
+            F32 vel_length = p->vel.length();
+            p->vel.Scale(MAX(vel_length - cfg->slow * dt, 0.0f) / vel_length);
+            p->vel.y += cfg->size_delta / 2.0f;
+            p->vel.y -= cfg->gravity * dt;
+
+            xVec3 distanceTraversed;
+            distanceTraversed.Sub(endPos, startPos);
+            p->pos.AddScale(startPos, distanceTraversed, time_passed / totaldt);
+            p->pos.AddScale(velocity, time_passed);
+
+            p->pos.y += p->size / 2.0f;
+            p->cfg = cfg;
+
+            p->pos.AddScale(p->pos, p->vel, dt);
+
+            dt -= 1.0f / cfg->emit_rate;
+            time_passed += 1.0f / cfg->emit_rate;
+            p++;
+        }
+
+        emit -= count;
+    }
+}
+
 S32 zFX::light_dust::update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
 {
     ptank_pool__pos_color_size_rot_uv2& pool = (ptank_pool__pos_color_size_rot_uv2&)pool_;
