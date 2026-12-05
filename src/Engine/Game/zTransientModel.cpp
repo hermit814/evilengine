@@ -421,6 +421,11 @@ void zTransientModelEmitter::create()
     act = NULL;
 }
 
+void zTransientModelEmitter::reset()
+{
+    act = NULL;
+}
+
 S32 zTransientModelEmitter::size() const
 {
     xASSERT_L(473, module != 0);

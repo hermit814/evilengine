@@ -34,7 +34,7 @@ public:
 
     static void set_default_config(config_type& cfg);
     void create();
-    void reset(); // UNUSED
+    void reset();
     S32 size() const;
     void activate(const config_type& cfg);
     void deactivate();
