@@ -22,6 +22,7 @@
 #include "zMusic.h"
 #include "zPortal.h"
 #include "zScene.h"
+#include "zScript.h"
 #include "zUIController.h"
 #include "zUICustomArtworkManager.h"
 #include "zUICustomCheckpoints.h"
@@ -47,6 +48,11 @@ namespace {
 const char* SCENE_STATUS_BONUS;
 bool unlockCheatOn;
 bool sceneUnlockAll;
+
+#if GAME == ROTU
+const char* zUIStringAdvanceThroughChar(const char* str, char c);
+const char* zUIStringAdvanceToChar(const char* str, char c);
+#endif
 
 U32 GetSceneNumber(const char* str, U32 size, bool* isBM01)
 {
@@ -337,7 +343,6 @@ bool zUIIncrediblesAllCompleted()
     return zUIIncrediblesAllScenesCompleted() && zUIIncrediblesAllGoalsCompleted();
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zUIIncrediblesUnlockStage(U32 sceneID)
 {
     for (S32 i = 1; i < numScenes; i++) {
@@ -356,7 +361,6 @@ void zUIIncrediblesUnlockStage(U32 sceneID)
     xFAIL_MSG(buffer);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zUIIncrediblesUnlock(UnlockFeature feature)
 {
     switch (feature) {
@@ -386,6 +390,65 @@ void zUIIncrediblesInitINI(xIniFile* ini)
     numScenes = 1;
     numStoryScenes = 0;
     numArenaScenes = 0;
+
+#if GAME == ROTU
+    for (S32 i = 1;; i++) {
+        Scene* scene = zUIIncrediblesGetScene(i);
+        SceneUnlock* unlock = zUIGetSceneUnlock(i);
+
+        char buffer[32];
+        sprintf(buffer, "Scene%02d", i);
+        const char* str = xIniGetString(ini, buffer, NULL);
+        if (!str) {
+            break;
+        }
+
+        const char* end = zUIStringAdvanceToChar(str, ',');
+        memcpy(scene->levelCode, str, end - str);
+        scene->levelCode[end - str] = '\0';
+
+        char number[16];
+        str = zUIStringAdvanceThroughChar(zUIStringAdvanceThroughChar(end, ','), ' ');
+        end = zUIStringAdvanceToChar(str, ',');
+        memcpy(number, str, end - str);
+        number[end - str] = '\0';
+        scene->goalOffenseMrI = atoi(number);
+
+        str = zUIStringAdvanceThroughChar(zUIStringAdvanceThroughChar(end, ','), ' ');
+        end = zUIStringAdvanceToChar(str, ',');
+        memcpy(number, str, end - str);
+        number[end - str] = '\0';
+        scene->goalOffenseFrozone = atoi(number);
+
+        str = zUIStringAdvanceThroughChar(zUIStringAdvanceThroughChar(end, ','), ' ');
+        end = zUIStringAdvanceToChar(str, ',');
+        unlock->sceneID = IDTAG(scene->levelCode[0], scene->levelCode[1], scene->levelCode[2], scene->levelCode[3]);
+        S32 j;
+        for (j = 0; j < MAX_SCENE_UNLOCKS; j++) {
+            unlock->sceneID_Unlock[j] = 0;
+        }
+
+        j = 0;
+        while (end != str) {
+            memcpy(buffer, str, end - str);
+            buffer[end - str] = '\0';
+            unlock->sceneID_Unlock[j++] = IDTAG(buffer[0], buffer[1], buffer[2], buffer[3]);
+            str = zUIStringAdvanceThroughChar(zUIStringAdvanceThroughChar(end, ','), ' ');
+            end = zUIStringAdvanceToChar(str, ',');
+        }
+
+        scene->flags = 0;
+        allsoaklevels[i - 1] = scene->levelCode;
+        numScenes = i + 1;
+
+        if (scene->levelCode[0] == 'A') {
+            numArenaScenes++;
+        } else if (scene->levelCode[0] != 'T' && scene->levelCode[1] != 'L') {
+            numStoryScenes++;
+        }
+    }
+#endif
+
     allsoaklevels[numScenes - 1] = NULL;
 
     strcpy(sceneBaseName, xIniGetString(ini, "SceneBaseName", ""));
@@ -393,10 +456,106 @@ void zUIIncrediblesInitINI(xIniFile* ini)
     strcpy(sceneBaseImage, xIniGetString(ini, "SceneBaseImage", ""));
 }
 
+#if GAME == ROTU
+namespace {
+
+const char* zUIStringAdvanceThroughChar(const char* str, char c)
+{
+    while (*str && *str == c) {
+        str++;
+    }
+    return str;
+}
+
+const char* zUIStringAdvanceToChar(const char* str, char c)
+{
+    while (*str && *str != c) {
+        str++;
+    }
+    return str;
+}
+
+} // namespace
+#endif
+
 void zUIIncrediblesStartup()
 {
     xtextbox::register_tags(newTags, ARRAY_LENGTH(newTags));
     zUIIncrediblesResetGame();
+}
+
+void zUIIncrediblesInit()
+{
+    zScene* sceneCur = globals.sceneCur;
+
+    for (S32 i = 0; i < numScenes; i++) {
+        char full[64];
+        U32 len;
+        Scene* scene = zUIIncrediblesGetScene(i);
+
+        sprintf(full, "%s %s", sceneBaseName, scene->levelCode);
+        len = 0;
+        scene->levelName = xTextFindString(full, &len);
+        if (!scene->levelName) {
+            scene->levelName = "";
+        }
+        scene->levelNameLength = len;
+
+        sprintf(full, "%s %s", sceneBaseDescription, scene->levelCode);
+        len = 0;
+        scene->levelDescription = xTextFindString(full, &len);
+        if (!scene->levelDescription) {
+            scene->levelDescription = "";
+        }
+        scene->levelDescriptionLength = len;
+
+        sprintf(full, "%s %s", sceneBaseImage, scene->levelCode);
+        scene->imageID = xStrHash(full);
+    }
+
+    zUIIncrediblesGetSceneCurrent();
+
+    for (S32 i = 1; i < numScenes; i++) {
+        Scene* scene = zUIIncrediblesGetScene(i);
+        const char* lc = scene->levelCode;
+        if (globals.sceneCur->sceneID == IDTAG(lc[0], lc[1], lc[2], lc[3])) {
+            zUIIncrediblesSetSceneCurrent((S16)i);
+            if (i > latestScene) {
+                latestScene = i;
+            }
+            break;
+        }
+    }
+
+    zUIIncrediblesUnlockStage(IDTAG('U','T','0','1'));
+    zUIIncrediblesSetSceneCheckPointHit(0);
+
+    if (globals.sceneCur && globals.sceneCur->parameters && globals.sceneCur->parameters->numCheckpoints) {
+        zUIIncrediblesSetSceneCheckPointTotal(globals.sceneCur->parameters->numCheckpoints);
+        return;
+    }
+
+    zUIIncrediblesSetSceneCheckPointTotal(0);
+
+    for (S32 i = 0; i < sceneCur->numTrigs; i++) {
+        xEnt* trigger = sceneCur->trigs[i];
+        for (S32 j = 0; j < trigger->linkCount; j++) {
+            if (trigger->link[j].dstEvent == eEventDispatcher_StoreCheckPoint) {
+                zUIIncrediblesSetSceneCheckPointTotal(zUIIncrediblesGetSceneCheckPointTotal() + 1);
+            }
+        }
+    }
+
+    zScript* script = (zScript*)sceneCur->baseList[eBaseTypeScript];
+    for (S32 i = 0; i < sceneCur->baseCount[eBaseTypeScript]; i++) {
+        const xScriptAsset* asset = (script++)->tasset;
+        const xScriptEventAsset* event = (const xScriptEventAsset*)(asset + 1);
+        for (S32 j = 0; j < (S32)asset->eventCount; j++) {
+            if ((event++)->paramEvent == eEventDispatcher_StoreCheckPoint) {
+                zUIIncrediblesSetSceneCheckPointTotal(zUIIncrediblesGetSceneCheckPointTotal() + 1);
+            }
+        }
+    }
 }
 
 #if DEBUG || RELEASE
@@ -439,17 +598,25 @@ U32 zUIIncrediblesGetHitCheckpoints()
 
 void zUIIncrediblesWarp(xCounter* counter)
 {
+#if GAME == RAT
     xASSERT_L(741, counter->count != 0);
     zUIIncrediblesWarpDirect(zUISceneNumberFromCounter(counter));
+#else
+    Scene* scene = zUIIncrediblesGetScene(counter->count);
+    U32 sceneCode = IDTAG(scene->levelCode[0], scene->levelCode[1], scene->levelCode[2], scene->levelCode[3]);
+    zUIIncrediblesWarp(sceneCode);
+#endif
 }
 
 void zUIIncrediblesWarpDirect(U32 sceneIndex)
 {
+#if GAME == RAT
     if (sceneIndex == 0 || sceneIndex >= (U32)numScenes) {
         xASSERT_FMT_L(749, sceneIndex < (U32)numScenes, "Scene Index out of bounds, max is %d", numScenes - 1);
         xASSERT_FMT_L(750, sceneIndex != 0, "Attempted warp to non-registered Scene. Please make sure the scene is listed in the ScenePlayerMapping section of the .ini file");
         return;
     }
+#endif
 
     Scene* scene = zUIIncrediblesGetScene(sceneIndex);
     U32 sceneCode = IDTAG(scene->levelCode[0], scene->levelCode[1], scene->levelCode[2], scene->levelCode[3]);
@@ -519,7 +686,9 @@ void zUIIncrediblesOpenBonus(S32 index)
 
 void zUIIncrediblesSave(xSerial* serial)
 {
+#if GAME == RAT
     return;
+#endif
 
     for (S32 i = 1; i < numScenes; i++) {
         Scene* scene = zUIIncrediblesGetScene(i);
@@ -528,28 +697,28 @@ void zUIIncrediblesSave(xSerial* serial)
     }
 
     for (S32 i = 0; i < MOVIES_COUNT; i++) {
-        U8 b = unlockedMovies[i] ? 1 : 0;
+        U8 b = unlockedMovies[i] ? (U8)1 : (U8)0;
         serial->Write(b);
     }
 
     const U32 TOTAL_BONUS_CONST = zUIIncrediblesGet_TOTAL_BONUS();
     const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
     U32 index[1024];
-    for (S32 i = 0; i < INDEX_COUNT; i++) {
+    for (S32 i = 0; i < (S32)INDEX_COUNT; i++) {
         index[i] = 0;
     }
 
-    for (S32 i = 0; i < zUIIncrediblesGet_TOTAL_BONUS(); i++) {
+    for (S32 i = 0; i < (S32)zUIIncrediblesGet_TOTAL_BONUS(); i++) {
         if (zUIIncrediblesGetUnlockedBonus(i)) {
             index[i >> 5] |= 1 << (i & 31);
         }
     }
 
-    for (S32 i = 0; i < INDEX_COUNT; i++) {
+    for (S32 i = 0; i < (S32)INDEX_COUNT; i++) {
         serial->Write(index[i]);
     }
 
-    serial->Write_b1(globals.invertJoystick);
+    serial->Write_b1((U32)globals.invertJoystick);
 }
 
 static ePauseType pause_type;
@@ -563,7 +732,9 @@ void zUIIncrediblesSetPauseType(ePauseType type)
 
 void zUIIncrediblesLoad(xSerial* serial)
 {
+#if GAME == RAT
     return;
+#endif
 
     for (S32 i = 1; i < numScenes; i++) {
         Scene* scene = zUIIncrediblesGetScene(i);
@@ -581,12 +752,12 @@ void zUIIncrediblesLoad(xSerial* serial)
     const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
     U32 index[1024];
     DECOMP_FORCEVREGS(INDEX_COUNT);
-    for (S32 i = 0; i < INDEX_COUNT; i++) {
+    for (S32 i = 0; i < (S32)INDEX_COUNT; i++) {
         serial->Read(&index[i]);
     }
 
-    for (S32 i = 0; i < zUIIncrediblesGet_TOTAL_BONUS(); i++) {
-        zUIIncrediblesSetUnlockedBonus(i, index[i >> 5] & (1 << (i & 31)));
+    for (S32 i = 0; i < (S32)zUIIncrediblesGet_TOTAL_BONUS(); i++) {
+        zUIIncrediblesSetUnlockedBonus(i, (index[i >> 5] & (1 << (i & 31))) != 0);
     }
 
     S32 val = 0;

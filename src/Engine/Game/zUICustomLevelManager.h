@@ -37,6 +37,10 @@ static const U32 SCENEFLAGS_UNLOCKED = 0x2;
 static const U32 SCENEFLAGS_GALLERY = 0x40;
 static const U32 SCENEFLAGS_WAS_COMPLETED = 0x80;
 
+#if GAME == ROTU
+#define MAX_SCENE_UNLOCKS 4
+#endif
+
 struct SceneUnlock
 {
     U32 sceneID;

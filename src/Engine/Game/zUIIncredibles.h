@@ -30,11 +30,11 @@ S32 zUIIncrediblesGoalsCompletedInPercent();
 S32 zUIIncrediblesScenesCompletedInPercent();
 bool zUIIncrediblesAllScenesCompleted();
 bool zUIIncrediblesAllCompleted();
-void zUIIncrediblesUnlockStage(U32 sceneID); // UNUSED
-void zUIIncrediblesUnlock(UnlockFeature feature); // UNUSED
+void zUIIncrediblesUnlockStage(U32 sceneID);
+void zUIIncrediblesUnlock(UnlockFeature feature);
 void zUIIncrediblesInitINI(xIniFile* ini);
 void zUIIncrediblesStartup();
-void zUIIncrediblesInit(); // UNUSED
+void zUIIncrediblesInit();
 void zUIIncrediblesResetGame();
 void zUIIncrediblesSceneSetup();
 U32 zUIIncrediblesGetTotalCheckpoints();
