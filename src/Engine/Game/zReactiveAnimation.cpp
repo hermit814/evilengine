@@ -3,6 +3,7 @@
 
 #include "xAnim.h"
 #include "xBound.h"
+#include "xCollideFast.h"
 #include "xDebugTweak.h"
 #include "xEvent.h"
 #include "xGrid.h"
@@ -534,11 +535,28 @@ struct check_ray
     zEntSimpleObj** end_hit;
     const xRay3& ray;
 
-    check_ray(zEntSimpleObj** hits, S32 max_hits, const xRay3& ray); // UNUSED
-    bool operator()(xEnt& ent); // UNUSED
+    check_ray(zEntSimpleObj** hits, S32 max_hits, const xRay3& ray) : hit(hits), end_hit(hits + max_hits), ray(ray) {}
+
+    bool operator()(xEnt& ent)
+    {
+        if (hit == end_hit)
+            return false;
+
+        zEntSimpleObj& simp = (zEntSimpleObj&)ent;
+        if (ent.baseType == eBaseTypeStatic && (simp.sflags & 0x200) && xRayHitsBoundFast(&ray, &ent.bound)) {
+            *hit = &simp;
+            hit++;
+        }
+
+        return true;
+    }
 };
 
-void grid_check_ray(xGrid& grid, const xBound& bound, const xQCData& qcd, check_ray& cb); // UNUSED
+void grid_check_ray(xGrid& grid, const xBound& bound, const xQCData& qcd, check_ray& cb)
+{
+    xGridCheckBound(grid, bound, qcd, cb);
+}
+
 void play_anim(zEntSimpleObj& ent, xAnimState* state, F32 speed); // UNUSED
 
 void play_anim(zEntSimpleObj& ent, xAnimState* state, F32 speed, bool force_restart)
@@ -713,6 +731,18 @@ S32 zReactiveHitTestSphere(zEntSimpleObj** hits, S32 max_hits, const xSphere& sp
     xBound bound;
     xBoundFromSphere(bound, sphere);
     return zReactiveHitTestBound(hits, max_hits, bound);
+}
+
+S32 zReactiveHitTestRay(zEntSimpleObj** hits, S32 max_hits, const xRay3& ray)
+{
+    check_ray cb(hits, max_hits, ray);
+    xBox box;
+    xBoxFromRay(box, ray);
+    xBound bound;
+    xBoundFromBox(bound, box);
+    grid_check_ray(colls_grid, bound, bound.qcd, cb);
+    grid_check_ray(colls_oso_grid, bound, bound.qcd, cb);
+    return cb.hit - hits;
 }
 
 bool zReactiveMoveThrough(zEntSimpleObj& ent, F32 speed)

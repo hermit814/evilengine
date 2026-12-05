@@ -30,7 +30,7 @@ void zReactiveUpdate(F32 dt);
 void zReactiveRender();
 S32 zReactiveHitTestBound(zEntSimpleObj** hits, S32 max_hits, const xBound& bound);
 S32 zReactiveHitTestSphere(zEntSimpleObj** hits, S32 max_hits, const xSphere& sphere);
-S32 zReactiveHitTestRay(zEntSimpleObj** hits, S32 max_hits, const xRay3& ray); // UNUSED
+S32 zReactiveHitTestRay(zEntSimpleObj** hits, S32 max_hits, const xRay3& ray);
 bool zReactiveMoveThrough(zEntSimpleObj& ent, F32 speed);
 void zReactiveDamage(zEntSimpleObj& ent, zHitSource hs, F32 damage);
 void zReactiveAffectArea(const xSphere& sphere, F32 max_dist); // UNUSED
