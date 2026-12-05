@@ -145,4 +145,8 @@ public:
 
 }
 
+#if GAME != RAT
+#include "zNPCBaseIN2.h"
+#endif
+
 #endif
