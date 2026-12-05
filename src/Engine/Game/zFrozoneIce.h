@@ -50,11 +50,11 @@ struct cinfx_frobridge_context
 };
 
 void zFrozoneIceSceneEnter();
-void zFrozoneIceSceneReset(); // UNUSED
+void zFrozoneIceSceneReset();
 void zFrozoneIceSceneExit();
-void zFrozoneIceSetConfig(const zFrozoneIceConfig* config); // UNUSED
+void zFrozoneIceSetConfig(const zFrozoneIceConfig* config);
 const zFrozoneIceConfig* zFrozoneIceGetDefaultConfig(); // UNUSED
-void zFrozoneIceBridgeMelt(); // UNUSED
+void zFrozoneIceBridgeMelt();
 void zFrozoneIceUpdate(F32 dt);
 void zFrozoneIceRender();
 void zFrozoneIceBridgeStart(bool force_gap);

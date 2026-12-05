@@ -1150,8 +1150,29 @@ void zFrozoneIceSceneEnter()
     frodata->config = &tweak::default_config;
 }
 
+void zFrozoneIceSceneReset()
+{
+    frodata->config = &tweak::default_config;
+}
+
 void zFrozoneIceSceneExit()
 {
+}
+
+void zFrozoneIceSetConfig(const zFrozoneIceConfig* config)
+{
+    frodata->config = config;
+}
+
+void zFrozoneIceBridgeMelt()
+{
+    frobridge_spike* spike = frodata->spikes;
+    frobridge_spike* end_spike = spike + frodata->spikes_size;
+
+    while (spike != end_spike) {
+        start_spike_decay(*spike);
+        spike++;
+    }
 }
 
 #if DEBUG || RELEASE
