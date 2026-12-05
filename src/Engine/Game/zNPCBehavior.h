@@ -19,10 +19,10 @@ public:
     bool is_facing_player(F32 min_facing_cos); // UNUSED
     F32 face_player(F32 dt, F32 turning_speed); // UNUSED
     F32 get_angle_difference(const xVec3* direction) const;
-    F32 get_angle_difference(const xVec3* startDir, const xVec3* endDir) const; // UNUSED
+    F32 get_angle_difference(const xVec3* startDir, const xVec3* endDir) const;
     void turn(F32 angle_difference); // UNUSED
     F32 turn_to_face(const xVec3* direction, F32 dt, F32 turning_speed = -1.0f);
-    F32 turn_to_face_pos(xVec3* pos, F32 dt, F32 turning_speed); // UNUSED
+    F32 turn_to_face_pos(xVec3* pos, F32 dt, F32 turning_speed);
     F32 apply_angle_diff(F32 angle_difference, F32 dt, F32 turning_speed);
     F32 turn_to_face(F32 angle, F32 dt, F32 turning_speed); // UNUSED
     void accelerate(F32 dt, const xVec3& direction, bool change_anim_speed, F32 move_speed);
@@ -64,16 +64,15 @@ class idle : public zBehaviorImplementation<zNPCCommon>
 public:
     static void create_anim_table(xAnimTable* table); // UNUSED
 
-    // UNUSED: needed to match (code from RotU GC, Incredibles GC)
     virtual const char* getName() { return "idle"; }
-    virtual void enter_state(const zNPCCommonBehavior*); // UNUSED
-    inline virtual bool runnable(F32); // UNUSED
+    virtual void enter_state(const zNPCCommonBehavior*);
+    virtual bool runnable(F32) { return true; }
 };
 
 class npc_death : public zBehaviorImplementation<zNPCCommon>
 {
 public:
-    void Kill(); // UNUSED
+    void Kill();
 };
 
 class npc_nuke : public zBehaviorImplementation<zNPCCommon>

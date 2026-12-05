@@ -28,7 +28,6 @@ F32 move::get_angle_difference(const xVec3* direction) const
     return xDangleClamp(angle_caller - angle_true);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 F32 move::get_angle_difference(const xVec3* startDir, const xVec3* endDir) const
 {
     xASSERT(startDir);
@@ -50,6 +49,17 @@ F32 move::turn_to_face(const xVec3* direction, F32 dt, F32 turning_speed)
     }
 
     return apply_angle_diff(get_angle_difference(direction), dt, turning_speed);
+}
+
+F32 move::turn_to_face_pos(xVec3* pos, F32 dt, F32 turning_speed)
+{
+    if (!pos) {
+        return 0.0f;
+    }
+
+    xVec3 dir;
+    dir.Sub(*pos, *xEntGetPos(owner));
+    return turn_to_face(&dir, dt, turning_speed);
 }
 
 F32 move::apply_angle_diff(F32 angle_difference, F32 dt, F32 turning_speed)
@@ -164,10 +174,14 @@ bool take_damage::damage(zCombatDamageInfo& damageInfo)
     return false;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void idle::enter_state(const zNPCCommonBehavior*)
 {
     setAnimState("ID_L_Idle01", 0.3f, NULL);
+}
+
+void npc_death::Kill()
+{
+    owner->kill();
 }
 
 }
