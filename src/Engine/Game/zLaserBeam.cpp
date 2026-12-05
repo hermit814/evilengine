@@ -28,6 +28,9 @@
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zNPCCommon.h"
+#if GAME == ROTU
+#include "zNPCMgr.h"
+#endif
 #include "zOtherAsset.h"
 #include "zPlayer.h"
 #include "zScene.h"
@@ -268,6 +271,10 @@ void zLaserBeam::load(xBase& data, xDynAsset& asset, size_t asset_size)
 
 void zLaserBeam::update_all(F32 dt)
 {
+#if GAME == ROTU
+    zNPCMgr_ProjectileCollisionOnAll();
+#endif
+
     zScene& s = *globals.sceneCur;
 
     zLaserBeam* it = (zLaserBeam*)s.baseList[eBaseTypeLaserBeam];
@@ -298,6 +305,10 @@ void zLaserBeam::update_all(F32 dt)
         it->update_collision(dt);
         it->update_effects(dt);
     }
+
+#if GAME == ROTU
+    zNPCMgr_ProjectileCollisionOffAll();
+#endif
 }
 
 void zLaserBeam::reset_all()
@@ -1165,6 +1176,12 @@ void zLaserBeam::apply_damage(const motion_data& m, xEnt* ent)
     if (!ent) {
         return;
     }
+
+#if GAME == ROTU
+    if (CURPLAYERS.GetMrI()->GetCarriedEntity() == ent) {
+        ent = CURPLAYERS.GetMrI();
+    }
+#endif
 
     if (ent->baseType == eBaseTypePlayer) {
         if (asset->damage.player > 0.0f) {

@@ -966,7 +966,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zIncrediSlam.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zInteraction.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zJSPExtraData.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zLaserBeam.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLaserBeam.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLightning.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLightWeight.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLoadingScreen.cpp", sym="on"),
