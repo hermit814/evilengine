@@ -13,21 +13,26 @@ class hud_element : public xBase
 
 public:
     virtual void init(); // UNUSED
-    inline virtual void setup(); // UNUSED
-    inline virtual void update(F32); // UNUSED
-    inline virtual void destroy(); // UNUSED
+    virtual void setup() {}
+    virtual void update(F32) {}
+    virtual void destroy() {}
     virtual void show() = 0;
     virtual void hide() = 0;
-    inline virtual void handle_event(xBase*, U32, const F32*, xBase*, U32); // UNUSED
+    virtual void handle_event(xBase*, U32, const F32*, xBase*, U32) {}
 #if DEBUG || RELEASE
     inline virtual void add_tweaks(); // UNUSED
 #endif
-    inline virtual void render(); // UNUSED
+    virtual void render() {}
 
     hud_element* next()
     {
         return _next;
     }
+
+#if GAME == ROTU
+protected:
+    char text[256];
+#endif
 };
 
 class hud_system
