@@ -25,6 +25,7 @@ struct CircleCollisionResults
     xVec2 normal;
 };
 
+#if GAME == RAT
 #if RT_FIRST_PLAYABLE
 class zMeshSweptCircle
 #else
@@ -47,12 +48,13 @@ public:
     xVec2 hitNormal;
 
     void Prepare(const xVec2& start, F32 radius, const xVec2& dir, F32 dist);
-    void Prepare(const xVec3& start, F32 radius, const xVec3& dir, F32 dist); // UNUSED
+    void Prepare(const xVec3& start, F32 radius, const xVec3& dir, F32 dist);
     void GetResults();
 };
 
 #if RT_FIRST_PLAYABLE
 typedef zMeshSweptCircle zSweptCircle;
+#endif
 #endif
 
 struct zMeshCollisionRecord
@@ -719,6 +721,34 @@ bool zMeshCollisionDepenetrateEnemies(zMeshPosition& meshPosition, F32 radius, z
     return true;
 }
 
+void zMeshCollisionFindEdgePenetrations(const zMeshPosition& meshPosition, F32 radius, xEntCollis* collis)
+{
+    if (meshPosition.Valid() == false) {
+        return;
+    }
+
+    zMeshCollisionRecord allCollisions[MAX_PENETRATIONS];
+    S32 collisionCount = 0;
+
+    while (collisionCount < MAX_PENETRATIONS && collis->idx < k_XENT_MAX_COLL) {
+        zMeshCollisionRecord& currentRecord = allCollisions[collisionCount];
+
+        if (zMeshCollisionFindMeshPenetration(meshPosition, radius, allCollisions, collisionCount) == false) {
+            return;
+        }
+
+        collis->colls[collis->idx].flags = k_HIT_IT;
+        collis->colls[collis->idx].norm.assign(currentRecord.depenDir.x, 0.0f, currentRecord.depenDir.y);
+        collis->colls[collis->idx].dist = currentRecord.depenDist;
+        collis->colls[collis->idx].oid = currentRecord.penetratedEdgeID;
+        collis->colls[collis->idx].optr = NULL;
+        collis->colls[collis->idx].mptr = NULL;
+        collis->colls[collis->idx].depen.Scale(collis->colls[collis->idx].norm, currentRecord.depenDist);
+
+        collis->idx++;
+    }
+}
+
 void zSweptCircle::Prepare(const xVec2& start, F32 radius, const xVec2& dir, F32 dist)
 {
     this->start = start;
@@ -731,6 +761,28 @@ void zSweptCircle::Prepare(const xVec2& start, F32 radius, const xVec2& dir, F32
     end.AddScale(start, dir, dist);
 
     curDist = dist;
+
+    hitSomething = false;
+    hitEdge = 0;
+    hitCircle = NULL;
+}
+
+void zSweptCircle::Prepare(const xVec3& start, F32 radius, const xVec3& dir, F32 dist)
+{
+    this->start.assign(start.x, start.z);
+    this->radius = radius;
+
+    xVec3 end;
+    end.AddScale(start, dir, dist);
+
+    this->end.assign(end.x, end.z);
+
+    this->dir.Sub(end, start);
+    this->dist = this->dir.SafeNormalize();
+
+    left.assign(-this->dir.y, this->dir.x);
+
+    curDist = this->dist;
 
     hitSomething = false;
     hitEdge = 0;
