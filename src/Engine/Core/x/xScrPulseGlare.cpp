@@ -53,7 +53,7 @@ namespace {
 struct xPulseGlareMgr
 {
     void init();
-    S32 get_next_idx(); // UNUSED
+    S32 get_next_idx();
     xPulseGlare& get(U32 i); // UNUSED
     void update(F32 dt);
     void render(const xMat4x3& mat);
@@ -260,7 +260,6 @@ void xPulseGlareMgr::init()
     }
 }
 
-// UNUSED: needed to match (code from RotU GC, Incredibles GC)
 S32 xPulseGlareMgr::get_next_idx()
 {
     for (S32 i = 0; i < zMAX_PULSE_GLARES; i++) {
