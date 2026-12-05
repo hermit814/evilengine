@@ -48,6 +48,7 @@ namespace
             xTWEAKABLE F32 bounce_xzdamp = 0.4f;
             xTWEAKABLE F32 bounce_ydamp = 0.5f;
             xTWEAKABLE F32 bounce_kill_vel = 1.0f;
+            xTWEAKABLE F32 lifetime = 1.5f;
         } // namespace pebble
 
         namespace dust
@@ -372,6 +373,12 @@ namespace
     }
 } // namespace
 
+F32 zParticleCustomRequestGlint(F32 amount, S32 systemID)
+{
+    if (systemID == -1) systemID = system_id.glint;
+    return xParticleBatchRequest(systemID, amount);
+}
+
 void zParticleCustomEmitGlint(const xVec3* loc, const xVec3* vel, const F32* length_vel, S32 amount, F32 life_min,
                               F32 life_range, F32 width_min, F32 width_range, F32 length_min, F32 length_range,
                               F32 length_clamp_min, F32 length_clamp_range, F32 dt, F32 gravity, S32 systemID)
@@ -538,6 +545,98 @@ namespace
         FPTANK_END(pos_color_size);
         return p - (pebble_particle_no_coll*)mem;
     }
+} // namespace
+
+F32 zParticleCustomRequestPebble(F32 amount)
+{
+    return xParticleBatchRequest(system_id.pebble, amount);
+}
+
+void zParticleCustomEmitPebble(const xVec3* loc, const xVec3* vel, S32 amount, F32 plane_y, F32 size_min,
+                               F32 size_range, F32 dt)
+{
+    if (amount <= 0)
+        return;
+
+    size_range *= 1.0f / 4294967296.0f;
+    F32 age = 0.0f;
+    F32 dage = dt / amount;
+    while (amount > 0) {
+        U8* mem;
+        S32 have = xParticleBatchEmit(system_id.pebble, amount, &mem);
+        if (!have)
+            break;
+
+        pebble_particle* p = (pebble_particle*)mem;
+        pebble_particle* endp = p + have;
+        for (; p != endp; p++, loc++, vel++) {
+            U32 rsize = xrand_RandomInt32();
+            p->plane_y = plane_y;
+            p->size = size_min + size_range * rsize;
+            if (rsize & 0x1)
+                p->size = -p->size;
+
+            p->loc = *loc;
+            p->vel = *vel;
+            p->loc.x = loc->x + vel->x * age;
+            p->loc.y = loc->y + vel->y * age + -0.5f * tweak::pebble::gravity * (age * age);
+            p->loc.z = loc->z + vel->z * age;
+            p->vel.x = vel->x;
+            p->vel.y = vel->y + -tweak::pebble::gravity * dt;
+            p->vel.z = vel->z;
+            if (p->loc.y < plane_y)
+                p->loc.y = plane_y;
+
+            age += dage;
+        }
+
+        amount -= have;
+    }
+}
+
+void zParticleCustomEmitPebble(const xVec3* loc, const xVec3* vel, S32 amount, F32 size_min, F32 size_range,
+                               F32 dt)
+{
+    if (amount <= 0)
+        return;
+
+    size_range *= 1.0f / 4294967296.0f;
+    F32 age = 0.0f;
+    F32 dage = dt / amount;
+    while (amount > 0) {
+        U8* mem;
+        // BUG: should be system_id.pebble_no_coll
+        S32 have = xParticleBatchEmit(system_id.pebble, amount, &mem);
+        if (!have)
+            break;
+
+        pebble_particle_no_coll* p = (pebble_particle_no_coll*)mem;
+        pebble_particle_no_coll* endp = p + have;
+        for (; p != endp; p++, loc++, vel++) {
+            U32 rsize = xrand_RandomInt32();
+            p->size = size_min + size_range * rsize;
+            if (rsize & 0x1)
+                p->size = -p->size;
+
+            p->loc = *loc;
+            p->vel = *vel;
+            p->life = tweak::pebble::lifetime - age;
+            p->loc.x = loc->x + vel->x * age;
+            p->loc.y = loc->y + vel->y * age + -0.5f * tweak::pebble::gravity * (age * age);
+            p->loc.z = loc->z + vel->z * age;
+            p->vel.x = vel->x;
+            p->vel.y = vel->y + -tweak::pebble::gravity * dt;
+            p->vel.z = vel->z;
+
+            age += dage;
+        }
+
+        amount -= have;
+    }
+}
+
+namespace
+{
 
     struct dust_particle
     {
@@ -618,6 +717,63 @@ namespace
         FPTANK_END(pos_color_size_uv2);
         return p - (dust_particle*)mem;
     }
+} // namespace
+
+F32 zParticleCustomRequestDust(F32 amount)
+{
+    return xParticleBatchRequest(system_id.dust, amount);
+}
+
+void zParticleCustomEmitDust(const xVec3* loc, const xVec3* vel, S32 amount, F32 alpha, F32 life_min, F32 life_range,
+                             F32 size_min, F32 size_range, F32 scale_yoffset, F32 dt)
+{
+    F32 base_red = 255.9f * tweak::dust::color_red;
+    F32 base_green = 255.9f * tweak::dust::color_green;
+    F32 base_blue = 255.9f * tweak::dust::color_blue;
+    U32 ualpha = 255.9f * alpha;
+    life_range *= 1.0f / 4294967296.0f;
+    size_range *= 1.0f / 4294967296.0f;
+    F32 intensity_range = (tweak::dust::intensity_max - tweak::dust::intensity_min) * (1.0f / 4294967296.0f);
+    F32 age = 0.0f;
+    F32 dage = dt / amount;
+    while (amount > 0) {
+        U8* mem;
+        S32 have = xParticleBatchEmit(system_id.dust, amount, &mem);
+        if (!have)
+            break;
+
+        dust_particle* p = (dust_particle*)mem;
+        dust_particle* endp = p + have;
+        for (; p != endp; p++) {
+            F32 life = life_min + life_range * xrand_RandomInt32();
+            p->size = size_min + size_range * xrand_RandomInt32();
+            p->age = age;
+            p->age_rate = 1.0f / life;
+            p->scale_yoffset = scale_yoffset;
+            p->vel = *vel;
+            p->loc.x = loc->x + vel->x * age;
+            p->loc.y = loc->y + vel->y * age;
+            p->loc.z = loc->z + vel->z * age;
+
+            U32 rval = xrand_RandomInt32();
+            F32 intensity = tweak::dust::intensity_min + intensity_range * rval;
+            F32 red = base_red * intensity;
+            F32 green = base_green * intensity;
+            F32 blue = base_blue * intensity;
+            *(U32*)&p->color = ualpha + ((U32)blue << 8) + ((U32)green << 16) + ((U32)red << 24);
+            p->frame = rval & 0x3;
+            p->xflip = 1 - ((rval >> 1) & 0x2);
+            p->yflip = 1 - ((rval >> 2) & 0x2);
+
+            age += dage; loc++; vel++;
+        }
+
+        amount -= have;
+    }
+}
+
+namespace
+{
 
     struct fire_smoke_particle
     {

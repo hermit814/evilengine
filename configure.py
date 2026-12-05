@@ -1008,7 +1008,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParCmd.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParEmitter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParSysSnowsplosion.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zParticleCustom.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParticleCustom.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParticleFXCommon.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParticleGenerator.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParticleLocator.cpp", sym="on"),
