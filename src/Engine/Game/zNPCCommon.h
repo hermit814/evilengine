@@ -42,13 +42,13 @@ struct zDebugStoredAnimChanges
 };
 #endif
 
-#if GAME == RAT
 #define zNPC_ADD_BEHAVIOR(state, type)                                                            \
     if (!(state)) {                                                                               \
         (state) = new (eMemStaticType_0, eMemMgrTag_Enemy) type;                                  \
         addBehavior((state), -1);                                                                 \
     }
 
+#if GAME == RAT
 #if DEBUG || RELEASE
 #define zNPC_STORE_EVENT(from, to, to_event, to_param, to_param_widget)                           \
     StoreEvent((from), (to), (to_event), (F32*)(to_param), (to_param_widget))
@@ -210,6 +210,12 @@ public:
     virtual void InterestingIdleFX(U32) {}
     virtual void ResetInterestingIdleFX() {}
     void SetKiller(xEnt* killer) { killedBy = killer; }
+    xEnt* GetKiller() { return killedBy; }
+    void DestroyShieldGenerator()
+    {
+        destroyShieldGeneratorTimer = 0.6f;
+        destroyShieldSparkTimer = 0.0f;
+    }
     virtual F32 GetShuffleAndTauntWaitTime() { return 0.0f; }
     virtual void UpdateTauntFX(F32) {}
     virtual xEnt* GetAttackingPlayerEnt();
@@ -366,9 +372,7 @@ public:
 #endif
 
 protected:
-#if GAME == RAT
     static ezHitReaction hitReactionTable[NPC_TYPE_COUNT][zHRS_Total][zHS_COUNT];
-#endif
 
     bool off_during_cinematic;
     F32 NPCFXdt;
@@ -417,5 +421,7 @@ xEnt* FindClosestPlayer(xEnt* npc, F32* d2); // UNUSED
 }
 
 typedef zBehaviorImplementation<zNPC::zNPCCommon> zNPCCommonBehavior;
+
+extern RwTexture* whiteTex;
 
 #endif
