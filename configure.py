@@ -791,6 +791,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneRF11.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneRF13.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneUT13.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneUT14.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFreezableObject.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXBossBrain.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXFreezeNPC.cpp", sym="on"),
