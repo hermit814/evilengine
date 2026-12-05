@@ -114,7 +114,7 @@ public:
 
 private:
     void SetupText();
-    S32 ComputeScore(S32 playerNum, S32 scoreType); // UNUSED
+    S32 ComputeScore(S32 playerNum, S32 scoreType);
     void AllocateBuffers();
     void DeAllocateBuffers();
 
@@ -129,7 +129,7 @@ private:
     bool doneUpdating;
 };
 
-void zUISetCreditsType(S32 value); // UNUSED
+void zUISetCreditsType(S32 value);
 
 extern zUICustomParrBestScreen* pUICustomParrBestScreen;
 

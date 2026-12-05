@@ -23,8 +23,15 @@
 
 namespace {
 S32 cheapCreditsCheat;
+S32 oldCurSceneFlags;
 }
 
+void zUISetCreditsType(S32 value)
+{
+    cheapCreditsCheat = value;
+}
+
+#if GAME == RAT
 static const en_zStatistics PlayerStats[] = {
     eStatMeleeDamage,
     eStatAirMeleeDamage,
@@ -35,6 +42,7 @@ static const en_zStatistics PlayerStats[] = {
     eStatDeaths,
     eStatCount
 };
+#endif
 
 zUICustomStatsScreen::zUICustomStatsScreen(zUI* ui) : zUICustom(ui)
 {
@@ -48,6 +56,19 @@ void zUICustomStatsScreen::Init()
     lastLine = -1;
     doneUpdating = false;
 }
+
+#if GAME != RAT
+static const en_zStatistics PlayerStats[] = {
+    eStatMeleeDamage,
+    eStatAirMeleeDamage,
+    eStatRangeDamage,
+    eStatDodgeDamage,
+    eStatIncrediMoves,
+    eStatKilled,
+    eStatDeaths,
+    eStatCount
+};
+#endif
 
 void zUICustomStatsScreen::Setup()
 {
@@ -97,7 +118,9 @@ void zUICustomStatsScreen::PreUpdate(F32 dt)
         doneUpdating = true;
     }
 
+#if GAME == RAT
     doneUpdating = true;
+#endif
 
     if (!doneUpdating) {
         F32 fraction = totalTime - CurLine;
@@ -151,7 +174,9 @@ void zUICustomStatsScreen::FormatTextLines(zUIText** lines, S32 playerIndex, S32
         }
 
         lines[i]->SetText(line);
+#if GAME == RAT
         lines[i]->SetCached(false);
+#endif
     }
 }
 
@@ -166,7 +191,9 @@ void zUICustomStatsScreen::FormatPrevNumberLines(zUIText** lines, char (*buffers
 
         sprintf(buffers[i], "%d", stat);
         lines[i]->SetText(buffers[i]);
+#if GAME == RAT
         lines[i]->SetCached(false);
+#endif
     }
 }
 
@@ -199,7 +226,9 @@ bool zUICustomStatsScreen::FormatLastNumberLine(zUIText** lines, char (*buffers)
 
     sprintf(buffers[curLine], "%d", dispStat);
     lines[curLine]->SetText(buffers[curLine]);
+#if GAME == RAT
     lines[curLine]->SetCached(false);
+#endif
     return stillCounting;
 }
 
@@ -386,6 +415,7 @@ bool zUICustomParrBestScreen::IsSignalAllowed(U32 toEvent)
 
 void zUICustomParrBestScreen::SetCompletedGoalsFlags()
 {
+#if GAME == RAT
     return;
 
     S32 points, goal;
@@ -411,10 +441,58 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
     (void)i;
     (void)this;
     DECOMP_FORCEVREGS(passed ? points : goal);
+#else
+    S32 points, goal;
+    bool passed;
+    Scene* sceneCur;
+    S32 sceneFlags, i;
+
+    sceneCur = zUIIncrediblesFindCurrentScene();
+    S32* goals[4] = {
+        &sceneCur->goalOffenseMrI,
+        &sceneCur->goalDefenseMrI,
+        &sceneCur->goalOffenseFrozone,
+        &sceneCur->goalDefenseFrozone
+    };
+
+    sceneCur = zUIIncrediblesFindCurrentScene();
+    sceneFlags = sceneCur->flags;
+    oldCurSceneFlags = sceneFlags;
+
+    for (i = 0; i <= 2; i += 2) {
+        points = ComputeScore(i / 2, 0);
+        goal = *goals[i];
+        passed = points >= goal;
+        if (sceneFlags & SCENEFLAGS_WAS_COMPLETED) {
+            if (sceneFlags & (0x4 << i)) {
+                passed = true;
+            }
+        }
+        if (passed) {
+            sceneCur = zUIIncrediblesFindCurrentScene();
+            sceneCur->flags |= 0x4 << i;
+        }
+    }
+
+    for (i = 1; i < 4; i += 2) {
+        points = ComputeScore(i / 2, 1);
+        passed = points <= 0;
+        if (sceneFlags & SCENEFLAGS_WAS_COMPLETED) {
+            if (sceneFlags & (0x4 << i)) {
+                passed = true;
+            }
+        }
+        if (passed) {
+            sceneCur = zUIIncrediblesFindCurrentScene();
+            sceneCur->flags |= 0x4 << i;
+        }
+    }
+#endif
 }
 
 void zUICustomParrBestScreen::SetupText()
 {
+#if GAME == RAT
     doneUpdating = true;
     return;
 
@@ -442,7 +520,91 @@ void zUICustomParrBestScreen::SetupText()
     DECOMP_FORCEVREGS(passed ? points : goal);
     DECOMP_FORCEVREGS(passed ? points : goal);
     DECOMP_FORCEVREGS(passed ? points : goal);
+#else
+    U32 wasCompleted;
+    S32 points, goal;
+    bool passed;
+    Scene* sceneCur;
+    S32 sceneFlags, i;
+
+    sceneCur = zUIIncrediblesFindCurrentScene();
+    S32* goals[4] = {
+        &sceneCur->goalOffenseMrI,
+        &sceneCur->goalDefenseMrI,
+        &sceneCur->goalOffenseFrozone,
+        &sceneCur->goalDefenseFrozone
+    };
+
+    sceneFlags = oldCurSceneFlags;
+    wasCompleted = sceneFlags & SCENEFLAGS_WAS_COMPLETED;
+
+    for (i = 0; i <= 2; i += 2) {
+        points = ComputeScore(i / 2, 0);
+        goal = *goals[i];
+        passed = points >= goal;
+        if (!wasCompleted) {
+            sprintf(numBuff1[i], "%d", points);
+            sprintf(numBuff2[i], "%d", goal);
+            scoreNum[i]->SetText(numBuff1[i]);
+            goalNum[i]->SetText(numBuff2[i]);
+        } else {
+            if (sceneFlags & (0x4 << i)) {
+                goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
+                passed = true;
+            } else {
+                sprintf(numBuff2[i], "%d", goal);
+                goalNum[i]->SetText(numBuff2[i]);
+            }
+            sprintf(numBuff1[i], "%d", points);
+            scoreNum[i]->SetText(numBuff1[i]);
+        }
+        zEntEvent(statusText[i], passed ? eEventSuccess : eEventFailure);
+    }
+
+    for (i = 1; i < 4; i += 2) {
+        points = ComputeScore(i / 2, 1);
+        passed = points <= 0;
+        if (wasCompleted) {
+            if (sceneFlags & (0x4 << i)) {
+                passed = true;
+            }
+        }
+        zEntEvent(statusText[i], passed ? eEventSuccess : eEventFailure);
+        zEntEvent(goalNum[i], passed ? eEventSuccess : eEventFailure);
+        if (wasCompleted) {
+            if (sceneFlags & (0x4 << i)) {
+                zEntEvent(goalNum[i], eEventUIResetMotion);
+                goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
+            }
+        }
+    }
+#endif
 }
+
+#if GAME == ROTU
+S32 zUICustomParrBestScreen::ComputeScore(S32 playerNum, S32 scoreType)
+{
+    zPlayer* play;
+    S32 sum;
+
+    if (playerNum == 0) {
+        play = CURPLAYERS.GetMrI();
+    } else {
+        play = CURPLAYERS.GetFrozone();
+    }
+
+    if (scoreType == 0) {
+        sum = play->playStats.airMeleeDamage;
+        sum += play->playStats.dodgeDamage;
+        sum += play->playStats.meleeDamage;
+        sum += play->playStats.rangeDamage;
+        sum += play->playStats.finishingMoves;
+        return sum;
+    }
+
+    return play->playStats.timesDefeated;
+}
+#endif
 
 void zUICustomParrBestScreen::AllocateBuffers()
 {
