@@ -82,6 +82,10 @@ public:
     void SceneSetup() {}
 
 #if GAME == ROTU
+    T* Get(S32 index) { return &projectiles[activeList[index]]; }
+
+    S32 GetActiveCount() { return endIndex + 1; }
+
     bool CreateProjectile(xEnt* ent, const xVec3* localOffset, F32 speed, xEnt* refObj)
     {
         if (endIndex == totalCount - 1)
@@ -94,6 +98,20 @@ public:
         }
 
         return true;
+    }
+
+    T* CreateProjectile(void* configData)
+    {
+        if (endIndex == totalCount - 1)
+            return NULL;
+
+        endIndex++;
+        if (!projectiles[activeList[endIndex]].Setup(configData)) {
+            endIndex--;
+            return NULL;
+        }
+
+        return &projectiles[activeList[endIndex]];
     }
 #endif
 
@@ -137,6 +155,7 @@ public:
 
     virtual void Freeze() = 0;
     const xVec3& GetPosition() const { return position; }
+    zNPCProjectileType GetType() const { return type; }
     virtual F32 GetRadius() { return 0.0f; }
     virtual bool IsActive() const { return active; }
 

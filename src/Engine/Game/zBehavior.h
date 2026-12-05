@@ -207,6 +207,7 @@ public:
 
     xEnt* getOwner() { return behaviorDefault->getOwner(); }
     void ResetTimeInState() { inStateTimer = 0.0f; }
+    F32 GetTimeInState() { return inStateTimer; }
 
     virtual bool TestForJumpBehaviorChange(F32);
     virtual bool TestForShieldBehaviorChange(F32);
@@ -239,6 +240,36 @@ public:
 #endif
 
     void setNukeBehavior(behavior* inNuke) { behaviorNuke = inNuke; }
+    void setDeathBehavior(behavior* inDeath) { behaviorDeath = inDeath; }
+    void setNoEnterBehavior(behavior* inEscapeNoEnter, behavior* inWaitNoEnter)
+    {
+        behaviorEscapeNoEnter = inEscapeNoEnter;
+        behaviorWaitNoEnter = inWaitNoEnter;
+    }
+    void setJumpBehavior(behavior* inJump) { behaviorJump = inJump; }
+    void setDamageBehavior(behavior* inDamage) { behaviorDamage = inDamage; }
+    void setProjectileBehavior(behavior* inProjectile) { behaviorProjectile = inProjectile; }
+    void setCarryBehavior(behavior* inCarry, behavior* inThrow)
+    {
+        behaviorCarry = inCarry;
+        behaviorThrow = inThrow;
+    }
+    void setFrozenBehavior(behavior* inFrozen, behavior* inThaw)
+    {
+        behaviorFrozen = inFrozen;
+        behaviorThaw = inThaw;
+    }
+    void setFrozenCarryBehavior(behavior* inFrozenCarry, behavior* inFrozenThrow)
+    {
+        behaviorFrozenCarry = inFrozenCarry;
+        behaviorFrozenThrow = inFrozenThrow;
+    }
+    void setBlockBehavior(behavior* inBlock) { behaviorBlock = inBlock; }
+    void setBlockHitBehavior(behavior* inBlockHit) { behaviorBlockHit = inBlockHit; }
+    void setCoverBehavior(behavior* inCover) { behaviorCover = inCover; }
+    void setShieldBehavior(behavior* inShield) { behaviorShield = inShield; }
+    void setRangeAttackBehavior(behavior* inRangeAttack) { behaviorRangeAttack = inRangeAttack; }
+    void setFrozenDamageBehavior(behavior* inFrozenDamage) { behaviorFrozenDamage = inFrozenDamage; }
     behavior* getDamageBehavior() { return behaviorDamage; }
     behavior* getProjectileBehavior() { return behaviorProjectile; }
     behavior* getFrozenBehavior() { return behaviorFrozen; }
@@ -250,7 +281,9 @@ public:
     F32 GetAIHelperHintSafeDistance() { return getCurrentBehavior()->GetAIHelperHintSafeDistance(); }
     behavior* getBlockBehavior() { return behaviorBlock; }
     behavior* getBlockHitBehavior() { return behaviorBlockHit; }
+    behavior* getCoverBehavior() { return behaviorCover; }
     behavior* getEscapeNoEnterBehavior() { return behaviorEscapeNoEnter; }
+    behavior* getWaitNoEnterBehavior() { return behaviorWaitNoEnter; }
     behavior* getJumpBehavior() { return behaviorJump; }
     behavior* getShieldBehavior() { return behaviorShield; }
     behavior* getFrozenDamageBehavior() { return behaviorFrozenDamage; }

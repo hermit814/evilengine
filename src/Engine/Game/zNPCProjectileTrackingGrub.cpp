@@ -68,6 +68,7 @@ namespace
     };
 }
 
+#if GAME == RAT
 struct TGrubConfig
 {
     xEnt* owner;
@@ -76,6 +77,7 @@ struct TGrubConfig
     xVec3 startDir;
     S32 damage;
 };
+#endif
 
 xSndGroupHandle zNPCProjectileTrackingGrub::launchSoundGroup = ISND_INVALID_SND_GROUP_HANDLE;
 xSndGroupHandle zNPCProjectileTrackingGrub::flyingSoundGroup = ISND_INVALID_SND_GROUP_HANDLE;

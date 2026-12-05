@@ -808,6 +808,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in2/zNPCDrillMovementDust.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCEnforcer.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCFireball.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in2/zNPCGroundShooter.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCProjectileExplodingGrub.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zUICustomGenericHUD.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zUICustomHUD.cpp", sym="on"),
