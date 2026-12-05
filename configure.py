@@ -1004,7 +1004,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCSquad.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zNPCTypes.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zOneLinerSystem.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zPad.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zPad.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParCmd.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParEmitter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParSysSnowsplosion.cpp", sym="on"),

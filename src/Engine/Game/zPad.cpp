@@ -322,19 +322,31 @@ F32 zPadAnalogControl::GetX()
         return 0.0f;
     }
 
+#if GAME == RAT
     F32 v = 0.0f, y = 0.0f;
+#else
+    F32 v = 0.0f;
+#endif
 
     if (owner->Active()) {
         if (analogIndex == 1) {
             v = -mPad[owner->padPort].analog1.x;
+#if GAME == RAT
             y = -mPad[owner->padPort].analog1.y;
+#endif
         } else {
             v = -mPad[owner->padPort].analog2.x;
+#if GAME == RAT
             y = -mPad[owner->padPort].analog2.y;
+#endif
         }
     }
 
+#if GAME == RAT
     if (v > -32.0f && v < 32.0f && y > -32.0f && y < 32.0f) {
+#else
+    if (v > -32.0f && v < 32.0f) {
+#endif
         return 0.0f;
     }
 
@@ -355,19 +367,31 @@ F32 zPadAnalogControl::GetY()
         return 0.0f;
     }
 
+#if GAME == RAT
     F32 v = 0.0f, x = 0.0f;
+#else
+    F32 v = 0.0f;
+#endif
 
     if (owner->Active()) {
         if (analogIndex == 1) {
             v = -mPad[owner->padPort].analog1.y;
+#if GAME == RAT
             x = -mPad[owner->padPort].analog1.x;
+#endif
         } else {
             v = -mPad[owner->padPort].analog2.y;
+#if GAME == RAT
             x = -mPad[owner->padPort].analog2.x;
+#endif
         }
     }
 
+#if GAME == RAT
     if (v > -32.0f && v < 32.0f && x > -32.0f && x < 32.0f) {
+#else
+    if (v > -32.0f && v < 32.0f) {
+#endif
         return 0.0f;
     }
 
