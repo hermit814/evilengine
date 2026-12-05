@@ -209,6 +209,11 @@ struct xResponseCurve
 
     F32 end_t() const { xASSERT_L(1010, valid()); return get_node(_nodes - 1)->t; }
 
+    F32 clamp_t(F32 t) const
+    {
+        return range_limit(t, start_t(), end_t());
+    }
+
     F32 clamp_t_min_max(F32 t) const
     {
         return range_limit(t, min_t(), max_t());

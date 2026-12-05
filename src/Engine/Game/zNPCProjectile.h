@@ -22,7 +22,7 @@ public:
 
         T::StaticSetup();
 
-#if DEBUG || RELEASE
+#if (DEBUG || RELEASE) && GAME == RAT
         AddStaticTweaks();
 #endif
     }
@@ -124,7 +124,7 @@ public:
         }
     }
 
-#if DEBUG || RELEASE
+#if (DEBUG || RELEASE) && GAME == RAT
     virtual void AddStaticTweaks()
     {
         T::AddStaticTweaks();
