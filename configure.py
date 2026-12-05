@@ -992,7 +992,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zNPCLevelSpecific.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zNPCMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCMove.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zNPCNavigation.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCNavigation.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zNPCNavigationMesh.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCOneLiner.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zNPCPerception.cpp", sym="on"),

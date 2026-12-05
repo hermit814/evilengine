@@ -26,7 +26,6 @@ namespace
 #endif
 } // namespace
 
-// UNUSED: needed to match (code from RotU GC)
 void zNPCJump::Init(const xVec3& inSource, const xVec3& inTarget, F32 inGravity, F32 inHeight)
 {
     source = inSource;
@@ -50,12 +49,40 @@ void zNPCJump::Init(const xVec3& inSource, const xVec3& inTarget, F32 inGravity,
     time = 0.0f;
 }
 
-// UNUSED: needed to match (code from RotU GC)
+bool zNPCJump::PastApex() const
+{
+    return IsActive() && time > timeUp;
+}
+
+void zNPCJump::Update(F32 dt)
+{
+    if (!IsActive()) {
+        return;
+    }
+
+    time += dt;
+
+    F32 t = time / totalTime;
+
+    if (time > totalTime) {
+        active = false;
+        time = totalTime;
+    }
+
+    position.ScaleDiffAdd(target, source, t, source);
+    position.y = -0.5f * gravity * time * time + velocity * time + source.y;
+}
+
 void zNPCJump::GetDirection(xVec3& direction) const
 {
     xVec3Sub(direction, target, source);
     direction.y = 0.0f;
     direction.safe_normalize(xVec3::m_Null);
+}
+
+bool zNPCJump::IsActive() const
+{
+    return active;
 }
 
 zNPCNavigate::zNPCNavigate(zNPC::zNPCCommon* npc) : npc(npc)
@@ -103,7 +130,6 @@ void zNPCNavigate::reset()
     last_destination = &g_O3;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool zNPCNavigate::PickRandomPos(const xVec3& centerPos, F32 innerRadius, F32 outerRadius, xVec3& pointOnMesh) const
 {
     pointOnMesh.assign(2000.0f);
@@ -113,6 +139,18 @@ bool zNPCNavigate::PickRandomPos(const xVec3& centerPos, F32 innerRadius, F32 ou
     }
 
     return zMeshNavigationFindRandomPosition(meshPosition->GetMesh(), centerPos, innerRadius, outerRadius, pointOnMesh, 0);
+}
+
+bool zNPCNavigate::GetClosestPosition(const xVec3& anyPosition, xVec3& pointOnMesh)
+{
+    pointOnMesh = anyPosition;
+
+    if (!meshPosition->Valid()) {
+        return false;
+    }
+
+    meshPosition->GetMesh()->GetClosestEdgePoint(anyPosition, pointOnMesh);
+    return true;
 }
 
 bool zNPCNavigate::findChangedNavMesh()
@@ -265,6 +303,25 @@ void zNPCNavigate::remove()
     if (my_circle.mesh != NULL) {
         my_circle.mesh->RemoveCircle(&my_circle);
     }
+}
+
+bool zNPCNavigate::add()
+{
+    bool result = meshPosition->FindAnyValidAutoY(npc->frame->mat.pos, 0x400, false);
+
+    if (!result) {
+        return false;
+    }
+
+    zMeshCircle* nearbyCircles = meshPosition->GetMesh()->GetNearbyCircles(npc->frame->mat.pos, my_circle.radius, 2.0f, npc, NULL, 0);
+
+    zMeshCollisionDepenetrateEnemies(*meshPosition, my_circle.radius, nearbyCircles, 0);
+
+    my_circle.SetPosition(meshPosition->GetPoint());
+
+    meshPosition->GetMesh()->AddCircle(&my_circle);
+
+    return true;
 }
 
 void zNPCNavigate::GetDirection(const xVec3& destination, F32, xVec3& direction)

@@ -89,7 +89,12 @@ struct xVec3
     void Sub(const xVec3& a);
     void Sub(const xVec3& a, const xVec3& b);
     void ScaleDiff(const xVec3& a, const xVec3& b, F32 scale);
-    inline void ScaleDiffAdd(const xVec3& a, const xVec3& b, F32 scale, const xVec3& c); // UNUSED
+    void ScaleDiffAdd(const xVec3& a, const xVec3& b, F32 scale, const xVec3& c)
+    {
+        x = scale * (a.x - b.x) + c.x;
+        y = scale * (a.y - b.y) + c.y;
+        z = scale * (a.z - b.z) + c.z;
+    }
     void Add(const xVec3& a);
     void Add(const xVec3& a, const xVec3& b);
     void AddSub(const xVec3& a, const xVec3& b, const xVec3& c);

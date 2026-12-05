@@ -24,11 +24,11 @@ class zNPCJump
     xVec3 position;
 
 public:
-    void Init(const xVec3& inSource, const xVec3& inTarget, F32 inGravity, F32 inHeight); // UNUSED
-    bool PastApex() const; // UNUSED
-    void Update(F32 dt); // UNUSED
-    void GetDirection(xVec3& direction) const; // UNUSED
-    bool IsActive() const; // UNUSED
+    void Init(const xVec3& inSource, const xVec3& inTarget, F32 inGravity, F32 inHeight);
+    bool PastApex() const;
+    void Update(F32 dt);
+    void GetDirection(xVec3& direction) const;
+    bool IsActive() const;
 };
 
 class zNPCNavigate
@@ -50,8 +50,8 @@ public:
     zNPCNavigate(zNPC::zNPCCommon* npc);
 
     void reset();
-    bool PickRandomPos(const xVec3& centerPos, F32 innerRadius, F32 outerRadius, xVec3& pointOnMesh) const; // UNUSED
-    bool GetClosestPosition(const xVec3& anyPosition, xVec3& pointOnMesh); // UNUSED
+    bool PickRandomPos(const xVec3& centerPos, F32 innerRadius, F32 outerRadius, xVec3& pointOnMesh) const;
+    bool GetClosestPosition(const xVec3& anyPosition, xVec3& pointOnMesh);
     bool findChangedNavMesh();
     void collide(F32 dt);
     bool IsStuck() const;
@@ -59,7 +59,7 @@ public:
     void apply_dpos(F32 dt);
     bool on_mesh(); // UNUSED
     void remove();
-    bool add(); // UNUSED
+    bool add();
     void GetDirection(const xVec3& destination, F32, xVec3& direction);
     void update_stuck(F32 dt);
     void InvalidateMeshPosition();
