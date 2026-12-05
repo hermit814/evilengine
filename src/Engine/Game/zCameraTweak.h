@@ -10,7 +10,11 @@ struct zCameraTweak : xBase
 };
 
 void zCameraTweakGlobal_Init();
+#if GAME == RAT
 void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch, F32 distMult, F32 pivotHeight, F32 fov);
+#else
+void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch, F32 distMult);
+#endif
 void zCameraTweakGlobal_Remove(U32 owner);
 void zCameraTweakGlobal_Reset();
 void zCameraTweakGlobal_Update(F32 dt);

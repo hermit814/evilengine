@@ -11,8 +11,10 @@ struct CameraTweak_asset : xDynAsset
     F32 time;
     F32 pitch_adjust;
     F32 dist_adjust;
+#if GAME == RAT
     F32 pivot_height_adjust;
     F32 fov_adjust;
+#endif
 };
 
 #endif
