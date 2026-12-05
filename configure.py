@@ -1080,6 +1080,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTrainCar.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTransient.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTransientModel.cpp", sym="on"),
+            GameObject(MatchingFor("ROTU"), "Engine/Game/zTurretSmoke.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUberLaser.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUI.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIBox.cpp"),
