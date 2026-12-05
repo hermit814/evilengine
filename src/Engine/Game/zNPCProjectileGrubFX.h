@@ -126,7 +126,7 @@ public:
     struct Particle;
 
     static void SceneSetup();
-    static void Emit(F32& emit_remaining, const xVec3 position, const xVec3& velocity, F32 dt, SparkConfig* cfg); // UNUSED
+    static void Emit(F32& emit_remaining, const xVec3 position, const xVec3& velocity, F32 dt, SparkConfig* cfg);
     static S32 Update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*);
 
     static S32 systemID;
@@ -170,6 +170,7 @@ public:
 };
 
 extern zNPCProjectileGrubSparks::SparkConfig burstSparkConfig;
+extern zNPCProjectileEGrubSparks::SparkConfig burstESparkConfig;
 
 void zNPCProjectileGrubFX_SceneSetup();
 void zNPCProjectileGrubFX_SceneExit();
@@ -183,7 +184,7 @@ void zNPCProjectileGrubHitExplosionUpdate(F32 dt);
 void zNPCProjectileGrubHitExplosionRender();
 void zNPCProjectileGrubBigHitExplosionSceneSetup();
 void zNPCProjectileGrubBigHitExplosionSceneReset();
-void zNPCProjectileGrubBigHitExplosionEmit(const xMat4x3& mat, F32 radius, xEnt* ent, S32 damage); // UNUSED
+void zNPCProjectileGrubBigHitExplosionEmit(const xMat4x3& mat, F32 radius, xEnt* ent, S32 damage);
 void zNPCProjectileGrubBigHitExplosionUpdate(F32 dt);
 void zNPCProjectileGrubBigHitExplosionRender();
 

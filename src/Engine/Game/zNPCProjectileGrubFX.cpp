@@ -15,6 +15,9 @@
 #include "zBomb.h"
 #include "zForceFieldEffect.h"
 #include "zNPCProjectile.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #define MAX_HIT_EXPLOSIONS 20
 #define MAX_BIG_HIT_EXPLOSIONS 2
@@ -696,6 +699,64 @@ S32 zNPCProjectileEGrubSparks::Update(U8* mem, S32 count, ptank_pool& pool_, F32
     return end - (Particle*)mem;
 }
 
+void zNPCProjectileEGrubSparks::Emit(F32& emit_remaining, const xVec3 position, const xVec3& velocity, F32 dt, SparkConfig* cfg)
+{
+    if (!cfg) {
+        cfg = &defaultESparkConfig;
+    }
+
+    F32 emit_rate;
+    if (cfg->distance_emit) {
+        emit_rate = cfg->emitRate * velocity.length();
+        if (emit_rate < cfg->emitRate)
+            emit_rate = cfg->emitRate;
+    } else {
+        emit_rate = cfg->emitRate;
+    }
+
+    F32 time_passed = emit_remaining / emit_rate;
+    emit_remaining += emit_rate * dt;
+    dt -= time_passed;
+    S32 emit = emit_remaining;
+    emit_remaining -= emit;
+
+    while (emit > 0) {
+        Particle* p;
+        S32 count = xParticleBatchEmit(systemID, emit, (U8**)&p);
+        if (count == 0) {
+            emit_remaining = 0.0f;
+            break;
+        }
+
+        Particle* end = p + count;
+        while (p != end) {
+            p->maxLife = xurand() * (cfg->lifeMax - cfg->lifeMin) + cfg->lifeMin;
+            p->life = 0.0f;
+            p->endFadeIn = p->maxLife * cfg->endFadeIn;
+            p->startFadeOut = p->maxLife * cfg->startFadeOut;
+            p->cell = xrand_RandomRange(0, 3);
+            p->size = xurand() * (cfg->sizeMax - cfg->sizeMin) + cfg->sizeMin;
+            p->vel.assign(0.0f, 0.0f, 0.0f);
+            p->vel.x += cfg->velRandom * (xurand() - 0.5f);
+            p->vel.y += cfg->velRandom * (xurand() - 0.5f);
+            p->vel.z += cfg->velRandom * (xurand() - 0.5f);
+            p->rot = 2.0f * M_PI * xurand() - M_PI;
+            p->rot_delta = xurand() * (cfg->rotateDeltaMax - cfg->rotateDeltaMin) + cfg->rotateDeltaMin;
+            p->cfg = cfg;
+            p->pos.AddScale(position, velocity, time_passed);
+            p->pos.AddScale(p->pos, p->vel, dt);
+            p->pos.x += cfg->posRandom * (xurand() - 0.5f);
+            p->pos.y += cfg->posRandom * (xurand() - 0.5f);
+            p->pos.z += cfg->posRandom * (xurand() - 0.5f);
+            time_passed += 1.0f / emit_rate;
+            dt -= 1.0f / emit_rate;
+            p++;
+        }
+
+        emit -= count;
+    }
+}
+
 namespace
 {
     zNPCProjectileGrubArc::ArcConfig defaultArcConfig;
@@ -1000,6 +1061,7 @@ struct GrubBigHitExplosion
 };
 
 static GrubBigHitExplosion* sBigHitExplosions;
+static const xFColor g_fORANGE = { 1.0f, 0.5f, 0.0f, 1.0f };
 
 void zNPCProjectileGrubBigHitExplosionSceneSetup()
 {
@@ -1028,6 +1090,49 @@ void zNPCProjectileGrubBigHitExplosionSceneReset()
         } else {
             sBigHitExplosions[i].model = NULL;
             sBigHitExplosions[i].active = false;
+        }
+    }
+}
+
+void zNPCProjectileGrubBigHitExplosionEmit(const xMat4x3& mat, F32 radius, xEnt* ent, S32 damage)
+{
+    if (!sBigHitExplosions) {
+        return;
+    }
+
+    for (S32 i = 0; i < MAX_BIG_HIT_EXPLOSIONS; i++) {
+        if (!sBigHitExplosions[i].active) {
+            if (sBigHitExplosions[i].model) {
+                xMat4x3* frame = (xMat4x3*)sBigHitExplosions[i].model->Mat;
+                frame->pos = mat.pos;
+                xMat3x3* frameRot = (xMat3x3*)sBigHitExplosions[i].model->Mat;
+                xMat3x3RotX(frameRot, M_PI_2);
+
+                sBigHitExplosions[i].model->Scale.x = 0.01f;
+                sBigHitExplosions[i].model->Scale.y = 0.01f;
+                sBigHitExplosions[i].model->Scale.z = 0.01f;
+                sBigHitExplosions[i].model->Alpha = 1.0f;
+            }
+
+            xMat4x3Identity(&sBigHitExplosions[i].ffeMat);
+            sBigHitExplosions[i].ffeMat.pos = mat.pos;
+
+            sBigHitExplosions[i].maxLife = 1.0f;
+            sBigHitExplosions[i].currLife = sBigHitExplosions[i].maxLife;
+            sBigHitExplosions[i].modelMaxLife = 0.3f;
+            sBigHitExplosions[i].modelCurrLife = sBigHitExplosions[i].modelMaxLife;
+
+            sBigHitExplosions[i].active = true;
+            sBigHitExplosions[i].radius = radius;
+            sBigHitExplosions[i].owner = ent;
+            sBigHitExplosions[i].damage = damage;
+
+            sBigHitExplosions[i].ffe = zForceFieldEffect::GetForceField(0.0f, 1.0f, xVec3::m_Null, true);
+            sBigHitExplosions[i].ffe->SetShieldColor(g_fORANGE);
+            sBigHitExplosions[i].fading = false;
+            sBigHitExplosions[i].rippleTimer = 0.2f;
+
+            break;
         }
     }
 }
