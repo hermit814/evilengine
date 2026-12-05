@@ -791,6 +791,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in2/zNPCChickenFX.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCDrillMovementDust.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCFireball.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in2/zNPCProjectileExplodingGrub.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/rt/zButtonMasherWidget.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/rt/zCarryableObject.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/rt/zCommonPlayerActionPushPull.cpp", sym="on"),
