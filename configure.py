@@ -787,6 +787,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in2/zHudExperiencePointMeter.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zHudHealthMeter.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zHudSuperMoveVials.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in2/zNPCBlurFX.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/rt/zButtonMasherWidget.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/rt/zCarryableObject.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/rt/zCommonPlayerActionPushPull.cpp", sym="on"),
