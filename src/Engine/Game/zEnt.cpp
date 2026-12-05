@@ -17,7 +17,9 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
+#if GAME == RAT
 #include "zICompNPCEntity.h"
+#endif
 #include "zNPCBaseIN2.h"
 #include "zPlayer.h"
 #include "zScene.h"
@@ -400,6 +402,7 @@ void zEntParseModelInfo(xEnt* ent, U32 assetID)
     }
 }
 
+#if GAME == RAT
 static void zEntTransitionToState(xAnimPlay* play, xAnimState* state)
 {
     xAnimTransition* trans = xAnimTempTransitionAlloc();
@@ -415,6 +418,7 @@ static void zEntTransitionToState(xAnimPlay* play, xAnimState* state)
         xAnimPlaySetState(play->Single, state);
     }
 }
+#endif
 
 void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, const F32* animParam, xEnt*)
 {
@@ -446,7 +450,11 @@ void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, c
                     xAnimState* ast = xAnimTableGetState(atbl, name);
                     xVALIDATE_L(718, ast);
                     if (ast) {
+#if GAME == RAT
                         zEntTransitionToState(play, ast);
+#else
+                        xAnimPlaySetState(single, ast);
+#endif
                         if (animParam[2] == 0.0f) {
                             ast->Speed = single->CurrentSpeed = 1.0f;
                         } else {
@@ -501,7 +509,11 @@ void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, c
                     xAnimState* ast = xAnimTableGetState(atbl, name);
                     xVALIDATE_L(789, ast);
                     if (ast) {
+#if GAME == RAT
                         zEntTransitionToState(play, ast);
+#else
+                        xAnimPlaySetState(single, ast);
+#endif
                         single->CurrentSpeed = 1.0f;
 
                         xAnimPlayUpdate(play, 0.0f);
@@ -529,7 +541,11 @@ void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, c
                     xVALIDATE_L(820, ast);
                     if (ast) {
                         single->CurrentSpeed = 1.0f;
+#if GAME == RAT
                         zEntTransitionToState(play, ast);
+#else
+                        xAnimPlaySetState(single, ast);
+#endif
 
                         xAnimPlayUpdate(play, 0.0f);
                         xAnimPlayEval(play);
@@ -602,7 +618,11 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
             }
         }
 
+#if GAME == RAT
         zEntTransitionToState(play, ast);
+#else
+        xAnimPlaySetState(single, ast);
+#endif
         single->CurrentSpeed = 1.0f;
 
         xAnimPlayUpdate(play, 0.0f);
@@ -621,7 +641,11 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
         if (!ast) {
             break;
         }
+#if GAME == RAT
         zEntTransitionToState(play, ast);
+#else
+        xAnimPlaySetState(single, ast);
+#endif
         single->CurrentSpeed = 0.0f;
 
         xAnimPlayUpdate(play, 0.0f);
@@ -673,7 +697,11 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
             ast->Flags &= ~AnimState_EndLoop;
         }
 
+#if GAME == RAT
         zEntTransitionToState(play, ast);
+#else
+        xAnimPlaySetState(single, ast);
+#endif
         single->CurrentSpeed = 1.0f;
 
         xAnimPlayUpdate(play, 0.0f);
@@ -779,7 +807,11 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, xVec3* radius, F32* strength,
         *strength = npc->GetShadowStrength();
     } else {
 #else
+#if GAME == RAT
     if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC) {
+#else
+    if (ent->baseType == eBaseTypeNPC) {
+#endif
         zNPC::zNPCBaseIN2* npc = (zNPC::zNPCBaseIN2*)ent;
         *strength = npc->get_shadow_strength();
     } else {
@@ -837,7 +869,11 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
         *strength = npc->GetShadowStrength();
     } else {
 #else
+#if GAME == RAT
     if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC) {
+#else
+    if (ent->baseType == eBaseTypeNPC) {
+#endif
         zNPC::zNPCBaseIN2* npc = (zNPC::zNPCBaseIN2*)ent;
         *strength = npc->get_shadow_strength();
     } else {
@@ -856,10 +892,14 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
 
         F32 cacheFudgeFactor = 1.5f;
 
+#if GAME == RAT
         if (ent->model->modelID == HASH_linguini_bind_dff) {
             *radius *= 0.5f;
         }
         else if (rtype == xEntShadow::RADIUS_CACHE) {
+#else
+        if (rtype == xEntShadow::RADIUS_CACHE) {
+#endif
             *radius *= cacheFudgeFactor;
         } else {
             *radius *= 1.016f;

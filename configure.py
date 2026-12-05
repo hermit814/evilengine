@@ -927,7 +927,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zEconomics.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEGenerator.cpp"),
             GameObject(Matching, "Engine/Game/zEnergyStream.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zEnt.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEnt.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEntButton.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEntSimpleObj.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEntTrigger.cpp"),
