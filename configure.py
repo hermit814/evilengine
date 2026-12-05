@@ -958,7 +958,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGameState.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGoo.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGrapple.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zGrass.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGrass.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGrid.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zHangable.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zHitParameters.cpp"),

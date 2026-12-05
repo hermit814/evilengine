@@ -9,6 +9,9 @@
 #include "xModel.h"
 #include "xModelPipe.h"
 #include "xRenderState.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zBase.h"
