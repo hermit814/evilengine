@@ -7,10 +7,15 @@
 
 #include <string.h>
 
+#if GAME == RAT
 #define COUNT_MAX_SCENES 200
+#else
+#define COUNT_MAX_SCENES 128
+#endif
 
 namespace {
 
+#if GAME == RAT
 char* player_model_info[PLAYER_COUNT][4] = {
     { "remy_bind.MINF", "remy_bind.MINF", "remy_bind.MINF", "remy_bind.MINF" },
     { "linguini_bind.MINF", "linguini_bind.MINF", "linguini_bind.MINF", "linguini_bind.MINF" },
@@ -46,12 +51,32 @@ const U32 player_tag[PLAYER_COUNT] = {
     IDTAG('P','L','Y','5'),
     0
 };
+#else
+char* player_model_info[PLAYER_COUNT] = {
+    "mr_i_bind.MINF",
+    "frozone_bind.MINF"
+};
+
+char* player_lorez_model[PLAYER_COUNT] = {
+    "mr_i_lorez_bind",
+    "frozone_lorez_bind"
+};
+
+const U32 player_tag[PLAYER_COUNT] = {
+    IDTAG('P','L','M','1'),
+    IDTAG('P','L','F','1')
+};
+#endif
 
 struct zConfig_ScenePlayer_MapEntry
 {
     U32 scene_tag;
     U32 scene_mask;
+#if GAME == RAT
     PLAYER_ENUM player_enum[4];
+#else
+    PLAYER_ENUM player_enum[2];
+#endif
     U32 pointerToPlayer[10];
     S32 playerCount;
     S32 pointerCount;
@@ -74,6 +99,31 @@ S32 scene_player_map_max;
 
 } // namespace
 
+void zConfigSwitchPlayers(U32 sceneID)
+{
+    for (S32 i = 0; i < scene_player_map_max; i++) {
+        if (sceneID == scene_player_map[i].scene_tag) {
+            PLAYER_ENUM player = scene_player_map[i].player_enum[0];
+            scene_player_map[i].player_enum[0] = scene_player_map[i].player_enum[1];
+            scene_player_map[i].player_enum[1] = player;
+            return;
+        }
+    }
+}
+
+#if GAME == ROTU
+U8 zConfigIsMRIOnLeft(U32 sceneID)
+{
+    for (S32 i = 0; i < scene_player_map_max; i++) {
+        if (sceneID == scene_player_map[i].scene_tag) {
+            return scene_player_map[i].player_enum[0] == MR_INCREDIBLE_OLD_FIT;
+        }
+    }
+
+    return 0;
+}
+#endif
+
 U32 zConfig_getPlayerEnumIdx(U32 _player_tag)
 {
     for (U32 i = 0; i < PLAYER_COUNT; i++) {
@@ -82,6 +132,11 @@ U32 zConfig_getPlayerEnumIdx(U32 _player_tag)
     }
 
     return 0;
+}
+
+U32 zConfig_getPlayerTagFromEnum(PLAYER_ENUM player)
+{
+    return player_tag[player];
 }
 
 // UNUSED: needed to match (code from Incredibles GC, Incredibles PS2)
@@ -167,6 +222,7 @@ U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx)
     return 0;
 }
 
+#if GAME == RAT
 U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx)
 {
     for (S32 i = 0; i < scene_player_map_max; i++) {
@@ -184,15 +240,28 @@ U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx)
 
     return player_tag[REMY];
 }
+#endif
 
+#if GAME == RAT
 const char* zConfig_getPlayerModelInfoString(U32 _tag, U32 idx)
+#else
+const char* zConfig_getPlayerModelInfoString(U32 _tag)
+#endif
 {
     for (S32 i = 0; i < PLAYER_COUNT; i++) {
         if (_tag == player_tag[i])
+#if GAME == RAT
             return player_model_info[i][idx];
+#else
+            return player_model_info[i];
+#endif
     }
 
+#if GAME == RAT
     return player_model_info[REMY][0];
+#else
+    return player_model_info[MR_INCREDIBLE_OLD_FIT];
+#endif
 }
 
 U32 zConfig_getPlayerLorezModelID(U32 _tag)
@@ -235,7 +304,11 @@ PLAYER_ENUM zConfig_getPlayerEnum(U32 sceneID, S32 playerIdx)
         }
     }
 
+#if GAME == RAT
     return REMY;
+#else
+    return MR_INCREDIBLE_OLD_FIT;
+#endif
 }
 
 S32 zConfig_getPlayers(U32 sceneID, U32* players)

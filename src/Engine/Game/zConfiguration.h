@@ -5,6 +5,7 @@
 
 typedef enum _PLAYER_ENUM
 {
+#if GAME == RAT
     REMY,
     HUMAN_VEHICLE,
     RATBALL,
@@ -14,16 +15,28 @@ typedef enum _PLAYER_ENUM
     MG4_GRAPESTOMPER_PLAYER,
     MG5_CONGALINE_PLAYER,
     MG6_AVOIDTHESTUFF_PLAYER,
+#else
+    MR_INCREDIBLE_OLD_FIT,
+    FROZONE,
+#endif
     PLAYER_COUNT
 } PLAYER_ENUM;
 
+void zConfigSwitchPlayers(U32 sceneID);
+#if GAME == ROTU
+U8 zConfigIsMRIOnLeft(U32 sceneID);
+#endif
 U32 zConfig_getPlayerEnumIdx(U32 _player_tag);
-U32 zConfig_getPlayerTagFromEnum(PLAYER_ENUM player); // UNUSED
+U32 zConfig_getPlayerTagFromEnum(PLAYER_ENUM player);
 void zConfig_setScenePlayer_MapEntry_Fixed(U32 sceneID, U32 _player_tag, U32 idx); // UNUSED
 void zConfig_setScenePlayer_MapEntry(U32 sceneID, U32 _player_tag);
 U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx); // UNUSED
+#if GAME == RAT
 U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx);
 const char* zConfig_getPlayerModelInfoString(U32 _tag, U32 idx);
+#else
+const char* zConfig_getPlayerModelInfoString(U32 _tag);
+#endif
 U32 zConfig_getPlayerLorezModelID(U32 _tag);
 S32 zConfig_getPlayerCount(U32 sceneID);
 PLAYER_ENUM zConfig_getPlayerEnum(U32 sceneID, S32 playerIdx);
