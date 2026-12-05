@@ -24,7 +24,9 @@
 #include "xUpdateCull.h"
 #include "xstransvc.h"
 #include "zCollGeom.h"
+#if GAME == RAT
 #include "zContextObject.h"
+#endif
 #include "zDestructible.h"
 #include "zEvent.h"
 #include "zFXGoo.h"
@@ -36,6 +38,10 @@
 #include "zMain.h"
 #include "zMeshCircle.h"
 #include "zNavigationMesh.h"
+#if GAME == ROTU
+#include "zNPCProjectileGrub.h"
+#include "zNPCProjectileTrackingGrub.h"
+#endif
 #include "zPlayer.h"
 #include "zReactiveAnimation.h"
 #include "zScene.h"
@@ -823,8 +829,13 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     zEntSimpleObj* s = (zEntSimpleObj*)to;
 
+#if GAME == RAT
     xASSERT_L(1327, s->baseType == eBaseTypeStatic || s->baseType == eBaseTypeTrackPhysics ||
                         s->baseType == eBaseTypeRubbleChunk || s->baseType == eBaseTypeCarryableObject);
+#else
+    xASSERT(s->baseType == eBaseTypeStatic || s->baseType == eBaseTypeTrackPhysics ||
+            s->baseType == eBaseTypeRubbleChunk);
+#endif
 
     if (s->destructible && from != to) {
         zDestructibleAsset_EventCB(to, from, s->destructible, toEvent, toParam, toParamWidget, toParamWidgetID);
@@ -917,7 +928,11 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventSetSkyDome:
+#if GAME == RAT
         xSkyDome_AddEntity(s, toParam[0], toParam[1], toParam[2] == 0.0f, toParam[3]);
+#else
+        xSkyDome_AddEntity(s, toParam[0], toParam[1], toParam[2] == 0.0f);
+#endif
         break;
 
     case eEventSetGoo:
@@ -995,11 +1010,17 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     case eEventLaunchGrub: {
         xVec3* offset = (xVec3*)toParam;
+#if GAME == ROTU
+        zNPCProjectileGrub::GetSystem()->CreateProjectile(s, offset, toParam[3], (xEnt*)toParamWidget);
+#endif
         break;
     }
 
     case eEventLaunchTGrub: {
         xVec3* offset = (xVec3*)toParam;
+#if GAME == ROTU
+        zNPCProjectileTrackingGrub::GetSystem()->CreateProjectile(s, offset, toParam[3], (xEnt*)toParamWidget);
+#endif
         break;
     }
 
@@ -1025,6 +1046,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
     }
 
+#if GAME == RAT
     case eEventSetMagneticOn:
         xEntSetMagnetic(s, true);
         break;
@@ -1036,6 +1058,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
     case eEventContextFX:
         zContextObjectManager::AddEntFX(s);
         break;
+#endif
 
     case eEventHit:
     case eEventConnectToChild:
