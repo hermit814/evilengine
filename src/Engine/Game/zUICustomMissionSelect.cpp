@@ -110,7 +110,9 @@ void zUICustomMissionSelect::PreUpdate(F32 dt)
 {
     zUICustom::PreUpdate(dt);
 
+#if GAME == RAT
     return;
+#endif
 
     for (S32 i = numStoryScenes + numArenaScenes / 3; i < MAX_BUBBLES; i++)
         bubbles[i]->HandleEvent(NULL, eEventInvisible);
@@ -215,7 +217,9 @@ void zUICustomMissionSelect::SetLevelBubblesExtraState(S32 i, bool& allComplete,
 
 void zUICustomMissionSelect::SetLevelImageState()
 {
+#if GAME == RAT
     return;
+#endif
 
     xBase* motion;
     for (S32 i = 1; i <= MAX_BUBBLES; i++) {
@@ -241,6 +245,12 @@ bool zUICustomMissionSelect::HandleEvent(xBase* from, U32 toEvent, const F32* to
     case eEventPadPressStart:
     case eEventPadPressTriangle:
     case eEventUIFocusOff_Unselect:
+#if GAME == ROTU
+        for (S32 j = 0; j < 3; j++) {
+            zEntEvent(bubblesExtra[j], eEventInvisible);
+            zEntEvent(bubblesExtraGlow[j], eEventInvisible);
+        }
+#endif
         break;
     case eEventPadPressUp:
     case eEventPadPressDown:
@@ -327,7 +337,25 @@ bool zUICustomMissionSelect::HandleEvent(xBase* from, U32 toEvent, const F32* to
         break;
     }
     case eEventVisible:
+#if GAME == ROTU
+    {
+        U16 count = zUIIncrediblesGetCurrentSceneNumber();
+        Scene* sceneCur = zUIIncrediblesFindCurrentScene();
+        counter->count = count;
+        selectedStage = selectedStageFromCount(count);
+        selectedMission = sceneCur->levelCode[3] - '1';
+        SetLevelGoalsState(count);
+
+        inactiveName->current.color.a = 0;
+        inactiveDesc->current.color.a = 0;
+
+        if (selectedStage <= MAX_BUBBLES)
+            blinkyLights[selectedStage - 1]->HandleEvent(NULL, eEventVisible);
+#endif
         break;
+#if GAME == ROTU
+    }
+#endif
     case eEventInvisible:
         for (U16 i = 0; i < MAX_BUBBLES; i++)
             blinkyLights[i]->HandleEvent(NULL, eEventInvisible);
@@ -380,7 +408,11 @@ S32 zUICustomMissionSelect::countFromSelectedStage(S32 stage)
     return stage <= numStoryScenes + 1 ? stage : numStoryScenes + 1 + (stage - numStoryScenes - 1) * 3;
 }
 
-// UNUSED: needed to match (code from RotU GC)
+S32 zUICustomMissionSelect::selectedStageFromCount(S32 count)
+{
+    return count <= numStoryScenes + 1 ? count : numStoryScenes + 1 + (count - numStoryScenes - 1) / 3;
+}
+
 void zUICustomMissionSelect::FormatLevelGoals(char* buffer)
 {
     buffer[0] = '\0';

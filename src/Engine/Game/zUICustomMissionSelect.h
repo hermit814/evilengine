@@ -26,9 +26,9 @@ public:
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     void SetLevelGoalsState(S32 i);
     S32 countFromSelectedStage(S32 stage);
-    S32 selectedStageFromCount(S32 count); // UNUSED
+    S32 selectedStageFromCount(S32 count);
     S32 selectedMissionFromCount(S32 count); // UNUSED
-    void FormatLevelGoals(char* buffer); // UNUSED
+    void FormatLevelGoals(char* buffer);
 
 private:
     static const S32 MAX_BUBBLES = 14;
