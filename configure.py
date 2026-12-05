@@ -912,7 +912,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCollGeom.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCombat.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCombatAttack.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zCombatEffects.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCombatEffects.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCombatSystem.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCombo.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zCommonPlayer.cpp"),

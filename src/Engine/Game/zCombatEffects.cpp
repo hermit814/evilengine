@@ -855,6 +855,10 @@ void zCombatEffects::hit_effect(const zCombatAttack* runningAttack, xSurface* su
             }
         } else if (target && target->baseType == eBaseTypeNPC) {
             const zNPC::zNPCCommon* npc = (const zNPC::zNPCCommon*)target;
+#if GAME == ROTU
+            switch (npc->get_type()) {
+            }
+#endif
         }
 
         hit_effect_data& hit_effect = hit_effects[hitSurfaceType][runningAttack->hitEffect];
@@ -919,7 +923,6 @@ struct spiral_data
     F32 time;
 };
 
-// UNUSED: needed to match (code from RotU GC)
 void add_spiral_ribbon_tweaks(spiral_config& cfg, const char* debug_name)
 {
 #if DEBUG || RELEASE
@@ -944,6 +947,24 @@ void init_spiral_ribbons()
 {
     xTWEAK_REMOVE("Combat|Effects|Spiral Ribbon");
 }
+
+#if GAME == ROTU
+void init_spiral_ribbon(xFXRibbon& ribbon, spiral_config& cfg, spiral_data&, const xFXRibbon::curve_node* curve,
+                        size_t curve_size, const char* debug_name)
+{
+    static xFXRibbon::config_type rib_cfg;
+    rib_cfg.flags = 0;
+    rib_cfg.raster = xFXRibbon::get_raster("fx_streak1");
+    rib_cfg.curve = curve;
+    rib_cfg.curve_size = curve_size;
+    rib_cfg.life_time = cfg.life_time;
+    rib_cfg.blend_src = rwBLENDSRCALPHA;
+    rib_cfg.blend_dst = rwBLENDONE;
+    ribbon.set_config(&rib_cfg);
+
+    add_spiral_ribbon_tweaks(cfg, debug_name);
+}
+#endif
 
 void start_spiral_ribbon(xFXRibbon&, spiral_config&, spiral_data& data)
 {
@@ -991,6 +1012,14 @@ void update_spiral_ribbon(xFXRibbon& ribbon, spiral_config& cfg, spiral_data& da
         spiral_ribbon_emit(ribbon, cfg, data, loc, frac);
 }
 
+const xFXRibbon::curve_node slam_drop_ribbon_curve[5] = {
+    { 0.0f, { 255, 255, 255, 255 }, 0.1f },
+    { 0.25f, { 255, 255, 0, 255 }, 2.0f },
+    { 0.5f, { 255, 155, 0, 255 }, 0.1f },
+    { 0.75f, { 255, 0, 0, 55 }, 3.0f },
+    { 1.0f, { 255, 0, 0, 0 }, 4.0f },
+};
+
 xFXRibbon slam_drop_ribbon;
 spiral_config slam_drop_cfg = { 3, 1.0f, 4.0f, { 0.0f, 1.0f, 0.0f }, 10.0f, 0.2f, 1.0f, DEG2RAD(70.0f), 0.0f, 0.0f, 0.0f, 60.0f };
 spiral_data slam_drop_data;
@@ -999,6 +1028,10 @@ spiral_data slam_drop_data;
 
 void zCombatEffects::init_slam_drop_ribbon()
 {
+#if GAME == ROTU
+    init_spiral_ribbon(slam_drop_ribbon, slam_drop_cfg, slam_drop_data, slam_drop_ribbon_curve,
+                       ARRAY_LENGTH(slam_drop_ribbon_curve), "Body Slam Drop");
+#endif
 }
 
 void zCombatEffects::start_slam_drop_ribbon() { start_spiral_ribbon(slam_drop_ribbon, slam_drop_cfg, slam_drop_data); }
