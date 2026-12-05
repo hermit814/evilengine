@@ -10,6 +10,7 @@ public:
     virtual void SceneSetup();
     virtual void BoundUpdate(xVec3* _pos);
     virtual bool AllowInteraction(zInteraction*);
+    bool SuperSlamming() const;
     virtual void Reset();
     virtual void Exit();
     virtual xEnt* GetCarriedEntity();
