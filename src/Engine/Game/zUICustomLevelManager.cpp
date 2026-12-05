@@ -7,6 +7,7 @@
 #include "zGlobals.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#include "zUIIncredibles.h"
 
 #include "decomp.h"
 
@@ -42,6 +43,13 @@ U32 zUIIncrediblesGetSceneCurrent()
     return sceneCurrent;
 }
 
+void zUIIncrediblesSetLatestSceneFromSave()
+{
+    for (latestScene = 1; latestScene < numScenes; latestScene++)
+        if (!zUIIncrediblesIsSceneCompleted(latestScene))
+            return;
+}
+
 U32 zUIIncrediblesGetCurrentSceneNumber()
 {
     if (globals.sceneCur->sceneID == IDTAG('M','N','U','S'))
@@ -58,6 +66,7 @@ U32 zUIIncrediblesGetCurrentSceneNumber()
     return 0;
 }
 
+#if GAME == RAT
 U32 zUIGetSceneNumberByID(U32 sceneID)
 {
     for (U32 i = 1; i < numScenes; i++) {
@@ -77,6 +86,18 @@ Scene* zUIGetSceneByID(U32 sceneID)
     xFAIL_FMT_L(85, "Scene with ID - 0x%08X doesn't exist", sceneID);
     return NULL;
 }
+#else
+Scene* zUIGetSceneByID(U32 sceneID)
+{
+    for (S32 i = 1; i < numScenes; i++) {
+        U32 id = IDTAG(
+            scenes[i].levelCode[0], scenes[i].levelCode[1], scenes[i].levelCode[2], scenes[i].levelCode[3]);
+        if (id == sceneID)
+            return zUIIncrediblesGetScene(i);
+    }
+    return NULL;
+}
+#endif
 
 S32 zUIIncrediblesGetNumStoryScenes()
 {
@@ -121,6 +142,7 @@ bool zUIIncrediblesSceneIsUnlocked(U32 level)
 DECOMP_FORCEACTIVE("0");
 #endif
 
+#if GAME == RAT
 struct Group
 {
     char code[2];
@@ -243,3 +265,4 @@ void zUILevelsUpdate()
     if (mission && missionValid)
         missionValid->count = zUISceneExists(mission) ? 1 : 0;
 }
+#endif

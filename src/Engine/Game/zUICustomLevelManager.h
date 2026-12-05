@@ -9,7 +9,11 @@ struct Scene
 {
     enum
     {
+#if GAME == RAT
         MAX_SCENES = 200
+#else
+        MAX_SCENES = 32
+#endif
     };
 
     const char* levelName;
@@ -48,7 +52,7 @@ extern char* allsoaklevels[];
 U32 zUIIncrediblesGetNumScenes();
 void zUIIncrediblesSetSceneCurrent(U32 value);
 U32 zUIIncrediblesGetSceneCurrent();
-void zUIIncrediblesSetLatestSceneFromSave(); // UNUSED
+void zUIIncrediblesSetLatestSceneFromSave();
 U32 zUIIncrediblesGetCurrentSceneNumber();
 U32 zUIGetSceneNumberByID(U32 sceneID);
 Scene* zUIGetSceneByID(U32 sceneID);
