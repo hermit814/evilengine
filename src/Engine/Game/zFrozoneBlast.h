@@ -5,8 +5,18 @@
 #include "xParticleBatch.h"
 
 struct xLight;
+#if GAME == ROTU
+struct zCutsceneMgr;
+struct NCINEntry;
+struct RpAtomic;
 
-// UNUSED: needed to match (code from RotU GC)
+struct cinfx_spray_context
+{
+    F32 length;
+    bool collide;
+};
+#endif
+
 class zFrozoneBlast
 {
 public:
@@ -60,6 +70,13 @@ public:
     static void SetPowerupLevel(S32 level);
     static void CollisionSplash(const xVec3* pos, const xVec3* normal, F32 dt);
     static void EmitBlastParticles(blastStream& stream, F32 dt);
+
+#if GAME == ROTU
+    static void cinfxUpdate(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit);
+    static void cinfxAnimate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32, U32, U32&);
+    static void cinfxRender(const zCutsceneMgr*, NCINEntry*);
+    static void cinfxAddTweaks(const char*, NCINEntry*);
+#endif
 
     void addTweaks();
     void loadAssets();

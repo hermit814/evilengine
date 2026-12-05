@@ -14,13 +14,15 @@
 #include "xRand.h"
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"
+#if GAME == ROTU
+#include "zCineFXShared.h"
+#endif
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zParticleCustom.h"
 
 #include "decomp.h"
 
-// UNUSED: needed to match (code from RotU GC)
 namespace {
 
 struct _blastConfig
@@ -79,73 +81,61 @@ _blastConfig blastConfig[3];
 
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::SceneEnter()
 {
     blastEffect._SceneEnter();
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::Reset()
 {
     blastEffect._Reset();
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::Update(F32 dt)
 {
     blastEffect._Update(dt);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 U32 zFrozoneBlast::ActivateStream(const xRay3* direction)
 {
     return blastEffect._ActivateStream(direction);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::UpdateStream(U32 id, const xRay3* newDirection, bool collision)
 {
     blastEffect._UpdateStream(id, newDirection, collision);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::StopStream(U32 id)
 {
     blastEffect._StopStream(id);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::SingleBlast(const xRay3* direction, F32 velocity, bool collision)
 {
     blastEffect._SingleBlast(direction, velocity, collision);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::SetPowerupLevel(S32 level)
 {
     xASSERT(level >= 0 && level < 3);
     sPowerupLevel = level;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::CollisionSplash(const xVec3* pos, const xVec3* normal, F32 dt)
 {
     blastEffect._CollisionSplash(pos, normal, dt);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::EmitBlastParticles(blastStream& stream, F32 dt)
 {
     blastEffect.emitBlastParticles(stream, dt);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::addTweaks()
 {
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::loadAssets()
 {
     blastConfig[0].alpha = 32;
@@ -188,7 +178,6 @@ void zFrozoneBlast::loadAssets()
     zParticleCustomCreateGlintSystem(mGlintSystemID, glintTexture, "Frozone Blast Splash");
 }
 
-// UNUSED: needed to match (code from RotU GC)
 S32 zFrozoneBlast::createParticleSystem(S32 oldSystemId, U32, U32 srcBlend, U32 dstBlend, S32 stride,
                                         xParticleBatchUpdateCallback update)
 {
@@ -212,7 +201,6 @@ S32 zFrozoneBlast::createParticleSystem(S32 oldSystemId, U32, U32 srcBlend, U32 
     return oldSystemId;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::updateParticle(blastParticle* p, F32 dt)
 {
     p->lifetime -= dt;
@@ -221,7 +209,6 @@ void zFrozoneBlast::updateParticle(blastParticle* p, F32 dt)
     p->loc.AddScale(p->dir, dt);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 S32 zFrozoneBlast::updateBlastParticles(U8* mem, S32 count, ptank_pool& apool, F32 dt, void*)
 {
     ptank_pool__pos_color_size& pool = (ptank_pool__pos_color_size&)apool;
@@ -263,7 +250,6 @@ S32 zFrozoneBlast::updateBlastParticles(U8* mem, S32 count, ptank_pool& apool, F
     return end - (blastParticle*)mem;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::emitBlastParticles(blastStream& stream, F32 dt)
 {
     S32 powerupLevel = stream.upgradeLevel;
@@ -343,7 +329,6 @@ void zFrozoneBlast::emitBlastParticles(blastStream& stream, F32 dt)
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::emitSingleBlastParticles(blastStream& stream, F32 dt)
 {
     F32 dTime = dt;
@@ -403,7 +388,6 @@ void zFrozoneBlast::emitSingleBlastParticles(blastStream& stream, F32 dt)
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::updateLight(blastStream& stream, F32 dt)
 {
     if (!stream.light) {
@@ -449,7 +433,6 @@ void zFrozoneBlast::updateLight(blastStream& stream, F32 dt)
     xLightSetPos(stream.light, lightPos);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::_SceneEnter()
 {
     mSystemID = -1;
@@ -459,7 +442,6 @@ void zFrozoneBlast::_SceneEnter()
     _Reset();
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::_Reset()
 {
     for (S32 i = 0; i < 3; i++) {
@@ -468,7 +450,6 @@ void zFrozoneBlast::_Reset()
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::_Update(F32 dt)
 {
     for (S32 i = 0; i < 3; i++) {
@@ -484,7 +465,6 @@ void zFrozoneBlast::_Update(F32 dt)
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 U32 zFrozoneBlast::_ActivateStream(const xRay3* direction)
 {
     for (U32 i = 0; i < 3; i++) {
@@ -509,7 +489,6 @@ U32 zFrozoneBlast::_ActivateStream(const xRay3* direction)
     return 0;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::_UpdateStream(U32 id, const xRay3* newDirection, bool collision)
 {
     DECOMP_FORCEREGISTER(collision);
@@ -523,7 +502,6 @@ void zFrozoneBlast::_UpdateStream(U32 id, const xRay3* newDirection, bool collis
     s.direction.max_t *= length;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::_StopStream(U32 id)
 {
     U32 blastID = id - 1000;
@@ -531,7 +509,6 @@ void zFrozoneBlast::_StopStream(U32 id)
     mStreams[blastID].active = false;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::_SingleBlast(const xRay3* direction, F32 velocity, bool collision)
 {
     DECOMP_FORCEREGISTER(collision);
@@ -559,7 +536,6 @@ void zFrozoneBlast::_SingleBlast(const xRay3* direction, F32 velocity, bool coll
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 S32 zFrozoneBlast::updateMistParticles(U8* mem, S32 count, ptank_pool& apool, F32 dt, void*)
 {
     ptank_pool__pos_color_size& pool = (ptank_pool__pos_color_size&)apool;
@@ -604,7 +580,6 @@ S32 zFrozoneBlast::updateMistParticles(U8* mem, S32 count, ptank_pool& apool, F3
     return end - (mistParticle*)mem;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::emitSplashMist(const xVec3* pos, const xVec3*, F32 dt)
 {
     mMistEmitTimer += mistEmitRate * dt;
@@ -644,7 +619,6 @@ void zFrozoneBlast::emitSplashMist(const xVec3* pos, const xVec3*, F32 dt)
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::emitSplashParticles(const xVec3* pos, const xVec3* normal, F32 dt)
 {
     mGlintSplashTimer -= dt;
@@ -697,7 +671,6 @@ void zFrozoneBlast::emitSplashParticles(const xVec3* pos, const xVec3* normal, F
     xMEMPOPTEMP(locList);
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zFrozoneBlast::_CollisionSplash(const xVec3* pos, const xVec3* normal, F32 dt)
 {
     xASSERT(pos);
@@ -706,3 +679,59 @@ void zFrozoneBlast::_CollisionSplash(const xVec3* pos, const xVec3* normal, F32 
     emitSplashMist(pos, normal, dt);
     emitSplashParticles(pos, normal, dt);
 }
+
+#if GAME == ROTU
+void zFrozoneBlast::cinfxUpdate(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
+{
+    if (fxrec->flg_stat & 0x4) {
+        fxrec->fxdata.streakdata.streakID = blastEffect._ActivateStream(NULL);
+    }
+
+    if (killit) {
+        fxrec->flg_stat |= 0x2;
+        blastEffect._StopStream(fxrec->fxdata.streakdata.streakID);
+    }
+}
+
+void zFrozoneBlast::cinfxAnimate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32, U32,
+                                 U32&)
+{
+    const cinfx_spray_context* context = (const cinfx_spray_context*)fxrec->input.fxparm;
+
+    const xMat4x3* bone_mat = (const xMat4x3*)&animMat[fxrec->index.idx_bone];
+
+    xMat4x3 mat;
+    if (fxrec->index.idx_bone == 0) {
+        mat = *(const xMat4x3*)animMat;
+    } else {
+        xMat4x3Mul(&mat, bone_mat, (const xMat4x3*)animMat);
+    }
+
+    xRay3 ray;
+    xMat4x3ToWorld(&ray.origin, &mat, &fxrec->basic.pos_A[0]);
+
+    xVec3 down = { 0.0f, -1.0f, 0.0f };
+    xMat3x3 rot;
+    xMat3x3Euler(&rot, &fxrec->basic.pos_A[1]);
+    xMat3x3RMulVec(&ray.dir, &rot, &down);
+    xMat3x3RMulVec(&ray.dir, &mat, &ray.dir);
+    ray.max_t = context->length;
+
+    blastEffect._UpdateStream(fxrec->fxdata.streakdata.streakID, &ray, context->collide);
+
+    if (context->collide) {
+        xVec3 hit;
+        hit.AddScale(ray.origin, ray.dir, context->length);
+        ray.dir.negate();
+        blastEffect._CollisionSplash(&hit, &ray.dir, 1.0f / 30.0f);
+    }
+}
+
+void zFrozoneBlast::cinfxRender(const zCutsceneMgr*, NCINEntry*)
+{
+}
+
+void zFrozoneBlast::cinfxAddTweaks(const char*, NCINEntry*)
+{
+}
+#endif
