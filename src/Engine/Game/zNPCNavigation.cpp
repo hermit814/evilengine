@@ -15,6 +15,9 @@
 #include "zMeshNavigation.h"
 #include "zMeshPosition.h"
 #include "zNPCCommon.h"
+#if GAME != RAT
+#include "zNPCJump.h"
+#endif
 #include "zPlayerContainer.h"
 
 namespace

@@ -9,6 +9,7 @@ namespace zNPC {
 class zNPCCommon;
 }
 
+#if GAME == RAT
 class zNPCJump
 {
     bool active;
@@ -30,6 +31,7 @@ public:
     void GetDirection(xVec3& direction) const;
     bool IsActive() const;
 };
+#endif
 
 class zNPCNavigate
 {
