@@ -4,6 +4,7 @@
 #include "containers.h"
 #include "xFont.h"
 #include "xPad.h"
+#include "xRand.h"
 #include "xutil.h"
 #include "zGlobals.h"
 #include "zScene.h"
@@ -43,6 +44,30 @@ void zNPCLevelSpecificSetup()
     xASSERT_L(60, gNPCGameLevel >= 0 && gNPCGameLevel < ezGAMELEVEL_Total);
 }
 
+F32 zNPCLevelSpecificGetBlockChance()
+{
+    F32 blockChanceValue[ezGAMELEVEL_Total] =
+    {
+        0.4f,
+        0.4f,
+        0.4f,
+        0.4f,
+        0.5f,
+        0.5f,
+        0.6f,
+        0.6f,
+        0.7f,
+        0.7f,
+        0.8f,
+        0.5f,
+        0.5f,
+        0.8f,
+        0.5f
+    };
+
+    return blockChanceValue[gNPCGameLevel];
+}
+
 F32 zNPCLevelSpecificGetRoundRobinTimeOut()
 {
     F32 timeOutValue[ezGAMELEVEL_Total] =
@@ -65,6 +90,111 @@ F32 zNPCLevelSpecificGetRoundRobinTimeOut()
     };
 
     return timeOutValue[gNPCGameLevel];
+}
+
+F32 zNPCLevelSpecificGetShuffleWaitTimer()
+{
+    F32 shuffleTimerValue[ezGAMELEVEL_Total] =
+    {
+        5.0f,
+        4.5f,
+        4.0f,
+        3.5f,
+        3.0f,
+        2.5f,
+        2.0f,
+        1.5f,
+        1.0f,
+        0.5f,
+        0.25f,
+        4.0f,
+        2.0f,
+        1.0f,
+        3.5f
+    };
+
+    F32 minValue = shuffleTimerValue[gNPCGameLevel];
+    F32 returnValue = xrand_RandomFloatRange(minValue, minValue + 2.0f);
+
+    return returnValue;
+}
+
+F32 zNPCLevelSpecificGetRunawayWaitTimer()
+{
+    F32 runawayWaitTimerValue[ezGAMELEVEL_Total] =
+    {
+        5.0f,
+        4.5f,
+        4.0f,
+        3.5f,
+        3.0f,
+        2.5f,
+        2.0f,
+        1.5f,
+        1.0f,
+        0.5f,
+        0.25f,
+        2.0f,
+        1.0f,
+        0.5f,
+        3.5f
+    };
+
+    F32 minValue = runawayWaitTimerValue[gNPCGameLevel];
+    F32 returnValue = xrand_RandomFloatRange(minValue, minValue + 1.0f);
+
+    return returnValue;
+}
+
+F32 zNPCLevelSpecificGetRangerFireTimer()
+{
+    F32 rangerFireTimerValue[ezGAMELEVEL_Total] =
+    {
+        0.0f,
+        2.0f,
+        1.8f,
+        1.4f,
+        1.2f,
+        1.0f,
+        0.7f,
+        0.5f,
+        0.25f,
+        0.5f,
+        0.0f,
+        1.0f,
+        0.5f,
+        0.0f,
+        2.5f
+    };
+
+    F32 minValue = rangerFireTimerValue[gNPCGameLevel];
+    F32 returnValue = xrand_RandomFloatRange(minValue, minValue + 0.01f);
+
+    return returnValue;
+}
+
+F32 zNPCLevelSpecificGetRunawayChance()
+{
+    F32 runawayChanceValue[ezGAMELEVEL_Total] =
+    {
+        0.1f,
+        0.1f,
+        0.15f,
+        0.2f,
+        0.25f,
+        0.3f,
+        0.35f,
+        0.45f,
+        0.45f,
+        0.65f,
+        0.75f,
+        0.1f,
+        0.3f,
+        0.5f,
+        0.5f
+    };
+
+    return runawayChanceValue[gNPCGameLevel];
 }
 
 F32 zNPCLevelSpecificGetUpdateDistance()
@@ -113,4 +243,57 @@ F32 zNPCLevelSpecificGetSurrenderDistance()
     };
 
     return surrenderDistanceValue[gNPCGameLevel];
+}
+
+bool zNPCLevelSpecificIsIceLevel()
+{
+    bool iceValue[ezGAMELEVEL_Total] =
+    {
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+    };
+
+    return iceValue[gNPCGameLevel];
+}
+
+bool zNPCLevelSpecificIsMetalLevel()
+{
+    bool metalValue[ezGAMELEVEL_Total] =
+    {
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+    };
+
+    return metalValue[gNPCGameLevel];
+}
+
+bool zNPCLevelSpecificIsDirtLevel()
+{
+    return !zNPCLevelSpecificIsIceLevel() && !zNPCLevelSpecificIsMetalLevel();
 }
