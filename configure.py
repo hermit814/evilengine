@@ -806,6 +806,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in2/zNPCBlurFX.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCBomber.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCBossUnderminerDrill.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in2/zNPCBossUnderminerUM.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCChicken.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCChickenFX.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zNPCDriller.cpp", sym="on"),
