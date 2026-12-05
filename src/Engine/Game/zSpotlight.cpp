@@ -14,6 +14,9 @@
 #include "xModel.h"
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xstransvc.h"
 #include "xutil.h"
 #include "iAsync.h"
@@ -740,9 +743,18 @@ void zSpotlight::update(F32 dt)
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
                 U32 playerMask;
                 switch (CURPLAYERS[i]->brain_id) {
+#if GAME == RAT
                 case eBrainType_Player_Remy:
+#else
+                case 13:
+#endif
                     playerMask = k_ZSPOTLIGHT_INSIDE_MRI;
                     break;
+#if GAME != RAT
+                case 14:
+                    playerMask = k_ZSPOTLIGHT_INSIDE_FROZONE;
+                    break;
+#endif
                 default:
                     playerMask = k_ZSPOTLIGHT_INSIDE_PLAYER;
                     break;
@@ -751,22 +763,65 @@ void zSpotlight::update(F32 dt)
                 bool hit = !CURPLAYERS[i]->Get_defeated() &&
                            xSphereHitsCone(CURPLAYERS[i]->bound.sph.center, tweak::player_detect_radius, mat.pos, asset->radius, end_loc, end_radius);
                 if (hit) {
+#if GAME == RAT
                     if (((playerMask & k_ZSPOTLIGHT_INSIDE_MRI) && !(flags & k_ZSPOTLIGHT_INSIDE_MRI)) || justActivated) {
+#else
+                    if ((playerMask & k_ZSPOTLIGHT_INSIDE_MRI) && (!(flags & k_ZSPOTLIGHT_INSIDE_MRI) || justActivated)) {
+#endif
                         zOneLinerSystemPlay(CURPLAYERS[i], (zOneLinerTypes)0xF);
                         gThisPlayer = xStrHash("MRI_PLYR");
                         zEntEvent(this, this, eEventEnterMrI);
                         flags |= k_ZSPOTLIGHT_INSIDE_MRI;
                         zEntEvent(this, this, eEventEnterAny);
+#if GAME == RAT
                         zEntEvent(this, this, eEventEnterOne);
                     }
+#else
+                        if (flags & k_ZSPOTLIGHT_INSIDE_FROZONE) {
+                            zEntEvent(this, this, eEventEnterAll);
+                        } else {
+                            zEntEvent(this, this, eEventEnterOne);
+                        }
+                    } else if ((playerMask & k_ZSPOTLIGHT_INSIDE_FROZONE) && (!(flags & k_ZSPOTLIGHT_INSIDE_FROZONE) || justActivated)) {
+                        zOneLinerSystemPlay(CURPLAYERS[i], (zOneLinerTypes)0xF);
+                        gThisPlayer = xStrHash("FRO_PLYR");
+                        zEntEvent(this, this, eEventEnterFrozone);
+                        flags |= k_ZSPOTLIGHT_INSIDE_FROZONE;
+                        zEntEvent(this, this, eEventEnterAny);
+                        if (flags & k_ZSPOTLIGHT_INSIDE_MRI) {
+                            zEntEvent(this, this, eEventEnterAll);
+                        } else {
+                            zEntEvent(this, this, eEventEnterOne);
+                        }
+                    }
+#endif
                 }
                 else if ((playerMask & k_ZSPOTLIGHT_INSIDE_MRI) && (flags & k_ZSPOTLIGHT_INSIDE_MRI)) {
                     gThisPlayer = xStrHash("MRI_PLYR");
                     zEntEvent(this, this, eEventExitMrI);
                     flags &= ~k_ZSPOTLIGHT_INSIDE_MRI;
                     zEntEvent(this, this, eEventExitAny);
+#if GAME == RAT
                     zEntEvent(this, this, eEventExitAll);
                 }
+#else
+                    if (flags & k_ZSPOTLIGHT_INSIDE_FROZONE) {
+                        zEntEvent(this, this, eEventExitOne);
+                    } else {
+                        zEntEvent(this, this, eEventExitAll);
+                    }
+                } else if ((playerMask & k_ZSPOTLIGHT_INSIDE_FROZONE) && (flags & k_ZSPOTLIGHT_INSIDE_FROZONE)) {
+                    gThisPlayer = xStrHash("FRO_PLYR");
+                    zEntEvent(this, this, eEventExitFrozone);
+                    flags &= ~k_ZSPOTLIGHT_INSIDE_FROZONE;
+                    zEntEvent(this, this, eEventExitAny);
+                    if (flags & k_ZSPOTLIGHT_INSIDE_MRI) {
+                        zEntEvent(this, this, eEventExitOne);
+                    } else {
+                        zEntEvent(this, this, eEventExitAll);
+                    }
+                }
+#endif
             }
         }
     } else {
@@ -804,7 +859,11 @@ void zSpotlight::activate()
 
     justActivated = true;
     warnTimer = warnTime;
+#if GAME == RAT
     flags &= ~k_ZSPOTLIGHT_INSIDE_MRI;
+#else
+    flags &= ~(k_ZSPOTLIGHT_INSIDE_MRI | k_ZSPOTLIGHT_INSIDE_FROZONE);
+#endif
 }
 
 void zSpotlight::deactivate()

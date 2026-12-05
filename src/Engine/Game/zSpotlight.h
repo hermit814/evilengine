@@ -59,6 +59,9 @@ struct zSpotlightAsset : xDynAsset
 // zSpotlight::flags
 #define k_ZSPOTLIGHT_INSIDE_PLAYER 0x2
 #define k_ZSPOTLIGHT_INSIDE_MRI 0x8
+#if GAME != RAT
+#define k_ZSPOTLIGHT_INSIDE_FROZONE 0x10
+#endif
 #define k_ZSPOTLIGHT_CULLED 0x100
 
 struct zSpotlight : xBase
