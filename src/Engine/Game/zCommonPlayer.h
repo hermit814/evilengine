@@ -532,6 +532,7 @@ public:
     void GetBoneMat(xMat4x3* mat, S32 index, xMat4x3* boneMats);
     zCommonPlayer();
     S32 GetAvailableUpgradePoints();
+    bool IsSneaking() const;
 
     virtual void Init(xEntAsset* asset);
     virtual void BoundUpdate(xVec3* _pos);

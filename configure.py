@@ -1022,7 +1022,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParticleSystemWaterfall.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zPendulum.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zPickup.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zPlatform.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zPlatform.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zPlayer.cpp"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zPlayerAction.cpp", sym="on"),
             GameObject(MatchingFor("RAT"), "Engine/Game/zPlayerBase.cpp"),
