@@ -21,6 +21,7 @@ public:
         F32 focal;
     };
 
+#if GAME == RAT
     static F32 TranSpeed(zFlyKey* keys);
     static F32 MatrixSpeed(zFlyKey* keys);
     void update(xScene&, F32 dt);
@@ -43,6 +44,7 @@ private:
     F32 mFlyRate;
     bool mStopFly;
     zCameraFly* mCamFly;
+#endif
 };
 
 void zCameraFly_Init(xBase& data, xDynAsset& asset, size_t asset_size);

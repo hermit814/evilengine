@@ -1,15 +1,21 @@
 #include "xCommon.h"
 #include "zCameraFly.h"
 
+#if GAME == RAT
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xScrFx.h"
 #include "xstransvc.h"
+#endif
 #include "zBase.h"
+#if GAME == RAT
 #include "zCam.h"
+#endif
 #include "zEvent.h"
+#if GAME == RAT
 #include "zPlayer.h"
 #include "zScene.h"
+#endif
 
 void zCameraFly_Init(xBase& data, xDynAsset& asset, size_t asset_size)
 {
@@ -71,6 +77,7 @@ void zCameraFly_Load(zCameraFly* fly, xSerial* s)
     xBaseLoad(fly, s);
 }
 
+#if GAME == RAT
 zCamFlyThrough sFlyCam;
 F32 zCamFlyThrough::skipTimeFlythrough = 2.0f;
 const F32 zCamFlyThrough::FLY_FRAMERATE = 30.0f;
@@ -229,6 +236,7 @@ void zCamFlyThrough::StartFly(zCameraFly* fly)
         zCamAdd(sFlyCam, true);
     }
 }
+#endif
 
 void zCameraFlyEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
 {
@@ -244,7 +252,9 @@ void zCameraFlyEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
         xBaseDisable(fly);
         break;
     case eEventRun:
+#if GAME == RAT
         zCamFlyThrough::StartFly(fly);
+#endif
         break;
     case eEventStop:
         break;
