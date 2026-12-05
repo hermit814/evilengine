@@ -9,6 +9,9 @@
 #include "xMath.h"
 #include "xModel.h"
 #include "xRand.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xstransvc.h"
 #include "xSurface.h"
 #include "zEvent.h"
@@ -219,9 +222,11 @@ xSurface* zSurfaceGetSurface(const xSweptSphere* sphere)
 {
     if (sphere->hitIt || sphere->init_collide) {
         xSurface* surf = NULL;
+#if GAME == RAT
         if (sphere->optr && ((xBase*)sphere->optr)->baseType != eBaseTypeCollidable) {
             xASSERT_L(274, sphere->optr == NULL || sphere->mptr != NULL);
         }
+#endif
         if (sphere->optr) {
             if (sphere->mptr) {
                 surf = sphere->mptr->Surf;
@@ -240,9 +245,11 @@ xSurface* zSurfaceGetSurface(const xSweptSphere* sphere)
 xSurface* zSurfaceGetSurface(const xCollis* coll)
 {
     xSurface* surf = NULL;
+#if GAME == RAT
     if (coll->optr && ((xBase*)coll->optr)->baseType != eBaseTypeCollidable) {
         xASSERT_L(299, coll->optr == NULL || coll->mptr != NULL);
     }
+#endif
 
     if (coll->flags & k_HIT_IT) {
         if (coll->optr) {
