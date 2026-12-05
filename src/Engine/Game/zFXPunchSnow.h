@@ -52,12 +52,12 @@ public:
         config* cfg;
     };
 
-    static void setup(); // UNUSED
-    static void scene_setup(); // UNUSED
+    static void setup();
+    static void scene_setup();
     static void add_tweaks(const char* prefix, config* cfg); // UNUSED
     static void emit(const xVec3& position, const xVec3&, F32& emit_remaining, const xVec3& velocity, F32 dt,
-                     config* cfg); // UNUSED
-    static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*); // UNUSED
+                     config* cfg);
+    static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*);
 
     static config default_config;
     static S32 system_id;
