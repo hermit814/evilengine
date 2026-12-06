@@ -12,6 +12,9 @@
 #include "xParticleBatch.h"
 #include "xRand.h"
 #include "xRenderState.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "iTime.h"
@@ -23,7 +26,9 @@
 #include "zRenderState.h"
 #include "zScene.h"
 
+#if GAME == RAT
 #include "decomp.h"
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -258,7 +263,6 @@ S32 zForceFieldEffect::GetGlintSystemID()
     return glintSystemID;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 void zForceFieldEffect::nearest_point_on_shield(xVec3& dest, const xVec3& source)
 {
     F32 yOffset = midHeight / 2.0f;
@@ -585,7 +589,86 @@ void zForceFieldEffect::copy_buffers(xIMLockContext& energy_lock, const xVec3* v
     }
 }
 
-#if DEBUG || RELEASE
+void zForceFieldEffect::nearest_surface_point(xVec2& loc2, const xVec3& dir)
+{
+    F32 Nx = dir.x, Ny = dir.y, Nz = dir.z;
+
+    F32 yaw = xatan2(-Nx, Nz);
+    loc2.x = mesh_columns / (2 * M_PI) * yaw;
+    if (loc2.x < 0.0f) {
+        loc2.x += mesh_columns;
+    }
+
+    F32 halfHeight = 0.5f * midHeight;
+    if (Ny + halfHeight < midHeight && Ny + halfHeight >= 0.0f) {
+        loc2.y = 0.5f * (mesh_rows + -Ny * midRows / halfHeight);
+    } else if (Ny > 0.0f) {
+        F32 pitch = -xasin(Ny - halfHeight);
+        loc2.y = (M_PI / 2 + pitch) * (2.0f * sphereRows / M_PI) - 1.0f;
+    } else {
+        F32 pitch = -xasin(Ny + halfHeight);
+        loc2.y = midRows + ((M_PI / 2 + pitch) * (2.0f * sphereRows / M_PI) - 1.0f);
+    }
+}
+
+#if GAME != RAT
+void zForceFieldEffect::impact_surface(const xVec2& grid_center, const xVec3& dir, F32 radius, F32 mag, bool depress)
+{
+    S32 rows = mesh_rows - 1, cols = mesh_columns;
+    F32 ry = radius;
+    S32 lower_iy = (S32)std::floorf(grid_center.y - ry) - 1;
+    S32 upper_iy = (S32)std::ceilf(grid_center.y + ry);
+    S32 lower_ix, upper_ix;
+
+    if (lower_iy < 0 || upper_iy >= rows) {
+        lower_iy = CLAMP(lower_iy, 0, rows - 1);
+        upper_iy = CLAMP(upper_iy, 0, rows - 1);
+        lower_ix = 0;
+        upper_ix = cols - 1;
+    } else {
+        F32 cell_width_scale = MAX(mesh.cell_width_scale[lower_iy], mesh.cell_width_scale[upper_iy]);
+        F32 rx = radius * cell_width_scale;
+        lower_ix = (S32)std::floorf(grid_center.x - rx);
+        upper_ix = (S32)std::ceilf(grid_center.x + rx);
+        if (lower_ix < 0) {
+            S32 xshift = -(lower_ix - (cols - 1)) / cols * cols;
+            lower_ix += xshift;
+            xASSERT((lower_ix >= 0) && (lower_ix < cols));
+            upper_ix += xshift;
+        }
+    }
+
+    F32 Cx = dir.x, Cy = dir.y, Cz = dir.z;
+    const xVec3* verts = mesh.verts + 1;
+    F32* hmap = mesh.heightmap[mesh.active_heightmap];
+    F32 r2 = radius * radius;
+    F32 ir2 = 1.0f / r2;
+    for (S32 iy = lower_iy; iy <= upper_iy; iy++) {
+        S32 gy = iy * cols;
+        const xVec3* row_verts = verts + gy;
+        F32* row_hmap = hmap + gy;
+        for (S32 ix = lower_ix; ix <= upper_ix; ix++) {
+            S32 gx = (U32)ix % cols;
+            const xVec3& v = row_verts[gx];
+            F32 dx = v.x - Cx, dy = v.y - Cy, dz = v.z - Cz;
+            F32 dist2 = dx * dx + dy * dy + dz * dz;
+            if (dist2 >= r2) {
+                continue;
+            }
+
+            F32 s = 1.0f - dist2 * ir2;
+            F32 offset = s * mag;
+            if (depress) {
+                if (row_hmap[gx] > offset) {
+                    row_hmap[gx] = offset;
+                }
+            } else {
+                row_hmap[gx] += offset;
+            }
+        }
+    }
+}
+#elif DEBUG || RELEASE
 DECOMP_FORCEACTIVE("(lower_ix >= 0) && (lower_ix < cols)");
 #endif
 
@@ -691,6 +774,62 @@ void zForceFieldEffect::Setup()
 #if DEBUG || RELEASE
     AddTweaks("tweaks", NULL);
 #endif
+}
+
+zForceFieldEffect* zForceFieldEffect::GetForceField(F32 midHeight, F32 scale, const xVec3& offset, bool initalRipples)
+{
+    bool refreshNeeded = true;
+    S32 freeIndex = -1;
+    F32 oldestTime = 0.0f;
+    for (S32 i = 0; i < MAX_FORCE_FIELDS; i++) {
+        if (!FFEList[i].used) {
+            if (freeIndex < 0 || oldestTime > FFEList[i].lastUsedTime) {
+                oldestTime = FFEList[i].lastUsedTime;
+                freeIndex = i;
+            }
+            if (midHeight == FFEList[i].midHeight) {
+                freeIndex = i;
+                refreshNeeded = false;
+                break;
+            }
+        }
+    }
+
+    if (freeIndex < 0) {
+        return NULL;
+    }
+
+    zForceFieldEffect& ffe = FFEList[freeIndex];
+    ffe.used = true;
+    ffe.overrideColor = false;
+    ffe.distortShield = true;
+    ffe.midHeight = midHeight;
+    ffe.scale = scale;
+    ffe.offset = offset;
+    ffe.skipFrame = true;
+    ffe.timeToNextRipple = 0.0f;
+    ffe.baseShieldColor = color::default_color;
+    ffe.shieldStrength = 1.0f;
+    ffe.fadeTimer = fade_time;
+    ffe.shieldDestroyed = false;
+    ffe.electricModel = NULL;
+
+    if (refreshNeeded) {
+        ffe.unit_sphere_calc_vertices(ffe.mesh.verts, mesh_rows, mesh_columns);
+        ffe.refresh_energy_uv();
+        ffe.refresh_refract_color();
+        ffe.refresh_cell_width_scale();
+    }
+
+    if (initalRipples) {
+        ffe.EmitRandomRipple(initial_stablize_force);
+        ffe.EmitRandomRipple(initial_stablize_force);
+        ffe.EmitRandomRipple(initial_stablize_force);
+        ffe.EmitRandomRipple(initial_stablize_force);
+        ffe.EmitRandomRipple(initial_stablize_force);
+    }
+
+    return &FFEList[freeIndex];
 }
 
 void zForceFieldEffect::FreeForceField()
@@ -915,3 +1054,34 @@ void zForceFieldEffect::RenderAll()
         }
     }
 }
+
+#if GAME != RAT
+void zForceFieldEffect::ImpactSimple(const xVec3& loc, F32 force)
+{
+    xVec3 localLoc;
+    xMat4x3ToLocal(&localLoc, &ball_mat, &loc);
+    F32 dist2 = localLoc.length2();
+    if (dist2 < EPSILON) {
+        return;
+    }
+
+    nearest_point_on_shield(localLoc, localLoc);
+    xVec2 center;
+    nearest_surface_point(center, localLoc);
+    impact_surface(center, localLoc, 0.4f, force, false);
+}
+
+void zForceFieldEffect::Impact(const xVec3& loc, F32 radius, F32 amount, bool depress)
+{
+    xVec3 localLoc;
+    xMat4x3ToLocal(&localLoc, &ball_mat, &loc);
+    F32 dist2 = localLoc.length2();
+    if (dist2 < EPSILON) {
+        return;
+    }
+
+    xVec2 center;
+    nearest_surface_point(center, localLoc);
+    impact_surface(center, localLoc, radius, amount, depress);
+}
+#endif
