@@ -121,7 +121,7 @@ struct xVec3
     void AddCombine(const xVec3& v, const xVec3& a, F32 scale0, const xVec3& b, F32 scale1);
     void Average(const xVec3& a, const xVec3& b, const xVec3& c);
     void Average(const xVec3& a, const xVec3& b);
-    inline F32 NormalizeSafe(); // UNUSED
+    F32 NormalizeSafe();
 };
 
 #define xVec3AddMacro(o, a, b) ((o)->x = (a)->x + (b)->x, (o)->y = (a)->y + (b)->y, (o)->z = (a)->z + (b)->z)
@@ -525,6 +525,18 @@ inline void xVec3::Average(const xVec3& a, const xVec3& b)
     x = (a.x + b.x) * 0.5f;
     y = (a.y + b.y) * 0.5f;
     z = (a.z + b.z) * 0.5f;
+}
+
+inline F32 xVec3::NormalizeSafe()
+{
+    F32 len_squ = length2();
+    if (len_squ < xsqr(EPSILON)) {
+        return 0.0f;
+    }
+
+    len_squ = xsqrt(len_squ);
+    Scale(1.0f / len_squ);
+    return len_squ;
 }
 
 #if !DEBUG

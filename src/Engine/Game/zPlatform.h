@@ -5,6 +5,9 @@
 #include "xEntMotion.h"
 #include "zDestructible.h"
 #include "zEnt.h"
+#if GAME == ROTU
+#include "zEntSimpleObj.h"
+#endif
 #include "xSnd.h"
 
 struct xMovePoint;
