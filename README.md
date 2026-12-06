@@ -44,11 +44,12 @@ DOL, except MSL and MetroTRK's MSL support, which come from Rat's `MASTERDEBUG` 
 built with `RWDEBUG`, MSL) and Rat's debug-only units (the tweak menu, the output manager); like Rat's own `DEBUG` it
 needs more than retail's 24 MB: set the emulator's memory to 34 MB, with the disc's simulated memory size
 (`sys/bi2.bin`, offset 4) raised to match (with more, Dolphin shows RotU's palettized textures as noise, retail
-included). Its debug menu (Z+Start, then R) needs `ShowMenuOnBoot = 0` in `files/in2.ini`, as in Rat: after the
-front-end menu, Z+Start toggles the player's controller instead of the debug one. `RELEASE` links the same way from
-Rat's `RELEASE` (release RenderWare, the April 2004 Dolphin SDK), except the controller's stick clamping, which Rat's
-`RELEASE` ELF (its build for the Revolution controller) leaves out (built from source), and the C++ runtime's global
-destructor chain, whose registration function only Rat's `DEBUG` links (RotU's own object). It needs 34 MB too.
+included). Its debug menu (Z+Start, then R) needs `ShowMenuOnBoot = 0` in `files/in2.ini`, as Rat's disc has: after
+the front-end menu, Z+Start also turns off the player's controller, which stays off once the debug overlay is hidden.
+`RELEASE` links the same way from Rat's `RELEASE` (release RenderWare, the April 2004 Dolphin SDK), except the
+controller's stick clamping, which Rat's `RELEASE` ELF (its build for the Revolution controller) leaves out (built from
+source), and the C++ runtime's global destructor chain, whose registration function only Rat's `DEBUG` links (RotU's own
+object). It needs 34 MB too.
 
 Layout
 ======
