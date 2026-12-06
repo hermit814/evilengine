@@ -2,18 +2,31 @@
 #define ZINTERACTION_H
 
 #include "xBase.h"
+#if GAME == RAT
 #include "xCollide.h"
+#endif
 #include "xMath3.h"
+#if GAME == ROTU
+#include "zFrozoneIce.h"
+#endif
 #include "zInteractionAsset.h"
 #include "zOtherAsset.h"
 
 struct xAnimSingle;
+#if GAME == RAT
 struct xAnimTable;
+#endif
 struct xAnimTransition;
 struct xEnt;
 struct xLight;
+#if GAME == ROTU
+class xNurbs;
+#endif
 struct zCommonPlayer;
 struct zEntTrigger;
+#if GAME == ROTU
+struct zProgressScript;
+#endif
 struct zScene;
 
 enum zInteractionType
@@ -31,29 +44,47 @@ enum zInteractionType
     eInteractionTypeCount
 };
 
-#if GAME == RAT
 class zInteraction : public xBase
 {
 protected:
+#if GAME == RAT
     zCommonPlayer* interactingPlayer;
     zInteractionAsset* asset;
     zInteractionType type;
     xEnt* object;
+#else
+    xEnt* object;
+    zEntTrigger* trigger;
+    zCommonPlayer* interactingPlayer;
+    zInteractionType type;
+    zInteractionAsset* asset;
+    F32 logoAlpha;
+#endif
     bool activated;
     bool available;
 
 public:
     zInteraction(zInteractionAsset* theAsset);
     void Reset();
+#if GAME == ROTU
+    bool CheckTrigger(zCommonPlayer* player);
+    bool StartInteracting(zCommonPlayer* player);
+    void DisplayHud(zCommonPlayer* player);
+    void Update(F32 dt);
+    void RenderIcon();
+#endif
 
     virtual void Start(zCommonPlayer* player) { interactingPlayer = player; }
     virtual void Stop();
     virtual void Ready() {}
     zInteractionType GetType() const { return type; }
     xEnt* GetObject() { return object; }
+#if GAME == RAT
     bool IsInteractionable() const { return activated && available; }
+#endif
 };
 
+#if GAME == RAT
 class zTriggerInteraction : public zInteraction
 {
 public:
@@ -68,6 +99,116 @@ protected:
     F32 logoAlpha;
     zEntTrigger* trigger;
 };
+#else
+enum zLiftState
+{
+    eLiftStateIdle,
+    eLiftStateStruggle,
+    eLiftStateDrop,
+    eLiftStateToss,
+    eLiftStateCount,
+    eLiftStateForceSize = FORCEENUMSIZEINT
+};
+
+struct zLiftTranslate
+{
+    F32 origHeight;
+};
+
+struct zLiftRotate
+{
+    xVec3 rotVec;
+    xMat3x3 origMat;
+    F32 currAngle;
+};
+
+struct zLiftInfo
+{
+    union
+    {
+        zLiftTranslate lift;
+        zLiftRotate tilt;
+    };
+};
+
+// zLift::runFlags
+#define k_ZLIFT_COMPLETED 0x1
+
+class zLift : public zInteraction
+{
+public:
+    static void SceneInit(zScene* zsc);
+    static void SceneReset(zScene* zsc);
+    static void Init(xBase& data, xDynAsset& asset, size_t asset_size);
+    static void EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                        U32 toParamWidgetID);
+
+    zLift(zLiftAsset* theAsset);
+    void ResetLift();
+    void ResetTilt();
+    void Reset();
+    virtual void Start(zCommonPlayer* player);
+    virtual void Stop();
+    void Completed();
+    virtual void Ready();
+    void EvaluateContact();
+    void Update(F32 dt);
+    void MoveLift();
+    void CalcTilt();
+    void MoveTilt();
+    void EventCB(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+
+    zLiftAsset* GetAsset() { return (zLiftAsset*)asset; }
+    zLiftState GetState() const { return liftState; }
+
+protected:
+    zLiftState liftState;
+    zProgressScript* forward;
+    pointer_asset* stand;
+    F32 speed;
+    xVec3 contactOffset;
+    xVec3 contactPoint;
+    zLiftInfo info;
+    U32 runFlags;
+};
+
+enum zIceBridgeState
+{
+    eIceBridgeStateIdle,
+    eIceBridgeStateBuild
+};
+
+class zIceBridge : public zInteraction
+{
+public:
+    static void Init(xBase& data, xDynAsset& asset, size_t asset_size);
+    static void EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                        U32 toParamWidgetID);
+    static void SceneReset(zScene* zsc);
+
+    zIceBridge(zIceBridgeAsset* theAsset);
+    virtual void Start(zCommonPlayer* player);
+    virtual void Stop();
+    void Completed();
+    void Update(F32 dt);
+    void PostUpdate(F32 dt);
+    virtual void Ready();
+    void EventCB(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+
+    zIceBridgeAsset* GetAsset() { return (zIceBridgeAsset*)asset; }
+    zIceBridgeState GetState() { return bridgeState; }
+    xVec3 GetCurrentPos() { return endPos; }
+
+protected:
+    zIceBridgeState bridgeState;
+    xNurbs* path;
+    pointer_asset* stand;
+    F32 time;
+    zFrozoneIceConfig config;
+    xVec3 endPos;
+    bool collisionPending;
+};
+#endif
 
 enum zSwitchLeverState
 {
@@ -78,7 +219,11 @@ enum zSwitchLeverState
     eSwitchLeverCount
 };
 
+#if GAME == RAT
 class zSwitchLever : public zTriggerInteraction
+#else
+class zSwitchLever : public zInteraction
+#endif
 {
 public:
     static void Init(xBase& data, xDynAsset& asset, size_t asset_size);
@@ -87,8 +232,13 @@ public:
     static void SceneReset(zScene* zsc);
 
     zSwitchLever(zSwitchLeverAsset* theAsset);
+#if GAME == RAT
     void SwitchedOn();
     void SwitchedOff();
+#else
+    void SwitchedOn(bool sendEvent);
+    void SwitchedOff(bool sendEvent);
+#endif
     void SwitchChangeCB(xAnimTransition*, xAnimSingle* anim);
     void Reset();
     void CollisionOn();
@@ -98,7 +248,11 @@ public:
     virtual void Start(zCommonPlayer* thePlayer);
     virtual void Stop();
     void Update(F32 dt);
+#if GAME == RAT
     void Render();
+#else
+    void RenderModels();
+#endif
     virtual void Ready();
     bool Available();
     bool Lock(xEnt* ent); // UNUSED
@@ -107,6 +261,9 @@ public:
     bool Switching() { return state == eSwitchLeverSwitchingOff || state == eSwitchLeverSwitchingOn; }
     zSwitchLeverAsset* GetAsset() { return (zSwitchLeverAsset*)asset; }
     zSwitchLeverState GetState() { return state; }
+#if GAME == ROTU
+    xVec3* GetLocation() { return &((zSwitchLeverAsset*)asset)->location; }
+#endif
 
 protected:
     pointer_asset playerLocation;
@@ -116,9 +273,12 @@ protected:
     xEnt* lockedEntity;
     xBase* sparksOff;
     xBase* sparksOn;
+#if GAME == RAT
     F32 collisionTempOffTimer;
+#endif
 };
 
+#if GAME == RAT
 struct LeavesState
 {
     bool have_bone_pos;
@@ -187,9 +347,15 @@ public:
 void zInteraction_SceneInit(zScene* zsc);
 void zInteraction_SceneReset(zScene* zsc);
 void zInteraction_Update(F32 dt);
+#if GAME == RAT
 void zInteraction_Render();
 void zInteraction_AddTweaks();
 void zLaunch_SceneInit(zScene* zsc);
 void zLaunch_SceneReset(zScene* zsc);
+#else
+void zInteraction_PostUpdate(F32 dt);
+void zInteraction_RenderIcons();
+void zInteraction_RenderModels();
+#endif
 
 #endif

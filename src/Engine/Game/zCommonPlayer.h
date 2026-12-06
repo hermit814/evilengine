@@ -409,19 +409,22 @@ public:
     void SetExternalColorControl(bool set);
     void ResetFade();
     void StartFadeIn();
+#if GAME == ROTU
     void StartFadeInFromCurrentOpacity();
     void StartFadeOut();
+#endif
     void UpdateFade(F32 dt);
+#if GAME == ROTU
     void UpdateWalkOn(F32 dt);
     void ResetWalkOn();
     static void WalkOnEnable(bool);
-#if GAME == ROTU
     virtual void EndUpdate(F32 dt);
 #endif
     virtual void DefaultEndUpdate(F32 dt);
+#if GAME == RAT
     void UpdateGrabObject(F32 dt);
     void RemoveCarriedObject();
-#if GAME == ROTU
+#else
     virtual void PlayGetHitSound() {}
 #endif
     virtual void Render();
@@ -435,12 +438,15 @@ public:
 #endif
     void HandleControl(F32 dt);
     void HandleMovement(xScene*, F32 dt, xEntFrame* frame);
+#if GAME == RAT
     void HandleCustomWidgetCollisions(xScene*, F32);
+#endif
     void DoCollision(F32 dt);
 #if GAME == RAT
     virtual void DefaultMove(xScene* s, F32 dt, xEntFrame* frame);
-#endif
+#else
     void ClearCurrentAction();
+#endif
     bool GotoInteraction(zInteraction* action, pointer_asset* pointer);
     void StopInteraction(zInteraction* action);
     virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
@@ -506,7 +512,7 @@ public:
     virtual bool StayOnGround();
     virtual void RegisterCollision(const SphereCollisionResults& sceneCollide);
     void Update_FlyCheatMode(F32);
-    F32 GetFacingAngle() const; // UNUSED
+    F32 GetFacingAngle() const;
     F32 GetAngleCameraSpace(F32 angle);
     bool OnLedge() { return ledge.state != LedgeState_None; }
     F32 LerpTableEval(F32 phase, const F32* lerpTable, S32 numLerp); // UNUSED
@@ -530,8 +536,10 @@ public:
     xMat4x3* GetAbsMat() { return &playerAbsMat; }
     F32 GetLastDT() const { return last_dt; }
     virtual void AbsControl(F32 x, F32 z, F32 dt);
+#if GAME == ROTU
     void ResetHelperAISpeeds();
     void TweakHelperAISpeeds();
+#endif
     bool IsEnemyNear() const { return Get_nearEnemy(); }
     void Init_Ledge();
     bool LedgeMove(F32 dt);
@@ -541,8 +549,8 @@ public:
     virtual void SetupRumbles();
     void ResetInvincibilityTimer();
     void SetInvincibilityTimerRespawn(); // UNUSED
-    void ResetRespawnTimer();
 #if GAME == ROTU
+    void ResetRespawnTimer();
     void Update_Control();
 #endif
     virtual void HandleFootstepCustom(zSurfAssetIN*) {}
@@ -565,25 +573,26 @@ public:
     virtual void UpdateAttackFX(F32 dt) = 0;
     void InitAttackFX(AttackFX* list, U32 len);
     void MoveJaw(xJawSpeaker speaker, xVec3* jawTranslation, xQuat* jawQuat);
+#if GAME == RAT
     F32 GetNoiseLevel();
     static F32 GetCarrySphereCorrection();
+#else
     bool IsDefinitelyOnScreen() const;
-#if GAME == ROTU
     bool TeleportFadeInOnScreen(const zPlayer* other, zMeshPosition& meshPos, xVec3& pos) const;
 #endif
     zCommonPlayer* GetOtherPlayer() const;
     xModelInstance* GetAtomic(S32 atomic); // UNUSED
+#if GAME == ROTU
     bool TeleportNearOtherPlayer();
     void UpdatePosToValid();
     bool TeleportSlightlyOffScreen();
-#if GAME == ROTU
     bool TeleportSlightlyOffScreen(const zPlayer* other, zMeshPosition& meshPos, xVec3& pos) const;
     bool TeleportNextToOtherPlayer(const zCommonPlayer* other, zMeshPosition& meshPos, xVec3& pos) const;
     bool TeleportAtOtherPlayer(const zCommonPlayer* other, zMeshPosition& meshPos, xVec3& pos) const;
 #endif
     void GetBonePos(xVec3* result, S32 index, const xVec3* offset, xMat4x3* matArray);
     void GetBoneDir(xVec3* result, S32 index, const xVec3* dir, xMat4x3* matArray); // UNUSED
-    void GetBoneMat(xMat4x3* result, S32 index, xMat4x3* matArray); // UNUSED
+    void GetBoneMat(xMat4x3* result, S32 index, xMat4x3* matArray);
     void setThrowTarget(const xVec3* target)
     {
         useThrowTarget = target != NULL;
@@ -649,15 +658,10 @@ public:
     void GiveExperiencePoints(U32 points);
     S32 TakeExperiencePoints(U32 points); // UNUSED
     S32 GetAvailableUpgradePoints();
-#if GAME == RAT
-    inline U32 GetNukes(); // UNUSED
-    inline U32 GetNukeCapacity(); // UNUSED
-#else
     U32 GetNukes() { return nukes; }
     U32 GetNukeCapacity() { return powerUpTbl[ezCommonPlayerUpgradeType_NukeCnt] + 1; }
-#endif
-    void GiveNuke(U32 num); // UNUSED
-    S32 TakeNuke(U32 num); // UNUSED
+    void GiveNuke(U32 num);
+    S32 TakeNuke(U32 num);
     void ClearNukes() { nukes = 0; }
 };
 

@@ -519,7 +519,9 @@ struct zPlayer : zEnt
     void Set_collision_underneath() { zPlayerFlags |= (1 << 5); }
     void Clear_collision_underneath() { zPlayerFlags &= ~(1 << 5); }
 
+#if GAME == RAT
     void Update_Control();
+#endif
 
     void TurnControlOn(zControlOwner owner)
     {
