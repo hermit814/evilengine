@@ -27,12 +27,22 @@ from tools.project import (
 )
 
 # Versions: a game (include/game.h) and a config. A config with a target DOL (config/<GAME>/<CONFIG>/) links and
-# checks its SHA; one without (RotU DEBUG, RELEASE, MASTERDEBUG) is compile-only: its game's units, no link.
+# checks its SHA; an unofficial build (UNOFFICIAL) links without one; any other (RotU DEBUG, RELEASE) is compile-only:
+# its game's units, no link.
 GAMES = {
     "RAT": "DEBUG",   # Ratatouille (Jan 18, 2006 prototype), ratsgc_d/r/md/m.elf
     "ROTU": "MASTER", # The Incredibles: Rise of the Underminer (GC, USA), GIQE78
 }  # each game's default config
 CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
+# Unofficial builds (no HI binary: linked, no SHA): the game's target splits, with the library objects a predicate picks
+# taken from another version's split instead
+UNOFFICIAL = {
+    # RotU MASTERDEBUG: Rat MD's MSL and MetroTRK's mslsupp.c (iFile's host I/O needs fopen and fread)
+    "ROTU/MASTERDEBUG": (
+        "RAT/MASTERDEBUG",
+        lambda name: name.startswith("PowerPC_EABI_Support/MSL/") or name.endswith("/mslsupp.c"),
+    ),
+}
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -151,14 +161,24 @@ CONFIG = CONFIG or GAMES.get(GAME, "")
 if GAME not in GAMES or CONFIG not in CONFIGS:
     parser.error(f"unknown version {GAME}/{CONFIG} (games: {', '.join(GAMES)}; configs: {', '.join(CONFIGS)})")
 config.version = f"{GAME}/{CONFIG}"
-COMPILE_ONLY = not (Path("config") / config.version / "config.yml").is_file()
+TARGET = (Path("config") / config.version / "config.yml").is_file()
+COMPILE_ONLY = not TARGET and config.version not in UNOFFICIAL
 if COMPILE_ONLY:
     print(f"{config.version}: compile-only (no target DOL): ninja builds all_source, no link or SHA")
+elif not TARGET:
+    print(f"{config.version}: unofficial build (no target DOL): ninja links the DOL, no SHA")
 # Per-config lists below are indexed by version_num (Rat's builds; another game's version links its SDK and other
 # units from its splits)
 version_num = CONFIGS.index(CONFIG)
+
+
+def rat_elf(cfg: str) -> Path:
+    """Rat's original for a config (Rat ships ELFs only)."""
+    return Path("orig/RELSAB/files") / f"ratsgc_{['d', 'r', 'md', 'm'][CONFIGS.index(cfg)]}.elf"
+
+
 if GAME == "RAT":
-    config.orig_elf = Path("orig/RELSAB/files") / f"ratsgc_{['d', 'r', 'md', 'm'][version_num]}.elf"
+    config.orig_elf = rat_elf(CONFIG)
 
 # Apply arguments
 config.build_dir = args.build_dir
@@ -186,11 +206,20 @@ config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.0.3"
 
 # Project
-# A compile-only version splits its game's target DOL for the objects it compiles
-config_dir = Path("config") / (f"{GAME}/{GAMES[GAME]}" if COMPILE_ONLY else config.version)
+# A version without a target DOL splits its game's target DOL for the objects it compiles or links
+config_dir = Path("config") / (config.version if TARGET else f"{GAME}/{GAMES[GAME]}")
 config.config_path = config_dir / "config.yml"
 config.check_sha_path = config_dir / "build.sha1"
 config.compile_only = COMPILE_ONLY
+config.link_only = not TARGET and not COMPILE_ONLY
+if config.link_only:
+    foreign, picks = UNOFFICIAL[config.version]
+    f_game, f_config = foreign.split("/")
+    config.foreign_libs = {
+        "config": Path("config") / foreign / "config.yml",
+        "elf": rat_elf(f_config) if f_game == "RAT" else None,
+        "objects": picks,
+    }
 config.asflags = [
     "-mgekko",
     "--strip-local-absolute",
@@ -211,6 +240,8 @@ if args.map:
 
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = []
+if config.foreign_libs:
+    config.reconfig_deps.append(config.foreign_libs["config"])  # project.py copies it at configure time
 
 # Optional numeric ID for decomp.me preset
 # Can be overridden in libraries or objects

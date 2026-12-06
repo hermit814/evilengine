@@ -29,15 +29,20 @@ Supported games, each built in the configs `DEBUG`, `RELEASE`, `MASTERDEBUG`, an
 - `RAT` - Ratatouille (Jan 18, 2006 prototype): every config matches its own ELF (ratsgc_d.elf, ratsgc_r.elf,
   ratsgc_md.elf, ratsgc_m.elf)
 - `ROTU` - The Incredibles: Rise of the Underminer (GC, USA), GIQE78: `MASTER` matches the retail DOL; `DEBUG`,
-  `RELEASE`, and `MASTERDEBUG` are compile-only for now (below)
+  `RELEASE`, and `MASTERDEBUG` are unofficial builds (below): `MASTERDEBUG` links, the other two only compile for now
 
 The goal is every game linked in every config, so the engine's debug code (asserts, tweaks, the memory tracker) runs
 in each game, not only in Rat. A game whose only original is a retail `MASTER` build can't link its other configs
-yet: its DOL still takes every object not decompiled yet from that original, and those can't be mixed with objects
-built for another config (`DEBUG` and `RELEASE` add members to shared structures). Once a game's code is fully
-decompiled, its other configs will link too, most likely with the debug SDK and RenderWare objects from Rat's `DEBUG`
-build. Until then they are compile-only: their objects are built but not linked, so a change to the shared code that
-breaks another game's build in one of them shows up right away instead of when that link is added.
+until its code is fully decompiled: its DOL takes every object not decompiled yet from that original, and those can't
+be mixed with objects built for another config (`DEBUG` and `RELEASE` add members to shared structures).
+
+Rise of the Underminer's code is fully decompiled, so its other configs are being linked. They are unofficial builds,
+not reconstructions of Heavy Iron's: no RotU `DEBUG`, `RELEASE`, or `MASTERDEBUG` binary exists, so they take Rat's
+compiler flags and Rat's debug code, and have no original to match. `MASTERDEBUG` links its libraries from the retail
+DOL, except MSL and MetroTRK's MSL support, which come from Rat's `MASTERDEBUG` (the debug file I/O needs `fopen` and
+`fread`), and it boots and plays. `DEBUG` and `RELEASE` will most likely link with the debug SDK and RenderWare
+objects from Rat's builds. Until then they are compile-only: their objects are built but not linked, so a change to
+the shared code that breaks them shows up right away instead of when that link is added.
 
 Layout
 ======
@@ -62,8 +67,8 @@ Layout
   #endif
   ```
 
-- `config/<GAME>/<CONFIG>/` - the dtk config of each version with an original to match (a compile-only config has
-  none). A version links every object from its split until its first unit is merged.
+- `config/<GAME>/<CONFIG>/` - the dtk config of each version with an original to match (an unofficial or compile-only
+  config has none). A version links every object from its split until its first unit is merged.
 
 Dependencies
 ============
@@ -131,7 +136,8 @@ Building
   ```
   Replace `GAME` with `RAT` (the default) or `ROTU`, and `CONFIG` with `DEBUG`, `RELEASE`, `MASTERDEBUG`, or
   `MASTER` (the default: `DEBUG` for `RAT`, `MASTER` for `ROTU`). `-v GAME/CONFIG` works too. A config without an
-  original to match only compiles: `ninja` builds its objects, with no link.
+  original to match either links with nothing to compare (`ROTU` `MASTERDEBUG`, which also needs Rat's
+  `ratsgc_md.elf`) or only compiles: `ninja` builds its objects, with no link.
 
 - Build:
 
