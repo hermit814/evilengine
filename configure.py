@@ -1041,6 +1041,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCFootsteps.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCGroup.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCLevelSpecific.cpp", sym="on"),
+            GameObject(MatchingFor("ROTU"), "Engine/Game/zNPCMelee.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCMove.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCNavigation.cpp"),

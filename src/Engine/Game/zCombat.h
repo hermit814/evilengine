@@ -96,6 +96,7 @@ struct zCombat
 #endif
     void PreUpdate(xEnt*, F32);
     bool ShouldRunEffect();
+    void ForceReset() { forceReset = true; }
     zCombatAttack* FindAttackState(U32 id);
     void PostUpdate(xEnt* ent, F32 dt);
 #if DEBUG || RELEASE

@@ -33,6 +33,7 @@ public:
     S32 GetPointsToUpgrade(S32 curPoints);
     S32 GetUpgradesEarned(S32 expPoints);
     void GivePlayerXPFromNPC(S32 NPCtype, xEnt* owner, xEnt* killer); // UNUSED
+    void GivePlayersHealthFromNPC(S32 NPCtype, xEnt* owner);
     S32 GetLevelCompletionBonus();
     void GiveLevelCompletionBonus();
     void GiveComboPoints(S32 enemyKilledCombo, zPlayer* player, xVec3);

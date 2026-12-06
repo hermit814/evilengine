@@ -75,6 +75,7 @@ public:
     }
 
     zMeshCircle* get_circle() { return &my_circle; }
+    zMeshCircle* get_current_threat() const { return currentThreatCircle; }
 
     // UNUSED: needed to match (code from RotU GC)
     void dont_apply_dpos() { dpos_apply = false; }

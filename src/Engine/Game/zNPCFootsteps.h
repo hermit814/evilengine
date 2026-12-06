@@ -26,6 +26,9 @@ class zNPCFootstepsManager
 public:
     static void Init();
     static void RegisterTable(U32 npcType, zNPCFootstep* newTable);
+#if GAME == ROTU
+    static zNPCFootstep* GetTable(U32 npcType) { return footstepTables[npcType]; }
+#endif
     static void UpdateFootsteps(zNPCCommon* npc, F32 dt);
 
     static zNPCFootstep* footstepTables[eNPCTypeCount];
