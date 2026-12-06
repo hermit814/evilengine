@@ -268,6 +268,16 @@ struct xCamGroup
 
     void notify_released(xCam& cam);
     void set_child_flags(S32 add, S32 remove);
+
+#if GAME == ROTU
+    F32 get_dist_in_front(const xVec3& pos)
+    {
+        xVec3 offset;
+        xVec3Sub(offset, pos, mat.pos);
+        return offset.dot(mat.at);
+    }
+#endif
+
 #if DEBUG || RELEASE
     void debug_render(bool force, bool sparse);
     void PrintCamMsg(const char* msg, U32 ownerID) const;

@@ -284,7 +284,9 @@ struct zPlayer : zEnt
     void SetCurrentMeshPos(zMeshPosition* pos) { currentMeshPos = *pos; }
 #endif
 
+#if GAME == RAT
     F32 GetPredictedVelocityMag() const { return predictCurrVel; }
+#endif
     void GetPredictedVelocity(xVec3& velocity) const; // UNUSED
     void SetPredictedVelocityMag(F32 magnitude); // UNUSED
 
@@ -309,10 +311,12 @@ struct zPlayer : zEnt
     S32 GetCameraFocus();
     xVec3 get_bone_world_position(S32 bone);
     void UpdatePlayerDrive(F32 dt);
+#if GAME == RAT
     void Predict(xVec3* pos, F32 timeIntoFuture, F32 leadFactor, bool useTurn, bool useY = true);
+#endif
     void CollideTrigger(xScene* sc);
-    static F32 GetStartFadeDistance(); // UNUSED
-    static F32 GetEndFadeDistance(); // UNUSED
+    static F32 GetStartFadeDistance();
+    static F32 GetEndFadeDistance();
     static U32 DepenQuery(xEnt* p, xEnt*, xScene*, F32, xCollis* coll); // UNUSED
     void QuickCullMergeExtraSpheres();
     xVec3 ResolveStaticCollisions(); // UNUSED
@@ -331,11 +335,13 @@ struct zPlayer : zEnt
     F32 mblur_get_alpha() const; // UNUSED
     F32 mblur_get_alpha_goal() const; // UNUSED
     S32 NPCAttackerGetTotal(ezNPCAttackerType inType);
-    static S32 NPCAttackerGetTotalForAll(ezNPCAttackerType inType); // UNUSED
-    bool RoundRobinIsValid(); // UNUSED
-    bool RoundRobinIsNPC(zNPC::zNPCCommon* isNPC); // UNUSED
-    zNPC::zNPCCommon* RoundRobinGet(); // UNUSED
+    static S32 NPCAttackerGetTotalForAll(ezNPCAttackerType inType);
+    bool RoundRobinIsValid();
+    bool RoundRobinIsNPC(zNPC::zNPCCommon* isNPC);
+    zNPC::zNPCCommon* RoundRobinGet();
+#if GAME == RAT
     bool HandleFlyCheat(xScene*, F32 dt, xEntFrame* frame);
+#endif
     void Update_MiscDamage(F32);
 #if DEBUG || RELEASE
     void Update_SlowMotion(F32);
@@ -349,8 +355,10 @@ struct zPlayer : zEnt
     void GetParameter(const char* name, xVec3* value, xVec3 default_value); // UNUSED
     void GetParameter(const char* name, const char** value, const char* default_value); // UNUSED
     void HeadScaleBeforeRender();
+#if GAME == ROTU
     void Update_Entity(F32 dt);
     void Update_Teeter(F32 dt);
+#endif
     void Update_PlaySoundInIdleAnim(F32 dt);
     void Update_Prediction(F32 dt);
 #if DEBUG || RELEASE
@@ -378,9 +386,11 @@ struct zPlayer : zEnt
     void SweptSphereCollide(const xSphere** spheres, S32 num_spheres, const xVec3& initial_disp, xVec3& dpos);
     bool IsNearLedgeNow() const;
     void mblur_get_center(xVec3& center);
+#if GAME == RAT
     void mblur_refresh_test();
+#endif
     void NPCAttackerAddPrvt(zNPC::zNPCCommon* addAttacker, S32 listIdx);
-    zNPC::zNPCCommon* NPCAttackerGet(ezNPCAttackerType inType, S32 idx); // UNUSED
+    zNPC::zNPCCommon* NPCAttackerGet(ezNPCAttackerType inType, S32 idx);
     void NPCAttackerAdd(zNPC::zNPCCommon* addAttacker);
     void NPCAttackerReset();
     void RoundRobinAttacking();
@@ -388,19 +398,16 @@ struct zPlayer : zEnt
 
     virtual bool IsInteractioning() { return false; }
 
-    bool CanSayOneLiner(); // UNUSED
+    bool CanSayOneLiner();
 #if GAME == ROTU
     bool IsUsingLeftHUD();
     bool IsUsingRightHUD() { return !IsUsingLeftHUD(); }
     void Portaling(U32);
 
     static void ClearGalleryPickupPoints() { galleryPickupPoints = 0; }
-#endif
     static void GiveGalleryPickupPoints(S32 points);
     static S32 GetGalleryPickupPoints();
-#if GAME == ROTU
     static void SwitchedNavmeshes();
-#endif
     void SwitchNavMesh();
     bool IsDefinitelyOffScreen() const;
     void SetupHumanPlayer(bool useUnusedPad);
@@ -417,7 +424,6 @@ struct zPlayer : zEnt
     void VisuallyIdentifyRender();
     void VisuallyIdentify();
     S32 IShouldMoveAwayFrom(zPlayer* other);
-#if GAME == ROTU
     zJump* GetJump() const;
 
     const zMeshPosition& GetValidMeshPos() const
@@ -575,7 +581,9 @@ struct zPlayer : zEnt
         return floor_surface;
     }
 
+#if GAME == ROTU
     F32 GetHealthRatio() const;
+#endif
 
     zCombat* GetCombat() const
     {
@@ -617,12 +625,14 @@ struct zPlayer : zEnt
         return currentIsNearLedge;
     }
 
+#if GAME == ROTU
     zPad* TakePad()
     {
         zPad* p = pad;
         pad = NULL;
         return p;
     }
+#endif
 
     struct PlayerStats
     {
@@ -774,8 +784,10 @@ public:
 #endif
 };
 
-bool zPlayerIsOnScreen(xVec3 pos); // UNUSED
+bool zPlayerIsOnScreen(xVec3 pos);
 
+#if GAME == ROTU
 extern F32 FOLLOW_SND_PITCH;
+#endif
 
 #endif
