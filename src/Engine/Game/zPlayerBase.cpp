@@ -72,16 +72,27 @@ void zPlayerMove(xEnt* ent, xScene* s, F32 dt, xEntFrame* frame)
     player->Move(s, dt, frame);
 }
 
+#if GAME == RAT
 void zPlayerLoadHIP(U32 gameSceneID)
+#else
+void zPlayerLoadHIP()
+#endif
 {
+#if GAME == RAT
     S32 playerCount;
     U32 playersToLoad, tagPlayer;
     playerCount = zConfig_getPlayers(gameSceneID, &playersToLoad);
+#endif
 
     globals.checkPoint.jsp_active = NULL;
+#if GAME == RAT
     globals.firstPlayerBrainID = eBrainType_Unknown;
+#else
+    globals.firstPlayerBrainID = NPC_TYPE_UNKNOWN;
+#endif
     sMemDepthJustHIPStartPlayer = xMemPushBase();
 
+#if GAME == RAT
     bool playerHipLoaded[PLAYER_COUNT];
     for (S32 j = 0; j < PLAYER_COUNT; j++)
         playerHipLoaded[j] = false;
@@ -99,9 +110,13 @@ void zPlayerLoadHIP(U32 gameSceneID)
             }
         }
     }
+#else
+    zSceneLoadPackFile(IDTAG('P','L','Y','R'), XST_OPTS_HIP, false);
+#endif
     globals.playerLoaded = true;
 }
 
+#if GAME == RAT
 void zPlayerUnloadHIP()
 {
     for (S32 i = 0; i < CURPLAYERS.size(); i++)
@@ -120,6 +135,7 @@ void zPlayerUnloadHIP()
     CURPLAYERS.empty();
     globals.playerLoaded = false;
 }
+#endif
 
 void zPlayer_StoreCheckPoint(const zPlayerCheckPoint* checkPoints, U32 initialCameraID)
 {
@@ -147,6 +163,7 @@ DECOMP_FORCEACTIVE(
 
 void zPlayerSceneInit(U32 sceneID)
 {
+#if GAME == RAT
     if (zConfig_getPlayerEnum(sceneID, 0) == REMY) {
         globals.firstPlayerBrainID = eBrainType_Player_Remy;
     }
@@ -157,6 +174,16 @@ void zPlayerSceneInit(U32 sceneID)
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         globals.playerTag[i] = zConfig_getPlayerTag(sceneID, i);
     }
+#else
+    if (zConfig_getPlayerEnum(sceneID, 0) == MR_INCREDIBLE_OLD_FIT) {
+        globals.firstPlayerBrainID = PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT;
+    } else {
+        globals.firstPlayerBrainID = PLAYER_TYPE_FROZONE;
+    }
+
+    globals.playerTag[0] = zConfig_getPlayerTagFromEnum(MR_INCREDIBLE_OLD_FIT);
+    globals.playerTag[1] = zConfig_getPlayerTagFromEnum(FROZONE);
+#endif
 }
 
 void zPlayerSceneExit()

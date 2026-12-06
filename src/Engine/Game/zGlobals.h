@@ -3,9 +3,11 @@
 
 #include "xGlobals.h"
 #include "xSndMgr.h"
-#include "zBrainTypes.h"
 #if GAME == RAT
+#include "zBrainTypes.h"
+#endif
 #include "zConfiguration.h"
+#if GAME == RAT
 #include "zMiniGameManager.h"
 #else
 #include "zNPCTypes.h"
@@ -49,11 +51,7 @@ struct zGlobals : xGlobals
 {
     zGlobalSettings settings;
     zCheckPoint checkPoint;
-#if GAME == RAT
     U32 playerTag[PLAYER_COUNT];
-#else
-    U32 playerTag[2];
-#endif
     bool playerLoaded;
     bool invertJoystick;
     F32 timeMultiplier;
@@ -73,7 +71,11 @@ struct zGlobals : xGlobals
     xVec3 cameraPlayersMidpoint;
     xVec3 cameraLookAt;
     S32 cameraAIFocus;
+#if GAME == RAT
     eBrainType firstPlayerBrainID;
+#else
+    en_npctyp firstPlayerBrainID;
+#endif
     zEconomics* economics;
 #if GAME == RAT
     zMiniGameManager* mgManager;
