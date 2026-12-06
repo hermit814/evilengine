@@ -130,7 +130,7 @@ private:
 };
 
 void zCombatInit();
-zCombatDamageInfo* zCombatGetActiveDamageInfo(); // UNUSED
+zCombatDamageInfo* zCombatGetActiveDamageInfo();
 void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo);
 U32 zCombatGetHitTarget(xEnt* attacker, xEnt* target);
 U32 zCombatGetHitTarget(xVec3* attackerPos, xEnt* target);
