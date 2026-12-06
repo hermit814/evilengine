@@ -10,11 +10,22 @@
 #include "xSpacePartitionTree.h"
 #include "xutil.h"
 #include "zBomb.h"
+#include "zCheckpoint.h"
 #include "zCommonPlayer.h"
+#include "zEvent.h"
 #include "zFMV.h"
 #include "zGlobals.h"
+#if GAME == ROTU
+#include "zNPCBossUnderminerDrill.h"
+#endif
 #include "zScene.h"
+#include "zUICustomArtworkManager.h"
+#if GAME == ROTU
+#include "zUICustomHUD.h"
+#include "zUICustomStatsScreen.h"
+#endif
 #include "zUIImage.h"
+#include "zUIIncredibles.h"
 
 #include <string.h>
 
@@ -80,11 +91,55 @@ bool Dash()
     return false;
 }
 
+#if GAME == RAT
 zCheatStatus Cheat_DoneA(); // UNUSED
 zCheatStatus Cheat_DoneB(); // UNUSED
-zCheatStatus Cheat_ShowMe(); // UNUSED
-zCheatStatus Cheat_LevelLocksmith(); // UNUSED
-zCheatStatus Cheat_LevelLocksmithLL(); // UNUSED
+#else
+zCheatStatus Cheat_DoneA()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    zUISetCreditsType(2);
+    zNPCBossUnderminerDrill_KillMe();
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_DoneB()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    zUISetCreditsType(1);
+    zNPCBossUnderminerDrill_KillMe();
+    return zCheatStatus_Ok;
+}
+#endif
+
+zCheatStatus Cheat_ShowMe()
+{
+    pUICustomArtworkManager->UnlockAll();
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_LevelLocksmith()
+{
+    zUIIncrediblesUnlock(Unlock_Scenes);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_LevelLocksmithLL()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    zUIIncrediblesUnlock(Unlock_Scenes);
+    return zCheatStatus_Ok;
+}
+
 zCheatStatus Cheat_UnlockScenes(); // UNUSED
 zCheatStatus Cheat_IncrediPower(); // UNUSED
 zCheatStatus Cheat_Showtime(); // UNUSED
@@ -153,8 +208,21 @@ void newDiscoColor()
 }
 
 zCheatStatus Cheat_FlamingFeet(); // UNUSED
-zCheatStatus Cheat_MakeHarder(); // UNUSED
-zCheatStatus Cheat_MakeEasier(); // UNUSED
+
+zCheatStatus Cheat_MakeHarder()
+{
+    gCheats.makeEasier = false;
+    gCheats.makeHarder = !gCheats.makeHarder;
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_MakeEasier()
+{
+    gCheats.makeHarder = false;
+    gCheats.makeEasier = !gCheats.makeEasier;
+    return zCheatStatus_Ok;
+}
+
 zCheatStatus Cheat_Blurry(); // UNUSED
 zCheatStatus Cheat_Ethereal(); // UNUSED
 zCheatStatus Cheat_GlowingSwimmer(); // UNUSED
@@ -225,7 +293,11 @@ zCheatStatus Cheat_CreditCode()
     return zCheatStatus_CreditCode;
 }
 
-zCheatStatus Cheat_Nukes2(); // UNUSED
+zCheatStatus Cheat_Nukes2()
+{
+    globals.UnlimitedNukes = !globals.UnlimitedNukes;
+    return zCheatStatus_Ok;
+}
 
 zCheatStatus Cheat_Nukes()
 {
@@ -247,20 +319,151 @@ zCheatStatus Cheat_Invincible()
     return zCheatStatus_Ok;
 }
 
+#if GAME == RAT
 void Cheat_GiveXP(S32); // UNUSED
-zCheatStatus Cheat_GiveXP1(); // UNUSED
-zCheatStatus Cheat_GiveXP10(); // UNUSED
-zCheatStatus Cheat_GiveXP100(); // UNUSED
-zCheatStatus Cheat_GiveXP1000(); // UNUSED
-zCheatStatus Cheat_GiveXP10000(); // UNUSED
+#else
+void Cheat_GiveXP(S32 points)
+{
+    ((zCommonPlayer*)CURPLAYERS.GetMrI())->GiveExperiencePoints(points);
+    ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GiveExperiencePoints(points);
+}
+#endif
+
+zCheatStatus Cheat_GiveXP1()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    Cheat_GiveXP(1);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_GiveXP10()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    Cheat_GiveXP(10);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_GiveXP100()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    Cheat_GiveXP(100);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_GiveXP1000()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    Cheat_GiveXP(1000);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_GiveXP10000()
+{
+    if (!globals.bAllowMasterCheats) {
+        return zCheatStatus_Bad;
+    }
+
+    Cheat_GiveXP(10000);
+    return zCheatStatus_Ok;
+}
+
+#if GAME == RAT
 zCheatStatus Cheat_MrIXP(); // UNUSED
 zCheatStatus Cheat_FrozoneXP(); // UNUSED
 zCheatStatus Cheat_MrIGiveNuke(); // UNUSED
 zCheatStatus Cheat_FrozoneGiveNuke(); // UNUSED
-zCheatStatus Cheat_Checkpoint(); // UNUSED
+#else
+zCheatStatus Cheat_MrIXP()
+{
+    ((zCommonPlayer*)CURPLAYERS.GetMrI())->GiveExperiencePoints(1000);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_FrozoneXP()
+{
+    ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GiveExperiencePoints(1000);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_MrIGiveNuke()
+{
+    U32 nukes = ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetNukes();
+    if (nukes < ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetNukeCapacity()) {
+        ((zCommonPlayer*)CURPLAYERS.GetMrI())->GiveNuke(1);
+        pUICustomHUDManager->PowerUpMRIAdd(nukes + 1);
+    }
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_FrozoneGiveNuke()
+{
+    U32 nukes = ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetNukes();
+    if (nukes < ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetNukeCapacity()) {
+        ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GiveNuke(1);
+        pUICustomHUDManager->PowerUpFROAdd(nukes + 1);
+    }
+    return zCheatStatus_Ok;
+}
+#endif
+
+zCheatStatus Cheat_Checkpoint()
+{
+    U32 checkpointNumber = cheatName[1] - 'A' + 1;
+    if (!globals.bAllowMasterCheats || checkpointNumber > zCheckpoint::lastCheckpointNumber) {
+        return zCheatStatus_Bad;
+    }
+
+    zCheckpoint::currentActive = checkpointNumber;
+    zEntEvent(CURPLAYERS[0], eEventKill);
+    zEntEvent(CURPLAYERS[1], eEventKill);
+    return zCheatStatus_Ok;
+}
+
+#if GAME == RAT
 void UpgradePlayer(zCommonPlayer* player); // UNUSED
 zCheatStatus Cheat_MrIUpgrades(); // UNUSED
 zCheatStatus Cheat_FroUpgrades(); // UNUSED
+#else
+void UpgradePlayer(zCommonPlayer* player)
+{
+    for (S32 i = 0; i < ezCommonPlayerUpgradeType_Count; i++) {
+        player->SetUpgrade((zCommonPlayerUpgradeType)i, ezCommonPlayerUpgradeLevel_Level2);
+    }
+    player->LoadUpgrades();
+}
+
+zCheatStatus Cheat_MrIUpgrades()
+{
+    UpgradePlayer((zCommonPlayer*)CURPLAYERS.GetMrI());
+    pUICustomHUDManager->SetHealthBars();
+    pUICustomHUDManager->SetPowerUps(0);
+    pUICustomHUDManager->SetExpPointsRatioMRI(1.0f);
+    pUICustomHUDManager->SetMRIMasterCheat(true);
+    return zCheatStatus_Ok;
+}
+
+zCheatStatus Cheat_FroUpgrades()
+{
+    UpgradePlayer((zCommonPlayer*)CURPLAYERS.GetFrozone());
+    pUICustomHUDManager->SetHealthBars();
+    pUICustomHUDManager->SetPowerUps(1);
+    pUICustomHUDManager->SetExpPointsRatioFRO(1.0f);
+    pUICustomHUDManager->SetFROMasterCheat(true);
+    return zCheatStatus_Ok;
+}
+#endif
 
 zCheatStatus Cheat_DoubleXP()
 {
@@ -278,6 +481,7 @@ struct Cheat
     zCheatStatus (*callback)();
 };
 
+#if GAME == RAT
 Cheat cheats[] = {
     { "ChaChing", Cheat_DoubleXP },
     { "EgoProblem", Cheat_BigHeadMode },
@@ -291,6 +495,54 @@ Cheat cheats[] = {
     { "Shamless", Cheat_HILogo },
     { "Unstoppable", Cheat_Invincible },
 };
+#else
+Cheat cheats[] = {
+    { "CA", Cheat_Checkpoint },
+    { "CB", Cheat_Checkpoint },
+    { "CC", Cheat_Checkpoint },
+    { "CD", Cheat_Checkpoint },
+    { "CE", Cheat_Checkpoint },
+    { "CF", Cheat_Checkpoint },
+    { "CG", Cheat_Checkpoint },
+    { "CH", Cheat_Checkpoint },
+    { "CI", Cheat_Checkpoint },
+    { "CJ", Cheat_Checkpoint },
+    { "CK", Cheat_Checkpoint },
+    { "CL", Cheat_Checkpoint },
+    { "CM", Cheat_Checkpoint },
+    { "CN", Cheat_Checkpoint },
+    { "CO", Cheat_Checkpoint },
+    { "DoneA", Cheat_DoneA },
+    { "DoneB", Cheat_DoneB },
+    { "EgoProblem", Cheat_BigHeadMode },
+    { "FrozBoom", Cheat_FrozoneGiveNuke },
+    { "FrozMaster", Cheat_FroUpgrades },
+    { "FrozProf", Cheat_FrozoneXP },
+    { "Headroom", Cheat_SmallHeadMode },
+    { "HUDBeGone", Cheat_HUD },
+    { "ICantHearYou", Cheat_BigMouth },
+    { "InAHurry", Cheat_FastMo },
+    { "LevelLocksmith", Cheat_LevelLocksmith },
+    { "LL", Cheat_LevelLocksmithLL },
+    { "Maximillion", Cheat_DoubleXP },
+    { "MrIBoom", Cheat_MrIGiveNuke },
+    { "MrIMaster", Cheat_MrIUpgrades },
+    { "MrIProf", Cheat_MrIXP },
+    { "Nuke", Cheat_Nukes },
+    { "RollCall", Cheat_CreditCode },
+    { "Shameless", Cheat_HILogo },
+    { "ShowMe", Cheat_ShowMe },
+    { "ThisIsTooEasy", Cheat_MakeHarder },
+    { "ThisIsTooHard", Cheat_MakeEasier },
+    { "Unstoppable", Cheat_Invincible },
+    { "whymustwefight", Cheat_Nukes2 },
+    { "X", Cheat_GiveXP1 },
+    { "XX", Cheat_GiveXP10 },
+    { "XXX", Cheat_GiveXP100 },
+    { "XXXX", Cheat_GiveXP1000 },
+    { "XXXXX", Cheat_GiveXP10000 },
+};
+#endif
 
 #define NUM_CHEATS (sizeof(cheats) / sizeof(cheats[0]))
 
@@ -331,6 +583,10 @@ void zCheatRemoveAll()
     targetHead = 1.0f;
     gCheatExtraShrapnel = false;
     gCheatBouncyHenchmen = false;
+#if GAME == ROTU
+    globals.timeMultiplier = 1.0f;
+    globals.timeMultiplierTarget = 1.0f;
+#endif
 }
 
 void zCheatReset()

@@ -951,7 +951,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCamSpline.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCamSplineCommonMix.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCamTargetSpline.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zCheat.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCheat.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCheckpoint.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFX.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zCineFXShared.cpp", sym="on"),
