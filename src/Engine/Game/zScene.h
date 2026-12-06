@@ -73,9 +73,7 @@ extern F32 gSceneUpdateTime;
 
 bool zSceneIsLoadingPackFile();
 void zSceneSet(xBase* b, S32 idx);
-#if GAME == ROTU
 void zScenePipeForAllNonSceneModels();
-#endif
 void zSceneInit(U32 theSceneID, S32 reloadInProgress);
 void zScene_SetMinVSync();
 void zSceneExit(S32 beginReload);
@@ -102,7 +100,7 @@ const char* zSceneGetAreaName(U32 sceneID);
 U32 zSceneGetLevelIndex();
 S32 zRayHitsPlayer(xRay3* r); // UNUSED
 U32 zSceneCalcProgress();
-void zSceneCardCheckStartup_set(S32 needed, S32 available, S32 files); // UNUSED
+void zSceneCardCheckStartup_set(S32 needed, S32 available, S32 files);
 void zSceneEnableVisited(zScene* s);
 void zSceneForAllBase(zSceneCallback func, void* data);
 void zSceneForAllBase(zSceneCallback func, S32 baseType, void* data = NULL);
@@ -121,8 +119,11 @@ U32 zSceneGetAssetTweakMap(const char**& labels, const U32*& ids, U32 asset_type
 U32 zSceneGetTextureIDFromRaster(RwRaster* raster);
 #endif
 void zSceneSetLastSceneID(U32 value);
-void zSceneRestorePlayersOnInit(); // UNUSED
-bool zSceneSwitchedPlayersOnInit(); // UNUSED
+void zSceneRestorePlayersOnInit();
+bool zSceneSwitchedPlayersOnInit();
+#if GAME == ROTU
+void zSceneSwitchPlayersConfig(U32 sceneID);
+#endif
 void zSceneBlastDoorReset();
 void zSceneReset();
 void zSceneStoreCheckPoint(U32 initialCameraID);
