@@ -9,7 +9,7 @@ class zUIText;
 class zUICustomUpgrade : public zUICustom
 {
 public:
-    void StaticSetup(); // UNUSED
+    void StaticSetup();
 
     zUICustomUpgrade(zUI* ui);
 
@@ -20,9 +20,20 @@ public:
     void SwapSides(S16 active, S16 inactive);
     void SelectActive();
     void DeselectActive();
-    void RefreshAll(); // UNUSED
+    void RefreshAll();
+#if GAME == ROTU
+    void SetLockAll(bool lock);
+#endif
     virtual void PreUpdate(F32 dt);
+#if GAME == ROTU
+    void SetContinueTextVisibility(bool visible);
+    virtual bool IsSignalAllowed(U32 toEvent);
+#endif
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+#if GAME == ROTU
+    void SetUpgradeDescriptionText();
+    bool IsActive() { return activeItem > -1; }
+#endif
 
     char temp[128];
 
@@ -50,10 +61,10 @@ private:
 
 extern zUICustomUpgrade* pUICustomUpgradeManager;
 
+void zSystemMessageUpgradeCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
 #if GAME == ROTU
 bool zUICustomUpgradeScreenSwapEventsHack();
 void zUICustomUpgradeScreenSwapEventsSetHack(bool value);
 #endif
-void zSystemMessageUpgradeCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID); // UNUSED
 
 #endif

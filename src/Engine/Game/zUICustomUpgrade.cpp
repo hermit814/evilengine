@@ -7,27 +7,141 @@
 #include "xHud.h"
 #include "xString.h"
 #include "xTextAsset.h"
+#if GAME == ROTU
+#include "xTRC.h"
+#endif
 #include "zCommonPlayer.h"
 #include "zDispatcher.h"
 #include "zEvent.h"
+#if GAME == ROTU
+#include "zGame.h"
+#endif
 #include "zGlobals.h"
 #include "zPortal.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "zUICustomHUD.h"
+#include "zUICustomMissionCompleteManager.h"
+#include "zUICustomSysMessage.h"
+#include "zUIIncredibles.h"
+#include "zUIMgr.h"
+#endif
 #include "zUIText.h"
 
+#if GAME == RAT
 #include "decomp.h"
+#endif
 
 #include <stdio.h>
 
 namespace {
-// UNUSED: needed to match (code from RotU GC)
 zUICustomUpgrade* pCustomUpgradesColumns[2];
 S32 playerCount;
+#if GAME == ROTU
+const char* mriUpgradesDescription[ezCommonPlayerUpgradeType_Count] = {
+    "movedescript_mri_health", "movedescript_mri_punch", "movedescript_mri_smash", "movedescript_mri_throw",
+    "movedescript_mri_nuke"
+};
+const char* froUpgradesDescription[ezCommonPlayerUpgradeType_Count] = {
+    "movedescript_fro_health", "movedescript_fro_punch", "movedescript_fro_iceglide", "movedescript_fro_freezeray",
+    "movedescript_fro_nuke"
+};
+bool doUpdate = true;
+bool doSwapEvents;
+#endif
 }
+
+#if GAME == ROTU
+zCommonPlayerUpgradeType Upgrades[ezCommonPlayerUpgradeType_Count] = {
+    ezCommonPlayerUpgradeType_Health, ezCommonPlayerUpgradeType_Melee, ezCommonPlayerUpgradeType_AirMelee,
+    ezCommonPlayerUpgradeType_Distance, ezCommonPlayerUpgradeType_NukeCnt
+};
+#endif
 
 zUICustomUpgrade* pUICustomUpgradeManager;
 
-#if DEBUG || RELEASE
+#if GAME == ROTU
+bool zUICustomUpgradeScreenSwapEventsHack()
+{
+    return doSwapEvents;
+}
+
+void zUICustomUpgradeScreenSwapEventsSetHack(bool value)
+{
+    doSwapEvents = value;
+}
+#endif
+
+#if GAME != RAT
+void zUICustomUpgrade::StaticSetup()
+{
+    playerCount = zUIGetActivePlayersAtInitiatedPause();
+    S32 port[2], startidx = 0, counter = 0;
+
+    pCustomUpgradesColumns[0]->SetLockAll(false);
+    pCustomUpgradesColumns[1]->SetLockAll(false);
+
+    if (playerCount == 1) {
+        S32 active, inactive;
+        port[0] = xTRCPadGetPadPort(startidx);
+        if (CURPLAYERS.GetMrI() && CURPLAYERS.GetMrI()->GetPad() &&
+            port[0] == CURPLAYERS.GetMrI()->GetPad()->GetPadPort()) {
+            active = 0;
+            inactive = 1;
+        } else {
+            active = 1;
+            inactive = 0;
+        }
+        pCustomUpgradesColumns[active]->ui->padport = port[0];
+        pCustomUpgradesColumns[inactive]->ui->padport = -2;
+        pCustomUpgradesColumns[active]->activeItem = 0;
+        pCustomUpgradesColumns[inactive]->activeItem = -1;
+    } else {
+        while (xTRCPadFindFirst(startidx, TRC_PadActive)) {
+            port[counter++] = xTRCPadGetPadPort(startidx);
+            startidx++;
+        }
+
+        bool mriPad = CURPLAYERS.GetMrI() && CURPLAYERS.GetMrI()->GetPad();
+        bool froPad = CURPLAYERS.GetFrozone() && CURPLAYERS.GetFrozone()->GetPad();
+
+        if (mriPad && froPad) {
+            pCustomUpgradesColumns[0]->ui->padport = CURPLAYERS.GetMrI()->GetPad()->GetPadPort();
+            pCustomUpgradesColumns[1]->ui->padport = CURPLAYERS.GetFrozone()->GetPad()->GetPadPort();
+        } else if (!mriPad && !froPad) {
+            pCustomUpgradesColumns[0]->ui->padport = port[0];
+            pCustomUpgradesColumns[1]->ui->padport = port[1];
+        } else if (mriPad && !froPad) {
+            pCustomUpgradesColumns[0]->ui->padport = CURPLAYERS.GetMrI()->GetPad()->GetPadPort();
+            pCustomUpgradesColumns[1]->ui->padport =
+                port[0] == CURPLAYERS.GetMrI()->GetPad()->GetPadPort() ? port[1] : port[0];
+        } else {
+            pCustomUpgradesColumns[1]->ui->padport = CURPLAYERS.GetFrozone()->GetPad()->GetPadPort();
+            pCustomUpgradesColumns[0]->ui->padport =
+                port[0] == CURPLAYERS.GetFrozone()->GetPad()->GetPadPort() ? port[1] : port[0];
+        }
+
+        pCustomUpgradesColumns[0]->activeItem = 0;
+        pCustomUpgradesColumns[1]->activeItem = 0;
+    }
+
+    pCustomUpgradesColumns[0]->RefreshAll();
+    pCustomUpgradesColumns[1]->RefreshAll();
+
+    if (playerCount == 2 && zUIIncrediblesGetPauseType() != PAUSE_STATS) {
+        S32 pauseport = zUIGetPadPortInitiatedPause();
+        if (pauseport != -1) {
+            if (pauseport == CURPLAYERS.GetMrI()->GetPad()->GetPadPort()) {
+                pCustomUpgradesColumns[1]->DeselectActive();
+                pCustomUpgradesColumns[1]->SetLockAll(true);
+            } else {
+                pCustomUpgradesColumns[0]->DeselectActive();
+                pCustomUpgradesColumns[0]->SetLockAll(true);
+            }
+        }
+    }
+}
+#elif DEBUG || RELEASE
 DECOMP_FORCEACTIVE("zUICustomUpgrade.cpp", "playerCount == 1 || playerCount == 2", "%s", "!(port[0] == port[1] )",
                    "zPlayerContainer.h", "index >= 0 && index < numPlayers");
 #endif
@@ -38,7 +152,9 @@ zUICustomUpgrade::zUICustomUpgrade(zUI* ui) : zUICustom(ui)
 
 void zUICustomUpgrade::Init()
 {
+#if GAME == RAT
     return;
+#endif
 
     columnNum = ui->asset->customWidget;
     numItems = 0;
@@ -47,6 +163,11 @@ void zUICustomUpgrade::Init()
     upgrades = (zUIText**)zUIAllocStaticMemory(numItems * sizeof(zUIText*));
     counts = (zUIText**)zUIAllocStaticMemory(numItems * sizeof(zUIText*));
     pCustomUpgradesColumns[columnNum] = this;
+#if GAME == ROTU
+    leftDescText = (zUIText*)zSceneFindObject(xStrHash("UI UPGRADE LEFT DESCRIPTION "));
+    rightDescText = (zUIText*)zSceneFindObject(xStrHash("UI UPGRADE RIGHT DESCRIPTION "));
+    continueText = (zUIText*)zSceneFindObject(xStrHash("UI UPGRADE CONTINUE TEXT"));
+#endif
 }
 
 void zUICustomUpgrade::Reset()
@@ -56,7 +177,9 @@ void zUICustomUpgrade::Reset()
 
 void zUICustomUpgrade::Setup()
 {
+#if GAME == RAT
     return;
+#endif
 
     zUIText* menuitem;
     S32 i;
@@ -66,11 +189,20 @@ void zUICustomUpgrade::Setup()
 
     leftOrRight = columnNum == 0 ? "LEFT" : "RIGHT";
     for (i = 0; i < numItems; i++) {
+#if GAME == RAT
         sprintf(temp, "UI UPGRADE %s STAT %d", leftOrRight, i + 1);
         menuitem = (zUIText*)zSceneFindObject(xStrHash(temp));
         upgrades[i] = menuitem;
         sprintf(temp, "UI UPGRADE %s COUNT %d", leftOrRight, i + 1);
         menuitem = (zUIText*)zSceneFindObject(xStrHash(temp));
+#else
+        char buffer[128];
+        sprintf(buffer, "UI UPGRADE %s STAT %d", leftOrRight, i + 1);
+        menuitem = (zUIText*)zSceneFindObject(xStrHash(buffer));
+        upgrades[i] = menuitem;
+        sprintf(buffer, "UI UPGRADE %s COUNT %d", leftOrRight, i + 1);
+        menuitem = (zUIText*)zSceneFindObject(xStrHash(buffer));
+#endif
         counts[i] = menuitem;
     }
 
@@ -89,7 +221,9 @@ void zUICustomUpgrade::Exit()
 
 void zUICustomUpgrade::SwapSides(S16 active, S16 inactive)
 {
+#if GAME == RAT
     return;
+#endif
 
     pCustomUpgradesColumns[active]->ui->padport = ui->padport;
     pCustomUpgradesColumns[inactive]->ui->padport = -2;
@@ -101,9 +235,14 @@ void zUICustomUpgrade::SwapSides(S16 active, S16 inactive)
 
 void zUICustomUpgrade::SelectActive()
 {
+#if GAME == RAT
     return;
+#endif
 
     if (activeItem >= 0) {
+#if GAME == ROTU
+        SetUpgradeDescriptionText();
+#endif
         upgrades[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
         upgrades[activeItem]->Signal(eEventUIFocusOn_Select);
         counts[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
@@ -113,7 +252,9 @@ void zUICustomUpgrade::SelectActive()
 
 void zUICustomUpgrade::DeselectActive()
 {
+#if GAME == RAT
     return;
+#endif
 
     if (activeItem >= 0) {
         upgrades[activeItem]->HandleEvent(ui, eEventUIFocusOff_Unselect);
@@ -123,28 +264,201 @@ void zUICustomUpgrade::DeselectActive()
     }
 }
 
+void zUICustomUpgrade::RefreshAll()
+{
+#if GAME == RAT
+    return;
+#endif
+
+    for (S32 i = 0; i < numItems; i++) {
+        en_xEventTags event = i == activeItem ? eEventUIFocusOn_Select : eEventUIFocusOff_Unselect;
+        upgrades[i]->HandleEvent(ui, event);
+        counts[i]->HandleEvent(ui, event);
+        upgrades[i]->Signal(event);
+        counts[i]->Signal(event);
+    }
+}
+
+#if GAME == ROTU
+void zUICustomUpgrade::SetLockAll(bool lock)
+{
+    for (S32 i = 0; i < numItems; i++) {
+        upgrades[i]->locked = lock;
+        counts[i]->locked = lock;
+        if (lock) {
+            upgrades[i]->current.color.a = 75;
+            counts[i]->current.color.a = 75;
+        } else {
+            upgrades[i]->current.color.a = 255;
+            counts[i]->current.color.a = 255;
+        }
+    }
+}
+#endif
+
 void zUICustomUpgrade::PreUpdate(F32 dt)
 {
+#if GAME == RAT
     return;
+#endif
 
     zUICustom::PreUpdate(dt);
 
     for (S32 i = 0; i < numItems; i++) {
+#if GAME == RAT
         zCommonPlayerUpgradeLevel meleeUpgrade = ((zCommonPlayer*)pPlayer)->GetUpgradeLevel((zCommonPlayerUpgradeType)i);
         sprintf(temp, "UPGRADE ICON %d", meleeUpgrade);
         counts[i]->SetText(xTextFindString(xStrHash(temp)));
+#else
+        zCommonPlayerUpgradeLevel meleeUpgrade = ((zCommonPlayer*)pPlayer)->GetUpgradeLevel(Upgrades[i]);
+        char buffer[128];
+        sprintf(buffer, "%s UPGRADE ICON %d", brainID == PLAYER_TYPE_FROZONE ? "FRO" : "MRI", meleeUpgrade);
+        counts[i]->SetText(xTextFindString(xStrHash(buffer)));
+#endif
+    }
+
+#if GAME == ROTU
+    if (playerCount == 2) {
+        if (zUIIncrediblesGetPauseType() != PAUSE_STATS) {
+            S32 pauseport = zUIGetPadPortInitiatedPause();
+            if (pauseport != -1) {
+                if (pauseport == CURPLAYERS.GetMrI()->GetPad()->GetPadPort()) {
+                    SetContinueTextVisibility(
+                        pUICustomHUDManager->IsMRIFullUpgraded() ||
+                        ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetAvailableUpgradePoints() == 0);
+                } else {
+                    SetContinueTextVisibility(
+                        pUICustomHUDManager->IsFROFullUpgraded() ||
+                        ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetAvailableUpgradePoints() == 0);
+                }
+            }
+        } else {
+            SetContinueTextVisibility(
+                (pUICustomHUDManager->IsMRIFullUpgraded() && pUICustomHUDManager->IsFROFullUpgraded()) ||
+                (((zCommonPlayer*)CURPLAYERS.GetMrI())->GetAvailableUpgradePoints() == 0 &&
+                 ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetAvailableUpgradePoints() == 0));
+        }
+    } else {
+        SetContinueTextVisibility(
+            pCustomUpgradesColumns[1]->ui->padport < 0
+                ? pUICustomHUDManager->IsMRIFullUpgraded() ||
+                      ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetAvailableUpgradePoints() == 0
+                : pUICustomHUDManager->IsFROFullUpgraded() ||
+                      ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetAvailableUpgradePoints() == 0);
+    }
+
+    if (!zUIGetTimer()) {
+        doUpdate = true;
+    }
+#endif
+}
+
+#if GAME == ROTU
+void zUICustomUpgrade::SetContinueTextVisibility(bool visible)
+{
+    if (visible) {
+        continueText->visible = false;
+    } else {
+        continueText->visible = true;
     }
 }
+#endif
+
+#if GAME != RAT
+void zSystemMessageUpgradeCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID)
+{
+    zUI* ui = (zUI*)to;
+    zUICustom* zuicust;
+
+    switch (toEvent) {
+    case eEventUpgradePowerUp:
+        ui->HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
+        if (pCustomUpgradesColumns[0]->IsActive()) {
+            pCustomUpgradesColumns[0]->SetUpgradeDescriptionText();
+        } else if (pCustomUpgradesColumns[1]->IsActive()) {
+            pCustomUpgradesColumns[1]->SetUpgradeDescriptionText();
+        }
+        if (((zCommonPlayer*)CURPLAYERS.GetMrI())->GetAvailableUpgradePoints() == 0) {
+            zEntEvent(zSceneFindObject(xStrHash("UI HUD MRI UPGRADE AURA ON COUNTER")), eEventCount0);
+        }
+        if (((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetAvailableUpgradePoints() == 0) {
+            zEntEvent(zSceneFindObject(xStrHash("UI HUD FRO UPGRADE AURA ON COUNTER")), eEventCount0);
+        }
+        break;
+    }
+
+    zuicust = ui->custom;
+    ((zUICustomUpgrade*)zuicust)->RefreshAll();
+}
+#endif
+
+#if GAME == ROTU
+bool zUICustomUpgrade::IsSignalAllowed(U32 toEvent)
+{
+    switch (toEvent) {
+    case eEventPadPressTriangle:
+    case eEventPadPressSelect:
+        if (!doUpdate) {
+            zUISetTimer(0.7f);
+            return false;
+        }
+        break;
+    }
+
+    return true;
+}
+#endif
 
 bool zUICustomUpgrade::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID)
 {
+#if GAME == ROTU
+    static S32 lameCount = 0;
+#endif
     zUIText* ui_text = (zUIText*)ui;
     S32 currentval = 0;
     U32 toUpgrade;
 
     switch (toEvent) {
-    case eEventPadPressX:
+#if GAME == ROTU
+    case eEventUISetMotion:
+        if (zGameIsPaused()) {
+            doUpdate = false;
+            doSwapEvents = true;
+            if (firstTime) {
+                zUISetTimer(0.7f);
+                lameCount = 2;
+                firstTime = false;
+                StaticSetup();
+            }
+            if (lameCount == 2) {
+                zUI::bAllowSelectInput = false;
+            }
+            if (columnNum == 0) {
+                pPlayer = CURPLAYERS.GetMrI();
+            } else {
+                pPlayer = CURPLAYERS.GetFrozone();
+            }
+            brainID = pPlayer->brain_id;
+        }
         break;
+
+    case eEventUIMotionFinishedIn:
+        doUpdate = true;
+        zUI::bAllowSelectInput = true;
+        break;
+
+    case eEventVisible:
+    {
+        char buffer[256];
+        sprintf(buffer, "%s_%dc", mriUpgradesDescription[0],
+                ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(Upgrades[0]));
+        leftDescText->SetText(xTextFindString(xStrHash(buffer)));
+        sprintf(buffer, "%s_%dc", froUpgradesDescription[0],
+                ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetUpgradeLevel(Upgrades[0]));
+        rightDescText->SetText(xTextFindString(xStrHash(buffer)));
+        break;
+    }
+#endif
 
     case eEventUpgradePowerUp:
         toUpgrade = *toParam;
@@ -152,7 +466,43 @@ bool zUICustomUpgrade::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
         ((zCommonPlayer*)pPlayer)->SetUpgrade((zCommonPlayerUpgradeType)toUpgrade, (zCommonPlayerUpgradeLevel)(currentval + 1));
         break;
 
+    case eEventPadPressX:
+#if GAME == ROTU
+        if (((zCommonPlayer*)pPlayer)->GetUpgradeLevel(Upgrades[activeItem]) != ezCommonPlayerUpgradeLevel_Level2 &&
+            ((zCommonPlayer*)pPlayer)->GetAvailableUpgradePoints() > 0) {
+            zEntEvent(soundFXConfirm, eEventPlay);
+            F32 toParams[4] = { Upgrades[activeItem] };
+            S32 level = ((zCommonPlayer*)pPlayer)->GetUpgradeLevel(Upgrades[activeItem]);
+            char buffer[256];
+            if (pPlayer == CURPLAYERS.GetMrI()) {
+                sprintf(buffer, "%s_%du", mriUpgradesDescription[activeItem], level + 1);
+            } else {
+                sprintf(buffer, "%s_%du", froUpgradesDescription[activeItem], level + 1);
+            }
+            pSysMessageManager->Signal(ui, eEventUISysMessageWaitResponse);
+            ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
+                zSystemMessageUpgradeCB, eEventUISysMessageWaitResponse, eEventUpgradePowerUp, toParams, ui, NULL, 0,
+                xTextFindString(xStrHash(buffer)));
+            RefreshAll();
+        } else {
+            zEntEvent(soundFXDeny, eEventPlay);
+        }
+#endif
+        break;
+
+#if GAME == ROTU
+    case eEventPadPressSelect:
+        doUpdate = false;
+        zUISetTimer(0.7f);
+        break;
+#endif
+
     case eEventPadPressTriangle:
+#if GAME == ROTU
+        doUpdate = false;
+        pCustomUpgradesColumns[0]->SetLockAll(false);
+        pCustomUpgradesColumns[1]->SetLockAll(false);
+#endif
         if (globals.sceneCur->pendingPortal && globals.sceneCur->pendingPortal->passet)
             ZDSP_elcb_event(from, from, eEventDispatcher_SetGameState_SceneSwitch, toParam, toParamWidget, toParamWidgetID);
         else {
@@ -202,9 +552,36 @@ bool zUICustomUpgrade::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
         break;
 
     case eEventInvisible:
+#if GAME == RAT
         firstTime = true;
+#else
+        if (--lameCount == 0) {
+            zUICustomMissionComplete_SetAllowPaused(false);
+            zUI::bAllowSelectInput = true;
+            doUpdate = true;
+            firstTime = true;
+            doSwapEvents = false;
+            zUISetTimer(0.7f);
+        }
+#endif
         break;
     }
 
     return zUICustom::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 }
+
+#if GAME == ROTU
+void zUICustomUpgrade::SetUpgradeDescriptionText()
+{
+    S32 level = ((zCommonPlayer*)pPlayer)->GetUpgradeLevel(Upgrades[activeItem]);
+    char buffer[256];
+
+    if (pPlayer == CURPLAYERS.GetMrI()) {
+        sprintf(buffer, "%s_%dc", mriUpgradesDescription[activeItem], level);
+        leftDescText->SetText(xTextFindString(xStrHash(buffer)));
+    } else {
+        sprintf(buffer, "%s_%dc", froUpgradesDescription[activeItem], level);
+        rightDescText->SetText(xTextFindString(xStrHash(buffer)));
+    }
+}
+#endif
