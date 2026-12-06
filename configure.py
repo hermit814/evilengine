@@ -1054,7 +1054,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileMetalSheet.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileTrackingGrub.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCSquad.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zNPCTypes.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCTypes.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zOneLinerSystem.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zPad.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zParCmd.cpp"),
