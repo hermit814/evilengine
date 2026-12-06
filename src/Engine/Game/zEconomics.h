@@ -19,6 +19,9 @@ struct AwardXP
     S32 normal;
     S32 below;
     S32 above;
+#if GAME == ROTU
+    S32 healthReward;
+#endif
 };
 
 class zEconomics
@@ -32,7 +35,7 @@ public:
     void CalcLastUpgradeValue();
     S32 GetPointsToUpgrade(S32 curPoints);
     S32 GetUpgradesEarned(S32 expPoints);
-    void GivePlayerXPFromNPC(S32 NPCtype, xEnt* owner, xEnt* killer); // UNUSED
+    void GivePlayerXPFromNPC(S32 NPCtype, xEnt* owner, xEnt* killer);
     void GivePlayersHealthFromNPC(S32 NPCtype, xEnt* owner);
     S32 GetLevelCompletionBonus();
     void GiveLevelCompletionBonus();

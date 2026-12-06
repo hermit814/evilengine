@@ -3,8 +3,19 @@
 
 #include "xGlobals.h"
 #include "xutil.h"
+#if GAME == ROTU
+#include "zCheat.h"
+#endif
 #include "zCommonPlayer.h"
+#if GAME == ROTU
+#include "zConfiguration.h"
+#endif
 #include "zGlobals.h"
+#if GAME == ROTU
+#include "zHashes.h"
+#include "zNPCBehavior.h"
+#include "zPickup.h"
+#endif
 #include "zScene.h"
 
 #include <stdio.h>
@@ -29,6 +40,9 @@ zEconomics::zEconomics()
 void zEconomics::ParseINI(xIniFile* ini)
 {
     char normal[64], below[64], above[64], low[64], high[64], upgrade[64], bonus[64];
+#if GAME == ROTU
+    char healthReward[64];
+#endif
 
     for (S32 i = 0; i < MAX_COMBOS; i++) {
         sprintf(normal, "Combo%d.Normal", i);
@@ -38,6 +52,9 @@ void zEconomics::ParseINI(xIniFile* ini)
         NPCCombo[i].normal = xIniGetInt(ini, normal, 0);
         NPCCombo[i].below = xIniGetInt(ini, below, 0);
         NPCCombo[i].above = xIniGetInt(ini, above, 0);
+#if GAME == ROTU
+        NPCCombo[i].healthReward = 0;
+#endif
     }
 
     for (S32 level = 0; level < MAX_LEVELS; level++) {
@@ -49,10 +66,16 @@ void zEconomics::ParseINI(xIniFile* ini)
             sprintf(normal, "%s.%s.Normal", NPCName, levelName);
             sprintf(below, "%s.%s.Below", NPCName, levelName);
             sprintf(above, "%s.%s.Above", NPCName, levelName);
+#if GAME == ROTU
+            sprintf(healthReward, "%s.%s.HealthReward", NPCName, levelName);
+#endif
 
             NPCAwardXP[npc][level].normal = xIniGetInt(ini, normal, 0);
             NPCAwardXP[npc][level].below = xIniGetInt(ini, below, 0);
             NPCAwardXP[npc][level].above = xIniGetInt(ini, above, 0);
+#if GAME == ROTU
+            NPCAwardXP[npc][level].healthReward = xIniGetInt(ini, healthReward, 5);
+#endif
         }
 
         sprintf(low, "%s.threshold.low", levelName);
@@ -99,7 +122,11 @@ S32 zEconomics::GetUpgradesEarned(S32 expPoints)
     S32 earnedUpgrades = 0;
 
     for (S32 i = 0; i < MAX_UPGRADES; i++) {
+#if GAME == RAT
         if (points + upgrades[i] > expPoints)
+#else
+        if (upgrades[i] == 0 || points + upgrades[i] > expPoints)
+#endif
             break;
 
         points += upgrades[i];
@@ -109,6 +136,146 @@ S32 zEconomics::GetUpgradesEarned(S32 expPoints)
     return earnedUpgrades;
 }
 
+#if GAME == ROTU
+void zEconomics::GivePlayerXPFromNPC(S32 NPCtype, xEnt* owner, xEnt* killer)
+{
+    S32 level, currentExp, expPoints, low, high;
+    SplitXP splitXP;
+
+    level = GetLevelNumber();
+
+    if (killer && killer->baseType == eBaseTypePlayer) {
+        currentExp = ((zCommonPlayer*)killer)->GetExperiencePoints();
+        low = thresholdPointsRange[level].low;
+        high = thresholdPointsRange[level].high;
+
+        if (currentExp < low) {
+            expPoints = NPCAwardXP[NPCtype][level].below;
+        } else if (currentExp <= high) {
+            expPoints = NPCAwardXP[NPCtype][level].normal;
+        } else {
+            expPoints = NPCAwardXP[NPCtype][level].above;
+        }
+
+        if (gCheats.makeEasier) {
+            expPoints *= 2;
+        } else if (gCheats.makeHarder) {
+            expPoints = 0.5f * expPoints + 0.5f;
+        }
+
+        S32 deathType = -1;
+
+        switch (((zNPC::zNPCCommon*)owner)->GetNPCType()) {
+        case eNPCType_Humanoid:
+        case eNPCType_Driller:
+        case eNPCType_Shooter:
+        case eNPCType_Bomber:
+        case eNPCType_Enforcer:
+            deathType = ((zNPC::npc_death*)((zNPC::zNPCCommon*)owner)->manager.getDeathBehavior())->GetDeathType();
+            break;
+
+        case eNPCType_RobotTank:
+            deathType = 3;
+            break;
+        }
+
+        switch (deathType) {
+        case 1:
+        case 2:
+            if (killer == CURPLAYERS.GetMrI()) {
+                splitXP = eSplitXP;
+            } else {
+                splitXP = eNoSplitXP;
+            }
+            break;
+
+        case 3:
+            splitXP = eSplitXP;
+            break;
+
+        case 4:
+            splitXP = eNoSplitXP;
+            break;
+
+        default:
+            splitXP = eNoSplitXP;
+            break;
+        }
+    } else {
+        expPoints = NPCAwardXP[NPCtype][level].normal;
+        splitXP = eSplitXP;
+    }
+
+    if (expPoints) {
+        xVec3 loc = { owner->frame->mat.pos.x, owner->frame->mat.pos.y, owner->frame->mat.pos.z };
+        zPickup::SpawnExtra(HASH_IncrediPower1, eExperience, loc, killer, eFlyToHUD, expPoints, splitXP);
+    }
+}
+
+void zEconomics::GivePlayersHealthFromNPC(S32 NPCtype, xEnt* owner)
+{
+    struct
+    {
+        S32 available;
+        zPlayer* player;
+        S32 health;
+        S32 hitPoints;
+
+        void Init(S32 index)
+        {
+            player = CURPLAYERS[index];
+            zCombat* combat = player->GetCombat();
+            hitPoints = combat->currentHitPoints;
+            health = 0;
+            available = player->Get_defeated() ? 0 : combat->maximumHitPoints - combat->currentHitPoints;
+        }
+
+        S32 AccumulateHealth(S32 amount)
+        {
+            S32 given = MIN(amount, available - health);
+            health += given;
+            hitPoints += given;
+            return given;
+        }
+
+        void SendHealthToPlayer(xEnt* owner)
+        {
+            if (health > 0) {
+                zPickup::GenerateExtra(HASH_Health1, eHealth, owner->frame->mat.pos, health, player);
+            }
+        }
+    } players[PLAYER_COUNT];
+
+    S32 health = NPCAwardXP[NPCtype][GetLevelNumber()].healthReward;
+
+    if (gCheats.makeEasier) {
+        health *= 2;
+    }
+
+    players[0].Init(0);
+    players[1].Init(1);
+
+    S32 remaining = health;
+    remaining -= players[0].AccumulateHealth(health >> 2);
+    remaining -= players[1].AccumulateHealth(health >> 2);
+
+    for (S32 i = 0; i < PLAYER_COUNT; i++) {
+        S32 diff = players[1 - i].hitPoints - players[i].hitPoints;
+        if (diff > 0) {
+            remaining -= players[i].AccumulateHealth(MIN(diff, remaining));
+            break;
+        }
+    }
+
+    remaining -= players[0].AccumulateHealth(remaining >> 1);
+    remaining -= players[1].AccumulateHealth(remaining);
+    remaining -= players[0].AccumulateHealth(remaining);
+
+    players[0].SendHealthToPlayer(owner);
+    players[1].SendHealthToPlayer(owner);
+}
+#endif
+
 S32 zEconomics::GetLevelCompletionBonus()
 {
     S32 level = GetLevelNumber();
@@ -116,6 +283,7 @@ S32 zEconomics::GetLevelCompletionBonus()
     return missionCompleteBonus[level];
 }
 
+#if GAME == RAT
 void zEconomics::GiveLevelCompletionBonus()
 {
     return;
@@ -130,6 +298,20 @@ void zEconomics::GiveLevelCompletionBonus()
     }
     ((zCommonPlayer*)CURPLAYERS[0])->GiveExperiencePoints(expBonusToGive);
 }
+#else
+void zEconomics::GiveLevelCompletionBonus()
+{
+    S32 level = GetLevelNumber(), expBonus = missionCompleteBonus[level];
+
+    S32 currentExp = ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetExperiencePoints();
+    ((zCommonPlayer*)CURPLAYERS.GetMrI())->GiveExperiencePoints(
+        currentExp + expBonus > lastUpgradeValue ? lastUpgradeValue - currentExp : expBonus);
+
+    currentExp = ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetExperiencePoints();
+    ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GiveExperiencePoints(
+        currentExp + expBonus > lastUpgradeValue ? lastUpgradeValue - currentExp : expBonus);
+}
+#endif
 
 void zEconomics::GiveComboPoints(S32 enemyKilledCombo, zPlayer* player, xVec3)
 {
@@ -235,6 +417,52 @@ const char* zEconomics::GetNPCName(S32 npc)
     const char* name;
 
     switch (npc) {
+#if GAME == ROTU
+    case eNPCType_Humanoid:
+        name = "moleman";
+        break;
+
+    case eNPCType_Rat:
+        name = "rat";
+        break;
+
+    case eNPCType_Chicken:
+        name = "chicken";
+        break;
+
+    case eNPCType_Driller:
+        name = "driller";
+        break;
+
+    case eNPCType_Shooter:
+        name = "grubbot";
+        break;
+
+    case eNPCType_Bomber:
+        name = "excavator";
+        break;
+
+    case eNPCType_RobotTank:
+        name = "warkerbot";
+        break;
+
+    case eNPCType_Enforcer:
+        name = "enforcer";
+        break;
+
+    case eNPCType_Scientist:
+        name = "scientist";
+        break;
+
+    case eNPCType_BossUnderminerDrill:
+        name = "boss";
+        break;
+
+    case eNPCType_BossUnderminerUM:
+        name = "boss";
+        break;
+#endif
+
     default:
         name = "??";
         break;
