@@ -475,7 +475,7 @@ bool zNPCProjectileTrackingGrub::LaunchFromEnt(xEnt* ent, const xVec3* localOffs
 #if GAME == RAT
         if (tgt == 0 && CURPLAYERS[i]->brain_id == eBrainType_Player_Remy) {
 #else
-        if ((tgt == 0 && CURPLAYERS[i]->brain_id == 13) || (tgt == 1 && CURPLAYERS[i]->brain_id == 14)) {
+        if ((tgt == 0 && CURPLAYERS[i]->brain_id == PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT) || (tgt == 1 && CURPLAYERS[i]->brain_id == PLAYER_TYPE_FROZONE)) {
 #endif
             config.target = CURPLAYERS[i];
             break;

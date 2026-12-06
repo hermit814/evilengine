@@ -746,12 +746,12 @@ void zSpotlight::update(F32 dt)
 #if GAME == RAT
                 case eBrainType_Player_Remy:
 #else
-                case 13:
+                case PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT:
 #endif
                     playerMask = k_ZSPOTLIGHT_INSIDE_MRI;
                     break;
 #if GAME != RAT
-                case 14:
+                case PLAYER_TYPE_FROZONE:
                     playerMask = k_ZSPOTLIGHT_INSIDE_FROZONE;
                     break;
 #endif

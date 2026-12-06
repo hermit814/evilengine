@@ -7,6 +7,8 @@
 #if GAME == RAT
 #include "zConfiguration.h"
 #include "zMiniGameManager.h"
+#else
+#include "zNPCTypes.h"
 #endif
 
 struct zGlobalSettings
