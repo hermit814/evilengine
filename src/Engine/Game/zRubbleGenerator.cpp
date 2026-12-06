@@ -24,9 +24,6 @@
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zBomb.h"
-#if GAME == ROTU
-#include "zCombat.h"
-#endif
 #include "zEnv.h"
 #include "zEvent.h"
 #include "zFXLightDust.h"
@@ -34,15 +31,16 @@
 #include "zGrid.h"
 #include "zHashes.h"
 #include "zMeshCircle.h"
-#if GAME == ROTU
-#include "zMrIncrediblePlayer.h"
-#endif
 #include "zNavigationMesh.h"
 #include "zOtherAsset.h"
 #include "zParEmitter.h"
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zThrowableSystem.h"
+#if GAME == ROTU
+#include "zCombat.h"
+#include "zMrIncrediblePlayer.h"
+#endif
 
 #include <stdio.h>
 

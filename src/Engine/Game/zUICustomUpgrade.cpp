@@ -7,26 +7,22 @@
 #include "xHud.h"
 #include "xString.h"
 #include "xTextAsset.h"
-#if GAME == ROTU
-#include "xTRC.h"
-#endif
 #include "zCommonPlayer.h"
 #include "zDispatcher.h"
 #include "zEvent.h"
-#if GAME == ROTU
-#include "zGame.h"
-#endif
 #include "zGlobals.h"
 #include "zPortal.h"
 #include "zScene.h"
+#include "zUIText.h"
 #if GAME == ROTU
+#include "xTRC.h"
+#include "zGame.h"
 #include "zUICustomHUD.h"
 #include "zUICustomMissionCompleteManager.h"
 #include "zUICustomSysMessage.h"
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #endif
-#include "zUIText.h"
 
 #if GAME == RAT
 #include "decomp.h"

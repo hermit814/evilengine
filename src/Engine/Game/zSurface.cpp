@@ -9,15 +9,15 @@
 #include "xMath.h"
 #include "xModel.h"
 #include "xRand.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "xSurface.h"
 #include "zEvent.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <string.h>
 

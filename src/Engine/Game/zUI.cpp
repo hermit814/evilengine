@@ -9,9 +9,6 @@
 #include "xMemory.h"
 #include "xPad.h"
 #include "xScene.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xTRC.h"
 #include "xstransvc.h"
 #include "zBase.h"
@@ -23,13 +20,14 @@
 #include "zScene.h"
 #include "zUICustomControllerManager.h"
 #include "zUICustomSysMessage.h"
-#if GAME == ROTU
-#include "zUICustomUpgrade.h"
-#endif
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zUIMotionAsset.h"
 #include "zUIMotionCmdAsset.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#include "zUICustomUpgrade.h"
+#endif
 
 #include <stdio.h>
 

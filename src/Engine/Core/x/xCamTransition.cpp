@@ -17,11 +17,11 @@
 #include "zEntTrigger.h"
 #include "zEvent.h"
 #include "zGlobals.h"
+#include "zPlayer.h"
+#include "zScene.h"
 #if GAME == RAT
 #include "zHumanVehiclePlayerActions.h"
 #endif
-#include "zPlayer.h"
-#include "zScene.h"
 
 #include "decomp.h"
 

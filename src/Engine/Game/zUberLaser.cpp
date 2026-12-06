@@ -11,9 +11,6 @@
 #include "xModelBucket.h"
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "xString.h"
 #include "zBase.h"
@@ -25,6 +22,9 @@
 #include "zRenderState.h"
 #include "zScene.h"
 #include "zUberLaserAsset.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include "decomp.h"
 

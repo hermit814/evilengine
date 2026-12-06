@@ -24,9 +24,6 @@
 #include "xUpdateCull.h"
 #include "xstransvc.h"
 #include "zCollGeom.h"
-#if GAME == RAT
-#include "zContextObject.h"
-#endif
 #include "zDestructible.h"
 #include "zEvent.h"
 #include "zFXGoo.h"
@@ -38,14 +35,17 @@
 #include "zMain.h"
 #include "zMeshCircle.h"
 #include "zNavigationMesh.h"
-#if GAME == ROTU
-#include "zNPCProjectileGrub.h"
-#include "zNPCProjectileTrackingGrub.h"
-#endif
 #include "zPlayer.h"
 #include "zReactiveAnimation.h"
 #include "zScene.h"
 #include "zToss.h"
+#if GAME == RAT
+#include "zContextObject.h"
+#endif
+#if GAME == ROTU
+#include "zNPCProjectileGrub.h"
+#include "zNPCProjectileTrackingGrub.h"
+#endif
 
 #include <stdlib.h>
 #include <string.h>

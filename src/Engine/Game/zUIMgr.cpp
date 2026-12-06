@@ -18,15 +18,15 @@
 #include "zScene.h"
 #include "zUIBox.h"
 #include "zUIController.h"
-#if GAME == ROTU
-#include "zUICustomHUD.h"
-#endif
 #include "zUIImage.h"
 #include "zUIModel.h"
 #include "zUIMotionAsset.h"
 #include "zUIMotionCmdAsset.h"
 #include "zUIText.h"
 #include "zUIUserString.h"
+#if GAME == ROTU
+#include "zUICustomHUD.h"
+#endif
 
 #include <stdio.h>
 

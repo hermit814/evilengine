@@ -7,13 +7,13 @@
 #include "xPtankPool.h"
 #include "zFXShockwave.h"
 #include "zFXScreenDecal.h"
-#if GAME == ROTU
-#include "zFXScreenCrack.h"
-#endif
 #include "zFXGoo.h"
 #include "zNPCProjectileGrubFX.h"
 #include "zParSysSnowsplosion.h"
 #include "zPlayerContainer.h"
+#if GAME == ROTU
+#include "zFXScreenCrack.h"
+#endif
 
 #define MAX_SHOCKWAVES 6
 

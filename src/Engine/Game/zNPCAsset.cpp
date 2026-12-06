@@ -6,6 +6,10 @@
 #include "xstransvc.h"
 #include "xString.h"
 #include "xutil.h"
+#include "zNPCBaseIN2.h"
+#include "zNPCMgr.h"
+#include "zNPCTypes.h"
+#include "zScene.h"
 #if GAME == RAT
 #include "zNPCAssetChef.h"
 #include "zNPCAssetIN2.h"
@@ -24,10 +28,6 @@
 #include "zNPCAssetRobotTank.h"
 #include "zNPCAssetScientist.h"
 #endif
-#include "zNPCBaseIN2.h"
-#include "zNPCMgr.h"
-#include "zNPCTypes.h"
-#include "zScene.h"
 
 #include <stdio.h>
 

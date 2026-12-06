@@ -13,9 +13,6 @@
 #include "xSndMgr.h"
 #include "xSurface.h"
 #include "xstransvc.h"
-#if GAME == ROTU
-#include "zCombatCombo.h"
-#endif
 #include "zCommonPlayer.h"
 #include "zDestructible.h"
 #include "zEntButton.h"
@@ -23,20 +20,19 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zGrid.h"
-#if GAME == RAT
-#include "zINPC.h"
-#endif
 #include "zNPCCommon.h"
-#if GAME == ROTU
-#include "zNPCTypes.h"
-#endif
 #include "zPad.h"
 #include "zReactiveAnimation.h"
 #include "zScene.h"
 #include "zShrapnel.h"
 #include "zSurface.h"
+#if GAME == RAT
+#include "zINPC.h"
+#endif
 #if GAME == ROTU
 #include "zBulletTime.h"
+#include "zCombatCombo.h"
+#include "zNPCTypes.h"
 #endif
 
 #include <stdio.h>

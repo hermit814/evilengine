@@ -8,9 +8,6 @@
 #include "xModel.h"
 #include "xModelPipe.h"
 #include "xRenderState.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zBase.h"
@@ -21,6 +18,9 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <stdio.h>
 #include <string.h>

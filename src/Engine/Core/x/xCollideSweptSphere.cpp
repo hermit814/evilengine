@@ -11,15 +11,15 @@
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xScene.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "zEntSimpleObj.h"
 #include "zGoo.h"
 #include "zGrid.h"
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zReactiveAnimation.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <rpcollis.h>
 

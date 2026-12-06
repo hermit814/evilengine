@@ -12,9 +12,6 @@
 #include "xParGroup.h"
 #include "xQuickCull.h"
 #include "xRand.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xVec3.h"
 #include "xVolumeAsset.h"
@@ -23,6 +20,9 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zVolume.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <stdio.h>
 #include <string.h>

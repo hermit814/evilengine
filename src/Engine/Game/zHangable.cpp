@@ -5,15 +5,15 @@
 #include "xDraw.h"
 #include "xEnt.h"
 #include "xGroup.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "zBase.h"
 #include "zCommonPlayer.h"
 #include "zEntSimpleObj.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 void zHangable_Init(xBase& data, xDynAsset& asset, size_t asset_size)
 {

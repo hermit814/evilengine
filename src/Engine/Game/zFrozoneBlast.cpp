@@ -13,12 +13,12 @@
 #include "xRand.h"
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"
-#if GAME == ROTU
-#include "zCineFXShared.h"
-#endif
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zParticleCustom.h"
+#if GAME == ROTU
+#include "zCineFXShared.h"
+#endif
 
 #include "decomp.h"
 

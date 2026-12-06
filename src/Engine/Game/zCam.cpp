@@ -8,9 +8,6 @@
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"
 #include "zCameraCurve.h"
-#if GAME == RAT
-#include "zCameraTweak.h"
-#endif
 #include "zCamMarker.h"
 #include "zCommonPlayer.h"
 #include "zCommonPlayerActions.h"
@@ -21,6 +18,9 @@
 #include "zPad.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == RAT
+#include "zCameraTweak.h"
+#endif
 
 static void zCamCollideTriggersCamera();
 static void zCamCollideTriggersCamTarget(xScene* sc);

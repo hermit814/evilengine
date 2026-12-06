@@ -2,15 +2,15 @@
 #define ZINTERACTION_H
 
 #include "xBase.h"
+#include "xMath3.h"
+#include "zInteractionAsset.h"
+#include "zOtherAsset.h"
 #if GAME == RAT
 #include "xCollide.h"
 #endif
-#include "xMath3.h"
 #if GAME == ROTU
 #include "zFrozoneIce.h"
 #endif
-#include "zInteractionAsset.h"
-#include "zOtherAsset.h"
 
 struct xAnimSingle;
 #if GAME == RAT

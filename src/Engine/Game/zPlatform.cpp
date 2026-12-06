@@ -30,13 +30,13 @@
 #include "zLightning.h"
 #include "zMeshCircle.h"
 #include "zNavigationMesh.h"
+#include "zParEmitter.h"
+#include "zScene.h"
+#include "zShrapnel.h"
 #if GAME == ROTU
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileTrackingGrub.h"
 #endif
-#include "zParEmitter.h"
-#include "zScene.h"
-#include "zShrapnel.h"
 
 #include "decomp.h"
 

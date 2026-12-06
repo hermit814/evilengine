@@ -15,10 +15,10 @@
 #include "zMeshNavigation.h"
 #include "zMeshPosition.h"
 #include "zNPCCommon.h"
+#include "zPlayerContainer.h"
 #if GAME != RAT
 #include "zNPCJump.h"
 #endif
-#include "zPlayerContainer.h"
 
 namespace
 {

@@ -5,9 +5,6 @@
 #include "xFont.h"
 #include "xPad.h"
 #include "xTextAsset.h"
-#if GAME == ROTU
-#include "xutil.h"
-#endif
 #include "iDraw.h"
 #include "zGameState.h"
 #include "zGlobals.h"
@@ -17,9 +14,10 @@
 #include "zScene.h"
 #include "zVar.h"
 #if GAME == ROTU
-#include "zMrIncrediblePlayer.h"
-#include "zFrozonePlayer.h"
 #include "xSpacePartitionTree.h"
+#include "xutil.h"
+#include "zFrozonePlayer.h"
+#include "zMrIncrediblePlayer.h"
 #endif
 
 #include <string.h>

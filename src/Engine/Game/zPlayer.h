@@ -3,29 +3,25 @@
 
 #include "zEnt.h"
 #include "zPlayerAction.h"
-#if GAME == RAT
-#include "zBrainTypes.h"
-#endif
 #include "xModelBlur.h"
 #include "zPlayerInput.h"
-#if GAME == ROTU
-#include "zHelperAI.h"
-#include "zMeshCircle.h"
-#include "zMeshPosition.h"
-#endif
 #include "xJSP.h"
 #include "zNPCAttacker.h"
 #include "xEntDrive.h"
-#if GAME == ROTU
-#include "xDecal.h"
-#endif
 #include "zCombat.h"
 #include "containers.h"
 #include "xCam.h"
 #include "xPtankPool.h"
 #include "zPlayerContainer.h"
+#if GAME == RAT
+#include "zBrainTypes.h"
+#endif
 #if GAME == ROTU
+#include "xDecal.h"
 #include "xGlobals.h"
+#include "zHelperAI.h"
+#include "zMeshCircle.h"
+#include "zMeshPosition.h"
 #endif
 
 struct zScene;

@@ -15,11 +15,11 @@
 #include "xPtankPool.h"
 #include "xQuickCull.h"
 #include "xScene.h"
+#include "xutil.h"
+#include "zGrid.h"
 #if GAME == ROTU
 #include "xSpacePartitionTree.h"
 #endif
-#include "xutil.h"
-#include "zGrid.h"
 
 #include "decomp.h"
 

@@ -1,18 +1,14 @@
 #include "xCommon.h"
 #include "zCameraFly.h"
 
+#include "zBase.h"
+#include "zEvent.h"
 #if GAME == RAT
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xScrFx.h"
 #include "xstransvc.h"
-#endif
-#include "zBase.h"
-#if GAME == RAT
 #include "zCam.h"
-#endif
-#include "zEvent.h"
-#if GAME == RAT
 #include "zPlayer.h"
 #include "zScene.h"
 #endif

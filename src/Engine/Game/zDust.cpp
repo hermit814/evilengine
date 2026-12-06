@@ -9,14 +9,14 @@
 #include "xParticleBatch.h"
 #include "xPtankPool.h"
 #include "xRand.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <stdio.h>
 #include <string.h>

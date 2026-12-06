@@ -41,9 +41,6 @@
 #include "xQuickCull.h"
 #include "xSurface.h"
 #include "xModelAsset.h"
-#if GAME == RAT
-#include "zINPC.h"
-#endif
 #include "xCollideSweptSphere.h"
 #include "xMemory.h"
 #include "zPlayerConstrainer.h"
@@ -54,27 +51,28 @@
 #include "zEconomics.h"
 #include "zNPCLevelSpecific.h"
 #include "xNavigationMeshAsset.h"
-#if GAME == ROTU
-#include "zMeshCollision.h"
-#endif
 #include "xHud.h"
 #include "xMovePoint.h"
 #if GAME == RAT
+#include "zINPC.h"
 #include "zPickup.h"
 #else
-#include "zMrIncrediblePlayer.h"
+#include "xTRC.h"
+#include "zConditional.h"
 #include "zFrozonePlayer.h"
-#include "zUICustomHUD.h"
-#include "zUI.h"
+#include "zHudExperiencePointMeter.h"
 #include "zHudHealthMeter.h"
 #include "zHudSuperMoveVials.h"
-#include "zHudExperiencePointMeter.h"
-#include "xTRC.h"
-#include "zOneLinerSystem.h"
+#include "zMrIncrediblePlayer.h"
 #include "zNPCBehavior.h"
 #include "zNPCTypes.h"
-#include "zConditional.h"
+#include "zOneLinerSystem.h"
+#include "zUI.h"
+#include "zUICustomHUD.h"
 #include "zUIIncredibles.h"
+#endif
+#if GAME == ROTU
+#include "zMeshCollision.h"
 #endif
 
 #include "decomp.h"

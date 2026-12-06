@@ -20,25 +20,12 @@
 #include "zSparkEmitter.h"
 #include "zEntTrigger.h"
 #include "zEvent.h"
-#if GAME == ROTU
-#include "zFXFreezeNPC.h"
-#endif
 #include "zGlobals.h"
 #include "zGoo.h"
 #include "zGrid.h"
 #include "zMeshNavigation.h"
-#if GAME == ROTU
-#include "zMrIncrediblePlayer.h"
-#endif
 #include "zNPC.h"
-#if GAME == ROTU
-#include "zNPCBehavior.h"
-#include "zNPCBlurFX.h"
-#endif
 #include "zNPCCommonBehavior.h"
-#if GAME == ROTU
-#include "zNPCLevelSpecific.h"
-#endif
 #include "zNPCMgr.h"
 #include "zNPCMove.h"
 #include "zNPCNavigation.h"
@@ -47,6 +34,13 @@
 #include "zRenderState.h"
 #include "zScene.h"
 #include "zTransient.h"
+#if GAME == ROTU
+#include "zFXFreezeNPC.h"
+#include "zMrIncrediblePlayer.h"
+#include "zNPCBehavior.h"
+#include "zNPCBlurFX.h"
+#include "zNPCLevelSpecific.h"
+#endif
 
 #include "decomp.h"
 

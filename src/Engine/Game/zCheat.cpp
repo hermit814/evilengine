@@ -15,17 +15,15 @@
 #include "zEvent.h"
 #include "zFMV.h"
 #include "zGlobals.h"
-#if GAME == ROTU
-#include "zNPCBossUnderminerDrill.h"
-#endif
 #include "zScene.h"
 #include "zUICustomArtworkManager.h"
+#include "zUIImage.h"
+#include "zUIIncredibles.h"
 #if GAME == ROTU
+#include "zNPCBossUnderminerDrill.h"
 #include "zUICustomHUD.h"
 #include "zUICustomStatsScreen.h"
 #endif
-#include "zUIImage.h"
-#include "zUIIncredibles.h"
 
 #include <string.h>
 

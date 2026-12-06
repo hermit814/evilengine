@@ -21,12 +21,12 @@
 #include "zNPCProjectileFrozen.h"
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileGrubFX.h"
-#if GAME == ROTU
-#include "zNPCTypes.h"
-#endif
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
+#if GAME == ROTU
+#include "zNPCTypes.h"
+#endif
 
 #include <string.h>
 

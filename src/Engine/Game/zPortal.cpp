@@ -7,12 +7,10 @@
 #include "zEconomics.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-#if GAME == ROTU
-#include "zHashes.h"
-#endif
 #include "zPlayer.h"
 #include "zScene.h"
 #if GAME == ROTU
+#include "zHashes.h"
 #include "zUICustomLevelManager.h"
 #endif
 

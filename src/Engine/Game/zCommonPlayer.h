@@ -2,13 +2,13 @@
 #define ZCOMMONPLAYER_H
 
 #include "zPlayer.h"
-#if GAME == RAT
-#include "zContextObject.h"
-#endif
 #include "zPlayerConstrainer.h"
 #include "zPlayerOneLinerData.h"
 #include "zGlobals.h"
 #include "xJaw.h"
+#if GAME == RAT
+#include "zContextObject.h"
+#endif
 
 struct pointer_asset;
 struct tweak_info;

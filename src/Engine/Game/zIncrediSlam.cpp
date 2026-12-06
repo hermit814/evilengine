@@ -11,9 +11,6 @@
 #include "xScene.h"
 #include "xScrFx.h"
 #include "xSndMgr.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "xSurface.h"
@@ -24,6 +21,9 @@
 #include "zNPCCommon.h"
 #include "zScene.h"
 #include "zSurface.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include "decomp.h"
 

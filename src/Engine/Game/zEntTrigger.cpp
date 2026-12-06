@@ -12,13 +12,13 @@
 #include "zAutoTweak.h"
 #include "zEvent.h"
 #include "zGlobals.h"
+#include "zPad.h"
+#include "zScene.h"
 #if GAME == RAT
 #include "zINPC.h"
 #else
 #include "zNPC.h"
 #endif
-#include "zPad.h"
-#include "zScene.h"
 
 #include "decomp.h"
 

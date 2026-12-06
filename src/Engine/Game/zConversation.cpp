@@ -7,11 +7,11 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zLightWeight.h"
+#include "zPlayer.h"
+#include "zScene.h"
 #if GAME == ROTU
 #include "zNPC.h"
 #endif
-#include "zPlayer.h"
-#include "zScene.h"
 
 #include "decomp.h"
 

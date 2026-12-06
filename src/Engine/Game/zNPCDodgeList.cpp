@@ -8,20 +8,16 @@
 #include "xEnt.h"
 #include "xEntMotion.h"
 #include "xFont.h"
-#if GAME == ROTU
-#include "xGlobals.h"
-#endif
 #include "xHud.h"
 #include "xMemory.h"
 #include "xPtankPool.h"
 #include "xRand.h"
+#include "zPlayerContainer.h"
 #if GAME == ROTU
+#include "xGlobals.h"
 #include "xSpacePartitionTree.h"
 #include "zFrozonePlayer.h"
 #include "zFrozonePlayerActions.h"
-#endif
-#include "zPlayerContainer.h"
-#if GAME == ROTU
 #include "zThrowableSystem.h"
 #endif
 

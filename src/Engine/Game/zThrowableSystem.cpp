@@ -2,9 +2,6 @@
 #include "zThrowableSystem.h"
 
 #include "xBound.h"
-#if GAME == ROTU
-#include "xCam.h"
-#endif
 #include "xCollideSweptSphere.h"
 #include "xClumpColl.h"
 #include "xDebugTweak.h"
@@ -32,14 +29,7 @@
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zNPCCommon.h"
-#if GAME == ROTU
-#include "zNPCRobotTank.h"
-#include "zNPCTypes.h"
-#endif
 #include "zHashes.h"
-#if GAME == ROTU
-#include "zHelperAI.h"
-#endif
 #include "zPad.h"
 #include "zParticleCustom.h"
 #include "zRocket.h"
@@ -48,6 +38,12 @@
 #include "zSmoke.h"
 #include "zSplash.h"
 #include "zSurface.h"
+#if GAME == ROTU
+#include "xCam.h"
+#include "zHelperAI.h"
+#include "zNPCRobotTank.h"
+#include "zNPCTypes.h"
+#endif
 
 xTWEAKABLE F32 THROW_MAX_ANGLE = M_PI * 30.0f / 180.0f;
 xTWEAKABLE F32 SIN_THROW_MAX_ANGLE = 0.5f;

@@ -2,13 +2,11 @@
 #include "xSkyDome.h"
 
 #include "xPad.h"
-#if GAME == RAT
-#include "zBase.h"
-#endif
 #include "zEvent.h"
 #include "iCamera.h"
 #include "zPlayerContainer.h"
 #if GAME == RAT
+#include "zBase.h"
 #include "zRenderState.h"
 #else
 #include "xRenderState.h"

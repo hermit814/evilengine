@@ -7,35 +7,27 @@
 #include "xDebugTweak.h"
 #include "xEntMotion.h"
 #include "xFilter.h"
-#if GAME == ROTU
-#include "xGlobals.h"
-#endif
 #include "xHud.h"
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zEntTrigger.h"
-#if GAME == ROTU
-#include "zFXFreezeNPC.h"
-#endif
 #include "zMeshPosition.h"
 #include "zNPC.h"
 #include "zNPCCommon.h"
 #include "zNPCDodgeList.h"
 #include "zNPCFootsteps.h"
-#if GAME == ROTU
-#include "zNPCMelee.h"
-#endif
 #include "zNPCNavigation.h"
-#if GAME == ROTU
-#include "zNPCTypes.h"
-#endif
 #include "zOneLinerSystem.h"
-#if GAME == ROTU
-#include "zPlayer.h"
-#endif
 #include "zPlayerContainer.h"
 #include "zThrowableSystem.h"
+#if GAME == ROTU
+#include "xGlobals.h"
+#include "zFXFreezeNPC.h"
+#include "zNPCMelee.h"
+#include "zNPCTypes.h"
+#include "zPlayer.h"
+#endif
 
 #include "decomp.h"
 

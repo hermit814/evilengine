@@ -24,10 +24,10 @@
 #include "zEnt.h"
 #include "zEvent.h"
 #include "zGlobals.h"
+#include "zScene.h"
 #if GAME == RAT
 #include "zMiniGameManager.h"
 #endif
-#include "zScene.h"
 
 #include "decomp.h"
 

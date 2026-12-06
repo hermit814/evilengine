@@ -3,9 +3,6 @@
 
 #include "xPad.h"
 #include "xPtankPool.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xTextAsset.h"
 #include "zEvent.h"
@@ -18,6 +15,9 @@
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zUIText.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 namespace {
 bool lastSceneWasAlreadyCompleted;

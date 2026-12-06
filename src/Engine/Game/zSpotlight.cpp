@@ -14,9 +14,6 @@
 #include "xModel.h"
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "xutil.h"
 #include "iAsync.h"
@@ -29,6 +26,9 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>

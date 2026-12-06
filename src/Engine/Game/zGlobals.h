@@ -3,11 +3,9 @@
 
 #include "xGlobals.h"
 #include "xSndMgr.h"
-#if GAME == RAT
-#include "zBrainTypes.h"
-#endif
 #include "zConfiguration.h"
 #if GAME == RAT
+#include "zBrainTypes.h"
 #include "zMiniGameManager.h"
 #else
 #include "zNPCTypes.h"

@@ -11,9 +11,6 @@
 #include "xRand.h"
 #include "xRenderState.h"
 #include "xSndMgr.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "zAutoTweak.h"
@@ -21,11 +18,12 @@
 #include "zCam.h"
 #include "zCombat.h"
 #include "zEvent.h"
-#if GAME == ROTU
-#include "zGlobals.h"
-#endif
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#include "zGlobals.h"
+#endif
 
 #include "decomp.h"
 

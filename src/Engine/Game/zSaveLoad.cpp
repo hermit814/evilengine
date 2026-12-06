@@ -16,9 +16,6 @@
 #include "xserializer.h"
 #include "xSnd.h"
 #include "xSndMgr.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "xTextAsset.h"
@@ -37,6 +34,9 @@
 #include "zUICustomSysMessage.h"
 #include "zUIIncredibles.h"
 #include "zUIText.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include "decomp.h"
 

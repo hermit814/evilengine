@@ -15,10 +15,6 @@
 #include "zUICustomConditionallyDisabled.h"
 #include "zUICustomControllerManager.h"
 #include "zUICustomControlOverlay.h"
-#if GAME == ROTU
-#include "zUICustomGenericHUD.h"
-#include "zUICustomHUD.h"
-#endif
 #include "zUICustomImageSlideshow.h"
 #include "zUICustomJoinScreenManager.h"
 #include "zUICustomMissionCompleteManager.h"
@@ -37,6 +33,10 @@
 #include "zUICustomUpgrade.h"
 #include "zUICustomVolume.h"
 #include "zUICustomWireframe.h"
+#if GAME == ROTU
+#include "zUICustomGenericHUD.h"
+#include "zUICustomHUD.h"
+#endif
 
 void zUICustom::Init()
 {

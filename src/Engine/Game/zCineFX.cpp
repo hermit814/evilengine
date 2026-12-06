@@ -8,6 +8,11 @@
 #include "xstransvc.h"
 #include "zAutoTweak.h"
 #include "zCineFXShared.h"
+#include "zCineFXTableSceneUT11.h"
+#include "zCineFXTableTest.h"
+#include "zCutsceneMgr.h"
+#include "zParEmitter.h"
+#include "zPlayerContainer.h"
 #if GAME == ROTU
 #include "zCineFXTableSceneB111.h"
 #include "zCineFXTableSceneB211.h"
@@ -20,19 +25,12 @@
 #include "zCineFXTableSceneMT13.h"
 #include "zCineFXTableSceneRF11.h"
 #include "zCineFXTableSceneRF13.h"
-#endif
-#include "zCineFXTableSceneUT11.h"
-#if GAME == ROTU
 #include "zCineFXTableSceneUT13.h"
 #include "zCineFXTableSceneUT14.h"
 #include "zCineFXTableSceneUT15.h"
 #include "zCineFXTableSceneUW12.h"
 #include "zCineFXTableSceneUW13.h"
 #endif
-#include "zCineFXTableTest.h"
-#include "zCutsceneMgr.h"
-#include "zParEmitter.h"
-#include "zPlayerContainer.h"
 
 #include <stdio.h>
 #include <string.h>

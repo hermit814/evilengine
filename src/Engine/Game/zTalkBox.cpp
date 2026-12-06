@@ -12,9 +12,6 @@
 #include "xPad.h"
 #include "xScene.h"
 #include "xSndMgr.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xTextAsset.h"
 #include "xTRC.h"
@@ -28,6 +25,9 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zTextBox.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 struct ztalkbox::asset_type : xDynAsset
 {

@@ -9,10 +9,10 @@
 #include "xstransvc.h"
 #include "zMeshCircle.h"
 #include "zNPCMgr.h"
+#include "zPlayerContainer.h"
 #if GAME == ROTU
 #include "zPlayer.h"
 #endif
-#include "zPlayerContainer.h"
 
 zNavigationMesh* zNavigationMesh::activeNavMesh;
 

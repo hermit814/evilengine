@@ -2,28 +2,24 @@
 #include "zUICustomJoinScreenManager.h"
 
 #include "xEvent.h"
-#if GAME == ROTU
-#include "xPad.h"
-#include "xRumbleManager.h"
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xTextAsset.h"
 #include "xTRC.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-#if GAME == ROTU
-#include "zPad.h"
-#include "zPlayer.h"
-#endif
 #include "zScene.h"
 #include "zUI.h"
-#if GAME == ROTU
-#include "zUICustomHUD.h"
-#endif
 #include "zUICustomSysMessage.h"
 #include "zUIIncredibles.h"
 #include "zUIText.h"
+#if GAME == ROTU
+#include "xPad.h"
+#include "xRumbleManager.h"
+#include "xSpacePartitionTree.h"
+#include "zPad.h"
+#include "zPlayer.h"
+#include "zUICustomHUD.h"
+#endif
 
 zUICustom* pUICustomDropJoinSceneManager;
 

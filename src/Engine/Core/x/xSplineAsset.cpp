@@ -1,10 +1,10 @@
 #include "xCommon.h"
 #include "xSplineAsset.h"
 
+#include "xString.h"
 #if GAME == RAT
 #include "xRenderState.h"
 #endif
-#include "xString.h"
 
 #include "decomp.h"
 

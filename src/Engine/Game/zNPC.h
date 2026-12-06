@@ -2,16 +2,14 @@
 #define ZNPC_H
 
 #include "xBase.h"
-#if GAME != RAT
-#include "xEnt.h"
-#endif
 #include "xVec3.h"
 #include "xMath3.h"
 #if GAME == RAT
 #include "zNPCAssetIN2.h"
 #else
-#include "zNPCAsset.h"
+#include "xEnt.h"
 #include "zAnimFx.h"
+#include "zNPCAsset.h"
 #endif
 
 #if GAME != RAT

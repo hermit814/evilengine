@@ -6,9 +6,6 @@
 #include "iDebug.h"
 #include "iFile.h"
 #include "iPad.h"
-#if GAME == ROTU
-#include "isavegame.h"
-#endif
 #include "iTime.h"
 #include "iTRC.h"
 #include "screenshot.h"
@@ -25,15 +22,9 @@
 #include "xRand.h"
 #include "xRenderState.h"
 #include "xRumbleManager.h"
-#if GAME == ROTU
-#include "xsavegame.h"
-#endif
 #include "xScrFx.h"
 #include "xSkyDome.h"
 #include "xSndMgr.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "xTRC.h"
 #include "xUpdateCull.h"
@@ -54,6 +45,11 @@
 #include "zSaveLoad.h"
 #include "zScene.h"
 #include "zUITextAsset.h"
+#if GAME == ROTU
+#include "isavegame.h"
+#include "xsavegame.h"
+#include "xSpacePartitionTree.h"
+#endif
 
 #include "decomp.h"
 

@@ -5,12 +5,12 @@
 #include "xCollideSweptSphere.h"
 #include "xDraw.h"
 #include "xGlobals.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "zAutoTweak.h"
 #include "zGlobals.h"
 #include "zPlayer.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 xTWEAKABLE F32 zPlayerConstrainer::sDefaultNearWall = 5.0f;
 xTWEAKABLE F32 zPlayerConstrainer::sDefaultFarWall = 20.0f;

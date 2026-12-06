@@ -11,16 +11,14 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zMain.h"
+#include "zUI.h"
+#include "zUICustomLevelManager.h"
+#include "zUICustomSysMessage.h"
 #if GAME == ROTU
 #include "zPlayer.h"
-#endif
-#include "zUI.h"
-#if GAME == ROTU
 #include "zUICustomArtworkManager.h"
 #include "zUICustomHUD.h"
 #endif
-#include "zUICustomLevelManager.h"
-#include "zUICustomSysMessage.h"
 
 enum enPAUSE_TYPE
 {

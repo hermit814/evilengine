@@ -23,9 +23,6 @@
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
 #include "xShadowSimple.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zEnt.h"
@@ -36,6 +33,9 @@
 #include "iModel.h"
 #include "iSystem.h"
 #include "iTime.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include "decomp.h"
 

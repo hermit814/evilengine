@@ -9,14 +9,14 @@
 #include "xFont.h"
 #include "xGlobals.h"
 #include "xMath.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "zAutoTweak.h"
 #include "zCam.h"
 #include "zPlayer.h"
 #include "zPlayerConstrainer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 namespace tweak {
     namespace spring {

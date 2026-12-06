@@ -5,9 +5,6 @@
 #include "xEvent.h"
 #include "xPad.h"
 #include "xstransvc.h"
-#if GAME != RAT
-#include "xString.h"
-#endif
 #include "xTRC.h"
 #include "zBase.h"
 #include "zEvent.h"
@@ -15,6 +12,9 @@
 #include "zHashes.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME != RAT
+#include "xString.h"
+#endif
 
 void zScriptInit(void* b, void* tasset)
 {

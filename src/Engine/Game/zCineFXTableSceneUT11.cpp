@@ -6,14 +6,12 @@
 #include "xPad.h"
 #include "zCineFX.h"
 #include "zCineFXShared.h"
-#if GAME == ROTU
-#include "zForceFieldEffect.h"
-#endif
 #include "zFrozoneIce.h"
+#include "xutil.h"
 #if GAME == ROTU
 #include "xGlobals.h"
+#include "zForceFieldEffect.h"
 #endif
-#include "xutil.h"
 
 #if GAME == ROTU
 struct incrediball_params

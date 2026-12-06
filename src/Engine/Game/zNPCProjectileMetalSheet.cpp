@@ -12,20 +12,18 @@
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"
 #include "xutil.h"
-#if GAME == ROTU
-#include "zBomb.h"
-#endif
 #include "zEnv.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zNPCCommon.h"
-#if GAME == ROTU
-#include "zNPCRobotTank.h"
-#include "zNPCTypes.h"
-#endif
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
+#if GAME == ROTU
+#include "zBomb.h"
+#include "zNPCRobotTank.h"
+#include "zNPCTypes.h"
+#endif
 
 #include <string.h>
 

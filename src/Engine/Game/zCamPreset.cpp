@@ -4,9 +4,6 @@
 #include "xDebugTweak.h"
 #include "xEnt.h"
 #include "xMath.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zEvent.h"
@@ -14,6 +11,9 @@
 #include "zOtherAsset.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <stdio.h>
 #include <string.h>

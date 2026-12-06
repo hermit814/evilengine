@@ -26,14 +26,14 @@
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zLightWeight.h"
-#if GAME == ROTU
-#include "zMrIncrediblePlayer.h"
-#endif
 #include "zParSysSnowsplosion.h"
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnelAsset.h"
 #include "zThrowableSystem.h"
+#if GAME == ROTU
+#include "zMrIncrediblePlayer.h"
+#endif
 
 #include <string.h>
 

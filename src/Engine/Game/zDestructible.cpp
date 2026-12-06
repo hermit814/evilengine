@@ -21,9 +21,6 @@
 #include "zCombo.h"
 #include "zEntSimpleObj.h"
 #include "zEvent.h"
-#if GAME == ROTU
-#include "zGlobals.h"
-#endif
 #include "zGrid.h"
 #include "zHashes.h"
 #include "zHitParameters.h"
@@ -34,6 +31,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #if GAME == ROTU
+#include "zGlobals.h"
 #include "zThrowableSystem.h"
 #include "zUICustomGenericHUD.h"
 #endif

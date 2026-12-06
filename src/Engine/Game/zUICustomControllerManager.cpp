@@ -6,25 +6,21 @@
 #include "xString.h"
 #include "xTextAsset.h"
 #include "xTRC.h"
-#if GAME == ROTU
-#include "zConfiguration.h"
-#endif
 #include "zEvent.h"
-#if GAME == ROTU
-#include "zFrozonePlayer.h"
-#endif
 #include "zGlobals.h"
-#if GAME == ROTU
-#include "zMrIncrediblePlayer.h"
-#include "zPad.h"
-#include "zPlayer.h"
-#include "zScene.h"
-#endif
 #include "zUI.h"
 #include "zUICustomSysMessage.h"
 #include "zUIIncredibles.h"
 #include "zUIImage.h"
 #include "zUIText.h"
+#if GAME == ROTU
+#include "zConfiguration.h"
+#include "zFrozonePlayer.h"
+#include "zMrIncrediblePlayer.h"
+#include "zPad.h"
+#include "zPlayer.h"
+#include "zScene.h"
+#endif
 
 namespace {
 bool mriIsOnTheLeft = true;

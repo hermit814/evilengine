@@ -26,12 +26,12 @@
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zNPCCommon.h"
-#if GAME == ROTU
-#include "zNPCMgr.h"
-#endif
 #include "zOtherAsset.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "zNPCMgr.h"
+#endif
 
 #include <stdio.h>
 

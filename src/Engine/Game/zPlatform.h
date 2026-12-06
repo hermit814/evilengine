@@ -5,10 +5,10 @@
 #include "xEntMotion.h"
 #include "zDestructible.h"
 #include "zEnt.h"
+#include "xSnd.h"
 #if GAME == ROTU
 #include "zEntSimpleObj.h"
 #endif
-#include "xSnd.h"
 
 struct xMovePoint;
 struct xPlatformAsset;

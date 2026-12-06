@@ -5,15 +5,7 @@
 #include "zGlobals.h"
 #include "zPlayer.h"
 #include "zCommonPlayer.h"
-#if GAME == ROTU
-#include "zConfiguration.h"
-#endif
 #include "zUICustomLevelManager.h"
-#if GAME == RAT
-#include "zContextObject.h"
-#else
-#include "zUICustomArtworkManager.h"
-#endif
 #include "zGame.h"
 #include "zCam.h"
 #include "zRenderState.h"
@@ -21,10 +13,6 @@
 #include "zBase.h"
 #include "zScene.h"
 #include "zHashes.h"
-#if GAME == ROTU
-#include "zEconomics.h"
-#include "zUICustomHUD.h"
-#endif
 #include "xFX.h"
 #include "xModelBucket.h"
 #include "xSndMgr.h"
@@ -36,10 +24,18 @@
 #include "xMovePoint.h"
 #include "xHud.h"
 #include "xFile.h"
+#include "iModel.h"
+#if GAME == RAT
+#include "zContextObject.h"
+#else
+#include "zUICustomArtworkManager.h"
+#endif
 #if GAME == ROTU
 #include "xSpacePartitionTree.h"
+#include "zConfiguration.h"
+#include "zEconomics.h"
+#include "zUICustomHUD.h"
 #endif
-#include "iModel.h"
 
 #include "decomp.h"
 

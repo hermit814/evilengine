@@ -7,9 +7,6 @@
 #include "xGlobals.h"
 #include "xHud.h"
 #include "xNavigationMeshAsset.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xutil.h"
 #include "zCombat.h"
 #include "zCommonPlayer.h"
@@ -20,6 +17,9 @@
 #include "zNPCNavigation.h"
 #include "zNPCNavigationMesh.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 void zNPCMove::setup()
 {

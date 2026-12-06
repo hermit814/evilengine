@@ -12,9 +12,6 @@
 #include "xParticleBatch.h"
 #include "xRand.h"
 #include "xRenderState.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "iTime.h"
@@ -25,6 +22,9 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #if GAME == RAT
 #include "decomp.h"

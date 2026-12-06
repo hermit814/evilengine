@@ -17,12 +17,12 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
-#if GAME == RAT
-#include "zICompNPCEntity.h"
-#endif
 #include "zNPCBaseIN2.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == RAT
+#include "zICompNPCEntity.h"
+#endif
 
 #include "decomp.h"
 

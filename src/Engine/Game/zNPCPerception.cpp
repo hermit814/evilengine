@@ -4,13 +4,13 @@
 #include "xEntMotion.h"
 #include "xGlobals.h"
 #include "xHud.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zCommonPlayer.h"
 #include "zNPCCommon.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 #include <string.h>
 

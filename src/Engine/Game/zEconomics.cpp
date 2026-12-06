@@ -3,20 +3,16 @@
 
 #include "xGlobals.h"
 #include "xutil.h"
+#include "zCommonPlayer.h"
+#include "zGlobals.h"
+#include "zScene.h"
 #if GAME == ROTU
 #include "zCheat.h"
-#endif
-#include "zCommonPlayer.h"
-#if GAME == ROTU
 #include "zConfiguration.h"
-#endif
-#include "zGlobals.h"
-#if GAME == ROTU
 #include "zHashes.h"
 #include "zNPCBehavior.h"
 #include "zPickup.h"
 #endif
-#include "zScene.h"
 
 #include <stdio.h>
 

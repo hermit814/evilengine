@@ -5,10 +5,10 @@
 #include "xEnt.h"
 #include "xPad.h"
 #include "xPtankPool.h"
+#include "zPlayerContainer.h"
 #if GAME == ROTU
 #include "xSpacePartitionTree.h"
 #endif
-#include "zPlayerContainer.h"
 
 namespace xCollideSpherePolygonUnprocessed {
 static F32 normalize(xVec3& v)

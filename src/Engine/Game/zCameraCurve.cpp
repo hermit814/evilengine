@@ -6,9 +6,6 @@
 #include "xDraw.h"
 #include "xEnt.h"
 #include "xGlobals.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xSplineAsset.h"
 #include "xstransvc.h"
 #include "zAutoTweak.h"
@@ -19,6 +16,9 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zPlayer.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 void zCameraCurve::Follower::Init(const zCameraCurve& curveInfo, const xVec3& playerPos)
 {

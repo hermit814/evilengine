@@ -23,20 +23,18 @@
 #include "zEconomics.h"
 #include "zGlobals.h"
 #include "zHashes.h"
-#if GAME == ROTU
-#include "zHelperAI.h"
-#endif
 #include "zMain.h"
 #include "zMenu.h"
 #include "zReference.h"
 #include "zSaveLoad.h"
 #include "zScene.h"
 #include "zSurface.h"
+#include "zUIIncredibles.h"
 #if GAME == ROTU
+#include "zHelperAI.h"
 #include "zUICustomHUD.h"
 #include "zUICustomLevelManager.h"
 #endif
-#include "zUIIncredibles.h"
 
 #include "decomp.h"
 

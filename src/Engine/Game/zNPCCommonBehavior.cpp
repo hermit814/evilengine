@@ -8,9 +8,6 @@
 #include "xHud.h"
 #include "xMovePoint.h"
 #include "xRand.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "zBase.h"
 #include "zEvent.h"
 #include "zGlobals.h"
@@ -19,6 +16,9 @@
 #include "zNPCNavigation.h"
 #include "zOtherAsset.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 
 namespace zNPC {
 
