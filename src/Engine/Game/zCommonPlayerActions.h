@@ -56,7 +56,11 @@ enum ezCommonPlayerActions
 class zCommonPlayerAction : public zPlayerAction
 {
 public:
+#if GAME == RAT
     zCommonPlayer* GetCommonPlayer() { return (zCommonPlayer*)player; }
+#else
+#define GetCommonPlayer() player // ALIAS (evilengine)
+#endif
 
     PLAYER_ACTION_DEST_CHECK(zCommonPlayerAction, LandCheck)
     PLAYER_ACTION_DEST_CHECK(zCommonPlayerAction, FallCheck)

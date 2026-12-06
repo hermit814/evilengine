@@ -440,9 +440,7 @@ public:
     void HandleMovement(xScene*, F32 dt, xEntFrame* frame);
 #if GAME == RAT
     void HandleCustomWidgetCollisions(xScene*, F32);
-#endif
     void DoCollision(F32 dt);
-#if GAME == RAT
     virtual void DefaultMove(xScene* s, F32 dt, xEntFrame* frame);
 #else
     void ClearCurrentAction();
