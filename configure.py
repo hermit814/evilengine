@@ -800,6 +800,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in2/zFrozonePlayerActions.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXBossBrain.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXFreezeNPC.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in2/zFXFrozoneDodge.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXFrozoneSkis.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zFXScreenCrack.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zHelperAI.cpp", sym="on"),
