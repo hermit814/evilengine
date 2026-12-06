@@ -372,19 +372,18 @@ namespace
         return buffer;
     }
 
+    const char* var_text_UpgradePoints1()
+    {
+        static char buffer[5];
 #if GAME == RAT
-    const char* var_text_UpgradePoints1()
-    {
-        static char buffer[5];
-        zCommonPlayer* play;
-        DECOMP_FORCEREGISTER(play); if (0) sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
         return buffer;
-    }
-#else
-    const char* var_text_UpgradePoints1()
-    {
-        static char buffer[5];
+#endif
+
         zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS[1];
+#if GAME == RAT
+        if (play)
+            sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
+#else
         if (play) {
             if (pUICustomHUDManager->GetFROMasterCheat()) {
                 sprintf(buffer, "0");
@@ -392,10 +391,10 @@ namespace
                 sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
             }
         }
+#endif
 
         return buffer;
     }
-#endif
 
     const char* var_text_Health0()
     {
