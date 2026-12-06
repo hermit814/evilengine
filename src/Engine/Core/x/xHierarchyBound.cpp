@@ -170,7 +170,9 @@ void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* 
 void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init, F32 masterRadius, U32 extraBounds, F32 scale)
 #endif
 {
+#if GAME == RAT
     xASSERT_L(227, bound->nodes);
+#endif
 
     U32 count = 0;
     while (init[count].bone >= -1)

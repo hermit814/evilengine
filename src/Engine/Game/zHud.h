@@ -20,7 +20,11 @@ public:
     virtual void hide() = 0;
     virtual void handle_event(xBase*, U32, const F32*, xBase*, U32) {}
 #if DEBUG || RELEASE
+#if GAME == RAT
     inline virtual void add_tweaks(); // UNUSED
+#else
+    virtual void add_tweaks() {}
+#endif
 #endif
     virtual void render() {}
 

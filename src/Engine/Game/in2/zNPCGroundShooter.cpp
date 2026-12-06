@@ -4,7 +4,9 @@
 #include "xAnim.h"
 #include "xGlobals.h"
 #include "xMath.h"
+#if !DEBUG
 #include "xMathInlines.h"
+#endif
 #include "xRand.h"
 #include "xString.h"
 #include "zCineFXShared.h"

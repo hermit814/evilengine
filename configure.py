@@ -13,6 +13,7 @@
 ###
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -35,13 +36,18 @@ GAMES = {
 }  # each game's default config
 CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
 # Unofficial builds (no HI binary: linked, no SHA): the game's target splits, with the library objects a predicate picks
-# taken from another version's split instead
+# taken from another version's split instead; with `libraries`, the other version's whole library list replaces the
+# game's, and the other version's game units the tree builds for this game join the link (link_order, below)
 UNOFFICIAL = {
     # RotU MASTERDEBUG: Rat MD's MSL and MetroTRK's mslsupp.c (iFile's host I/O needs fopen and fread)
     "ROTU/MASTERDEBUG": (
         "RAT/MASTERDEBUG",
         lambda name: name.startswith("PowerPC_EABI_Support/MSL/") or name.endswith("/mslsupp.c"),
+        False,
     ),
+    # RotU DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), and Rat D's debug-only
+    # game units (xDebugTweak, xOutputMgr, ...)
+    "ROTU/DEBUG": ("RAT/DEBUG", lambda name: not name.startswith("in2/"), True),
 }
 
 parser = argparse.ArgumentParser()
@@ -213,7 +219,7 @@ config.check_sha_path = config_dir / "build.sha1"
 config.compile_only = COMPILE_ONLY
 config.link_only = not TARGET and not COMPILE_ONLY
 if config.link_only:
-    foreign, picks = UNOFFICIAL[config.version]
+    foreign, picks, libraries = UNOFFICIAL[config.version]
     f_game, f_config = foreign.split("/")
     config.foreign_libs = {
         "config": Path("config") / foreign / "config.yml",
@@ -1076,7 +1082,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCMove.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCNavigation.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zNPCNavigationMesh.cpp"),
+            GameObject(Matching, "Engine/Game/zNPCNavigationMesh.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCOneLiner.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCPerception.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileFrozen.cpp", sym="on"),
@@ -1843,11 +1849,51 @@ config.libs = [
 ]
 
 
-# Another game's version builds only the units merged for it; its SDK, RELs and other units link from its splits
+# Another game's version builds only the units merged for it; its SDK, RELs and other units link from its splits. An
+# unofficial build with another version's `libraries` builds them as that version does (Rat's own, at this config).
 if GAME != "RAT":
     game = config.libs[0]
-    config.libs = [{**game, "objects": [obj for obj in game["objects"] if obj.completed]}]
+    libraries = config.link_only and UNOFFICIAL[config.version][2]
+    config.libs = [{**game, "objects": [obj for obj in game["objects"] if obj.completed]}] + (
+        config.libs[1:] if libraries else []
+    )
     config.warn_missing_config = False
+
+
+def split_units(version: str) -> List[str]:
+    """A target version's units in link order (its splits.txt)."""
+    splits = (Path("config") / version / "splits.txt").read_text(encoding="utf-8")
+    return [m[1] for m in re.finditer(r"^(\S[^:]*):", splits, re.M)][1:]
+
+
+def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
+    """An unofficial build's DOL link (UNOFFICIAL's `libraries`): the game's own units; the other version's game units
+    its game's MASTER doesn't link (its debug-only units), when the tree builds them for this game from
+    shared source, each after its predecessor there; then the other version's libraries."""
+    if module_id != 0:
+        return objects
+    foreign = UNOFFICIAL[config.version][0]
+    f_game = foreign.split("/")[0]
+    f_root = {"RAT": "rt", "ROTU": "in2"}[f_game] + "/"
+    f_units = split_units(foreign)
+    f_master = set(split_units(f"{f_game}/MASTER"))
+    shared = {obj.name for obj in config.libs[0]["objects"] if f"Game/{f_root}" not in obj.options["source"]}
+    order = [name for name in objects if name.startswith(f"{game_root}/")]
+    at = 0
+    for name in f_units:
+        if not name.startswith(f_root):
+            continue
+        mine = f"{game_root}/{name[len(f_root):]}"
+        if mine in order:
+            at = order.index(mine) + 1
+        elif mine in shared and name not in f_master:
+            order.insert(at, mine)
+            at += 1
+    return order + [name for name in f_units if not name.startswith(f_root)]
+
+
+if config.link_only and UNOFFICIAL[config.version][2]:
+    config.link_order_callback = unofficial_link_order
 
 
 # Optional callback to adjust link order. This can be used to add, remove, or reorder objects.

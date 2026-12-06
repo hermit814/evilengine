@@ -1157,9 +1157,10 @@ def generate_build_ninja(
 
         def add_unit(build_obj: BuildConfigUnit, link_step: LinkStep):
             obj_path, obj_name = build_obj["object"], build_obj["name"]
-            if obj_path is not None and config.foreign_libs and config.foreign_libs["objects"](obj_name):
-                # the same unit from the other version's split (dtk names objects by unit in both)
-                obj_path = str(foreign_path / Path(obj_path).relative_to(build_path))
+            if config.foreign_libs and config.foreign_libs["objects"](obj_name):
+                # the same unit from the other version's split (dtk names objects by unit in both), or one only that
+                # split has (a link order callback added it)
+                obj_path = str(foreign_path / "obj" / Path(obj_name).with_suffix(".o"))
                 foreign_objects.append(Path(obj_path))
             obj = objects.get(obj_name)
             if obj is None:

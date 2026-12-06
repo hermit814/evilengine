@@ -13,7 +13,9 @@
 #include "xString.h"
 #include "xutil.h"
 #include "zGame.h"
+#if GAME == RAT
 #include "zNPCAnimViewer.h"
+#endif
 #include "zPad.h"
 #include "zRenderState.h"
 
@@ -1361,7 +1363,11 @@ namespace {
 
         F32 set_box_name(const value_type& v, F32 y)
         {
+#if GAME == RAT
             fit_value(value_box, v, y, 0.06f, zNPCAnimViewer::IsPresent() ? 0.2f : 0.6f, 0.03f * depth(v), DTF_NO_SCALE_NAME);
+#else
+            fit_value(value_box, v, y, 0.06f, 0.6f, 0.03f * depth(v), DTF_NO_SCALE_NAME);
+#endif
             value_box.font.color = tweak_box_name_color[v.type];
             substr cname = child_name(v.name);
             value_box.set_text(cname.text, cname.size);
@@ -1370,7 +1376,11 @@ namespace {
 
         F32 set_box_value(const value_type& v, F32 y)
         {
+#if GAME == RAT
             fit_value(value_box, v, y, zNPCAnimViewer::IsPresent() ? 0.2f : 0.6f, 0.98f, 0.0f, DTF_NO_SCALE_VALUE);
+#else
+            fit_value(value_box, v, y, 0.6f, 0.98f, 0.0f, DTF_NO_SCALE_VALUE);
+#endif
 
             if ((v.flags & DTF_SELECTED) && zPad::GetDebugPad()->Pressed(k_XPAD_A) &&
                 !(v.flags & DTF_READ_ONLY))

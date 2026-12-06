@@ -175,7 +175,7 @@ bool zPlayerConstrainer::SweptSphereToCameraFarWall(xSweptSphere& sws)
     if (!sEnabled || sPlayerDisable)
         return false;
 
-#if DEBUG || RELEASE
+#if (DEBUG || RELEASE) && GAME == RAT
     if (sDebugRender)
         DebugRender();
 #endif

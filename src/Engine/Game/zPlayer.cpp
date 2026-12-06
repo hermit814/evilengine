@@ -3979,7 +3979,7 @@ bool zPlayer::AllControlOff()
     return true;
 }
 
-#if GAME == RAT
+#if GAME == RAT || DEBUG || RELEASE
 bool zPlayer::IsAnyCheating()
 {
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {

@@ -12,7 +12,9 @@
 #include "xstransvc.h"
 #include "xutil.h"
 #include "xVec3.h"
+#if !DEBUG
 #include "xVec3Inlines.h"
+#endif
 #include "zBase.h"
 #include "zBomb.h"
 #include "zDestructible.h"
