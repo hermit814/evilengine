@@ -1153,7 +1153,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIText.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIUserString.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIUVs.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zVar.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zVar.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zVent.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zVentType.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zVolume.cpp"),

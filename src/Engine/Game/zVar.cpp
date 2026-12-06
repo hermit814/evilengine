@@ -23,12 +23,19 @@
 #include "zEconomics.h"
 #include "zGlobals.h"
 #include "zHashes.h"
+#if GAME == ROTU
+#include "zHelperAI.h"
+#endif
 #include "zMain.h"
 #include "zMenu.h"
 #include "zReference.h"
 #include "zSaveLoad.h"
 #include "zScene.h"
 #include "zSurface.h"
+#if GAME == ROTU
+#include "zUICustomHUD.h"
+#include "zUICustomLevelManager.h"
+#endif
 #include "zUIIncredibles.h"
 
 #include "decomp.h"
@@ -351,12 +358,23 @@ namespace
     {
         static char buffer[5];
         zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS[0];
+#if GAME == RAT
         if (play)
             sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
+#else
+        if (play) {
+            if (pUICustomHUDManager->GetMRIMasterCheat()) {
+                sprintf(buffer, "0");
+            } else {
+                sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
+            }
+        }
+#endif
 
         return buffer;
     }
 
+#if GAME == RAT
     const char* var_text_UpgradePoints1()
     {
         static char buffer[5];
@@ -364,6 +382,22 @@ namespace
         DECOMP_FORCEREGISTER(play); if (0) sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
         return buffer;
     }
+#else
+    const char* var_text_UpgradePoints1()
+    {
+        static char buffer[5];
+        zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS[1];
+        if (play) {
+            if (pUICustomHUDManager->GetFROMasterCheat()) {
+                sprintf(buffer, "0");
+            } else {
+                sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
+            }
+        }
+
+        return buffer;
+    }
+#endif
 
     const char* var_text_Health0()
     {
@@ -385,6 +419,7 @@ namespace
         return buffer;
     }
 
+#if GAME == RAT
     const char* var_text_Experience0()
     {
         static char buffer[10];
@@ -433,6 +468,67 @@ namespace
             return "Single player";
         }
     }
+#else
+    const char* var_text_Experience0()
+    {
+        static char buffer[10];
+        zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS.GetMrI();
+        if (play) {
+            if (pUICustomHUDManager->IsMRIFullUpgraded()) {
+                sprintf(buffer, "%d", MAX_EXP_POINTS);
+            } else {
+                sprintf(buffer, "%d", play->GetExperiencePoints());
+            }
+        }
+
+        return buffer;
+    }
+
+    const char* var_text_Experience1()
+    {
+        static char buffer[10];
+        zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS.GetFrozone();
+        if (play) {
+            if (pUICustomHUDManager->IsFROFullUpgraded()) {
+                sprintf(buffer, "%d", MAX_EXP_POINTS);
+            } else {
+                sprintf(buffer, "%d", play->GetExperiencePoints());
+            }
+        }
+
+        return buffer;
+    }
+
+    const char* var_text_XPtoUpgrade0()
+    {
+        static char buffer[10];
+        zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS.GetMrI();
+        if (play) {
+            if (pUICustomHUDManager->IsMRIFullUpgraded()) {
+                sprintf(buffer, "0");
+            } else {
+                sprintf(buffer, "%d", play->GetExperiencePointsToUpgrade());
+            }
+        }
+
+        return buffer;
+    }
+
+    const char* var_text_XPtoUpgrade1()
+    {
+        static char buffer[10];
+        zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS.GetFrozone();
+        if (play) {
+            if (pUICustomHUDManager->IsFROFullUpgraded()) {
+                sprintf(buffer, "0");
+            } else {
+                sprintf(buffer, "%d", play->GetExperiencePointsToUpgrade());
+            }
+        }
+
+        return buffer;
+    }
+#endif
 
     const char* var_text_SceneBonus()
     {
@@ -571,7 +667,38 @@ zVarEntry zVarEntryTable[] = {
     { eVarEntryIsSceneUnlocked, 0, "Is Scene Unlocked?", zVarEntryCB_IsSceneUnlocked },
     { eVarEntryIsSceneCompleted, 0, "Is Scene Completed?", zVarEntryCB_IsSceneCompleted },
     { eVarEntryShowHints, 0, "Show Hints?", zVarEntryCB_ShowHints },
+#if GAME == ROTU
+    { eVarEntryUpgradeMrIHealth, 0, "Upgrade MrI Health", zVarEntryCB_UpgradeMrIHealth },
+    { eVarEntryUpgradeMrINuke, 0, "Upgrade MrI Nuke", zVarEntryCB_UpgradeMrINuke },
+    { eVarEntryUpgradeMrIMelee, 0, "Upgrade MrI Melee", zVarEntryCB_UpgradeMrIMelee },
+    { eVarEntryUpgradeMrIThrow, 0, "Upgrade MrI Throw", zVarEntryCB_UpgradeMrIThrow },
+    { eVarEntryUpgradeMrISlam, 0, "Upgrade MrI Slam", zVarEntryCB_UpgradeMrISlam },
+    { eVarEntryUpgradeFroHealth, 0, "Upgrade Fro Health", zVarEntryCB_UpgradeFroHealth },
+    { eVarEntryUpgradeFroNuke, 0, "Upgrade Fro Nuke", zVarEntryCB_UpgradeFroNuke },
+    { eVarEntryUpgradeFroMelee, 0, "Upgrade Fro Melee", zVarEntryCB_UpgradeFroMelee },
+    { eVarEntryUpgradeFroFreeze, 0, "Upgrade Fro Freeze Ray", zVarEntryCB_UpgradeFroFreeze },
+    { eVarEntryUpgradeFroGlide, 0, "Upgrade Fro Ice Glide", zVarEntryCB_UpgradeFroGlide },
+    { eVarEntryIsOnePlayer, 0, "Is One Player", zVarEntryCB_IsOnePlayer },
+    { eVarEntryIsMrIAI, 0, "Is Mr I AI Helper", zVarEntryCB_IsMrIAI },
+    { eVarEntryIsFrozoneAI, 0, "Is Frozone AI Helper", zVarEntryCB_IsFrozoneAI },
+    { eVarEntryIsHelperLooseFollow, 0, "Is Helper Loose Follow", zVarEntryCB_IsHelperLooseFollow },
+    { eVarEntryIsHelperCloseFollow, 0, "Is Helper Close Follow", zVarEntryCB_IsHelperCloseFollow },
+    { eVarEntryIsHelperGuard, 0, "Is Helper Guard", zVarEntryCB_IsHelperGuard },
+    { eVarEntryIsPAL, 0, "Is PAL", zVarEntryCB_IsPAL },
+#endif
     { eVarEntryVibrationOnP2, 0, "Vibration is on Player2", zVarEntryCB_VibrationOnP2 },
+#if GAME == ROTU
+    { eVarEntryShouldShowBonus, 0, "Should Show Bonus Option", zVarEntryCB_ShouldShowBonus },
+    { eVarEntryIsLanguageUS, 0, "Is Language US", zVarEntryCB_IsLanguageUS },
+    { eVarEntryIsLanguageUK, 0, "Is Language UK", zVarEntryCB_IsLanguageUK },
+    { eVarEntryIsLanguageDE, 0, "Is Language DE", zVarEntryCB_IsLanguageDE },
+    { eVarEntryIsLanguageJP, 0, "Is Language JP", zVarEntryCB_IsLanguageJP },
+    { eVarEntryIsLanguageKR, 0, "Is Language KR", zVarEntryCB_IsLanguageKR },
+    { eVarEntryIsLanguageRU, 0, "Is Language RU", zVarEntryCB_IsLanguageRU },
+    { eVarEntryIsLanguageES, 0, "Is Language ES", zVarEntryCB_IsLanguageES },
+    { eVarEntryIsLanguageIT, 0, "Is Language IT", zVarEntryCB_IsLanguageIT },
+    { eVarEntryIsLanguageFR, 0, "Is Language FR", zVarEntryCB_IsLanguageFR },
+#endif
     { 0, 0, NULL, NULL }
 };
 
@@ -713,10 +840,18 @@ U32 zVarEntryCB_ShowHints(void*)
     return globals.enableHUD ? 1 : 0;
 }
 
+#if GAME == RAT
 U32 zVarEntryCB_IsSceneUnlocked(void*)
 {
     return 1;
 }
+#else
+U32 zVarEntryCB_IsSceneUnlocked(void* context)
+{
+    xCounter* counter = (xCounter*)context;
+    return zUIIncrediblesSceneIsUnlocked(counter->count) ? 1 : 0;
+}
+#endif
 
 U32 zVarEntryCB_IsSceneCompleted(void*)
 {
@@ -826,3 +961,153 @@ U32 zVarEntryCB_ShowEnglishVideos(void*)
     xRegion region = xSTGetLocalizationEnum();
     return region == eRegionUS || region == eRegionUK || region == eRegionJP || region == eRegionKR;
 }
+
+#if GAME == ROTU
+U32 zVarEntryCB_UpgradeMrIHealth(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Health);
+}
+
+U32 zVarEntryCB_UpgradeMrINuke(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_NukeCnt);
+}
+
+U32 zVarEntryCB_UpgradeMrIMelee(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Melee);
+}
+
+U32 zVarEntryCB_UpgradeMrIThrow(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Distance);
+}
+
+U32 zVarEntryCB_UpgradeMrISlam(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_AirMelee);
+}
+
+U32 zVarEntryCB_UpgradeFroHealth(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Health);
+}
+
+U32 zVarEntryCB_UpgradeFroNuke(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetUpgradeLevel(ezCommonPlayerUpgradeType_NukeCnt);
+}
+
+U32 zVarEntryCB_UpgradeFroMelee(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Melee);
+}
+
+U32 zVarEntryCB_UpgradeFroFreeze(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Distance);
+}
+
+U32 zVarEntryCB_UpgradeFroGlide(void*)
+{
+    return ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetUpgradeLevel(ezCommonPlayerUpgradeType_AirMelee);
+}
+
+U32 zVarEntryCB_IsOnePlayer(void*)
+{
+    return !CURPLAYERS[0]->Get_humanPlayer() || !CURPLAYERS[1]->Get_humanPlayer();
+}
+
+U32 zVarEntryCB_IsMrIAI(void*)
+{
+    return !CURPLAYERS.GetMrI()->Get_humanPlayer();
+}
+
+U32 zVarEntryCB_IsFrozoneAI(void*)
+{
+    return !CURPLAYERS.GetFrozone()->Get_humanPlayer();
+}
+
+U32 zVarEntryCB_IsHelperLooseFollow(void*)
+{
+    if (!CURPLAYERS[0]->Get_humanPlayer()) {
+        return CURPLAYERS[0]->GetHelperAI().GetCurrentState() == zHelperAIState::eHelperAIState_Follow;
+    }
+
+    return !CURPLAYERS[1]->Get_humanPlayer() ? CURPLAYERS[1]->GetHelperAI().GetCurrentState() == zHelperAIState::eHelperAIState_Follow : 0;
+}
+
+U32 zVarEntryCB_IsHelperCloseFollow(void*)
+{
+    if (!CURPLAYERS[0]->Get_humanPlayer()) {
+        return CURPLAYERS[0]->GetHelperAI().GetCurrentState() == zHelperAIState::eHelperAIState_CloseFollow;
+    }
+
+    return !CURPLAYERS[1]->Get_humanPlayer() ? CURPLAYERS[1]->GetHelperAI().GetCurrentState() == zHelperAIState::eHelperAIState_CloseFollow : 0;
+}
+
+U32 zVarEntryCB_IsHelperGuard(void*)
+{
+    if (!CURPLAYERS[0]->Get_humanPlayer()) {
+        return CURPLAYERS[0]->GetHelperAI().GetCurrentState() == zHelperAIState::eHelperAIState_Guard;
+    }
+
+    return !CURPLAYERS[1]->Get_humanPlayer() ? CURPLAYERS[1]->GetHelperAI().GetCurrentState() == zHelperAIState::eHelperAIState_Guard : 0;
+}
+
+U32 zVarEntryCB_IsPAL(void*)
+{
+    return zMainIsPAL();
+}
+
+U32 zVarEntryCB_ShouldShowBonus(void*)
+{
+    xRegion region = xSTGetLocalizationEnum();
+    return region == eRegionUS || region == eRegionUK || region == eRegionKR;
+}
+
+U32 zVarEntryCB_IsLanguageUS(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionUS;
+}
+
+U32 zVarEntryCB_IsLanguageUK(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionUK;
+}
+
+U32 zVarEntryCB_IsLanguageDE(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionDE;
+}
+
+U32 zVarEntryCB_IsLanguageJP(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionJP;
+}
+
+U32 zVarEntryCB_IsLanguageKR(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionKR;
+}
+
+U32 zVarEntryCB_IsLanguageRU(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionRU;
+}
+
+U32 zVarEntryCB_IsLanguageIT(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionIT;
+}
+
+U32 zVarEntryCB_IsLanguageES(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionES;
+}
+
+U32 zVarEntryCB_IsLanguageFR(void*)
+{
+    return xSTGetLocalizationEnum() == eRegionFR;
+}
+#endif

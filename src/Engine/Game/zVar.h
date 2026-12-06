@@ -167,5 +167,34 @@ U32 zVarEntryCB_HitCheckpoints(void*);
 U32 zVarEntryCB_TotalCheckpoints(void*);
 U32 zVarEntryCB_PauseType(void*);
 U32 zVarEntryCB_ShowEnglishVideos(void*);
+#if GAME == ROTU
+U32 zVarEntryCB_UpgradeMrIHealth(void*);
+U32 zVarEntryCB_UpgradeMrINuke(void*);
+U32 zVarEntryCB_UpgradeMrIMelee(void*);
+U32 zVarEntryCB_UpgradeMrIThrow(void*);
+U32 zVarEntryCB_UpgradeMrISlam(void*);
+U32 zVarEntryCB_UpgradeFroHealth(void*);
+U32 zVarEntryCB_UpgradeFroNuke(void*);
+U32 zVarEntryCB_UpgradeFroMelee(void*);
+U32 zVarEntryCB_UpgradeFroFreeze(void*);
+U32 zVarEntryCB_UpgradeFroGlide(void*);
+U32 zVarEntryCB_IsOnePlayer(void*);
+U32 zVarEntryCB_IsMrIAI(void*);
+U32 zVarEntryCB_IsFrozoneAI(void*);
+U32 zVarEntryCB_IsHelperLooseFollow(void*);
+U32 zVarEntryCB_IsHelperCloseFollow(void*);
+U32 zVarEntryCB_IsHelperGuard(void*);
+U32 zVarEntryCB_IsPAL(void*);
+U32 zVarEntryCB_ShouldShowBonus(void*);
+U32 zVarEntryCB_IsLanguageUS(void*);
+U32 zVarEntryCB_IsLanguageUK(void*);
+U32 zVarEntryCB_IsLanguageDE(void*);
+U32 zVarEntryCB_IsLanguageJP(void*);
+U32 zVarEntryCB_IsLanguageKR(void*);
+U32 zVarEntryCB_IsLanguageRU(void*);
+U32 zVarEntryCB_IsLanguageIT(void*);
+U32 zVarEntryCB_IsLanguageES(void*);
+U32 zVarEntryCB_IsLanguageFR(void*);
+#endif
 
 #endif
