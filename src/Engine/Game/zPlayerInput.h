@@ -1,9 +1,6 @@
 #ifndef ZPLAYERINPUT_H
 #define ZPLAYERINPUT_H
 
-#if GAME == ROTU
-#include "xDebug.h"
-#endif
 #include "zPad.h"
 
 #if GAME == ROTU

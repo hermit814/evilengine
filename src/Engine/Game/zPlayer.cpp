@@ -39,9 +39,6 @@
 #include "iModel.h"
 #include "zHitParameters.h"
 #include "xQuickCull.h"
-#if GAME == ROTU
-#include "xMemMgr.h"
-#endif
 #include "xSurface.h"
 #include "xModelAsset.h"
 #if GAME == RAT
