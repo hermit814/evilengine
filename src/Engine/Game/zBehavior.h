@@ -301,7 +301,7 @@ public:
     zTransientNodeData* GetPushedTransientData(); // UNUSED
     void PopTransient();
     void ResetTransients(bool enterCurBehavior);
-    behavior* GetTransientTop(); // UNUSED
+    behavior* GetTransientTop();
 
     template <class T>
     void addBehavior(zBehaviorImplementation<T>* new_behavior, T* owner, S32 priority)
