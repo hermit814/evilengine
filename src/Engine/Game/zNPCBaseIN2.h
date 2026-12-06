@@ -10,6 +10,7 @@
 #include "zNPC.h"
 #include "zAnimFx.h"
 
+#if GAME == RAT
 namespace zNPC {
 
 class zNPCBaseIN2 : public xEnt
@@ -100,14 +101,7 @@ public:
 #endif
 };
 
-#if GAME != RAT
-inline void zNPCInstance::set_data(zNPCBaseIN2* data)
-{
-    data->change_instance(this);
-    npc_data = data;
 }
 #endif
-
-}
 
 #endif

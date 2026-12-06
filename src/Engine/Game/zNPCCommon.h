@@ -48,13 +48,11 @@ struct zDebugStoredAnimChanges
         addBehavior((state), -1);                                                                 \
     }
 
-#if GAME == RAT
 #if DEBUG || RELEASE
 #define zNPC_STORE_EVENT(from, to, to_event, to_param, to_param_widget)                           \
     StoreEvent((from), (to), (to_event), (F32*)(to_param), (to_param_widget))
 #else
 #define zNPC_STORE_EVENT(from, to, to_event, to_param, to_param_widget)
-#endif
 #endif
 
 #if DEBUG || RELEASE
@@ -130,25 +128,25 @@ public:
     void initialize_bounds(F32 modelScale);
     xVec3 get_bone_world_direction(S32 bone, const xVec3& aim_direction); // UNUSED
     xVec3 get_bone_world_position(S32 bone);
-    xVec3 get_bone_world_position_offset(S32 bone, const xVec3& bone_local_offset); // UNUSED
-    static void ResetHitReactionTable(en_npctyp inType, ezHitReaction normalReaction, ezHitReaction frozenReaction); // UNUSED
-    void ForceAnimSystemUpdate(); // UNUSED
+    xVec3 get_bone_world_position_offset(S32 bone, const xVec3& bone_local_offset);
+    static void ResetHitReactionTable(en_npctyp inType, ezHitReaction normalReaction, ezHitReaction frozenReaction);
+    void ForceAnimSystemUpdate();
     bool can_attack(); // UNUSED
     bool can_attack_cinematic(); // UNUSED
     void ShieldRecharge(F32 dt); // UNUSED
     void ShieldDeplete(F32 dt); // UNUSED
     F32 ShieldGetMinDeployValue(); // UNUSED
-    void RegisterOurDeath(zPlayer* fromPlayer); // UNUSED
+    void RegisterOurDeath(zPlayer* fromPlayer);
     S32 grabOffset(xVec3* offset); // UNUSED
-    bool OutsideMoveRadius(xVec3* inPos); // UNUSED
-    bool OutsideInnerMoveRadius(xVec3* inPos); // UNUSED
-    void set_shadow_strength(F32 percent); // UNUSED
-    ezNPCRumbleType GetGenericRumbleType(); // UNUSED
-    void StartRumbleWithTime(xVec3* pos, F32 inTime); // UNUSED
-    void StartRumble(ezNPCRumbleType type, xVec3* pos); // UNUSED
-    zMeshPosition* GetMeshPosition() const; // UNUSED
-    bool IsOnScreenAndAlongSideTarget(); // UNUSED
-    F32 GetHealthPercentage(); // UNUSED
+    bool OutsideMoveRadius(xVec3* inPos);
+    bool OutsideInnerMoveRadius(xVec3* inPos);
+    void set_shadow_strength(F32 percent);
+    ezNPCRumbleType GetGenericRumbleType();
+    void StartRumbleWithTime(xVec3* pos, F32 inTime);
+    void StartRumble(ezNPCRumbleType type, xVec3* pos);
+    zMeshPosition* GetMeshPosition() const;
+    bool IsOnScreenAndAlongSideTarget();
+    F32 GetHealthPercentage();
     void render_npc_nuke();
     void render_npc_stun();
     void render_npc_shield_generator();
@@ -415,8 +413,8 @@ protected:
 
 xModelInstance* zNPCCommonFindFXModel(U32 modelID);
 void init_system();
-xEnt* CheckForPlayerInRange2(xEnt* npc, F32 range2); // UNUSED
-xEnt* FindClosestPlayer(xEnt* npc, F32* d2); // UNUSED
+xEnt* CheckForPlayerInRange2(xEnt* npc, F32 range2);
+xEnt* FindClosestPlayer(xEnt* npc, F32* d2);
 
 }
 

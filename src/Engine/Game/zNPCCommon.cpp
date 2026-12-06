@@ -20,12 +20,25 @@
 #include "zSparkEmitter.h"
 #include "zEntTrigger.h"
 #include "zEvent.h"
+#if GAME == ROTU
+#include "zFXFreezeNPC.h"
+#endif
 #include "zGlobals.h"
 #include "zGoo.h"
 #include "zGrid.h"
 #include "zMeshNavigation.h"
+#if GAME == ROTU
+#include "zMrIncrediblePlayer.h"
+#endif
 #include "zNPC.h"
+#if GAME == ROTU
+#include "zNPCBehavior.h"
+#include "zNPCBlurFX.h"
+#endif
 #include "zNPCCommonBehavior.h"
+#if GAME == ROTU
+#include "zNPCLevelSpecific.h"
+#endif
 #include "zNPCMgr.h"
 #include "zNPCMove.h"
 #include "zNPCNavigation.h"
@@ -74,7 +87,14 @@ static F32 FREEZING_MUL_G = 0.2f;
 static F32 FREEZING_MUL_B = 0.9f;
 xTWEAKABLE F32 TEST_ALPHA = 1.0f;
 
+#if GAME == RAT
 static S32 sNPCHitPoints[NPC_TYPE_COUNT][2] = { { 0, 0 }, { 1, 1 }, { 0, 0 } };
+#else
+static S32 sNPCHitPoints[NPC_TYPE_COUNT][2] = {
+    { 0, 0 }, { 40, 60 }, { 1, 1 }, { 1, 1 }, { 60, 80 }, { 30, 50 },
+    { 40, 40 }, { 800, 1750 }, { 100, 130 }, { 1, 1 }, { 1, 1 }, { 0, 0 }
+};
+#endif
 
 namespace zNPC {
 
@@ -150,6 +170,17 @@ ezHitReaction zNPCCommon::hitReactionTable[NPC_TYPE_COUNT][zHRS_Total][zHS_COUNT
 DECOMP_FORCEACTIVE("zNPCCommon.cpp", "start_color != 0", "%s", "xMemMgr.h", "ptr",
                    DEBUG ? "for %d bytes from %s, in %s line %d" : 0, iDebugBreak)
 #endif
+
+void zNPCCommon::ResetHitReactionTable(en_npctyp inType, ezHitReaction normalReaction, ezHitReaction frozenReaction)
+{
+    for (S32 j = 0; j < zHS_COUNT; j++) {
+        hitReactionTable[inType][zHRS_Normal][j] = normalReaction;
+    }
+
+    for (S32 j = 0; j < zHS_COUNT; j++) {
+        hitReactionTable[inType][zHRS_Frozen][j] = frozenReaction;
+    }
+}
 
 ezHitReaction zNPCCommon::GetDamageHitReaction(const zCombatDamageInfo& damageInfo, ezHitReactionState inState)
 {
@@ -531,9 +562,13 @@ void zNPCCommon::SceneSetup()
     sNPCCommonDestroyShieldGeneratorSparks.lifetime_rand = 0.2f;
 }
 
-#if DEBUG || RELEASE
-DECOMP_FORCEACTIVE("play")
-#endif
+void zNPCCommon::ForceAnimSystemUpdate()
+{
+    xAnimPlay* play = model->Anim;
+    xASSERT(play);
+    xAnimPlayUpdate(play, 0.0f);
+    xAnimPlayEval(play);
+}
 
 void zNPCCommon::create_anim_table(xAnimTable* table)
 {
@@ -793,7 +828,11 @@ void zNPCCommon::ExitingSpawnState()
 
 bool zNPCCommon::IsGrabbable()
 {
+#if GAME == RAT
     if (((zCommonPlayer*)CURPLAYERS[0])->GetUpgradeLevel(ezCommonPlayerUpgradeType_Distance) > ezCommonPlayerUpgradeLevel_Normal) {
+#else
+    if (((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Distance) > ezCommonPlayerUpgradeLevel_Normal) {
+#endif
         return manager.getCurrentBehavior() == manager.getDamageBehavior();
     }
 
@@ -1046,6 +1085,13 @@ void zNPCCommon::update_npc(F32 dt)
 
 void zNPCCommon::NPCFXUpdate(F32)
 {
+#if GAME == ROTU
+    if (freezeValue > 0.0f) {
+        zFXFreezeNPC::Freezing(this, freezeValue);
+    } else {
+        zFXFreezeNPC::StopFreezing(this);
+    }
+#endif
 }
 
 void zNPCCommon::add_states(xAnimTable* table)
@@ -1062,6 +1108,28 @@ zCombat* zNPCCommon::get_combat()
 {
     return zCombatGetFrom(this);
 }
+
+#if GAME != RAT
+void zNPCCommon::RegisterOurDeath(zPlayer* fromPlayer)
+{
+    if (!ourDeathHasBeenRegistered) {
+        ourDeathHasBeenRegistered = true;
+
+        if (fromPlayer && fromPlayer->baseType == eBaseTypePlayer) {
+            fromPlayer->EnemyKilled(this);
+        } else {
+            static bool toggleCredit = true;
+            if (toggleCredit) {
+                toggleCredit = false;
+                CURPLAYERS.GetMrI()->EnemyKilled(this);
+            } else {
+                toggleCredit = true;
+                CURPLAYERS.GetFrozone()->EnemyKilled(this);
+            }
+        }
+    }
+}
+#endif
 
 void zNPCCommon::deliver_damage(const zCombatDamageInfo& damageInfo)
 {
@@ -1091,6 +1159,13 @@ void zNPCCommon::deliver_damage(const zCombatDamageInfo& damageInfo)
         return;
     }
 
+#if GAME == ROTU
+    if (GetNPCType() == eNPCType_Scientist &&
+        (damageInfo.from == CURPLAYERS.GetMrI() || damageInfo.from == CURPLAYERS.GetFrozone())) {
+        return;
+    }
+#endif
+
     zCombat* combat = get_combat();
     if (!combat || combat->currentHitPoints <= 0) {
         return;
@@ -1107,9 +1182,38 @@ void zNPCCommon::deliver_damage(const zCombatDamageInfo& damageInfo)
 
         if (combat->currentHitPoints <= 0) {
             combat->currentHitPoints = 0;
+#if GAME == RAT
             if (damageInfo.source != zHS_NUKE_MRI) {
                 DECOMP_FORCEVREGS(0);
             }
+#else
+            if (damageInfo.source == zHS_NUKE_MRI || damageInfo.source == zHS_NUKE_FRO) {
+                switch (GetNPCType()) {
+                case eNPCType_Humanoid:
+                case eNPCType_Driller:
+                case eNPCType_Shooter:
+                case eNPCType_Bomber:
+                case eNPCType_RobotTank:
+                case eNPCType_Enforcer:
+                    ((npc_death*)manager.getDeathBehavior())->SetDeathType(4);
+                    break;
+                }
+            }
+
+            if (damageInfo.source == zHS_THROW &&
+                ((zMrIncrediblePlayer*)CURPLAYERS.GetMrI())->GetFrozenThrowDamage()) {
+                switch (GetNPCType()) {
+                case eNPCType_Humanoid:
+                case eNPCType_Driller:
+                case eNPCType_Shooter:
+                case eNPCType_Bomber:
+                case eNPCType_RobotTank:
+                case eNPCType_Enforcer:
+                    ((npc_death*)manager.getDeathBehavior())->SetDeathType(2);
+                    break;
+                }
+            }
+#endif
         } else {
             if (beforeHitPoints == combat->maximumHitPoints) {
                 zEntEvent(this, eEventNPCHasTakenDamage);
@@ -1160,7 +1264,11 @@ bool zNPCCommon::valid_damage(const zCombatDamageInfo& damageInfo)
     if (!damageInfo.from) {
         return true;
     }
+#if GAME == RAT
     if (damageInfo.from->baseType == eBaseTypeNPC) {
+#else
+    if (damageInfo.from->baseType == eBaseTypeNPC && GetNPCType() != eNPCType_Scientist) {
+#endif
         switch (damageInfo.source) {
         case zHS_PROJECTILE:
         case zHS_LASER:
@@ -1201,6 +1309,39 @@ void zNPCCommon::AdjustDamage(zCombatDamageInfo& newInfo)
 void zNPCCommon::PlayDamageSound()
 {
     U32 sndID = 0, sndID2 = 0, loopSndID = 0;
+
+#if GAME == ROTU
+    switch (GetNPCType()) {
+    case eNPCType_Humanoid:
+        if (GetVariant() == 0) {
+            sndID = xStrHash("MM_gethit");
+        } else {
+            sndID = xStrHash("MME_gethit");
+        }
+        break;
+    case eNPCType_Driller:
+        sndID = xStrHash("Robot_Drill_Hit");
+        sndID2 = xStrHash("Robot_Drill_Hit2");
+        loopSndID = xStrHash("Robot_Drill_Run");
+        break;
+    case eNPCType_Shooter:
+        sndID = xStrHash("ranger_gethit");
+        sndID2 = xStrHash("ranger_gethit2");
+        break;
+    case eNPCType_Enforcer:
+        sndID = xStrHash("Enforcer_gethit");
+        sndID2 = xStrHash("Enforcer_gethit2");
+        loopSndID = xStrHash("Enforcer_walk");
+        break;
+    case eNPCType_Bomber:
+        sndID = xStrHash("EX_gethit");
+        loopSndID = xStrHash("EX_RUN");
+        break;
+    case eNPCType_RobotTank:
+        sndID = xStrHash("Tank_gethit");
+        break;
+    }
+#endif
 
     if (sndID) {
         xSndGroupHandle soundGroupHandle = xSndMgrGetSoundGroup(sndID);
@@ -1516,6 +1657,11 @@ void zNPCCommon::deactivate()
     destroyShieldGeneratorTimer = 0.0f;
     destroyShieldSparkTimer = 0.0f;
 
+#if GAME == ROTU
+    zFXFreezeNPC::Release(this, GetNPCIceType());
+    zFXFreezeNPC::StopFreezing(this);
+#endif
+
     freezeValue = 0.0f;
     freezeColorValue = 0.0f;
 
@@ -1561,9 +1707,11 @@ void zNPCCommon::imminent_death()
         return;
     }
 
+#if GAME == RAT
     if (incredi_power_points > 0) {
         DECOMP_FORCEVREGS(0);
     }
+#endif
 
     commonFlags.dying = true;
 }
@@ -1854,6 +2002,33 @@ void zNPCCommon::SetDefaultAndEventStates()
     manager.setNukeBehavior(nukeTransient);
 }
 
+bool zNPCCommon::OutsideMoveRadius(xVec3* inPos)
+{
+    if (!inPos) {
+        inPos = xEntGetPos(this);
+    }
+
+    F32 dist = inPos->Distance2(inst->GetMoveRadiusCenter());
+    if (dist > inst->GetMoveRadius2()) {
+        return true;
+    }
+
+    return false;
+}
+
+bool zNPCCommon::OutsideInnerMoveRadius(xVec3* inPos)
+{
+    if (!inPos) {
+        inPos = xEntGetPos(this);
+    }
+
+    if (inPos->Distance2(inst->GetMoveRadiusCenter()) > inst->GetMoveInnerRadius2()) {
+        return true;
+    }
+
+    return false;
+}
+
 bool zNPCCommon::systemEvent(xBase* from, xBase* to, U32 to_event, const F32* to_param, xBase* to_param_widget, U32 to_param_widget_id)
 {
     zNPC_STORE_EVENT(from, to, to_event, to_param, to_param_widget);
@@ -1988,6 +2163,19 @@ bool zNPCCommon::systemEvent(xBase* from, xBase* to, U32 to_event, const F32* to
     return manager.systemEvent(from, to, to_event, to_param, to_param_widget, to_param_widget_id);
 }
 
+void zNPCCommon::set_shadow_strength(F32 percent)
+{
+    if (commonFlags.cast_shadow) {
+        if (commonFlags.complex_shadow) {
+            shadow_strength = 0.3f * percent;
+        } else if (xeq(percent, 1.0f, EPSILON)) {
+            simpShadow->alpha = 80;
+        } else {
+            simpShadow->alpha = 0;
+        }
+    }
+}
+
 void zNPCCommon::GetPosFromBase(xBase* inBase, xVec3* outPos)
 {
     xASSERT_L(3074, inBase);
@@ -2100,6 +2288,11 @@ void zNPCCommon::reset()
 
     lastHitBy = aboutToBeHitBy = NULL;
     hitByThrowable = false;
+
+#if GAME == ROTU
+    zFXFreezeNPC::Release(this, GetNPCIceType());
+    zFXFreezeNPC::StopFreezing(this);
+#endif
 
     nukeRotation = 0.0f;
     stunRotation = 0.0f;
@@ -2220,6 +2413,12 @@ void zNPCCommon::render_npc()
         if (IsGrabbable()) {
             render_npc_stun();
         }
+
+#if GAME == ROTU
+        if (blurInstance) {
+            zNPCBlurFXRender(this);
+        }
+#endif
 
         zRenderState(oldRenderState);
     }
@@ -2402,6 +2601,15 @@ xVec3 zNPCCommon::get_bone_world_position(S32 bone)
     return position;
 }
 
+xVec3 zNPCCommon::get_bone_world_position_offset(S32 bone, const xVec3& bone_local_offset)
+{
+    xASSERT(bone<model->BoneCount);
+    xVec3 position;
+    xMat4x3ToWorld(&position, (xMat4x3*)&model->Mat[bone + 1], &bone_local_offset);
+    xMat4x3ToWorld(&position, (xMat4x3*)model->Mat, &position);
+    return position;
+}
+
 bool zNPCCommon::GetParameter(const char* name, U32* value, U32 defaultValue)
 {
     const char* text;
@@ -2503,6 +2711,11 @@ bool zNPCCommon::GetParameter(const char* name, const char** value, const char* 
 S32 zNPCCommon::GetMaxHitPoints()
 {
     S32 hp = sNPCHitPoints[GetNPCType()][GetVariant()];
+#if GAME == ROTU
+    if (GetNPCType() == eNPCType_Enforcer && gNPCGameLevel == ezGAMELEVEL_B301) {
+        hp *= 3;
+    }
+#endif
 
     return hp;
 }
@@ -2538,6 +2751,29 @@ void zNPCCommon::TellTargetAboutUs()
     }
 }
 
+#if GAME != RAT
+ezNPCRumbleType zNPCCommon::GetGenericRumbleType()
+{
+    ezNPCRumbleType type;
+    switch (GetNPCType()) {
+    case eNPCType_Humanoid:
+    case eNPCType_Shooter:
+    default:
+        type = ezNPCRT_Small;
+        break;
+    case eNPCType_Bomber:
+    case eNPCType_Enforcer:
+        type = ezNPCRT_Medium;
+        break;
+    case eNPCType_RobotTank:
+        type = ezNPCRT_Large;
+        break;
+    }
+
+    return type;
+}
+#endif
+
 bool zNPCCommon::Freeze(F32 intensity)
 {
     if (!xEntIsEnabled(this)) {
@@ -2550,6 +2786,13 @@ bool zNPCCommon::Freeze(F32 intensity)
 
     behavior* cur = manager.getCurrentBehavior();
     xASSERT_L(3895, cur);
+#if GAME == ROTU
+    if (cur == manager.getShieldBehavior()) {
+        zCombatDamageInfo params(NULL, 0, zHS_FREEZE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0);
+        cur->damage(params);
+        return false;
+    }
+#endif
 
     if (!cur->CanBeFrozen()) {
         return false;
@@ -2675,6 +2918,35 @@ void zNPCCommon::BuildStateMachine()
     zNPC_ADD_BEHAVIOR(interestingIdleState, zNPCCommonInterestingIdle);
 }
 
+void zNPCCommon::StartRumbleWithTime(xVec3* pos, F32 inTime)
+{
+    zNPCMgr_startRumbleWithTime(pos, inTime);
+}
+
+void zNPCCommon::StartRumble(ezNPCRumbleType type, xVec3* pos)
+{
+    if (type < ezNPCRT_Tiny) {
+        type = ezNPCRT_Tiny;
+    } else if (type > ezNPCRT_Large) {
+        type = ezNPCRT_Large;
+    }
+
+    if (pos) {
+        zNPCMgr_startRumble(type, pos);
+    } else {
+        zNPCMgr_startRumble(type, xEntGetPos(this));
+    }
+}
+
+zMeshPosition* zNPCCommon::GetMeshPosition() const
+{
+    if (navigation_behavior) {
+        return &navigation_behavior->GetMeshPosition();
+    }
+
+    return NULL;
+}
+
 F32 zNPCCommon::DistanceToPriorityTarget()
 {
     xVec3* targetPos = perception.GetPriorityTargetPos();
@@ -2694,6 +2966,49 @@ F32 zNPCCommon::DistanceToPriorityTarget()
     }
 
     return -1.0f;
+}
+
+bool zNPCCommon::IsOnScreenAndAlongSideTarget()
+{
+    xVec3* targetPos = perception.GetPriorityTargetPos();
+    if (targetPos) {
+        xVec3* enemyPos = xEntGetPos(this);
+        xVec3* camPos = &globals.cam->mat.pos;
+        xVec3* camFacing = &globals.cam->mat.at;
+
+        xVec3 enemyToCamera;
+        enemyToCamera.Sub(*camPos, *enemyPos);
+        enemyToCamera.normalize();
+        F32 dp = enemyToCamera.dot(*camFacing);
+        if (dp >= 0.0f) {
+            return false;
+        }
+
+        xVec3 enemyToTarget;
+        enemyToTarget.Sub(*targetPos, *enemyPos);
+        enemyToTarget.normalize();
+        dp = enemyToTarget.dot(*camFacing);
+        if (dp >= 0.9f) {
+            return false;
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+F32 zNPCCommon::GetHealthPercentage()
+{
+    zCombat* combat = get_combat();
+    if (combat) {
+        F32 curHP = combat->currentHitPoints;
+        F32 maxHP = combat->maximumHitPoints;
+        F32 health = curHP / maxHP;
+        return health;
+    }
+
+    return 1.0f;
 }
 
 F32 zNPCCommon::CalcTranslucency()
@@ -2760,7 +3075,40 @@ F32 zNPCCommon::CalcTranslucency()
     return 1.0f;
 }
 
-#if DEBUG || RELEASE
-DECOMP_FORCEACTIVE("xVec3.h", "len2 > 0.f")
-#endif
+xEnt* CheckForPlayerInRange2(xEnt* npc, F32 range2)
+{
+    xVec3* npcPos = xEntGetPos(npc);
+    for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+        if (!CURPLAYERS[i]->Get_defeated()) {
+            F32 toPlayerDist2 = npcPos->Distance2(*xEntGetPos(CURPLAYERS[i]));
+            if (toPlayerDist2 <= range2) {
+                return CURPLAYERS[i];
+            }
+        }
+    }
+
+    return NULL;
+}
+
+xEnt* FindClosestPlayer(xEnt* npc, F32* d2)
+{
+    xVec3* npcPos = xEntGetPos(npc);
+    xEnt* closest = NULL;
+    F32 closestDist2 = HUGE;
+    for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+        if (!CURPLAYERS[i]->Get_defeated()) {
+            F32 toPlayerDist2 = npcPos->Distance2(*xEntGetPos(CURPLAYERS[i]));
+            if (toPlayerDist2 < closestDist2) {
+                closest = CURPLAYERS[i];
+                closestDist2 = toPlayerDist2;
+            }
+        }
+    }
+
+    if (d2) {
+        *d2 = closestDist2;
+    }
+
+    return closest;
+}
 } // namespace zNPC
