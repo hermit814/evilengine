@@ -1,7 +1,11 @@
 #include "xCommon.h"
 #include "zPlayerAction.h"
 
+#if GAME == RAT
 #include "zPlayer.h"
+#else
+#include "zCommonPlayer.h"
+#endif
 
 #include <string.h>
 
@@ -41,7 +45,11 @@ void zPlayerAction::BeginUpdate(F32 dt)
 
 void zPlayerAction::Update(F32 dt)
 {
+#if GAME == RAT
     player->DefaultUpdate(dt);
+#else
+    player->DefaultUpdate(dt, false);
+#endif
 }
 
 void zPlayerAction::EndUpdate(F32 dt)
@@ -69,11 +77,15 @@ void zPlayerActionManager::SetCurrentAction(zPlayerAction* newCurrentAction)
 
 U32 zPlayerActionManager::GetCurrentActionID() const
 {
+#if GAME == RAT
     if (currentAction) {
         return currentAction->GetID();
     } else {
         return -1;
     }
+#else
+    return currentAction->GetID();
+#endif
 }
 
 void zPlayerActionManager::Init(U32 actionCount)
@@ -85,7 +97,11 @@ void zPlayerActionManager::Init(U32 actionCount)
     currentAction = NULL;
 }
 
+#if GAME == RAT
 void zPlayerActionManager::Add(zPlayer* player, zPlayerAction* action)
+#else
+void zPlayerActionManager::Add(zCommonPlayer* player, zPlayerAction* action)
+#endif
 {
     action->player = player;
     action->manager = this;
@@ -143,17 +159,28 @@ void zPlayerActionManager::Move(xScene* s, F32 dt, xEntFrame* frame)
     currentAction->Move(s, dt, frame);
 }
 
+#if GAME == RAT
 void zPlayerActionManager::Render()
 {
     currentAction->Render();
 }
+#else
+void zPlayerActionManager::PostControlUpdate(F32 dt)
+{
+    for (U32 i = 0; i < listSize; i++) {
+        actionList[i]->PostControlUpdate(dt);
+    }
+}
+#endif
 
 bool zPlayerActionManager::CollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos)
 {
+#if GAME == RAT
     for (U32 i = 0; i < listSize; i++) {
         xASSERT_FMT_L(185, actionList[i], "Missing action with id %i", i);
         actionList[i]->NotifyCollision(currentDir, sceneCollide);
     }
+#endif
     return currentAction->CollisionResponse(currentDir, sceneCollide, responseDpos);
 }
 

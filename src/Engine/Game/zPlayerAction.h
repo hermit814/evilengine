@@ -4,7 +4,11 @@
 #include "zEnt.h"
 
 class zPlayerActionManager;
+#if GAME == RAT
 struct zPlayer;
+#else
+struct zCommonPlayer;
+#endif
 struct SphereCollisionResults;
 
 class zPlayerAction
@@ -13,7 +17,11 @@ class zPlayerAction
 
 protected:
     zPlayerActionManager* manager;
+#if GAME == RAT
     zPlayer* player;
+#else
+    zCommonPlayer* player;
+#endif
 
 public:
     virtual void AddStandardTransitionsFrom(xAnimTable* table, const char* fromStates)
@@ -21,23 +29,42 @@ public:
         AddTransitionsFrom(table, fromStates, 1000, 0.15f, 0, 0);
     }
 
+#if GAME == RAT
     virtual void AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags) = 0;
+#else
+    virtual void AddTransitionsFrom(xAnimTable*, const char*, U16, F32, U32, U32) {}
+#endif
     virtual U32 GetID() = 0;
+#if GAME == RAT
     virtual void AddStates(xAnimTable* table) = 0;
+#else
+    virtual void AddStates(xAnimTable*) {}
+#endif
     virtual void AddInternalTransitions(xAnimTable*) {}
+#if GAME == RAT
     virtual void AddActionTransitions(xAnimTable* table) = 0;
+#else
+    virtual void AddActionTransitions(xAnimTable*) {}
+#endif
     virtual void Reset() {}
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     virtual void BeginUpdate(F32 dt);
     virtual void Update(F32 dt);
     virtual void EndUpdate(F32 dt);
+#if GAME == RAT
     virtual void NotifyCollision(const xVec3&, const SphereCollisionResults&) {}
+#endif
     virtual bool CollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos);
     virtual void Setup() {}
     virtual void Begin() {}
     virtual void End() {}
+#if GAME == RAT
     virtual void Render() {}
+#endif
     virtual void Timestep(F32) {}
+#if GAME == ROTU
+    virtual void PostControlUpdate(F32) {}
+#endif
 #if DEBUG || RELEASE
     virtual void AddTweaks() {}
 #endif
@@ -96,14 +123,22 @@ public:
     void SetCurrentAction(zPlayerAction* newCurrentAction);
     U32 GetCurrentActionID() const;
     void Init(U32 actionCount);
+#if GAME == RAT
     void Add(zPlayer* player, zPlayerAction* action);
+#else
+    void Add(zCommonPlayer* player, zPlayerAction* action);
+#endif
     void Setup();
     void Reset();
     void BeginUpdate(F32 dt);
     void Update(F32 dt);
     void EndUpdate(F32 dt);
     void Move(xScene* s, F32 dt, xEntFrame* frame);
+#if GAME == RAT
     void Render();
+#else
+    void PostControlUpdate(F32 dt);
+#endif
     bool CollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos);
     void AddStates(xAnimTable* table);
     void AddTransitions(xAnimTable* table);
