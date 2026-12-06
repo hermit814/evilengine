@@ -3,7 +3,9 @@
 
 #include "types.h"
 
-struct zNPCTypeInfoIN2
+#define zNPCTypeInfo zNPCTypeInfoIN2
+
+struct zNPCTypeInfo
 {
     U32 id;
     void(*scene_init)();
@@ -13,6 +15,6 @@ struct zNPCTypeInfoIN2
     void(*scene_exit)();
 };
 
-const zNPCTypeInfoIN2* zNPCTypesGetInfo();
+const zNPCTypeInfo* zNPCTypesGetInfo();
 
 #endif

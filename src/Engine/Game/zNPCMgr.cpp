@@ -789,11 +789,7 @@ void zNPCMgr::SceneInit()
 
     zNPCCommon::SceneSetup();
 
-#if GAME == RAT
-    const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
-#else
     const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
-#endif
     for (; npctype->id; npctype++) {
         if (npctype->scene_init)
             npctype->scene_init();
@@ -814,11 +810,7 @@ void zNPCMgr::ScenePrepare(S32 cnt)
 
     XOrdInit(&npclist, cnt, eMemMgrTag_Enemy);
 
-#if GAME == RAT
-    const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
-#else
     const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
-#endif
     for (; npctype->id; npctype++) {
         if (npctype->scene_enter)
             npctype->scene_enter();
@@ -845,11 +837,7 @@ void zNPCMgr::SceneExit()
     xTWEAK_REMOVE("NPC OLD|Bones-N-Verts");
 #endif
 
-#if GAME == RAT
-    const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
-#else
     const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
-#endif
     for (; npctype->id; npctype++) {
         if (npctype->scene_exit)
             npctype->scene_exit();
@@ -868,11 +856,7 @@ void zNPCMgr::SceneReset()
     zFX::zNPCDrillMovementDust::Reset();
 #endif
 
-#if GAME == RAT
-    const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
-#else
     const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
-#endif
     for (; npctype->id; npctype++) {
         if (npctype->reset)
             npctype->reset();
@@ -1158,11 +1142,7 @@ void zNPCMgr::ScenePostInit()
     zFX::zNPCDrillMovementDust::setup();
 #endif
 
-#if GAME == RAT
-    const zNPCTypeInfoIN2* npctype = zNPCTypesGetInfo();
-#else
     const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
-#endif
     for (; npctype->id; npctype++) {
         if (npctype->setup)
             npctype->setup();

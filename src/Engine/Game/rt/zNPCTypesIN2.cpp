@@ -8,9 +8,9 @@
 #include "xRand.h"
 #include "zNPCTypes.h"
 
-const zNPCTypeInfoIN2* zNPCTypesGetInfo()
+const zNPCTypeInfo* zNPCTypesGetInfo()
 {
-    static const zNPCTypeInfoIN2 info[] = {
+    static const zNPCTypeInfo info[] = {
         { NPC_TYPE_THIEF, NULL, NULL, NULL, NULL, NULL },
         { NPC_TYPE_CHEF, NULL, NULL, NULL, NULL, NULL },
         {}
