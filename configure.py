@@ -28,8 +28,8 @@ from tools.project import (
 )
 
 # Versions: a game (include/game.h) and a config. A config with a target DOL (config/<GAME>/<CONFIG>/) links and
-# checks its SHA; an unofficial build (UNOFFICIAL) links without one; any other (RotU DEBUG, RELEASE) is compile-only:
-# its game's units, no link.
+# checks its SHA; an unofficial build (UNOFFICIAL) links without one; any other is compile-only: its game's units, no
+# link.
 GAMES = {
     "RAT": "DEBUG",   # Ratatouille (Jan 18, 2006 prototype), ratsgc_d/r/md/m.elf
     "ROTU": "MASTER", # The Incredibles: Rise of the Underminer (GC, USA), GIQE78
@@ -48,6 +48,15 @@ UNOFFICIAL = {
     # RotU DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), and Rat D's debug-only
     # game units (xDebugTweak, xOutputMgr, ...)
     "ROTU/DEBUG": ("RAT/DEBUG", lambda name: not name.startswith("in2/"), True),
+    # RotU RELEASE: the same from Rat R (release RenderWare, the Apr 2004 Dolphin), except two units that lack what
+    # RotU calls there: Padclamp.c (Rat R's ELF is the GRC link, without pad.a's PADClamp; Matching, built from source)
+    # and the runtime's global_destructor_chain.c (only Rat D links __register_global_object; RotU's own object)
+    "ROTU/RELEASE": (
+        "RAT/RELEASE",
+        lambda name: not name.startswith("in2/")
+        and name not in ("dolphin/src/pad/Padclamp.c", "PowerPC_EABI_Support/Runtime/Src/global_destructor_chain.c"),
+        True,
+    ),
 }
 
 parser = argparse.ArgumentParser()
@@ -1869,7 +1878,8 @@ def split_units(version: str) -> List[str]:
 def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
     """An unofficial build's DOL link (UNOFFICIAL's `libraries`): the game's own units; the other version's game units
     its game's MASTER doesn't link (its debug-only units), when the tree builds them for this game from
-    shared source, each after its predecessor there; then the other version's libraries."""
+    shared source, each after its predecessor there; then the other version's libraries, with the game's own library
+    units the predicate leaves to the game's split and the other one lacks, each after its predecessor."""
     if module_id != 0:
         return objects
     foreign = UNOFFICIAL[config.version][0]
@@ -1889,7 +1899,17 @@ def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
         elif mine in shared and name not in f_master:
             order.insert(at, mine)
             at += 1
-    return order + [name for name in f_units if not name.startswith(f_root)]
+    libs = [name for name in f_units if not name.startswith(f_root)]
+    at = 0
+    for name in objects:
+        if name.startswith(f"{game_root}/"):
+            continue
+        if name in libs:
+            at = libs.index(name) + 1
+        elif not UNOFFICIAL[config.version][1](name):
+            libs.insert(at, name)
+            at += 1
+    return order + libs
 
 
 if config.link_only and UNOFFICIAL[config.version][2]:

@@ -9,8 +9,8 @@ permissions:
 
 jobs:
   # The configs without a target DOL (RotU DEBUG, RELEASE, MASTERDEBUG): compiled only, one job per game. A workflow of
-  # its own, so a break here leaves Build (the target DOLs) and its Discord progress post alone. RotU DEBUG and
-  # MASTERDEBUG link locally (their libraries from Rat's ratsgc_d.elf and ratsgc_md.elf, which this image doesn't have).
+  # its own, so a break here leaves Build (the target DOLs) and its Discord progress post alone. They link locally
+  # (their libraries from Rat's ratsgc_d.elf, ratsgc_r.elf and ratsgc_md.elf, which this image doesn't have).
   compile:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     container:
