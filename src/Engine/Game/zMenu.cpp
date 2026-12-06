@@ -6,6 +6,9 @@
 #include "iDebug.h"
 #include "iFile.h"
 #include "iPad.h"
+#if GAME == ROTU
+#include "isavegame.h"
+#endif
 #include "iTime.h"
 #include "iTRC.h"
 #include "screenshot.h"
@@ -22,9 +25,15 @@
 #include "xRand.h"
 #include "xRenderState.h"
 #include "xRumbleManager.h"
+#if GAME == ROTU
+#include "xsavegame.h"
+#endif
 #include "xScrFx.h"
 #include "xSkyDome.h"
 #include "xSndMgr.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xstransvc.h"
 #include "xTRC.h"
 #include "xUpdateCull.h"
@@ -73,6 +82,8 @@ static F32 sOneLiner_timer;
 static xSndHandle frozone_speaks = XSNDMGR_INVALID_SND_HANDLE;
 static S32 card;
 static S32 sInMenu;
+static S32 corruptFileCount;
+static char corruptFiles[3][64];
 static F32 ONELINER_WAITTIME = 10.0f;
 static F32 holdTmr = 10.0f;
 static bool sAllowAttract;
@@ -150,7 +161,11 @@ void zMenuSetup()
 
     sAllowAttract = false;
 
+#if GAME == RAT
     zGameInitPlayer(0);
+#else
+    zGameInitPlayer();
+#endif
     zSceneSetup();
     zGameSetupPlayer();
 
@@ -481,6 +496,121 @@ static U32 zMenuUpdateMode()
 DECOMP_FORCEACTIVE("%s(%d) : (ldinst) in '%s'\n", "%s(%d) : (rc) in '%s'\n", "*always*")
 #elif RELEASE
 DECOMP_FORCEACTIVE("*always*")
+#endif
+
+S32 zMenuGetCorruptFile(char (*fileName)[64])
+{
+    for (S32 i = 0; i < corruptFileCount; i++) {
+        strcpy(fileName[i], corruptFiles[i]);
+    }
+
+    return corruptFileCount;
+}
+
+#if GAME != RAT
+S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles)
+{
+    st_XSAVEGAME_DATA* ldinst = xSGInit(XSG_MODE_SAVE);
+    S32 tgtcnt, tgtmax, rc, tgtslot, cardWithSpace = FALSE;
+
+    tgtcnt = xSGTgtCount(ldinst, &tgtmax);
+
+    switch (tgtcnt) {
+    case 2:
+        card = -1;
+        tgtslot = xSGTgtPhysSlotIdx(ldinst, 0);
+        xSGTgtSelect(ldinst, 0);
+        rc = xSGTgtIsFormat(ldinst, 0);
+        if (rc == 0) {
+            *bytesNeeded = -1;
+            *availOnDisk = -1;
+            *neededFiles = -1;
+            card = xSGTgtPhysSlotIdx(ldinst, 0);
+            cardWithSpace = TRUE;
+        } else if (rc < 0) {
+            *bytesNeeded = -5;
+            *availOnDisk = -5;
+            *neededFiles = -5;
+            card = xSGTgtPhysSlotIdx(ldinst, 0);
+            cardWithSpace = TRUE;
+        } else {
+            corruptFileCount = xSGCheckForCorruptFiles(ldinst, corruptFiles);
+            if (corruptFileCount) {
+                *bytesNeeded = -4;
+                *availOnDisk = -4;
+                *neededFiles = -4;
+                card = xSGTgtPhysSlotIdx(ldinst, 0);
+                cardWithSpace = TRUE;
+            } else {
+                cardWithSpace = xSGTgtHaveRoomStartup(ldinst, 0, 0xCC00, -1, bytesNeeded, availOnDisk, neededFiles);
+                if (!cardWithSpace) {
+                    card = xSGTgtPhysSlotIdx(ldinst, 0);
+                    cardWithSpace = FALSE;
+                }
+            }
+        }
+        break;
+    case 1:
+        tgtslot = xSGTgtPhysSlotIdx(ldinst, 0);
+        if (tgtslot == 1) {
+            card = iSGCheckForWrongDevice();
+            if (card >= 0) {
+                cardWithSpace = TRUE;
+                *bytesNeeded = -2;
+                *availOnDisk = -2;
+                *neededFiles = -2;
+                break;
+            }
+        }
+
+        xSGTgtSelect(ldinst, 0);
+        rc = xSGTgtIsFormat(ldinst, 0);
+        if (rc == 0) {
+            *bytesNeeded = -1;
+            *availOnDisk = -1;
+            *neededFiles = -1;
+            card = xSGTgtPhysSlotIdx(ldinst, 0);
+            cardWithSpace = TRUE;
+        } else if (rc < 0) {
+            *bytesNeeded = -5;
+            *availOnDisk = -5;
+            *neededFiles = -5;
+            card = xSGTgtPhysSlotIdx(ldinst, 0);
+            cardWithSpace = TRUE;
+        } else {
+            corruptFileCount = xSGCheckForCorruptFiles(ldinst, corruptFiles);
+            if (corruptFileCount) {
+                *bytesNeeded = -4;
+                *availOnDisk = -4;
+                *neededFiles = -4;
+                card = xSGTgtPhysSlotIdx(ldinst, 0);
+                cardWithSpace = TRUE;
+            } else {
+                cardWithSpace = xSGTgtHaveRoomStartup(ldinst, 1, 0xCC00, -1, bytesNeeded, availOnDisk, neededFiles);
+                if (!cardWithSpace) {
+                    card = xSGTgtPhysSlotIdx(ldinst, 0);
+                }
+            }
+        }
+        break;
+    case 0:
+        cardWithSpace = TRUE;
+        card = iSGCheckForWrongDevice();
+        if (card >= 0) {
+            *bytesNeeded = -2;
+            *availOnDisk = -2;
+            *neededFiles = -2;
+        } else {
+            *bytesNeeded = -3;
+            *availOnDisk = -3;
+            *neededFiles = -3;
+        }
+        break;
+    }
+
+    xSGDone(ldinst);
+    return cardWithSpace ? FALSE : TRUE;
+}
 #endif
 
 U32 zMenuGetBadCard()

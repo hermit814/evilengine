@@ -11,8 +11,8 @@ void zMenuExit();
 void zMenuSetup();
 U32 zMenuLoop(S32 force_draw_black);
 S32 zMenuIsPaused(); // UNUSED
-S32 zMenuGetCorruptFile(char (*fileName)[64]); // UNUSED
-S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles); // UNUSED
+S32 zMenuGetCorruptFile(char (*fileName)[64]);
+S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles);
 void zMenu_DispatcherInput(U32 dispatchEvent, F32*); // UNUSED
 U32 zMenuGetBadCard();
 U32 zMenuFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable,

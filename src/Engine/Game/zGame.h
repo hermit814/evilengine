@@ -39,7 +39,11 @@ void zGameScreenTransitionBegin();
 void zGameScreenTransitionUpdate(F32 percentComplete, char* msg);
 void zGameScreenTransitionUpdate(F32 percentComplete, char* msg, U8* rgba);
 void zGameScreenTransitionEnd();
+#if GAME == RAT
 void zGameInitPlayer(U32);
+#else
+void zGameInitPlayer();
+#endif
 void zGameSetupPlayer();
 void zGamePreRender();
 void zGameDemoText(F32 fTime);
