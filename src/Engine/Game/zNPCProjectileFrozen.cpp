@@ -26,6 +26,9 @@
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zLightWeight.h"
+#if GAME == ROTU
+#include "zMrIncrediblePlayer.h"
+#endif
 #include "zParSysSnowsplosion.h"
 #include "zPlayer.h"
 #include "zScene.h"
@@ -85,9 +88,18 @@ namespace
     {
         blastRadius = THROWN_DAMAGE_RADIUS * radiusMultiplier;
 
+#if GAME == ROTU
+        ((zMrIncrediblePlayer*)CURPLAYERS.GetMrI())->SetFrozenThrowDamage(TRUE);
+#endif
         zHitTarget hitTarget = (zHitTarget)zCombatGetHitTarget(thrown, hit);
+#if GAME == RAT
         sphere_damage(CURPLAYERS[0], *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f, zHS_THROW,
                       zHT_GENERAL);
+#else
+        sphere_damage(CURPLAYERS.GetMrI(), *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 1.0f, 0.0f, zHS_THROW,
+                      hitTarget);
+        ((zMrIncrediblePlayer*)CURPLAYERS.GetMrI())->SetFrozenThrowDamage(FALSE);
+#endif
         return 1;
     }
 

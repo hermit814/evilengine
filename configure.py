@@ -1048,7 +1048,7 @@ config.libs = [
             GameObject(MatchingFor("RAT"), "Engine/Game/zNPCNavigationMesh.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCOneLiner.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCPerception.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zNPCProjectileFrozen.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileFrozen.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileGrub.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileGrubFX.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileMetalSheet.cpp", sym="on"),
