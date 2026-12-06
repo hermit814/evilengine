@@ -7020,7 +7020,7 @@ bink/shared/time/radcb.c:
 bink/src/sdk/decode/expand.c:
 	.text       start:0x80353DC4 end:0x803571C8
 	.text       start:0x803571C8 end:0x803571C8
-	.rodata     start:0x804E34A0 end:0x804E3960
+	.rodata     start:0x804E34A0 end:0x804E3960 align:32
 	.data       start:0x80534400 end:0x80534440
 	.data       start:0x80534440 end:0x80534440
 
@@ -7048,8 +7048,8 @@ bink/src/sdk/fft.c:
 bink/src/sdk/dct.c:
 	.text       start:0x8035E2E8 end:0x8035ED88
 	.text       start:0x8035ED88 end:0x8035ED88
-	.rodata     start:0x804E39C0 end:0x804E5A00
-	.rodata     start:0x804E5A00 end:0x804E5E80
+	.rodata     start:0x804E39C0 end:0x804E5A00 align:32
+	.rodata     start:0x804E5A00 end:0x804E5E80 align:32
 
 bink/src/sdk/bitplane.c:
 	.text       start:0x8035ED88 end:0x803603D4
@@ -7668,34 +7668,34 @@ dolphin/src/ax/AXAlloc.c:
 dolphin/src/ax/AXAux.c:
 	.text       start:0x80396CC4 end:0x803971C8
 	.data       start:0x80536498 end:0x805364E0
-	.bss        start:0x80D3E020 end:0x80D40D20
+	.bss        start:0x80D3E020 end:0x80D40D20 align:32
 	.sbss       start:0x80D6BD70 end:0x80D6BDA8
 
 dolphin/src/ax/AXCL.c:
 	.text       start:0x803971C8 end:0x803976FC
 	.data       start:0x805364E0 end:0x805365B0
-	.bss        start:0x80D40D20 end:0x80D41320
+	.bss        start:0x80D40D20 end:0x80D41320 align:32
 	.sdata      start:0x80D67FD0 end:0x80D67FD8
 	.sbss       start:0x80D6BDA8 end:0x80D6BDC0
 
 dolphin/src/ax/AXOut.c:
 	.text       start:0x803976FC end:0x80397D40
 	.data       start:0x805365B0 end:0x805366E0
-	.bss        start:0x80D41320 end:0x80D45DC0
+	.bss        start:0x80D41320 end:0x80D45DC0 align:32
 	.sdata      start:0x80D67FD8 end:0x80D67FE0
 	.sbss       start:0x80D6BDC0 end:0x80D6BDF8
 
 dolphin/src/ax/AXSPB.c:
 	.text       start:0x80397D40 end:0x80397FB0
 	.data       start:0x805366E0 end:0x80536728
-	.bss        start:0x80D45DC0 end:0x80D45E00
+	.bss        start:0x80D45DC0 end:0x80D45E00 align:32
 	.sbss       start:0x80D6BDF8 end:0x80D6BE20
 
 dolphin/src/ax/AXVPB.c:
 	.text       start:0x80397FB0 end:0x80399938
 	.text       start:0x80399938 end:0x80399938
 	.data       start:0x80536728 end:0x80536A40
-	.bss        start:0x80D45E00 end:0x80D57600
+	.bss        start:0x80D45E00 end:0x80D57600 align:32
 	.sdata      start:0x80D67FE0 end:0x80D67FE8
 	.sbss       start:0x80D6BE20 end:0x80D6BE30
 	.sdata2     start:0x80D71B48 end:0x80D71B50
@@ -7706,11 +7706,11 @@ dolphin/src/ax/AXProf.c:
 
 dolphin/src/ax/AXComp.c:
 	.text       start:0x80399998 end:0x80399998
-	.data       start:0x80536A40 end:0x80538480
+	.data       start:0x80536A40 end:0x80538480 align:32
 
 dolphin/src/ax/DSPCode.c:
 	.text       start:0x80399998 end:0x80399998
-	.data       start:0x80538480 end:0x8053A380
+	.data       start:0x80538480 end:0x8053A380 align:32
 	.sdata      start:0x80D67FE8 end:0x80D67FF0
 
 dolphin/src/axfx/reverb_hi.c:
@@ -7758,7 +7758,7 @@ dolphin/src/card/CARDBios.c:
 
 dolphin/src/card/CARDUnlock.c:
 	.text       start:0x8039DA78 end:0x8039E484
-	.data       start:0x8053B240 end:0x8053B3D8
+	.data       start:0x8053B240 end:0x8053B3D8 align:32
 	.sdata      start:0x80D68010 end:0x80D68018
 
 dolphin/src/card/CARDRdwr.c:
@@ -7851,7 +7851,7 @@ dolphin/src/dvd/dvdfs.c:
 dolphin/src/dvd/dvd.c:
 	.text       start:0x803A5C60 end:0x803A8500
 	.data       start:0x8053D370 end:0x8053DF18
-	.bss        start:0x80D57920 end:0x80D579B8
+	.bss        start:0x80D57920 end:0x80D579B8 align:32
 	.sdata      start:0x80D68040 end:0x80D68058
 	.sbss       start:0x80D6BED8 end:0x80D6BF28
 
@@ -7894,7 +7894,7 @@ dolphin/src/gx/GXInit.c:
 	.text       start:0x803AB184 end:0x803AC948
 	.text       start:0x803AC948 end:0x803AC994
 	.text       start:0x803AC994 end:0x803AC9DC
-	.data       start:0x8053E940 end:0x8053EBF0
+	.data       start:0x8053E940 end:0x8053EBF0 align:32
 	.bss        start:0x80D57B08 end:0x80D58138
 	.sdata      start:0x80D68070 end:0x80D68078
 	.sbss       start:0x80D6BF58 end:0x80D6BF80
@@ -8029,7 +8029,7 @@ dolphin/src/vi/gpioexi.c:
 dolphin/src/os/OS.c:
 	.text       start:0x803CDFCC end:0x803CEC4C
 	.data       start:0x80548AE0 end:0x80548E88
-	.bss        start:0x80D5AF80 end:0x80D5AFF0
+	.bss        start:0x80D5AF80 end:0x80D5AFF0 align:32
 	.sdata      start:0x80D681A0 end:0x80D681E0
 	.sbss       start:0x80D6C080 end:0x80D6C0B8
 
@@ -8119,7 +8119,7 @@ dolphin/src/os/OSResetSW.c:
 dolphin/src/os/OSRtc.c:
 	.text       start:0x803D4EBC end:0x803D5878
 	.data       start:0x8054BA08 end:0x8054BAD0
-	.bss        start:0x80D5B040 end:0x80D5B098
+	.bss        start:0x80D5B040 end:0x80D5B098 align:32
 	.sdata      start:0x80D68288 end:0x80D68290
 
 dolphin/src/os/OSSemaphore.c:
