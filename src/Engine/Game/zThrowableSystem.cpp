@@ -2,6 +2,9 @@
 #include "zThrowableSystem.h"
 
 #include "xBound.h"
+#if GAME == ROTU
+#include "xCam.h"
+#endif
 #include "xCollideSweptSphere.h"
 #include "xClumpColl.h"
 #include "xDebugTweak.h"
@@ -29,7 +32,14 @@
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zNPCCommon.h"
+#if GAME == ROTU
+#include "zNPCRobotTank.h"
+#include "zNPCTypes.h"
+#endif
 #include "zHashes.h"
+#if GAME == ROTU
+#include "zHelperAI.h"
+#endif
 #include "zPad.h"
 #include "zParticleCustom.h"
 #include "zRocket.h"
@@ -65,13 +75,11 @@ const U32 throwEffectFlags[ezCommonPlayerUpgradeLevel_Count] = { 0, 4, 3 };
 zFXShockwaveConfig shockwaveConfig;
 xTWEAKABLE F32 SHOCKWAVE_TIME = 0.5f;
 
-// UNUSED: needed to match (code from RotU GC)
 const xFXRibbon::curve_node ribbon_curve[2] = {
     { 0.0f, { 0xC8, 0xC8, 0xFF, 0x80 }, 1.0f },
     { 1.0f, { 0xFF, 0xFF, 0xFF, 0x00 }, 0.0f }
 };
 
-// UNUSED: needed to match (code from RotU GC)
 xFXRibbon* initRibbon(xFXRibbon* ribbon)
 {
     if (!ribbon) {
@@ -269,7 +277,11 @@ struct PointTarget
 
 RunningThrow* runningThrows;
 PointTarget* addedTargets;
+#if GAME == RAT
 U32 addedTargetsCount;
+#else
+S32 addedTargetsCount;
+#endif
 
 #if DEBUG || RELEASE
 bool sDrawThrowCollision;
@@ -334,7 +346,6 @@ void OnRotationRateChange(const tweak_info& info)
 }
 #endif
 
-// UNUSED: needed to match (code from RotU GC)
 RunningThrow* AllocateThrow(xEnt* object, const zThrowableProperty* property)
 {
     if (!property) {
@@ -436,7 +447,6 @@ void ThrowDebugCallback()
 }
 #endif
 
-// UNUSED: needed to match (code from RotU GC)
 void CalcTrajectory(const xVec3* entCenter, const xVec3* point, const zThrowableProperty* property, const xVec3*,
                     RunningThrow* thr, F32* angle, F32* time)
 {
@@ -476,7 +486,6 @@ void CalcTrajectory(const xVec3* entCenter, const xVec3* point, const zThrowable
     }
 }
 
-// UNUSED: needed to match (code from RotU GC)
 bool CanHit(const xVec3& pos, const xVec3& target, const xVec3& direction, F32 throwRange, F32 cosMaxAngle,
             F32* lengthReturn, F32* cosAngleReturn)
 {
@@ -522,6 +531,16 @@ bool CanHit(const xVec3& pos, const xVec3& target, const xVec3& direction, F32 t
 void DestroyThrow(RunningThrow& thr)
 {
     xEnt* ent = thr.object;
+
+#if GAME == ROTU
+    if (ent) {
+        for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+            if (!CURPLAYERS[i]->Get_humanPlayer()) {
+                CURPLAYERS[i]->GetHelperAI().InvalidateGuardPosition(*thr.object);
+            }
+        }
+    }
+#endif
     thr.object = NULL;
 
     if (thr.ribbon) {
@@ -745,6 +764,19 @@ S32 zThrowableSystemFindRunningThrow(const xEnt* object)
     return -1;
 }
 
+xEnt* zThrowableSystemFindRunningThrowObject(S32 index)
+{
+    return runningThrows[index].object;
+}
+
+xEnt* zThrowableSystemFindRunningThrowTarget(S32 index)
+{
+    if (!runningThrows[index].object) {
+        return NULL;
+    }
+    return (xEnt*)runningThrows[index].target;
+}
+
 void zThrowableSystemStartScenePrepare()
 {
     throwModelMap = NULL;
@@ -962,6 +994,17 @@ void zThrowableSystemReset()
         xMemorySetV32A32(runningThrows, 0, sizeof(RunningThrow) * runningThrowsMaxCount);
 }
 
+U32 zThrowableSystemGetAnimCode(U32 model)
+{
+    const ThrowableModelMap* entry = binary_find(throwModelMap, throwModelMap + throwModelMapCount, model, BinaryMapCompare());
+    return entry != throwModelMap + throwModelMapCount ? entry->animCode : 0;
+}
+
+zThrowableProperty* zThrowableSystemGetProperty(U32 model)
+{
+    return GetThrowableProperty(model);
+}
+
 bool zThrowableSystemModelAddedBeforeSort(U32 model)
 {
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 1137 : 1135, throwModelMapUnsorted, "Only call this when the model map is unsorted. If it's sorted, then you have a fastest alternative \"zThrowableSystemModelAdded\"");
@@ -979,6 +1022,88 @@ bool zThrowableSystemModelAdded(U32 model)
     xASSERT_FMT(!throwModelMapUnsorted, "Only call this when the model map is sorted. The results to this call will most likely be wrong. You should be calling \"zThrowableSystemModelAddedBeforeSort\"");
     const ThrowableModelMap* entry = binary_find(throwModelMap, throwModelMap + throwModelMapCount, model, BinaryMapCompare());
     return entry != throwModelMap + throwModelMapCount;
+}
+
+F32 zThrowableSystemGetLaunchPointAngle(xEnt*, xEnt* ent, const xEnt*, const xVec3* point, const xVec3* velocity)
+{
+    F32 angle;
+    const zThrowableProperty* property = GetThrowableProperty(ent->asset->modelInfoID);
+    CalcTrajectory(xBoundCenter(&ent->bound), point, property, velocity, NULL, &angle, NULL);
+    return angle;
+}
+
+void zThrowableSystemLaunchPoint(xEnt*, xEnt* ent, const xEnt* target, const xVec3* point, const xVec3*,
+                                 zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity)
+{
+    const zThrowableProperty* property = GetThrowableProperty(ent->asset->modelInfoID);
+    RunningThrow* thr = AllocateThrow(ent, property);
+    thr->upgradeLevel = throwUpgradeLevel;
+    thr->target = target;
+    CalcTrajectory(xBoundCenter(&ent->bound), point, property, NULL, thr, NULL, NULL);
+
+    if (throwVelocity) {
+        xVec3Copy(throwVelocity, &thr->velocity);
+    }
+}
+
+F32 zThrowableSystemGetLaunchDirAngle()
+{
+    return 0.0f;
+}
+
+F32 zThrowableSystemGetLaunchVelocity(xEnt* ent)
+{
+    const zThrowableProperty* property = GetThrowableProperty(ent->asset->modelInfoID);
+    xASSERT(property != NULL);
+    return property->maxThrowSpeed;
+}
+
+void zThrowableSystemLaunchDirection(zPlayer* player, xEnt* ent, const xVec3* directionXZ,
+                                     zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity)
+{
+    RunningThrow* thr = AllocateThrow(ent, NULL);
+    thr->upgradeLevel = throwUpgradeLevel;
+    xVec3SMul(&thr->velocity, directionXZ, thr->property->maxThrowSpeed);
+    thr->velocity.y = 0.0f;
+    xVec3Cross(&thr->rotationAxis, &g_Y3, directionXZ);
+
+    player->model->Anim->Single->BilinearLerp[0] = 0.0f;
+
+    if (throwVelocity) {
+        xVec3Copy(throwVelocity, &thr->velocity);
+    }
+}
+
+#if GAME != RAT
+void zThrowableSystemDrop(xEnt* ent, const xVec3* direction)
+{
+    RunningThrow* thr = AllocateThrow(ent, NULL);
+    thr->upgradeLevel = ezCommonPlayerUpgradeLevel_Normal;
+    xVec3SMul(&thr->velocity, direction, COS_DROP_ANGLE * thr->property->dropSpeed);
+    thr->velocity.y = SIN_DROP_ANGLE * thr->property->dropSpeed;
+    thr->rotationRate = 0.0f;
+    thr->dropped = true;
+}
+#endif
+
+void zThrowableSystemDestroy(xEnt* ent, bool impact)
+{
+    if (!runningThrows) {
+        return;
+    }
+
+    S32 index = zThrowableSystemFindRunningThrow(ent);
+    if (index != -1) {
+        runningThrows[index].object = NULL;
+    }
+
+    const zThrowableProperty* property = GetThrowableProperty(ent->asset->modelInfoID);
+    if (property) {
+        U32 result = property->destroyCB(ent, property->destroyCBData, impact);
+        if ((result & 1) && property->shrapnel) {
+            property->shrapnel->initCB(property->shrapnel, ent->model, NULL, NULL, NULL);
+        }
+    }
 }
 
 void zThrowableSystemSweptSpherePrepare(S32 index, xSweptSphere& sws, F32 dt, xVec3& curPos, S32 npcThrow, S32 useOldBound)
@@ -1092,7 +1217,11 @@ void zThrowableSystemUpdate(F32 dt)
 #if RT_FIRST_PLAYABLE
         xASSERT_FMT_L(1416, thr.object->baseType != eBaseTypeNPCEntity, "There is old IN2 NPC Code Ahead Fix Me!!");
 #endif
+#if GAME == RAT
         if (thr.object->baseType == eBaseTypeNPCEntity &&
+#else
+        if (thr.object->baseType == eBaseTypeNPC &&
+#endif
             ((zNPC::zNPCCommon*)thr.object)->manager.getCurrentBehavior() == ((zNPC::zNPCCommon*)thr.object)->manager.getThrowBehavior()) {
             zThrowableSystemSweptSpherePrepare(i, sws, dt, currentPosition, TRUE, TRUE);
         } else {
@@ -1144,7 +1273,11 @@ void zThrowableSystemUpdate(F32 dt)
         }
         xClumpColl_RestoreFilterFlags(old_filter_flags);
 
+#if GAME == RAT
         result |= xSweptSphereToPlayer(&sws, globals.sceneCur, CURPLAYERS[0], k_XENT_COLLTYPE_PC, 0);
+#else
+        result |= xSweptSphereToPlayer(&sws, globals.sceneCur, CURPLAYERS.GetMrI(), k_XENT_COLLTYPE_PC, 0);
+#endif
         if (result) {
             xSweptSphereGetResults(&sws);
 
@@ -1237,7 +1370,6 @@ bool zThrowableSystemHandleCollision(const zThrowableProperty* property, xEnt* t
 
 namespace {
 
-// UNUSED: needed to match (code from RotU GC, Incredibles GC)
 class TargetFind
 {
 public:
@@ -1256,7 +1388,11 @@ public:
         }
 
         zDestructible* dest;
+#if GAME == RAT
         if (ent.baseType != eBaseTypeNPCEntity || !((zNPC::zNPCCommon*)&ent)->CanBeTargeted()) {
+#else
+        if (ent.baseType != eBaseTypeNPC || !((zNPC::zNPCCommon*)&ent)->CanBeTargeted()) {
+#endif
             dest = zDestructibleGetFromEntity(&ent);
             if (!dest || dest->cur_hit_pts == dest->hit_pts) {
                 return true;
@@ -1264,7 +1400,11 @@ public:
         }
 
         U8 priority;
+#if GAME == RAT
         if (ent.baseType == eBaseTypeNPCEntity) {
+#else
+        if (ent.baseType == eBaseTypeNPC) {
+#endif
 #if RT_FIRST_PLAYABLE
             xASSERT_FMT(ent.baseType != eBaseTypeNPCEntity, "There is old IN2 NPC Code Ahead Fix Me!!");
 #endif
@@ -1278,6 +1418,11 @@ public:
             return true;
         }
 
+#if GAME == ROTU
+        if (ent.baseType == eBaseTypeNPC && ((zNPC::zNPCCommon*)&ent)->GetNPCType() == eNPCType_RobotTank) {
+            return AddPossibleTarget(&ent, ((zNPC::zNPCRobotTank*)&ent)->GetReticlePos(), priority, COS_THROW_TARGET_MAX_ANGLE);
+        }
+#endif
         return AddPossibleTarget(&ent, xBoundCenter(&ent.bound), priority, COS_THROW_TARGET_MAX_ANGLE);
     }
 
@@ -1292,7 +1437,6 @@ private:
     const zThrowableProperty* property;
 };
 
-// UNUSED: needed to match (code from RotU GC, Incredibles GC)
 class zThrowableSortFunctor
 {
 public:
@@ -1310,13 +1454,16 @@ public:
             return -1;
         }
 
+#if GAME == RAT
         return target1->priority < target2->priority ? 1 : -1;
+#else
+        return target1->priority > target2->priority ? -1 : 1;
+#endif
     }
 };
 
 } // namespace
 
-// UNUSED: needed to match (code from RotU GC)
 S32 zThrowableSystemFindTargets(zPlayer* player, const xEnt* thrown, const xVec3* direction,
                                 zThrowableSystemTarget* targets, const xEnt* currentTarget, S32 targetSize)
 {
@@ -1389,7 +1536,6 @@ S32 zThrowableSystemFindTargets(zPlayer* player, const xEnt* thrown, const xVec3
 
 namespace {
 
-// UNUSED: needed to match (code from RotU GC)
 bool TargetFind::AddPossibleTarget(const xEnt* ent, const xVec3* pos, U8 priority, F32 cosMaxAngle) const
 {
     F32 lengthToTarget, cosAngle;
@@ -1413,7 +1559,6 @@ bool TargetFind::AddPossibleTarget(const xEnt* ent, const xVec3* pos, U8 priorit
     return ++*numFound < targetSize;
 }
 
-// UNUSED: needed to match (code from RotU GC, Incredibles GC)
 TargetFind::TargetFind(const xEnt* thrown, const xEnt* currentTarget, zThrowableSystemTarget* targets,
                        const xVec3* direction, S32 targetSize, S32* numFound, const zThrowableProperty* property)
     : thrown(thrown), currentTarget(currentTarget), targets(targets), direction(direction), targetSize(targetSize),
@@ -1439,7 +1584,11 @@ U32 zThrowableSystemGeneralCollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, 
 
     zHitTarget hitTarget = (zHitTarget)zCombatGetHitTarget(thrown, hit);
 
+#if GAME == RAT
     if (hit && hit->baseType == eBaseTypeNPCEntity) {
+#else
+    if (hit && hit->baseType == eBaseTypeNPC) {
+#endif
 #if RT_FIRST_PLAYABLE
         xASSERT_FMT_L(1744, hit->baseType != eBaseTypeNPCEntity, "There is old IN2 NPC Code Ahead Fix Me!!");
 #endif
@@ -1449,13 +1598,25 @@ U32 zThrowableSystemGeneralCollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, 
 
     if (row && !xfeq0(row->damageRadius)) {
         blastRadius = row->damageRadius * radiusMultiplier;
+#if GAME == RAT
         sphere_damage(CURPLAYERS[0], *pos, blastRadius, 0, damage, knockback.length(), 0.0f, zHS_THROW, hitTarget);
+#else
+        sphere_damage(CURPLAYERS.GetMrI(), *pos, blastRadius, 0, damage, knockback.length(), 0.0f, zHS_THROW, hitTarget);
+#endif
     } else if (hit) {
         blastRadius = 0.0f;
+#if GAME == RAT
         zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS[0], damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null, 0));
+#else
+        zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS.GetMrI(), damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null, 0));
+#endif
     }
 
+#if GAME == RAT
     if (hit && hit->baseType == eBaseTypeNPCEntity) {
+#else
+    if (hit && hit->baseType == eBaseTypeNPC) {
+#endif
 #if RT_FIRST_PLAYABLE
         xASSERT_FMT_L(1759, hit->baseType != eBaseTypeNPCEntity, "There is old IN2 NPC Code Ahead Fix Me!!");
 #endif

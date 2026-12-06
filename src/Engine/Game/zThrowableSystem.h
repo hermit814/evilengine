@@ -49,8 +49,8 @@ void zThrowableSystemAddTarget(const xVec3* target, U8 priority); // UNUSED
 void zThrowableSystemRemoveTarget(const xVec3* target); // UNUSED
 void zThrowableSystemClearAddedTargets();
 S32 zThrowableSystemFindRunningThrow(const xEnt* object);
-xEnt* zThrowableSystemFindRunningThrowObject(S32 index); // UNUSED
-xEnt* zThrowableSystemFindRunningThrowTarget(S32 index); // UNUSED
+xEnt* zThrowableSystemFindRunningThrowObject(S32 index);
+xEnt* zThrowableSystemFindRunningThrowTarget(S32 index);
 void zThrowableSystemStartScenePrepare();
 void zThrowableSystemAddBasicTypes();
 void zThrowableSystemRegister(U32 baseModel, U32 animCode, F32 minThrowSpeed, F32 maxThrowSpeed, F32 dropSpeed,
@@ -60,19 +60,19 @@ void zThrowableSystemRegister(U32 baseModel, U32 animCode, F32 minThrowSpeed, F3
 void zThrowableSystemFinishScenePrepare();
 void zThrowableSystemReset();
 U32 zThrowableSystemGetFlags(U32 model); // UNUSED
-U32 zThrowableSystemGetAnimCode(U32 model); // UNUSED
-zThrowableProperty* zThrowableSystemGetProperty(U32 model); // UNUSED
+U32 zThrowableSystemGetAnimCode(U32 model);
+zThrowableProperty* zThrowableSystemGetProperty(U32 model);
 bool zThrowableSystemModelAddedBeforeSort(U32 model);
 bool zThrowableSystemModelAdded(U32 model); // UNUSED
-F32 zThrowableSystemGetLaunchPointAngle(xEnt*, xEnt* ent, const xEnt*, const xVec3* point, const xVec3* velocity); // UNUSED
+F32 zThrowableSystemGetLaunchPointAngle(xEnt*, xEnt* ent, const xEnt*, const xVec3* point, const xVec3* velocity);
 void zThrowableSystemLaunchPoint(xEnt*, xEnt* ent, const xEnt* target, const xVec3* point, const xVec3*,
-                                 zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity); // UNUSED
-F32 zThrowableSystemGetLaunchDirAngle(); // UNUSED
-F32 zThrowableSystemGetLaunchVelocity(xEnt* ent); // UNUSED
+                                 zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity);
+F32 zThrowableSystemGetLaunchDirAngle();
+F32 zThrowableSystemGetLaunchVelocity(xEnt* ent);
 void zThrowableSystemLaunchDirection(zPlayer* player, xEnt* ent, const xVec3* directionXZ,
-                                     zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity); // UNUSED
-void zThrowableSystemDrop(xEnt* ent, const xVec3* direction); // UNUSED
-void zThrowableSystemDestroy(xEnt* ent, bool impact); // UNUSED
+                                     zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity);
+void zThrowableSystemDrop(xEnt* ent, const xVec3* direction);
+void zThrowableSystemDestroy(xEnt* ent, bool impact);
 void zThrowableSystemSweptSpherePrepare(S32 index, xSweptSphere& sws, F32 dt, xVec3& curPos, S32 npcThrow,
                                         S32 useOldBound);
 void zThrowableSystemUpdate(F32 dt);
