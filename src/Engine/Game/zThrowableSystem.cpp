@@ -151,6 +151,7 @@ U32 throwModelMapMaxCount;
 
 } // namespace
 
+#if GAME == RAT
 struct zThrowableProperty
 {
     F32 minThrowSpeed;
@@ -168,6 +169,7 @@ struct zThrowableProperty
     xVec3 preferOffset;
     xVec3 preferUp;
 };
+#endif
 
 namespace {
 
