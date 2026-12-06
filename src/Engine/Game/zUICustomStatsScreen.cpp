@@ -449,17 +449,17 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
 #endif
         passed = points >= goal;
         if (sceneFlags & SCENEFLAGS_WAS_COMPLETED) {
-            if (sceneFlags & (0x4 << i)) {
+            if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 passed = true;
             }
         }
         if (passed) {
 #if GAME == RAT
-            targetFlag = 0x4 << i;
+            targetFlag = SCENEFLAGS_GOAL1 << i;
             zUIIncrediblesFindCurrentScene()->flags |= targetFlag;
 #else
             sceneCur = zUIIncrediblesFindCurrentScene();
-            sceneCur->flags |= 0x4 << i;
+            sceneCur->flags |= SCENEFLAGS_GOAL1 << i;
 #endif
         }
     }
@@ -473,17 +473,17 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
         passed = points <= 0;
 #endif
         if (sceneFlags & SCENEFLAGS_WAS_COMPLETED) {
-            if (sceneFlags & (0x4 << i)) {
+            if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 passed = true;
             }
         }
         if (passed) {
 #if GAME == RAT
-            targetFlag = 0x4 << i;
+            targetFlag = SCENEFLAGS_GOAL1 << i;
             zUIIncrediblesFindCurrentScene()->flags |= targetFlag;
 #else
             sceneCur = zUIIncrediblesFindCurrentScene();
-            sceneCur->flags |= 0x4 << i;
+            sceneCur->flags |= SCENEFLAGS_GOAL1 << i;
 #endif
         }
     }
@@ -535,7 +535,7 @@ void zUICustomParrBestScreen::SetupText()
             scoreNum[i]->SetText(numBuff1[i]);
             goalNum[i]->SetText(numBuff2[i]);
         } else {
-            if (sceneFlags & (0x4 << i)) {
+            if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
                 passed = true;
             } else {
@@ -558,7 +558,7 @@ void zUICustomParrBestScreen::SetupText()
         passed = points <= 0;
         if (wasCompleted) {
 #endif
-            if (sceneFlags & (0x4 << i)) {
+            if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 passed = true;
             }
         }
@@ -569,7 +569,7 @@ void zUICustomParrBestScreen::SetupText()
 #else
         if (wasCompleted) {
 #endif
-            if (sceneFlags & (0x4 << i)) {
+            if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 zEntEvent(goalNum[i], eEventUIResetMotion);
                 goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
             }
