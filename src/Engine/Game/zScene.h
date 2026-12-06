@@ -73,6 +73,9 @@ extern F32 gSceneUpdateTime;
 
 bool zSceneIsLoadingPackFile();
 void zSceneSet(xBase* b, S32 idx);
+#if GAME == ROTU
+void zScenePipeForAllNonSceneModels();
+#endif
 void zSceneInit(U32 theSceneID, S32 reloadInProgress);
 void zScene_SetMinVSync();
 void zSceneExit(S32 beginReload);

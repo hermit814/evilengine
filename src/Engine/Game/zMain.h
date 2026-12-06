@@ -22,6 +22,9 @@ void zMainSetPAL();
 void zMainSetNTSC();
 void zMainFirstScreen(S32 mode);
 void zMainMemCardSpaceQuery();
+#if GAME != RAT
+void zMainMemCardRenderText(const char* text, bool enabled);
+#endif
 const char* zStealthDebugGetAssertionHeader();
 const char* zStealthDebugGetAssertionInfo();
 void zMainShowProgressBar(S32 percentage);
