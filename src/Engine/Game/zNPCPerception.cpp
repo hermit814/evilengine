@@ -4,6 +4,9 @@
 #include "xEntMotion.h"
 #include "xGlobals.h"
 #include "xHud.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zCommonPlayer.h"
@@ -406,7 +409,13 @@ F32 zNPCPerception::GetPriorityTargetDistance()
     return target[0].GetDistance();
 }
 
-// UNUSED: needed to match (code from RotU GC)
+void zNPCPerception::SetSmashMeWidgetTarget(xEnt* inWidget)
+{
+    smashMeWidgetTargetEnt = inWidget;
+    ForceCompleteUpdate();
+    UpdateComplete(0.016666668f, false);
+}
+
 void zNPCPerception::SetWidgetTarget(xEnt* inWidget, bool attackForever)
 {
     xASSERT(inWidget);
@@ -416,7 +425,12 @@ void zNPCPerception::SetWidgetTarget(xEnt* inWidget, bool attackForever)
     UpdateComplete(0.016666668f, false);
 }
 
-// UNUSED: needed to match (code from RotU GC)
+void zNPCPerception::ResetWidgetTarget()
+{
+    widgetTargetEnt = NULL;
+    smashMeWidgetTargetEnt = NULL;
+}
+
 void zNPCPerception::PlayerDefeated(zCommonPlayer* player)
 {
     xASSERT(player);

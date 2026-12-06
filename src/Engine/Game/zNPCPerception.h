@@ -60,10 +60,10 @@ public:
     virtual xVec3* GetPriorityTargetPos();
     virtual F32 GetPriorityTargetDistance();
     virtual void DamagedBy(xEnt* damagedByEnt);
-    void SetSmashMeWidgetTarget(xEnt* inWidget); // UNUSED
-    void SetWidgetTarget(xEnt* inWidget, bool attackForever); // UNUSED
-    void ResetWidgetTarget(); // UNUSED
-    void PlayerDefeated(zCommonPlayer* player); // UNUSED
+    void SetSmashMeWidgetTarget(xEnt* inWidget);
+    void SetWidgetTarget(xEnt* inWidget, bool attackForever);
+    void ResetWidgetTarget();
+    void PlayerDefeated(zCommonPlayer* player);
     static void ResetCompleteUpdateCount();
     void ForceCompleteUpdate();
     bool CanWeDoCompleteUpdate(F32 seconds);
