@@ -19,30 +19,9 @@
 #include "xString.h"
 #include "zNPCAsset.h"
 #include "xstransvc.h"
-#if GAME == RAT
-#include "zNPCChef.h"
-#else
-#include "zNPCBlurFX.h"
-#include "zNPCBomber.h"
-#include "zNPCBossUnderminerDrill.h"
-#include "zNPCBossUnderminerUM.h"
-#include "zNPCChicken.h"
-#endif
 #include "zNPCDodgeList.h"
-#if GAME != RAT
-#include "zNPCDrillMovementDust.h"
-#include "zNPCDriller.h"
-#include "zNPCEnforcer.h"
-#include "zNPCFireball.h"
-#endif
 #include "zNPCFootsteps.h"
-#if GAME != RAT
-#include "zNPCGroundShooter.h"
-#endif
 #include "zNPCLevelSpecific.h"
-#if GAME != RAT
-#include "zNPCMelee.h"
-#endif
 #include "zNPCMgrpv.h"
 #include "zNPCNavigation.h"
 #include "zEnt.h"
@@ -50,17 +29,29 @@
 #include "zNPCPerception.h"
 #include "zOneLinerSystem.h"
 #include "zNPCProjectileFrozen.h"
+#include "zPlayer.h"
+#include "zScene.h"
 #if GAME == RAT
+#include "zNPCChef.h"
 #include "zNPCThiefOld.h"
 #include "zNPCTypesIN2.h"
 #else
+#include "zNPCBlurFX.h"
+#include "zNPCBomber.h"
+#include "zNPCBossUnderminerDrill.h"
+#include "zNPCBossUnderminerUM.h"
+#include "zNPCChicken.h"
+#include "zNPCDriller.h"
+#include "zNPCDrillMovementDust.h"
+#include "zNPCEnforcer.h"
+#include "zNPCFireball.h"
+#include "zNPCGroundShooter.h"
+#include "zNPCMelee.h"
 #include "zNPCRat.h"
 #include "zNPCRobotTank.h"
 #include "zNPCScientist.h"
 #include "zNPCTypes.h"
 #endif
-#include "zPlayer.h"
-#include "zScene.h"
 
 #include "decomp.h"
 

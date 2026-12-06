@@ -16,9 +16,6 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "iSystem.h"
 #include "iTime.h"
 #include "iTRC.h"
-#if GAME == ROTU
-#include "xCam.h"
-#endif
 #include "xColor.h"
 #include "xEnt.h"
 #include "xEntBoulder.h"
@@ -60,9 +57,6 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "zCineFX.h"
 #include "zCombatSystem.h"
 #include "zCommonPlayer.h"
-#if GAME == RAT
-#include "zComponentTypes.h"
-#endif
 #include "zConfiguration.h"
 #include "zDispatcher.h"
 #include "zEconomics.h"
@@ -76,40 +70,32 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "zHud.h"
 #include "zLoadingScreen.h"
 #include "zMenu.h"
-#if GAME == RAT
-#include "zMiniGameManager.h"
-#endif
-#if GAME == RAT
-#include "zMiniME.h"
-#endif
-#if GAME == RAT
-#include "zModuleMgr.h"
-#endif
-#if GAME == RAT
-#include "zNPCManager.h"
-#endif
-#if GAME == ROTU
-#include "zNPCCombat.h"
-#endif
 #include "zNPCMgr.h"
 #include "zPad.h"
 #include "zParCmd.h"
-#if GAME == ROTU
-#include "zPlayerBase.h"
-#endif
 #include "zScene.h"
 #include "zShrapnel.h"
 #include "zSplash.h"
 #include "zTalkBox.h"
 #include "zTimer.h"
-#if GAME == ROTU
-#include "zUICustomArtworkManager.h"
-#include "zUICustomHUD.h"
-#endif
 #include "zUICustomLevelManager.h"
 #include "zUICustomWireframe.h"
 #include "zUIIncredibles.h"
 #include "zVar.h"
+#if GAME == RAT
+#include "zComponentTypes.h"
+#include "zMiniGameManager.h"
+#include "zMiniME.h"
+#include "zModuleMgr.h"
+#include "zNPCManager.h"
+#endif
+#if GAME == ROTU
+#include "xCam.h"
+#include "zNPCCombat.h"
+#include "zPlayerBase.h"
+#include "zUICustomArtworkManager.h"
+#include "zUICustomHUD.h"
+#endif
 
 #include "decomp.h"
 

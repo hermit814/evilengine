@@ -4,9 +4,6 @@
 #include "zAnimCache.h"
 #include "zBase.h"
 #include "zCam.h"
-#if GAME == RAT
-#include "zCarryableObject.h"
-#endif
 #include "zCheat.h"
 #include "zCombat.h"
 #include "zCombatSystem.h"
@@ -14,48 +11,24 @@
 #include "zEconomics.h"
 #include "zEGenerator.h"
 #include "zEntButton.h"
-#if GAME == ROTU
-#include "zEntTrigger.h"
-#endif
 #include "zEvent.h"
 #include "zFXLightDust.h"
-#if GAME == ROTU
-#include "zGame.h"
-#endif
 #include "zGoo.h"
 #include "zHashes.h"
 #if GAME == RAT
 #include "zINPC.h"
-#else
-#include "zHudExperiencePointMeter.h"
-#include "zHudHealthMeter.h"
-#include "zInteraction.h"
 #endif
 #include "zNPCCommon.h"
-#if GAME == RAT
-#include "zNPCGate.h"
-#endif
 #include "zOneLinerSystem.h"
 #include "zPad.h"
 #include "zPickup.h"
 #if GAME == RAT
-#include "zCommonPlayerActions.h"
 #include "zRemyPlayerActions.h"
-#include "zCommonPlayerContextActions.h"
-#else
-#include "zMrIncrediblePlayerActions.h"
 #endif
 #include "zRocket.h"
 #include "zRubbleGenerator.h"
 #include "zScene.h"
-#if GAME == ROTU
-#include "zSparkEmitter.h"
-#include "zSplash.h"
-#endif
 #include "zSurface.h"
-#if GAME == RAT
-#include "zSpringboard.h"
-#endif
 #include "zSurfAsset.h"
 #include "iAnim.h"
 #include "xCM.h"
@@ -75,6 +48,24 @@
 #include "xSndMgr.h"
 #include "xSpline.h"
 #include "xSurface.h"
+#if GAME == RAT
+#include "zCarryableObject.h"
+#include "zCommonPlayerActions.h"
+#include "zCommonPlayerContextActions.h"
+#include "zNPCGate.h"
+#include "zSpringboard.h"
+#else
+#include "zHudExperiencePointMeter.h"
+#include "zHudHealthMeter.h"
+#include "zInteraction.h"
+#include "zMrIncrediblePlayerActions.h"
+#endif
+#if GAME == ROTU
+#include "zEntTrigger.h"
+#include "zGame.h"
+#include "zSparkEmitter.h"
+#include "zSplash.h"
+#endif
 
 #include "decomp.h"
 

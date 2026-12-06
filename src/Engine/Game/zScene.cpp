@@ -50,9 +50,6 @@
 #include "xserializer.h"
 #include "xShadow.h"
 #include "xSoundFX.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xstransvc.h"
 #include "xString.h"
 #include "xSurface.h"
@@ -64,14 +61,6 @@
 #include "zAnimCustom.h"
 #include "zAnimList.h"
 #include "zAutoTweak.h"
-#if GAME == RAT
-#include "zButtonMasherWidget.h"
-#endif
-#if GAME == ROTU
-#include "zBulletMarkAsset.h"
-#include "zBulletTime.h"
-#include "zBulletTimeAsset.h"
-#endif
 #include "zCam.h"
 #include "zCameraCurve.h"
 #include "zCameraFly.h"
@@ -79,47 +68,18 @@
 #include "zCameraTweak.h"
 #include "zCamMarker.h"
 #include "zCamPreset.h"
-#if GAME == RAT
-#include "zCarryableObject.h"
-#endif
 #include "zCheat.h"
 #include "zCheckpoint.h"
 #include "zCineFX.h"
 #include "zCollGeom.h"
-#if GAME == ROTU
-#include "zCombat.h"
-#endif
 #include "zCombatSystem.h"
 #include "zCombo.h"
-#if GAME == RAT
-#include "zComponentTypes.h"
-#endif
-#if GAME == ROTU
-#include "zCommonPlayer.h"
-#endif
 #include "zConditional.h"
-#if GAME == RAT
-#include "zContextObjectClimbableRope.h"
-#include "zContextObjectPoleSwing.h"
-#include "zContextObjectTightrope.h"
-#endif
-#if GAME == ROTU
-#include "zConfiguration.h"
-#endif
 #include "zConversation.h"
 #include "zCutsceneMgr.h"
-#if GAME == ROTU
-#include "zDestructible.h"
-#endif
 #include "zDispatcher.h"
 #include "zDust.h"
-#if GAME == RAT
-#include "zEditorLink.h"
-#endif
 #include "zEGenerator.h"
-#if GAME == ROTU
-#include "zEnt.h"
-#endif
 #include "zEntButton.h"
 #include "zEntSimpleObj.h"
 #include "zEntTrigger.h"
@@ -128,18 +88,8 @@
 #include "zFlameEmitter.h"
 #include "zFlameThrower.h"
 #include "zForceFieldEffect.h"
-#if GAME == ROTU
-#include "zFreezableObject.h"
-#include "zFrostEffect.h"
-#include "zFrozoneBlast.h"
-#endif
 #include "zFrozoneIce.h"
 #include "zFX.h"
-#if GAME == ROTU
-#include "zFXBossBrain.h"
-#include "zFXFreezeNPC.h"
-#include "zFXFrozoneSkis.h"
-#endif
 #include "zFXLightDust.h"
 #include "zFXRibbonPool.h"
 #include "zGame.h"
@@ -153,65 +103,29 @@
 #include "zHangable.h"
 #include "zHashes.h"
 #if GAME == RAT
-#include "zHeistInteractionObject.h"
 #include "zHeistLookoutPoint.h"
-#include "zHeistManager.h"
-#include "zHeistMovementPath.h"
-#include "zHeistNPCInterface.h"
 #endif
 #include "zHud.h"
-#if GAME == RAT
-#include "zHUDCompass.h"
-#endif
 #include "zIncrediSlam.h"
 #include "zInteraction.h"
 #include "zJSPExtraData.h"
 #include "zLaserBeam.h"
-#if GAME == ROTU
-#include "zLayerType.h"
-#endif
 #include "zLightning.h"
 #include "zLOD.h"
 #include "zMain.h"
-#if GAME == RAT
-#include "zMiniGameBase.h"
-#include "zMiniGameCongaLine.h"
-#include "zMiniGameDefendTheBase.h"
-#include "zMiniGameGrapeStomper.h"
-#include "zMiniGamePufferoids.h"
-#include "zMiniGameRatOnBall.h"
-#include "zMiniME.h"
-#include "zMission.h"
-#include "zModuleMgr.h"
-#endif
 #include "zMovePoint.h"
 #include "zMusic.h"
 #include "zNavigationMesh.h"
 #include "zNPCAsset.h"
-#if GAME == ROTU
-#include "zNPCCombat.h"
-#endif
 #include "zNPCCommonBehavior.h"
 #include "zNPCCoverPoint.h"
 #include "zNPCCustomAV.h"
 #include "zNPCDodgeList.h"
-#if GAME == RAT
-#include "zNPCGate.h"
-#endif
 #include "zNPCGroup.h"
-#if GAME == RAT
-#include "zNPCManager.h"
-#endif
 #include "zNPCMgr.h"
 #include "zNPCNavigationMesh.h"
 #if GAME == RAT
 #include "zNPCWalls.h"
-#endif
-#if GAME == ROTU
-#include "zNPCProjectileExplodingGrub.h"
-#include "zNPCProjectileGrub.h"
-#include "zNPCProjectileMetalSheet.h"
-#include "zNPCProjectileTrackingGrub.h"
 #endif
 #include "zOneLinerSystem.h"
 #include "zParCmd.h"
@@ -223,18 +137,8 @@
 #include "zPlatform.h"
 #include "zPlayer.h"
 #include "zPlayerBase.h"
-#if GAME == RAT
-#include "zPlayerLocationPlatform.h"
-#endif
 #include "zPortal.h"
-#if GAME == RAT
-#include "zPourStream.h"
-#endif
 #include "zProgressScript.h"
-#if GAME == RAT
-#include "zPushableObject.h"
-#include "zRaftTrack.h"
-#endif
 #include "zReactiveAnimation.h"
 #include "zReference.h"
 #include "zRenderState.h"
@@ -249,9 +153,6 @@
 #include "zSparkEmitter.h"
 #include "zSplash.h"
 #include "zSpotlight.h"
-#if GAME == RAT
-#include "zSpringboard.h"
-#endif
 #include "zSurface.h"
 #include "zSymbol.h"
 #include "zTalkBox.h"
@@ -262,16 +163,9 @@
 #include "zTransient.h"
 #include "zTransientModel.h"
 #include "zUberLaser.h"
-#if GAME == ROTU
-#include "zUI.h"
-#endif
 #include "zUIBox.h"
 #include "zUIController.h"
 #include "zUICustomLevelManager.h"
-#if GAME == ROTU
-#include "zUICustomGenericHUD.h"
-#include "zUICustomHUD.h"
-#endif
 #include "zUICustomOptionsManager.h"
 #include "zUIImage.h"
 #include "zUIIncredibles.h"
@@ -287,6 +181,62 @@
 #include "zZipLine.h"
 #include "xLightVolume.h"
 #include "xOneLiner.h"
+#if GAME == RAT
+#include "zButtonMasherWidget.h"
+#include "zCarryableObject.h"
+#include "zComponentTypes.h"
+#include "zContextObjectClimbableRope.h"
+#include "zContextObjectPoleSwing.h"
+#include "zContextObjectTightrope.h"
+#include "zEditorLink.h"
+#include "zHeistInteractionObject.h"
+#include "zHeistManager.h"
+#include "zHeistMovementPath.h"
+#include "zHeistNPCInterface.h"
+#include "zHUDCompass.h"
+#include "zMiniGameBase.h"
+#include "zMiniGameCongaLine.h"
+#include "zMiniGameDefendTheBase.h"
+#include "zMiniGameGrapeStomper.h"
+#include "zMiniGamePufferoids.h"
+#include "zMiniGameRatOnBall.h"
+#include "zMiniME.h"
+#include "zMission.h"
+#include "zModuleMgr.h"
+#include "zNPCGate.h"
+#include "zNPCManager.h"
+#include "zPlayerLocationPlatform.h"
+#include "zPourStream.h"
+#include "zPushableObject.h"
+#include "zRaftTrack.h"
+#include "zSpringboard.h"
+#endif
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#include "zBulletMarkAsset.h"
+#include "zBulletTime.h"
+#include "zBulletTimeAsset.h"
+#include "zCombat.h"
+#include "zCommonPlayer.h"
+#include "zConfiguration.h"
+#include "zDestructible.h"
+#include "zEnt.h"
+#include "zFreezableObject.h"
+#include "zFrostEffect.h"
+#include "zFrozoneBlast.h"
+#include "zFXBossBrain.h"
+#include "zFXFreezeNPC.h"
+#include "zFXFrozoneSkis.h"
+#include "zLayerType.h"
+#include "zNPCCombat.h"
+#include "zNPCProjectileExplodingGrub.h"
+#include "zNPCProjectileGrub.h"
+#include "zNPCProjectileMetalSheet.h"
+#include "zNPCProjectileTrackingGrub.h"
+#include "zUI.h"
+#include "zUICustomGenericHUD.h"
+#include "zUICustomHUD.h"
+#endif
 
 #include "decomp.h"
 

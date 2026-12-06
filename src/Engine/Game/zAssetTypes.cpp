@@ -26,37 +26,27 @@
 #include "zCutsceneMgr.h"
 #include "zEnv.h"
 #include "zGlobals.h"
+#include "zInteraction.h"
+#include "zNPCBaseIN2.h"
+#include "zNPCCommon.h"
+#include "zNPCTypes.h"
+#include "zPlatform.h"
+#include "zScene.h"
 #if GAME == RAT
 #include "zHumanVehiclePlayer.h"
-#endif
-#include "zInteraction.h"
-#if GAME == RAT
 #include "zMiniGameAvoidTheStuffPlayer.h"
 #include "zMiniGameGrapeStomperPlayer.h"
 #include "zMiniGamePufferoidsPlayer.h"
 #include "zMiniGameRatOnBallPlayer.h"
-#else
-#include "zNPC.h"
-#endif
-#include "zNPCBaseIN2.h"
-#include "zNPCCommon.h"
-#if GAME == RAT
 #include "zNPCManager.h"
-#else
-#include "zNPCMgr.h"
-#include "zNPCMgrpv.h"
-#endif
-#include "zNPCTypes.h"
-#include "zPlatform.h"
-#if GAME == RAT
 #include "zRatBallPlayer.h"
 #include "zRemyPlayer.h"
-#else
-#include "zPlayer.h"
-#endif
-#include "zScene.h"
-#if GAME == RAT
 #include "zSpringboard.h"
+#else
+#include "zNPC.h"
+#include "zNPCMgr.h"
+#include "zNPCMgrpv.h"
+#include "zPlayer.h"
 #endif
 
 #if GAME == ROTU

@@ -2,28 +2,22 @@
 #include "zCommonPlayerActions.h"
 
 #include "xCutsceneMgr.h"
-#if GAME == RAT
-#include "xDebugTweak.h"
-#endif
 #include "xFX.h"
 #include "xRand.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "zCombo.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
-#if GAME == ROTU
-#include "zNPCMgr.h"
-#endif
 #include "zOneLinerSystem.h"
-#if GAME == RAT
-#include "zPlayerActionRopeClimb.h"
-#endif
 #include "zScene.h"
 #include "zSurface.h"
+#if GAME == RAT
+#include "xDebugTweak.h"
+#include "zPlayerActionRopeClimb.h"
+#endif
 #if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#include "zNPCMgr.h"
 #include "zUI.h"
 #include "zUICustomHUD.h"
 #endif

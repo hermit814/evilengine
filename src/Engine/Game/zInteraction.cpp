@@ -2,13 +2,7 @@
 #include "zInteraction.h"
 
 #include "xAnim.h"
-#if GAME == ROTU
-#include "xCollide.h"
-#endif
 #include "xCutscene.h"
-#if GAME == RAT
-#include "xDebugTweak.h"
-#endif
 #include "xEnt.h"
 #include "xEntMotion.h"
 #include "xFX.h"
@@ -19,38 +13,34 @@
 #include "xHud.h"
 #include "xLight.h"
 #include "xMemory.h"
-#if GAME == ROTU
-#include "xModel.h"
-#endif
 #include "xRenderState.h"
 #include "xScene.h"
-#if GAME == ROTU
-#include "xSplineAsset.h"
-#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "zCommonPlayer.h"
 #include "zEntSimpleObj.h"
 #include "zEntTrigger.h"
-#if GAME == ROTU
-#include "zEnv.h"
-#endif
 #include "zEvent.h"
-#if GAME == ROTU
-#include "zFrozoneIce.h"
-#endif
 #include "zGlobals.h"
+#include "zReticle.h"
+#include "zScene.h"
+#include "zSparkEmitter.h"
+#include "zSurfAsset.h"
 #if GAME == RAT
+#include "xDebugTweak.h"
 #include "zHeistInteractionObject.h"
 #include "zHeistLookoutPoint.h"
 #else
 #include "zProgressScript.h"
 #include "zRenderState.h"
 #endif
-#include "zReticle.h"
-#include "zScene.h"
-#include "zSparkEmitter.h"
-#include "zSurfAsset.h"
+#if GAME == ROTU
+#include "xCollide.h"
+#include "xModel.h"
+#include "xSplineAsset.h"
+#include "zEnv.h"
+#include "zFrozoneIce.h"
+#endif
 
 #include <string.h>
 

@@ -42,9 +42,6 @@
 #include "xTextAsset.h"
 #include "xTextureManager.h"
 #include "xTRC.h"
-#if GAME == ROTU
-#include "xTriggerAsset.h"
-#endif
 #include "xUpdateCull.h"
 #include "xutil.h"
 #include "zAsync.h"
@@ -66,35 +63,20 @@
 #include "zGrass.h"
 #include "zHashes.h"
 #include "zHud.h"
-#if GAME == ROTU
-#include "zInteraction.h"
-#endif
 #include "zJSPExtraData.h"
 #include "zLoadingScreen.h"
 #include "zLOD.h"
 #include "zMain.h"
 #include "zMenu.h"
 #include "zMusic.h"
-#if GAME == ROTU
-#include "zNPC.h"
-#endif
 #include "zNPCCommon.h"
 #include "zNPCDodgeList.h"
-#if GAME == ROTU
-#include "zNPCMgr.h"
-#endif
 #include "zOtherAsset.h"
 #include "zPad.h"
 #include "zParticleGenerator.h"
-#if GAME == ROTU
-#include "zPlatform.h"
-#endif
 #include "zPlayer.h"
 #include "zPlayerBase.h"
 #include "zPlayerContainer.h"
-#if GAME == RAT
-#include "zPlayerLocationPlatform.h"
-#endif
 #include "zPortal.h"
 #include "zRenderState.h"
 #include "zReticle.h"
@@ -103,21 +85,25 @@
 #include "zScene.h"
 #include "zThrowableSystem.h"
 #include "zUI.h"
-#if GAME == ROTU
-#include "zUICustomHUD.h"
-#endif
 #include "zUICustomJoinScreenManager.h"
 #include "zUICustomLevelManager.h"
 #include "zUICustomMissionCompleteManager.h"
-#if GAME == ROTU
-#include "zUICustomUpgrade.h"
-#endif
 #include "zUICustomWireframe.h"
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zVolume.h"
+#if GAME == RAT
+#include "zPlayerLocationPlatform.h"
+#endif
 #if GAME == ROTU
+#include "xTriggerAsset.h"
 #include "zBulletTime.h"
+#include "zInteraction.h"
+#include "zNPC.h"
+#include "zNPCMgr.h"
+#include "zPlatform.h"
+#include "zUICustomHUD.h"
+#include "zUICustomUpgrade.h"
 #endif
 
 #include "decomp.h"

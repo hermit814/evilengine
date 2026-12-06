@@ -17,22 +17,11 @@
 #include "xScrFx.h"
 #include "xSnd.h"
 #include "xSndMgr.h"
-#if GAME == ROTU
-#include "xSpacePartitionTree.h"
-#endif
 #include "xString.h"
 #include "xTRC.h"
 #include "xTextureManager.h"
 #include "xstransvc.h"
-#if GAME == ROTU
-#include "zBulletTime.h"
-#endif
 #include "zCam.h"
-#if GAME == RAT
-#include "zCompStateMachine.h"
-#else
-#include "zCommonPlayer.h"
-#endif
 #include "zEvent.h"
 #include "zFMV.h"
 #include "zGame.h"
@@ -41,10 +30,6 @@
 #include "zHud.h"
 #include "zMain.h"
 #include "zMenu.h"
-#if GAME == RAT
-#include "zMiniGameManager.h"
-#include "zMiniME.h"
-#endif
 #include "zMusic.h"
 #include "zNavigationMesh.h"
 #include "zOtherAsset.h"
@@ -52,17 +37,24 @@
 #include "zSaveLoad.h"
 #include "zScene.h"
 #include "zUI.h"
-#if GAME == ROTU
-#include "zUICustomHUD.h"
-#endif
 #include "zUICustomLevelManager.h"
 #include "zUICustomOptionsManager.h"
-#if GAME == ROTU
-#include "zUICustomUpgrade.h"
-#endif
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zVar.h"
+#if GAME == RAT
+#include "zCompStateMachine.h"
+#include "zMiniGameManager.h"
+#include "zMiniME.h"
+#else
+#include "zCommonPlayer.h"
+#endif
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#include "zBulletTime.h"
+#include "zUICustomHUD.h"
+#include "zUICustomUpgrade.h"
+#endif
 
 #include "decomp.h"
 
