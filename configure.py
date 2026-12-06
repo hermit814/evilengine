@@ -1002,7 +1002,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zFXRibbonPool.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zFXScreenDecal.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zFXShockwave.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zGame.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGame.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGameExtras.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGameState.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zGoo.cpp", sym="on"),

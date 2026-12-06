@@ -42,6 +42,9 @@
 #include "xTextAsset.h"
 #include "xTextureManager.h"
 #include "xTRC.h"
+#if GAME == ROTU
+#include "xTriggerAsset.h"
+#endif
 #include "xUpdateCull.h"
 #include "xutil.h"
 #include "zAsync.h"
@@ -63,21 +66,35 @@
 #include "zGrass.h"
 #include "zHashes.h"
 #include "zHud.h"
+#if GAME == ROTU
+#include "zInteraction.h"
+#endif
 #include "zJSPExtraData.h"
 #include "zLoadingScreen.h"
 #include "zLOD.h"
 #include "zMain.h"
 #include "zMenu.h"
 #include "zMusic.h"
+#if GAME == ROTU
+#include "zNPC.h"
+#endif
 #include "zNPCCommon.h"
 #include "zNPCDodgeList.h"
+#if GAME == ROTU
+#include "zNPCMgr.h"
+#endif
 #include "zOtherAsset.h"
 #include "zPad.h"
 #include "zParticleGenerator.h"
+#if GAME == ROTU
+#include "zPlatform.h"
+#endif
 #include "zPlayer.h"
 #include "zPlayerBase.h"
 #include "zPlayerContainer.h"
+#if GAME == RAT
 #include "zPlayerLocationPlatform.h"
+#endif
 #include "zPortal.h"
 #include "zRenderState.h"
 #include "zReticle.h"
@@ -86,13 +103,22 @@
 #include "zScene.h"
 #include "zThrowableSystem.h"
 #include "zUI.h"
+#if GAME == ROTU
+#include "zUICustomHUD.h"
+#endif
 #include "zUICustomJoinScreenManager.h"
 #include "zUICustomLevelManager.h"
 #include "zUICustomMissionCompleteManager.h"
+#if GAME == ROTU
+#include "zUICustomUpgrade.h"
+#endif
 #include "zUICustomWireframe.h"
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zVolume.h"
+#if GAME == ROTU
+#include "zBulletTime.h"
+#endif
 
 #include "decomp.h"
 
@@ -302,7 +328,11 @@ static void zGameInit_Guts(U32 theSceneID)
 
     zNPC::init_system();
 
+#if GAME == RAT
     zGameInitPlayer(theSceneID);
+#else
+    zGameInitPlayer();
+#endif
     zCamReset(true);
 
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
@@ -314,7 +344,11 @@ void zGameInit(U32 theSceneID)
 {
     xTRACE_FUNCTION_TIME_L(526, __FILE__);
 
+#if GAME == RAT
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+#else
+    for (S32 i = 0; i < PLAYER_COUNT; i++) {
+#endif
         if (CURPLAYERS[i])
             CURPLAYERS[i]->ResetStats();
     }
@@ -570,7 +604,11 @@ void zGameLoop()
         }
 #endif
 
+#if GAME == RAT
         sTimeElapsed = CLAMP(sTimeElapsed, EPSILON, 0.1f);
+#else
+        sTimeElapsed = CLAMP(sTimeElapsed, 0.0f, 0.1f);
+#endif
 
         if (globals.fmvJustFinished) {
             globals.fmvJustFinished = false;
@@ -605,6 +643,10 @@ void zGameLoop()
 
             sTimeElapsed *= globals.timeMultiplier;
         }
+
+#if GAME == ROTU
+        sTimeElapsed = zBulletTime_Update(sTimeElapsed);
+#endif
 
         s_dbloop_elaptick = t1 - t0;
         s_dbloop_elapsec = gRealTimeElapsed;
@@ -962,7 +1004,9 @@ void zGameLoop()
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
                 CURPLAYERS[i]->update(CURPLAYERS[i], globals.sceneCur, sTimeElapsed);
             }
+#if GAME == RAT
             zPlayerLocationPlatformConnector::UpdateAll(sTimeElapsed);
+#endif
         }
 
         if (!isPaused) {
@@ -973,6 +1017,10 @@ void zGameLoop()
             zNPCDodgeListUpdate(sTimeElapsed);
 
             zReticle_Update(sTimeElapsed);
+
+#if GAME == ROTU
+            zInteraction_PostUpdate(sTimeElapsed);
+#endif
 
             zGameSndListenerUpdate(sTimeElapsed);
         }
@@ -1005,7 +1053,15 @@ void zGameLoop()
         zCamPreset::update_all(sTimeElapsed);
 
         if (!isPaused) {
+#if GAME == ROTU
+            if (zBulletTime_IsActive()) {
+                zCamUpdate(sTimeElapsed * zBulletTime_GetScale());
+            } else {
+                zCamUpdate(sTimeElapsed);
+            }
+#else
             zCamUpdate(sTimeElapsed);
+#endif
         }
 
         xCameraFXBegin(globals.cam->mat);
@@ -1217,10 +1273,12 @@ void zGameLoop()
                     zUISetActivePlayersAtInitiatedPause(trccount);
                     zSceneEnableDrawing(globals.sceneCur, false);
                 }
+#if GAME == RAT
                 zGamePauseIfPossible();
 
                 xASSERT_L(2306, trccount > 0);
                 ((zUICustomJoinScreenManager*)pUICustomDropJoinSceneManager)->SetDropJoinText(trccount);
+#endif
                 xTRCPadDisplayMessage(startidx, TRC_PadMissing);
             }
         }
@@ -1340,6 +1398,9 @@ void zGamePause()
     xTRACE_FUNCTION_TIME_L(2499, __FILE__);
 
     if (gGameMode != eGameMode_Pause) {
+#if GAME == ROTU
+        zBulletTime_Stop();
+#endif
         zUIMgrSetScreenLetterBox(false);
 
         zGameModeSwitch(eGameMode_Pause);
@@ -1351,6 +1412,7 @@ void zGamePause()
     }
 }
 
+#if GAME == RAT
 void zGamePauseIfPossible()
 {
     if (zGameGetOstrich() != eGameOstrich_InScene)
@@ -1370,6 +1432,7 @@ void zGamePauseIfPossible()
 
     zGamePause();
 }
+#endif
 
 void zGameStall()
 {
@@ -1452,7 +1515,11 @@ static void zGameUpdateMode()
 
                 S32 startpadidx = 0;
 
+#if GAME == RAT
                 if (!zUIGetTimer() && (pad->pressed & k_XPAD_START) && (!globals.bAllowMasterCheats || !(pad->on & k_XPAD_E))) {
+#else
+                if (!zUICustomUpgradeScreenSwapEventsHack() && !zUIGetTimer() && (pad->pressed & k_XPAD_START) && (!globals.bAllowMasterCheats || !(pad->on & k_XPAD_E))) {
+#endif
                     switch (zGameOkToPause()) {
                     case PA_NONE:
                         xTRCReset();
@@ -1464,14 +1531,51 @@ static void zGameUpdateMode()
                             case TRC_PadInserted:
                                 padcount = xTRCPadCountWereActiveTotal();
                                 if (padcount == 1) {
+#if GAME == ROTU
+                                    if (globals.enableHUD) {
+                                        zEntEvent(pUICustomHUDManager->GetUI(), eEventUIHUDPauseGame);
+                                    }
+                                    zUIIncrediblesSetPauseType(PAUSE_JOIN);
+                                    ((zUICustomJoinScreenManager*)pUICustomDropJoinSceneManager)->SetLockPauseText(true);
+                                    zUISetPadPortInitiatedPause(port);
+                                    zUISetActivePlayersAtInitiatedPause(padcount);
+
+                                    S32 pausePort = zUIGetPadPortInitiatedPause();
+                                    if (xTRCPadGetStatePort(pausePort) == TRC_PadInserted && xTRCPadGetPadStatePort(pausePort) == TRC_PadStatePresent && zUIIncrediblesGetPauseType() == PAUSE_JOIN) {
+                                        xTRCPadSetStatePadPort(pausePort, TRC_PadActive);
+                                        xTRCPadReOrder();
+                                    }
+
+                                    zUISetTimer(1.7f);
+                                    pad->pressed &= ~k_XPAD_SELECT;
+#endif
                                     zGamePause();
                                 }
                                 break;
                             case TRC_PadActive:
                                 padcount = xTRCPadCountWereActiveTotal();
+#if GAME == ROTU
+                                if (globals.enableHUD) {
+                                    zEntEvent(pUICustomHUDManager->GetUI(), eEventUIHUDPauseGame);
+                                }
+                                switch (padcount) {
+                                case 1:
+                                    zUIIncrediblesSetPauseType(PAUSE_NORMAL);
+                                    ((zUICustomJoinScreenManager*)pUICustomDropJoinSceneManager)->SetLockPauseText(true);
+                                    break;
+                                case 2:
+                                    zUIIncrediblesSetPauseType(PAUSE_JOIN);
+                                    ((zUICustomJoinScreenManager*)pUICustomDropJoinSceneManager)->SetLockPauseText(false);
+                                    break;
+                                }
+#endif
                                 zUISetPadPortInitiatedPause(port);
                                 zUISetActivePlayersAtInitiatedPause(padcount);
+#if GAME == RAT
                                 zUISetTimer(0.2f);
+#else
+                                zUISetTimer(1.7f);
+#endif
                                 pad->pressed &= ~k_XPAD_SELECT;
                                 zGamePause();
                                 break;
@@ -1483,9 +1587,26 @@ static void zGameUpdateMode()
                         break;
                     }
                 }
+#if GAME == RAT
                 else if (!zUIGetTimer() && (globals.enableFriendlyFly || !(pad->pressed & k_XPAD_E)) && globals.enableFriendlyFly && (pad->on & k_XPAD_L1) && (pad->on & k_XPAD_R1)) {
                     DECOMP_FORCEVREGS(0);
                 }
+#else
+                else if (!zUIGetTimer() && ((!globals.enableFriendlyFly && (pad->pressed & k_XPAD_E)) || (globals.enableFriendlyFly && (pad->on & k_XPAD_L1) && (pad->on & k_XPAD_R1) && (pad->pressed & k_XPAD_DOWN)))) {
+                    if (state == TRC_PadActive && (!globals.enableHUD || pUICustomHUDManager->IsHUDOn()) && !zUIMgrGetScreenLetterBox()) {
+                        zUIIncrediblesSetPauseType(PAUSE_UPGRADE);
+                        if (globals.enableHUD) {
+                            zEntEvent(pUICustomHUDManager->GetUI(), eEventUIHUDPauseGame);
+                        }
+                        zUISetPadPortInitiatedPause(port);
+                        zUISetActivePlayersAtInitiatedPause(xTRCPadCountWereActiveTotal());
+                        zUICustomUpgradeScreenSwapEventsSetHack(true);
+                        zUISetTimer(0.7f);
+                        pad->pressed &= ~k_XPAD_START;
+                        zGamePause();
+                    }
+                }
+#endif
 
                 startidx++;
             }
@@ -1546,7 +1667,11 @@ static void zGameUpdateMode()
 
             zGameStateSwitch(eGameState_Play);
 
+#if GAME == RAT
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+#else
+            for (S32 i = 0; i < PLAYER_COUNT; i++) {
+#endif
                 if (CURPLAYERS[i])
                     CURPLAYERS[i]->ResetStats();
             }
@@ -1812,21 +1937,32 @@ void zGameScreenTransitionEnd()
     }
 }
 
+#if GAME == RAT
 void zGameInitPlayer(U32)
+#else
+void zGameInitPlayer()
+#endif
 {
     xEntAsset* asset;
     S32 playerCount = xSTAssetCountByType(kAssetTypePlayer);
     xASSERT_L(3722, xSTAssetCountByType(kAssetTypePlayer) >= 1);
 
+#if GAME == RAT
     playerCount = CURPLAYERS.size();
+#endif
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         asset = (xEntAsset*)xSTFindAssetByType(kAssetTypePlayer, i, NULL);
         asset->baseType = eBaseTypePlayer;
 
+#if GAME == RAT
         U32 playerTag = zConfig_getPlayerTag(globals.sceneCur->sceneID, i);
 
         asset->modelInfoID = xStrHash(zConfig_getPlayerModelInfoString(playerTag, i));
         CURPLAYERS[i]->SetLorezModelID(zConfig_getPlayerLorezModelID(playerTag));
+#else
+        asset->modelInfoID = xStrHash(zConfig_getPlayerModelInfoString(globals.playerTag[i]));
+        CURPLAYERS[i]->SetLorezModelID(zConfig_getPlayerLorezModelID(globals.playerTag[i]));
+#endif
         CURPLAYERS[i]->Init(asset);
 
         zPlayerReset(CURPLAYERS[i]);
@@ -2036,6 +2172,168 @@ static void MoveThePlayerAround()
 
     if (cnt_nextMove < 0) {
         cnt_nextMove = xrand_RandomRange(0, max_nextMove);
+#if GAME == ROTU
+        switch (xrand_RandomInt32() % 3) {
+        case 0:
+        {
+            st_XORDEREDARRAY* npcList = zNPCMgr_GetNPCList();
+            if (npcList && npcList->cnt > 0) {
+                static S32 idx_nextNPC = 0;
+                if (++idx_nextNPC < 0) {
+                    idx_nextNPC = 0;
+                }
+                if (idx_nextNPC >= npcList->cnt) {
+                    idx_nextNPC = 0;
+                }
+
+                zNPC::zNPCInstance* npc = (zNPC::zNPCInstance*)npcList->list[idx_nextNPC];
+                xVec3 pos = { 0.5f, 1.2f, 0.5f };
+                if (npc) {
+                    xVec3Add(pos, npc->get_last_pos());
+                    if (cnt_nextKillNPC < 0) {
+                        cnt_nextKillNPC = xrand_RandomRange(0, max_nextKillNPC);
+                        iprintf("Soak-n-Move: Kill NPC %s\n", xSceneID2Name(xglobals->sceneCur, npc->id));
+                        if (npc->get_data()) {
+                            zEntEvent(npc->get_data(), eEventNPCCeaseToExist);
+                        }
+                    } else {
+                        iprintf("Soak-n-Move: Move to NPC %s\n", xSceneID2Name(xglobals->sceneCur, npc->id));
+                    }
+                }
+
+                zMeshPosition meshPos;
+                meshPos = CURPLAYERS[0]->GetCurrentMeshPos();
+                if (meshPos.FindAnyValidAutoY(pos, ePlayerJumpVolume, true)) {
+                    CURPLAYERS[0]->SetCurrentMeshPos(&meshPos);
+                    CURPLAYERS[0]->frame->mat.pos = meshPos.GetPoint();
+                    CURPLAYERS[0]->BoundUpdate(&CURPLAYERS[0]->frame->mat.pos);
+                    *xEntGetPos(CURPLAYERS[0]) = CURPLAYERS[0]->frame->mat.pos;
+                    xVec3Copy((xVec3*)&CURPLAYERS[0]->model->Mat->pos, &CURPLAYERS[0]->frame->mat.pos);
+                }
+
+                meshPos = CURPLAYERS[1]->GetCurrentMeshPos();
+                if (meshPos.FindAnyValidAutoY(pos, ePlayerJumpVolume, true)) {
+                    CURPLAYERS[1]->SetCurrentMeshPos(&meshPos);
+                    CURPLAYERS[1]->frame->mat.pos = meshPos.GetPoint();
+                    CURPLAYERS[1]->BoundUpdate(&CURPLAYERS[1]->frame->mat.pos);
+                    *xEntGetPos(CURPLAYERS[0]) = CURPLAYERS[1]->frame->mat.pos; // BUG: CURPLAYERS[0], not [1]
+                    xVec3Copy((xVec3*)&CURPLAYERS[1]->model->Mat->pos, &CURPLAYERS[1]->frame->mat.pos);
+                }
+            }
+            break;
+        }
+        case 1:
+        {
+            zMeshPosition meshPos;
+            meshPos = CURPLAYERS[0]->GetCurrentMeshPos();
+            xNavigationMeshAsset* mesh = meshPos.GetMesh();
+            if (mesh) {
+                S32 subMeshIndex = xrand_RandomInt32() % mesh->numSubMeshes;
+                S32 triangleIndex = xrand_RandomInt32() % mesh->subMeshes[subMeshIndex].numTriangles;
+                mesh->CheckSubMeshExits(subMeshIndex, triangleIndex);
+
+                S32 vi[3] = {
+                    mesh->subMeshes[subMeshIndex].triangles[triangleIndex].a,
+                    mesh->subMeshes[subMeshIndex].triangles[triangleIndex].b,
+                    mesh->subMeshes[subMeshIndex].triangles[triangleIndex].c
+                };
+                xVec3 v[3] = {
+                    mesh->subMeshes[subMeshIndex].vertices[vi[0]],
+                    mesh->subMeshes[subMeshIndex].vertices[vi[1]],
+                    mesh->subMeshes[subMeshIndex].vertices[vi[2]]
+                };
+                xVec3 edge[2];
+                edge[0].Sub(v[1], v[0]);
+                edge[1].Sub(v[2], v[0]);
+                xVec3 pos = v[0];
+                pos.AddScale(edge[0], xurand());
+                pos.AddScale(edge[1], xurand());
+
+                if (meshPos.FindAnyValidAutoY(pos, ePlayerJumpVolume, true)) {
+                    CURPLAYERS[0]->SetCurrentMeshPos(&meshPos);
+                    CURPLAYERS[0]->frame->mat.pos = meshPos.GetPoint();
+                    CURPLAYERS[0]->BoundUpdate(&CURPLAYERS[0]->frame->mat.pos);
+                    *xEntGetPos(CURPLAYERS[0]) = CURPLAYERS[0]->frame->mat.pos;
+                    xVec3Copy((xVec3*)&CURPLAYERS[0]->model->Mat->pos, &CURPLAYERS[0]->frame->mat.pos);
+                }
+
+                meshPos = CURPLAYERS[1]->GetCurrentMeshPos();
+                if (meshPos.FindAnyValidAutoY(pos, ePlayerJumpVolume, true)) {
+                    CURPLAYERS[1]->SetCurrentMeshPos(&meshPos);
+                    CURPLAYERS[1]->frame->mat.pos = meshPos.GetPoint();
+                    CURPLAYERS[1]->BoundUpdate(&CURPLAYERS[1]->frame->mat.pos);
+                    *xEntGetPos(CURPLAYERS[0]) = CURPLAYERS[1]->frame->mat.pos; // BUG: CURPLAYERS[0], not [1]
+                    xVec3Copy((xVec3*)&CURPLAYERS[1]->model->Mat->pos, &CURPLAYERS[1]->frame->mat.pos);
+                }
+            }
+            break;
+        }
+        case 2:
+        {
+            zMeshPosition meshPos;
+            meshPos = CURPLAYERS[0]->GetCurrentMeshPos();
+            xNavigationMeshAsset* mesh = meshPos.GetMesh();
+
+            zScene* s = globals.sceneCur;
+            S32 numStatics = s->baseCount[eBaseTypeStatic];
+            S32 numPlatforms = s->baseCount[eBaseTypePlatform];
+            S32 which = xrand_RandomInt32() % (numPlatforms + numStatics);
+            xEnt* ent;
+            xBox box;
+            if (which < numPlatforms) {
+                bool found = false;
+                while (!found) {
+                    zPlatform* plat = (zPlatform*)s->baseList[eBaseTypePlatform];
+                    plat += xrand_RandomInt32() % numPlatforms;
+                    if (plat->bound.mat) {
+                        xBoundGetBox(box, plat->bound);
+                        ent = plat;
+                        found = true;
+                    }
+                }
+            } else if (which < numPlatforms + numStatics) {
+                bool found = false;
+                while (!found) {
+                    xEnt** entList = &s->actEnts[s->baseCount[eBaseTypeTrigger] + s->baseCount[eBaseTypePickup]];
+                    entList += xrand_RandomInt32() % numStatics;
+                    xEnt* stat = *entList;
+                    if (stat->bound.mat) {
+                        xBoundGetBox(box, stat->bound);
+                        ent = stat;
+                        found = true;
+                    }
+                }
+            }
+
+            xVec3 pos;
+            pos.y = box.upper.y;
+            pos.x = (box.upper.x + box.lower.x) / 2.0f;
+            pos.z = (box.upper.z + box.lower.z) / 2.0f;
+            iprintf("Soak-n-Move: Move to %s\n", xSceneID2Name(xglobals->sceneCur, ent->id));
+
+            if (meshPos.FindAnyValidAutoY(pos, ePlayerJumpVolume, true)) {
+                CURPLAYERS[0]->SetCurrentMeshPos(&meshPos);
+                CURPLAYERS[0]->frame->mat.pos = meshPos.GetPoint();
+                CURPLAYERS[0]->BoundUpdate(&CURPLAYERS[0]->frame->mat.pos);
+                *xEntGetPos(CURPLAYERS[0]) = CURPLAYERS[0]->frame->mat.pos;
+                xVec3Copy((xVec3*)&CURPLAYERS[0]->model->Mat->pos, &CURPLAYERS[0]->frame->mat.pos);
+            }
+
+            meshPos = CURPLAYERS[1]->GetCurrentMeshPos();
+            if (meshPos.FindAnyValidAutoY(pos, ePlayerJumpVolume, true)) {
+                CURPLAYERS[1]->SetCurrentMeshPos(&meshPos);
+                CURPLAYERS[1]->frame->mat.pos = meshPos.GetPoint();
+                CURPLAYERS[1]->BoundUpdate(&CURPLAYERS[1]->frame->mat.pos);
+                *xEntGetPos(CURPLAYERS[0]) = CURPLAYERS[1]->frame->mat.pos; // BUG: CURPLAYERS[0], not [1]
+                xVec3Copy((xVec3*)&CURPLAYERS[1]->model->Mat->pos, &CURPLAYERS[1]->frame->mat.pos);
+            }
+
+            F32 param[4] = { 1000.0f, 1.0f, 0.0f, 0.0f };
+            zEntEvent(ent, eEventHit, param);
+            break;
+        }
+        }
+#endif
     }
 
     if (cnt_nextRunScript < 0) {
