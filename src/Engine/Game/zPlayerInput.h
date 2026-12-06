@@ -1,7 +1,14 @@
 #ifndef ZPLAYERINPUT_H
 #define ZPLAYERINPUT_H
 
+#if GAME == ROTU
+#include "xDebug.h"
+#endif
 #include "zPad.h"
+
+#if GAME == ROTU
+class zHelperAI;
+#endif
 
 class zPlayerInput
 {
@@ -14,7 +21,7 @@ public:
 
     struct Buttons
     {
-#if DEBUG || GAME == ROTU
+#if GAME == RAT && DEBUG
         bool jump;
         bool actionMove;
         bool contextMove;
@@ -24,6 +31,16 @@ public:
         bool actionMove : 1;
         bool contextMove : 1;
         bool otherMove : 1;
+#if GAME == ROTU
+        bool interact : 1;
+        bool bothTriggers : 1;
+        bool leftTrigger : 1;
+        bool dpadUp : 1;
+        bool dpadLeft : 1;
+        bool dpadDown : 1;
+        bool dpadRight : 1;
+        bool zLeftTrigger : 1;
+#endif
 #endif
     };
 
@@ -32,10 +49,17 @@ public:
     void Clear();
     void Release();
     void SetPad(zPad* pad);
+#if GAME == ROTU
+    void SetHumanControl(bool humanControl, zPad* pad, zHelperAI* helperAI);
+    bool IsHumanControlled() const;
+#endif
     void Update(F32 dt);
     void HumanPlayerUpdate(F32 dt);
+#if GAME == ROTU
+    void HelperAIUpdate(F32 dt);
+#endif
     void GetAnalog1(F32& x, F32& y, F32& angle, F32& mag) const;
-    void GetAnalog2(F32& x, F32& y, F32& angle, F32& mag) const; // UNUSED
+    void GetAnalog2(F32& x, F32& y, F32& angle, F32& mag) const;
     zPad* GetPad() const;
     F32 GetActionTimer() { return mActionTimer; }
 
@@ -46,7 +70,16 @@ public:
     Buttons released;
 
 private:
+#if GAME == ROTU
+    void (zPlayerInput::*mUpdateFunc)(F32 dt);
+    bool mHumanControl;
+    U8 mReserved;
+#endif
     zPad* mPad;
+#if GAME == ROTU
+    zPad mHelperAIPad;
+    zHelperAI* mHelperAI;
+#endif
     F32 mActionTimer;
 };
 
