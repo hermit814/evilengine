@@ -8,7 +8,6 @@ struct xSweptSphere;
 struct xVec3;
 struct zPlayer;
 struct zShrapnelAsset;
-struct zThrowableProperty;
 
 struct zThrowableSystemTarget
 {
@@ -25,7 +24,6 @@ struct zThrowableSystemTarget
 typedef U32 (*zThrowableCollideCallback)(F32&, xEnt*, xEnt*, const xVec3*, const xVec3*, F32, F32, void*);
 typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*, bool);
 
-#if GAME == ROTU
 struct zThrowableProperty
 {
     F32 minThrowSpeed;
@@ -43,7 +41,6 @@ struct zThrowableProperty
     xVec3 preferOffset;
     xVec3 preferUp;
 };
-#endif
 
 void zThrowableSystemAddTarget(const xVec3* target, U8 priority); // UNUSED
 void zThrowableSystemRemoveTarget(const xVec3* target); // UNUSED
