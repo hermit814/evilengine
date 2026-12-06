@@ -125,6 +125,7 @@
 #define HASH_FRO_PLYR                           0xB33EB409 // xStrHash("FRO_PLYR")
 #endif
 #define HASH_frost_decal                        0xBEDA8642 // xStrHash("frost_decal")
+#define HASH_frozoneIdentifier                  0x3F9B5274 // xStrHash("frozoneIdentifier")
 #define HASH_fx_boomball_smoke_RW3              0x1D33B0BB // xStrHash("fx_boomball_smoke.RW3")
 #define HASH_fx_bot_dust                        0xDCDD4B8B // xStrHash("fx_bot_dust")
 #define HASH_fx_drills_trail                    0xAEE0E358 // xStrHash("fx_drills_trail")
