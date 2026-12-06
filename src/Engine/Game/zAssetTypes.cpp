@@ -26,21 +26,42 @@
 #include "zCutsceneMgr.h"
 #include "zEnv.h"
 #include "zGlobals.h"
+#if GAME == RAT
 #include "zHumanVehiclePlayer.h"
+#endif
 #include "zInteraction.h"
+#if GAME == RAT
 #include "zMiniGameAvoidTheStuffPlayer.h"
 #include "zMiniGameGrapeStomperPlayer.h"
 #include "zMiniGamePufferoidsPlayer.h"
 #include "zMiniGameRatOnBallPlayer.h"
+#else
+#include "zNPC.h"
+#endif
 #include "zNPCBaseIN2.h"
 #include "zNPCCommon.h"
+#if GAME == RAT
 #include "zNPCManager.h"
+#else
+#include "zNPCMgr.h"
+#include "zNPCMgrpv.h"
+#endif
 #include "zNPCTypes.h"
 #include "zPlatform.h"
+#if GAME == RAT
 #include "zRatBallPlayer.h"
 #include "zRemyPlayer.h"
+#else
+#include "zPlayer.h"
+#endif
 #include "zScene.h"
+#if GAME == RAT
 #include "zSpringboard.h"
+#endif
+
+#if GAME == ROTU
+#include "decomp.h"
+#endif
 
 #include <stdio.h>
 #include <string.h>
@@ -48,18 +69,24 @@
 struct BrainTableEntry
 {
     const char* name;
+#if GAME == RAT
     eBrainType type;
+#else
+    en_npctyp type;
+#endif
     U32 id;
 };
 
 typedef xAnimTable*(*AnimTableConstructor)();
 
+#if GAME == RAT
 struct AnimTableList
 {
     const char* name;
     AnimTableConstructor constructor;
     U32 id;
 };
+#endif
 
 static void* Model_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize);
 static void* Navigation_Mesh_Read(void*, U32, void* indata, U32 insize, U32* outsize);
@@ -68,7 +95,9 @@ static void* BSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize
 static void BSP_Unload(void* userdata, U32);
 static void* JSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize);
 static void JSP_Unload(void* userdata, U32);
+#if GAME == RAT
 static void ATBL_Init();
+#endif
 static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize);
 static void Anim_Unload(void* userdata, U32);
 static void LightKit_Unload(void* userdata, U32);
@@ -179,6 +208,7 @@ static PKRAssetType assetTypeHandlers[] = {
     { 0 }
 };
 
+#if GAME == RAT
 BrainTableEntry g_brainTable[] = {
     { "NPC_TYPE_UNKNOWN", eBrainType_Unknown, 0 },
     { "NPC_TYPE_THIEF", eBrainType_NPC_Thief, 0 },
@@ -226,6 +256,44 @@ eBrainType GetBrainType(U32 brainNameHash, U32 assetid)
     xASSERT_DESIGN_L(RT_FIRST_PLAYABLE ? 277 : 276, 0, "Can't find brain for npc asset %s!", xSceneID2Name(xglobals->sceneCur, assetid));
     return eBrainType_Unknown;
 }
+#else
+BrainTableEntry g_brainTable[] = {
+    { "NPC_TYPE_UNKNOWN", NPC_TYPE_UNKNOWN, 0 },
+    { "NPC_TYPE_HUMANOID", NPC_TYPE_HUMANOID, 0 },
+    { "NPC_TYPE_RAT", NPC_TYPE_RAT, 0 },
+    { "NPC_TYPE_CHICKEN", NPC_TYPE_CHICKEN, 0 },
+    { "NPC_TYPE_DRILLER", NPC_TYPE_DRILLER, 0 },
+    { "NPC_TYPE_SHOOTER", NPC_TYPE_SHOOTER, 0 },
+    { "NPC_TYPE_BOMBER", NPC_TYPE_BOMBER, 0 },
+    { "NPC_TYPE_ROBOTTANK", NPC_TYPE_ROBOTTANK, 0 },
+    { "NPC_TYPE_ENFORCER", NPC_TYPE_ENFORCER, 0 },
+    { "NPC_TYPE_SCIENTIST", NPC_TYPE_SCIENTIST, 0 },
+    { "NPC_TYPE_BOSSUNDERMINERDRILL", NPC_TYPE_BOSSUNDERMINERDRILL, 0 },
+    { "NPC_TYPE_BOSSUNDERMINERUM", NPC_TYPE_BOSSUNDERMINERUM, 0 },
+    { "PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT", PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT, 0 },
+    { "PLAYER_TYPE_FROZONE", PLAYER_TYPE_FROZONE, 0 }
+};
+
+en_npctyp GetBrainID(U32 brainNameHash, U32 assetid)
+{
+    static bool initialized = false;
+    if (!initialized) {
+        initialized = true;
+        for (S32 i = 0; i < (S32)ARRAY_LENGTH(g_brainTable); i++)
+            g_brainTable[i].id = xStrHash(g_brainTable[i].name);
+    }
+
+    for (S32 i = 0; i < (S32)ARRAY_LENGTH(g_brainTable); i++) {
+        if (brainNameHash == g_brainTable[i].id) {
+            return g_brainTable[i].type;
+        }
+    }
+
+    return NPC_TYPE_UNKNOWN;
+}
+
+DECOMP_FORCEACTIVE("<unknown>");
+#endif
 
 #if DEBUG || RELEASE
 const char* GetBrainName(eBrainType brainType)
@@ -247,7 +315,9 @@ const char* GetBrainName(eBrainType brainType)
 void zAssetStartup()
 {
     xSTStartup(assetTypeHandlers);
+#if GAME == RAT
     ATBL_Init();
+#endif
 }
 
 void zAssetShutdown()
@@ -517,19 +587,23 @@ void TextureRW3_Unload(void* userdata, U32)
     }
 }
 
+#if GAME == RAT
 AnimTableList animTable[] = {
     { "Springboard", zSpringboard::CreateAnimTable, 0 },
     { "zLaunch_AnimTable", zLaunch::CreateAnimTable, 0 }
 };
+#endif
 
 static AnimTableConstructor tableFuncList[] = { NULL };
 
+#if GAME == RAT
 static void ATBL_Init()
 {
     for (S32 i = 0; i < (S32)ARRAY_LENGTH(animTable); i++) {
         animTable[i].id = xStrHash(animTable[i].name);
     }
 }
+#endif
 
 static U32 dummyEffectCB(U32, xAnimActiveEffect*, xAnimSingle*, void*)
 {
@@ -674,6 +748,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
     if (zaTbl->ConstructFunc < ARRAY_LENGTH(tableFuncList)) {
         xFAIL_MSG_L(RT_FIRST_PLAYABLE ? 1156 : 1155, "Using old-style function list in Incredibles!");
         constructor = tableFuncList[zaTbl->ConstructFunc];
+#if GAME == RAT
     } else {
         for (S32 i = 0; i < (S32)ARRAY_LENGTH(animTable); i++) {
             if (zaTbl->ConstructFunc == animTable[i].id) {
@@ -682,17 +757,27 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
             }
         }
     }
+#else
+    }
+#endif
 
     gxAnimUseGrowAlloc = 1;
     if (!constructor) {
+#if GAME == RAT
         eBrainType brainType = GetBrainType(zaTbl->ConstructFunc, assetid);
+#else
+        en_npctyp brainType = GetBrainID(zaTbl->ConstructFunc, assetid);
+#endif
         xASSERT_DESIGN_L(RT_FIRST_PLAYABLE ? 1188 : 1187, brainType != NPC_TYPE_UNKNOWN, "ATBL %s has no associated brain!",
                          xSceneID2Name(xglobals->sceneCur, assetid));
 
+#if GAME == RAT
         zBehaviorManager* npc_manager = NULL;
+#endif
         static zPlayer* player = NULL;
 
         switch (brainType) {
+#if GAME == RAT
         case eBrainType_Player_Remy:
         {
             zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zRemyPlayer;
@@ -756,8 +841,30 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
             newPlayer->index = CURPLAYERS.size() - 1;
             break;
         }
+#else
+        case PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT:
+        {
+            zPlayer* newPlayer = CURPLAYERS.GetMrI();
+            newPlayer->brain_id = brainType;
+            table = newPlayer->CreateAnimTable();
+            newPlayer->index = 0;
+            break;
+        }
+        case PLAYER_TYPE_FROZONE:
+        {
+            zPlayer* newPlayer = CURPLAYERS.GetFrozone();
+            newPlayer->brain_id = brainType;
+            table = newPlayer->CreateAnimTable();
+            newPlayer->index = 1;
+            break;
+        }
+#endif
         default:
+#if GAME == RAT
             table = zNPCManagerCreateAnimTable(brainType);
+#else
+            table = zNPCMgrSelf()->CreateAnimTable(brainType);
+#endif
         }
     } else {
         table = Anim_ATBL_getTable(constructor);

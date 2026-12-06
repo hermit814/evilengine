@@ -931,7 +931,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zAnimCache.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zAnimCustom.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zAnimList.cpp"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zAssetTypes.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zAssetTypes.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zAsync.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zBase.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zBehavior.cpp", sym="on"),
