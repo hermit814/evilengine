@@ -21,6 +21,9 @@
 #include "zCombo.h"
 #include "zEntSimpleObj.h"
 #include "zEvent.h"
+#if GAME == ROTU
+#include "zGlobals.h"
+#endif
 #include "zGrid.h"
 #include "zHashes.h"
 #include "zHitParameters.h"
@@ -30,6 +33,10 @@
 #include "zPlatform.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if GAME == ROTU
+#include "zThrowableSystem.h"
+#include "zUICustomGenericHUD.h"
+#endif
 
 #include "decomp.h"
 
@@ -47,6 +54,10 @@ F32 MAX_TIME_NO_COLLISIONS = 0.5f;
 F32 HIT_TO_DESTROY_TIME = 0.5f;
 F32 Y_VELOCITY = 40.0f;
 F32 RESPAWN_THRESHOLD = EPSILON;
+#if GAME == ROTU
+const U32 hashID[] = { HASH_S1_VERM_TGT_PLAT, HASH_S2_VERM_TGT_PLAT, HASH_S3_VERM_TGT_PLAT };
+U32 hashIDIDX = 0;
+#endif
 
 void UpdateModelBound(xEnt* ent, xModelInstance* model, bool gridUpdate)
 {
@@ -239,6 +250,15 @@ U32 BurnSinRateCallback(F32 time)
 }
 
 } // namespace
+
+#if GAME == ROTU
+void zDestructibleAsset_Reset_HACK()
+{
+    if (globals.sceneCur->sceneID == IDTAG('B','1','0','1')) {
+        hashIDIDX = 0;
+    }
+}
+#endif
 
 void zDestructibleAsset_Reset(zDestructible*& dest, xEnt* ent)
 {
@@ -772,12 +792,18 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
             if (dest->healthPoints) {
                 if (xrand_RandomChance(dest->healthChance)) {
                     xVec3 loc = { ent->frame->mat.pos.x, ent->frame->mat.pos.y, ent->frame->mat.pos.z };
+#if GAME == ROTU
+                    zPickup::SpawnExtra(HASH_Health1, eHealth, loc, ent, eFlyToHUD, dest->healthPoints, eNoSplitXP);
+#endif
                 }
             }
 
             if (dest->expPoints) {
                 if (xrand_RandomChance(dest->expChance)) {
                     xVec3 loc = { ent->frame->mat.pos.x, ent->frame->mat.pos.y, ent->frame->mat.pos.z };
+#if GAME == ROTU
+                    zPickup::SpawnExtra(HASH_IncrediPower1, eExperience, loc, ent, eFlyToHUD, dest->expPoints, eNoSplitXP);
+#endif
                 }
             }
         }
@@ -794,6 +820,14 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
 
             zEntEvent(ent, ent, eEventCollisionOff);
             zEntEvent(ent, ent, eEventInvisible);
+
+#if GAME == ROTU
+            for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+                if (!CURPLAYERS[i]->Get_humanPlayer()) {
+                    CURPLAYERS[i]->GetHelperAI().InvalidateGuardPosition(*ent);
+                }
+            }
+#endif
         } else {
             zDestructible_StartSounds(ent, dest);
         }
@@ -821,6 +855,12 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
     case eEventHit_Cruise:
     case UNUSED_eEventHit_Cartwheel:
     {
+#if GAME == ROTU
+        if (zThrowableSystemFindRunningThrow(ent) != -1) {
+            break;
+        }
+#endif
+
         if (!dest->active) {
             xBaseDisable(from);
             break;
@@ -828,7 +868,56 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
 
         dest->root_ent = root_ent;
 
+#if GAME == RAT
         U32 hit_source_flag = 1 << (S32)toParam[1];
+#else
+        S32 hit_sourcetype = (S32)toParam[1];
+        switch (hit_sourcetype) {
+        case zHS_INCREDISLAM_FALL_LEVEL1:
+            hit_sourcetype = zHS_INCREDISLAM_LEVEL1;
+            break;
+        case zHS_INCREDISLAM_FALL_LEVEL2:
+            hit_sourcetype = zHS_INCREDISLAM_LEVEL2;
+            break;
+        case zHS_INCREDISLAM_FALL_LEVEL3:
+            hit_sourcetype = zHS_INCREDISLAM_LEVEL3;
+            break;
+        case zHS_PUNCH_MRI_1_LEVEL1:
+        case zHS_PUNCH_MRI_1_LEVEL2:
+        case zHS_PUNCH_MRI_1_LEVEL3:
+        case zHS_PUNCH_MRI_2_LEVEL1:
+        case zHS_PUNCH_MRI_2_LEVEL2:
+        case zHS_PUNCH_MRI_2_LEVEL3:
+        case zHS_PUNCH_MRI_3_LEVEL1:
+        case zHS_PUNCH_MRI_3_LEVEL2:
+        case zHS_PUNCH_MRI_3_LEVEL3:
+        case zHS_PUNCH_MRI_4_LEVEL1:
+        case zHS_PUNCH_MRI_4_LEVEL2:
+        case zHS_PUNCH_MRI_4_LEVEL3:
+            hit_sourcetype = zHS_MELEE_MRI;
+            break;
+        case zHS_PUNCH_FRO_1_LEVEL1:
+        case zHS_PUNCH_FRO_1_LEVEL2:
+        case zHS_PUNCH_FRO_1_LEVEL3:
+        case zHS_PUNCH_FRO_2_LEVEL1:
+        case zHS_PUNCH_FRO_2_LEVEL2:
+        case zHS_PUNCH_FRO_2_LEVEL3:
+        case zHS_PUNCH_FRO_3_LEVEL1:
+        case zHS_PUNCH_FRO_3_LEVEL2:
+        case zHS_PUNCH_FRO_3_LEVEL3:
+        case zHS_PUNCH_FRO_4_LEVEL1:
+        case zHS_PUNCH_FRO_4_LEVEL2:
+        case zHS_PUNCH_FRO_4_LEVEL3:
+            hit_sourcetype = zHS_MELEE_FRO;
+            break;
+        case zHS_ENEMY_DAMAGE:
+        case zHS_ENEMY_FLYBACK:
+            hit_sourcetype = zHS_MELEE_NPC;
+            break;
+        }
+
+        U32 hit_source_flag = 1 << hit_sourcetype;
+#endif
         U32 damage = (U32)toParam[0];
 
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
@@ -849,6 +938,22 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
 
             xSndMgrStop(dest->sh_handle_idle);
             zDestructible_StateProcess(ent, dest, damage, dest->curstateidx, toParam, kickback, padport, false);
+
+#if GAME == ROTU
+            if (globals.sceneCur->sceneID == IDTAG('B','1','0','1') && hashIDIDX < ARRAY_LENGTH(hashID) &&
+                ent->id == hashID[hashIDIDX] && pUICustomGenericHUDManager->get_size_queue()) {
+                F32 ratio = dest->hit_pts - (1.0f + dest->cur_hit_pts + hashIDIDX * 33);
+                if (ratio < 0.0f) {
+                    ratio = 0.0f;
+                }
+
+                pUICustomGenericHUDManager->SetRatio(ratio / dest->hit_pts, 0, false);
+
+                if (dest->cur_hit_pts >= 30) {
+                    hashIDIDX++;
+                }
+            }
+#endif
 
             bool isEnabled = xBaseIsEnabled(from);
             if (!isEnabled) {
