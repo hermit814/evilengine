@@ -59,11 +59,9 @@ public:
 #endif
 
 private:
-#if GAME == RAT
     zPlayer* playerArray[MAX_PLAYERS_PER_SCENE];
+#if GAME == RAT
     S32 numPlayers;
-#else
-    zPlayer* playerArray[2];
 #endif
 };
 

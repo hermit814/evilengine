@@ -12,6 +12,7 @@
 #include "iTime.h"
 #include "xRand.h"
 #include "xGlobals.h"
+#include "zConfiguration.h"
 #include "zPlayer.h"
 #include "zUIIncredibles.h"
 
@@ -215,7 +216,7 @@ void zOneLinerSystemReset()
 {
 #if GAME == ROTU
     oneLinerPlayTime = iTimeGetGame() - 20.0f;
-    for (S32 i = 0; i < 2; i++) {
+    for (S32 i = 0; i < PLAYER_COUNT; i++) {
         oneLiners[i].Reset();
     }
 #endif
