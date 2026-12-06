@@ -24,6 +24,9 @@
 #include "xstransvc.h"
 #include "zBase.h"
 #include "zBomb.h"
+#if GAME == ROTU
+#include "zCombat.h"
+#endif
 #include "zEnv.h"
 #include "zEvent.h"
 #include "zFXLightDust.h"
@@ -31,6 +34,9 @@
 #include "zGrid.h"
 #include "zHashes.h"
 #include "zMeshCircle.h"
+#if GAME == ROTU
+#include "zMrIncrediblePlayer.h"
+#endif
 #include "zNavigationMesh.h"
 #include "zOtherAsset.h"
 #include "zParEmitter.h"
@@ -58,12 +64,32 @@ xTWEAKABLE S32 THROWN_DAMAGE = 10;
 xTWEAKABLE F32 THROWN_DAMAGE_RADIUS = 1.0f;
 xTWEAKABLE F32 MELTING_TIME = 3.0f;
 
+#if GAME == RAT
 static U32 CollideCB(F32& blastRadius, xEnt*, xEnt*, const xVec3* point, const xVec3*, F32 damageMultiplier,
                      F32 radiusMultiplier, void*)
+#else
+static U32 CollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, const xVec3* point, const xVec3*, F32 damageMultiplier,
+                     F32 radiusMultiplier, void*)
+#endif
 {
     blastRadius = THROWN_DAMAGE_RADIUS * radiusMultiplier;
+#if GAME == RAT
     sphere_damage(CURPLAYERS[0], *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f, zHS_EXPLOSION,
                   zHT_GENERAL);
+#else
+    zHitTarget hitTarget = (zHitTarget)zCombatGetHitTarget(thrown, hit);
+    if (thrown->baseType == eBaseTypeRubbleChunk) {
+        if (((zRubble*)thrown)->GetParent() && ((zRubble*)thrown)->GetParent()->IsFrozenObjectFountain()) {
+            ((zMrIncrediblePlayer*)CURPLAYERS.GetMrI())->SetFrozenThrowDamage(TRUE);
+            sphere_damage(CURPLAYERS.GetMrI(), *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f,
+                          zHS_THROW, hitTarget);
+            ((zMrIncrediblePlayer*)CURPLAYERS.GetMrI())->SetFrozenThrowDamage(FALSE);
+        } else {
+            sphere_damage(CURPLAYERS.GetMrI(), *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f,
+                          zHS_THROW, hitTarget);
+        }
+    }
+#endif
     return 1;
 }
 
