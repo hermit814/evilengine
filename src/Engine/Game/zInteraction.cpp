@@ -423,12 +423,7 @@ void zInteraction::DisplayHud(zCommonPlayer* player)
 }
 #endif
 
-#if GAME == RAT
-// UNUSED: needed to match (code from RotU GC)
 void zTriggerInteraction::Update(F32 dt)
-#else
-void zInteraction::Update(F32 dt)
-#endif
 {
     logoAlpha = zIcon_GetNewAlpha(logoAlpha, dt, trigger->frame->mat.pos, activated && !interactingPlayer, 40.0f);
     if (!available) {
