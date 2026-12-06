@@ -131,6 +131,7 @@ public:
     F32 angle;
 
     bool Inside(const xVec3& pos, F32 radius, F32* perpCenterDist) const;
+    bool Inside(const xSphere& sphere, F32* perpCenterDist) const { return Inside(sphere.center, sphere.r, perpCenterDist); }
 };
 
 class xPlane
