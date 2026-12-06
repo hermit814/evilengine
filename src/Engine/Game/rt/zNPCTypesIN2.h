@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-#define zNPCTypeInfo zNPCTypeInfoIN2
+#define zNPCTypeInfo zNPCTypeInfoIN2 // ALIAS (evilengine)
 
 struct zNPCTypeInfo
 {

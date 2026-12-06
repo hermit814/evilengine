@@ -8,7 +8,7 @@ struct xIniFile;
 struct xScene;
 
 #if GAME != RAT
-#define zNPCBaseIN2 zNPCBase
+#define zNPCBaseIN2 zNPCBase // ALIAS (evilengine)
 #endif
 
 namespace zNPC {

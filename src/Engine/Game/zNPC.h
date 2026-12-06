@@ -11,8 +11,8 @@
 #endif
 
 #if GAME != RAT
-#define zNPCAssetIN2 zNPCAsset
-#define zNPCBaseIN2 zNPCBase
+#define zNPCAssetIN2 zNPCAsset // ALIAS (evilengine)
+#define zNPCBaseIN2 zNPCBase // ALIAS (evilengine)
 #endif
 
 struct xModelAssetInfo;
