@@ -13,7 +13,7 @@ public:
 
     virtual void Init();
     void ResetMriOnLeft();
-    void SwapPlayerPadPorts(); // UNUSED
+    void SwapPlayerPadPorts();
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     void ShowSystemMessage(xBase* from, U32 strHash);
 

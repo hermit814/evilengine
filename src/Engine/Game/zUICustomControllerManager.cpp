@@ -6,8 +6,20 @@
 #include "xString.h"
 #include "xTextAsset.h"
 #include "xTRC.h"
+#if GAME == ROTU
+#include "zConfiguration.h"
+#endif
 #include "zEvent.h"
+#if GAME == ROTU
+#include "zFrozonePlayer.h"
+#endif
 #include "zGlobals.h"
+#if GAME == ROTU
+#include "zMrIncrediblePlayer.h"
+#include "zPad.h"
+#include "zPlayer.h"
+#include "zScene.h"
+#endif
 #include "zUI.h"
 #include "zUICustomSysMessage.h"
 #include "zUIIncredibles.h"
@@ -24,6 +36,73 @@ void zSystemEventCB(xBase*, xBase*, U32 toEvent, const F32*, xBase*, U32)
 {
     switch (toEvent) {
     case eEventSys_Nope:
+#if GAME == ROTU
+        if (totalPlayers == 2) {
+            for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+                zPad* pad = CURPLAYERS[i]->GetPad();
+                S32 port = -1;
+                switch (sysMsgType) {
+                case 0:
+                    port = pUICustomControllerManager->portPressedStart;
+                    break;
+                case 1:
+                    port = secondPlayerPort;
+                    break;
+                }
+                if (port == pad->GetPadPort()) {
+                    pad->ReleasePad();
+                    CURPLAYERS[i]->MakeAIPlayer();
+                    zEntEvent(pUICustomControllerManager->GetUI(), eEventUIMainMenuSecondPlayerDrop);
+                    if (!xTRCPadIsPort(port, TRC_PadMissing)) {
+                        if (xTRCPadGetPadStatePort(port) == TRC_PadStateMissingDuringGameplay) {
+                            xTRCPadSetStatePadPort(port, TRC_Unknown);
+                            xTRCPadSetPadStatePort(port, TRC_PadStateUnknown);
+                            xTRCPadRemove(port);
+                        } else {
+                            xTRCPadSetStatePadPort(port, TRC_PadInserted);
+                        }
+                    } else {
+                        xTRCPadSetStatePadPort(port, TRC_Unknown);
+                        xTRCPadSetPadStatePort(port, TRC_PadStateUnknown);
+                        xTRCPadRemove(port);
+                    }
+                    xTRCPadReOrder();
+                    break;
+                }
+            }
+        } else {
+            for (S32 i = 0; i < CURPLAYERS.size(); i++) {
+                if (!CURPLAYERS[i]->Get_humanPlayer()) {
+                    if (mriIsOnTheLeft) {
+                        CURPLAYERS.GetFrozone()->MakeHumanPlayerPort(secondPlayerPort, !CURPLAYERS[i]->Get_defeated());
+                        zPlayerFROSetLastUsedPad(secondPlayerPort);
+                    } else {
+                        CURPLAYERS.GetMrI()->MakeHumanPlayerPort(secondPlayerPort, !CURPLAYERS[i]->Get_defeated());
+                        zPlayerMRISetLastUsedPad(secondPlayerPort);
+                    }
+                    xTRCPadSetStatePadPort(secondPlayerPort, TRC_PadActive);
+                    xTRCPadReOrder();
+                    zEntEvent(pUICustomControllerManager->GetUI(), eEventUIMainMenuSecondPlayerJoin);
+                    if (globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {
+                        for (S32 j = 0; j < k_MAX_TRC_PADS; j++) {
+                            if ((xTRCPadIsPort(j, TRC_PadActive) ||
+                                 xTRCPadGetPadStatePort(j) == TRC_PadStateMissingDuringGameplay) &&
+                                j != secondPlayerPort) {
+                                if (!mriIsOnTheLeft) {
+                                    CURPLAYERS.GetFrozone()->MakeHumanPlayerPort(j, !CURPLAYERS[i]->Get_defeated());
+                                    zPlayerFROSetLastUsedPad(j);
+                                } else {
+                                    CURPLAYERS.GetMrI()->MakeHumanPlayerPort(j, !CURPLAYERS[i]->Get_defeated());
+                                    zPlayerMRISetLastUsedPad(j);
+                                }
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+#endif
         break;
     default:
         xASSERT_L(180, 0);
@@ -44,21 +123,63 @@ zUICustomControllerManager::zUICustomControllerManager(zUI* ui) : zUICustom(ui)
 void zUICustomControllerManager::Init()
 {
     portPressedStart = -1;
+#if GAME == ROTU
+    acceptText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT ACCEPT TEXT"));
+    backText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT BACK TEXT"));
+    secondPlayerText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT ACCEPT PLYR2 TEXT"));
+    characterSelectText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT CHARACTER TEXT"));
+    infoText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT INFO TEXT"));
+    infoImage = (zUIImage*)zSceneFindObject(xStrHash("UIS SELECT PAD IMG"));
+#endif
 }
 
 void zUICustomControllerManager::ResetMriOnLeft()
 {
     if (!mriIsOnTheLeft) {
+#if GAME == ROTU
+        zConfigSwitchPlayers(IDTAG('U','T','0','1'));
+        mriIsOnTheLeft = true;
+#endif
     }
 }
+
+#if GAME == ROTU
+void zUICustomControllerManager::SwapPlayerPadPorts()
+{
+    if (xTRCPadCountWereActiveTotal() == 2) {
+        zPad* mriPad = CURPLAYERS.GetMrI()->GetPad();
+        zPad* froPad = CURPLAYERS.GetFrozone()->GetPad();
+        S32 froPort = froPad->GetPadPort();
+        S32 mriPort = mriPad->GetPadPort();
+        mriPad->SetPadPort(froPort);
+        froPad->SetPadPort(mriPort);
+        zPlayerMRISetLastUsedPad(froPort);
+        zPlayerFROSetLastUsedPad(mriPort);
+    }
+}
+#endif
 
 bool zUICustomControllerManager::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                                              U32 toParamWidgetID)
 {
     switch (toEvent) {
     case eEventPadPressRight:
+#if GAME == ROTU
+        if (mriIsOnTheLeft) {
+            zConfigSwitchPlayers(IDTAG('U','T','0','1'));
+            mriIsOnTheLeft = false;
+            SwapPlayerPadPorts();
+        }
+#endif
         break;
     case eEventPadPressLeft:
+#if GAME == ROTU
+        if (!mriIsOnTheLeft) {
+            zConfigSwitchPlayers(IDTAG('U','T','0','1'));
+            mriIsOnTheLeft = true;
+            SwapPlayerPadPorts();
+        }
+#endif
         break;
     case eEventPadPressX:
         if (xTRCPadCountWereActiveTotal() == 2) {
