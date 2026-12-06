@@ -200,6 +200,7 @@ void zCameraTweakGlobal_Reset()
 #endif
 }
 
+#if GAME == RAT
 void zCameraTweakGlobal_Update(F32 dt)
 {
     sCamTweakLerp -= dt / sCamTweakTime;
@@ -214,6 +215,7 @@ void zCameraTweakGlobal_Update(F32 dt)
 
     zCamGetDefault()->set_rest_dist(sCamTweakDistMultCur, false, 0.0f);
 }
+#endif
 
 F32 zCameraTweakGlobal_GetPitch()
 {

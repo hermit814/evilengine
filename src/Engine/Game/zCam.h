@@ -21,7 +21,9 @@ void zCamUpdate(F32 dt);
 void zCamPrepareRender();
 void zCamBeginRender();
 void zCamEndRender();
+#if GAME == RAT
 zCamPlayer* zCamGetDefault();
+#endif
 xCam* zCamGetPrimary();
 void zCamAdd(xCam& cam, bool force_cut);
 void zCamRemove(xCam& cam, bool force_cut);
