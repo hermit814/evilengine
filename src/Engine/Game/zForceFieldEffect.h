@@ -68,11 +68,7 @@ class zForceFieldEffect
     void animate_heightmap(F32 dt);
     void copy_buffers(xIMLockContext& energy_lock, const xVec3* verts, const xColor* colors);
     void nearest_surface_point(xVec2& loc2, const xVec3& dir);
-#if GAME == RAT
-    void impact_surface(const xVec2& grid_center, const xVec3& dir, F32 radius, F32 mag, bool depress); // UNUSED
-#else
     void impact_surface(const xVec2& grid_center, const xVec3& dir, F32 radius, F32 mag, bool depress);
-#endif
     void shade_sphere(xVec3* verts, xColor* colors, const xMat4x3&, const xFColor* shieldColor);
     void Setup();
 #if GAME == RAT
@@ -100,13 +96,8 @@ public:
     void Update(F32 dt);
     void DestroyShield(F32 dt, xModelInstance* model);
     static void RenderAll();
-#if GAME == RAT
-    void ImpactSimple(const xVec3& loc, F32 force); // UNUSED
-    void Impact(const xVec3& loc, F32 radius, F32 amount, bool depress); // UNUSED
-#else
     void ImpactSimple(const xVec3& loc, F32 force);
     void Impact(const xVec3& loc, F32 radius, F32 amount, bool depress);
-#endif
 #if GAME == RAT
     inline void SetShieldColor(const xFColor& color); // UNUSED
 #else
