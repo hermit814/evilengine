@@ -103,8 +103,8 @@ public:
     static void UpdateFlyToInterfaceAll(F32 dt);
     static void UpdateAll(F32 dt);
     static TableEntry* FindTableEntry(U32 typeHash);
-    static bool GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 points, zPlayer* toPlayer); // UNUSED
-    static bool SpawnExtra(U32 type, eType etype, const xVec3& loc, xEnt* killer, FlyToHUD flyToHUD, U32 points, SplitXP splitXP); // UNUSED
+    static bool GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 points, zPlayer* toPlayer);
+    static bool SpawnExtra(U32 type, eType etype, const xVec3& loc, xEnt* killer, FlyToHUD flyToHUD, U32 points, SplitXP splitXP);
     static void SetupExtras();
     static void ResetExtras();
     static void UpdateExtras(F32);
@@ -114,14 +114,18 @@ public:
 
     bool Init(InstanceAsset& asset_);
     void Reset();
+#if GAME == RAT
     void EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32);
+#else
+    void EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32);
+#endif
     bool IsNearPlayer(zPlayer* player, F32 range) const;
-    bool CanBeUsed(zPlayer* player) const; // UNUSED
+    bool CanBeUsed(zPlayer* player) const;
     bool CanNukeBeUsed(zPlayer* player) const; // UNUSED
     bool CanGalleryPickupBeUsed(zPlayer* player) const;
     inline void GetExtra(S32, U8&, U8&);
     void BeUsed();
-    void BeGrabbed(zPlayer*); // UNUSED
+    void BeGrabbed(zPlayer*);
     void BeGrabbedNoFly(zPlayer*);
     void Update(F32 dt);
     void UpdateFX(F32);

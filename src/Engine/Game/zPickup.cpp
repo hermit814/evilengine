@@ -5,8 +5,15 @@
 #include "zGlobals.h"
 #include "zPlayer.h"
 #include "zCommonPlayer.h"
+#if GAME == ROTU
+#include "zConfiguration.h"
+#endif
 #include "zUICustomLevelManager.h"
+#if GAME == RAT
 #include "zContextObject.h"
+#else
+#include "zUICustomArtworkManager.h"
+#endif
 #include "zGame.h"
 #include "zCam.h"
 #include "zRenderState.h"
@@ -14,6 +21,10 @@
 #include "zBase.h"
 #include "zScene.h"
 #include "zHashes.h"
+#if GAME == ROTU
+#include "zEconomics.h"
+#include "zUICustomHUD.h"
+#endif
 #include "xFX.h"
 #include "xModelBucket.h"
 #include "xSndMgr.h"
@@ -25,6 +36,9 @@
 #include "xMovePoint.h"
 #include "xHud.h"
 #include "xFile.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#endif
 #include "iModel.h"
 
 #include "decomp.h"
@@ -230,10 +244,18 @@ void zPickupEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBa
 {
     xASSERT_L(304, to);
     xASSERT_L(305, to->baseType == eBaseTypeInPickup);
+#if GAME == RAT
     ((zPickup*)to)->EventCB(from, to, toEvent, toParam, toParamWidget, toParamWidgetID);
+#else
+    ((zPickup*)to)->EventCB(from, toEvent, toParam, toParamWidget, toParamWidgetID);
+#endif
 }
 
+#if GAME == RAT
 void zPickup::EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
+#else
+void zPickup::EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32)
+#endif
 {
     switch (toEvent) {
     case eEventVisible:
@@ -254,9 +276,11 @@ void zPickup::EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
         if (state == eResting)
             BeUsed();
         break;
+#if GAME == RAT
     case eEventContextFX:
         zContextObjectManager::AddEntFX((xEnt*)to);
         break;
+#endif
     }
 }
 
@@ -265,6 +289,9 @@ void zPickup::TryBeGrabbedAll(zPlayer* currentPlayer)
     zPickup* it = PickupsBegin(), *end = PickupsEnd();
     for (S32 i = 0; i < 2; i++) {
         for (; it != end; it++) {
+#if GAME == ROTU
+            if (it->asset->typeHash == HASH_Gallery) {
+#endif
             if (it->IsNearPlayer(currentPlayer, 2.0f)) {
                 if (it->CanGalleryPickupBeUsed(currentPlayer)) {
                     it->BeGrabbedNoFly(currentPlayer);
@@ -273,6 +300,9 @@ void zPickup::TryBeGrabbedAll(zPlayer* currentPlayer)
                     zEntEvent(it, eEventPickup);
                 }
             }
+#if GAME == ROTU
+            }
+#endif
         }
 
         it = extras;
@@ -284,6 +314,29 @@ inline bool zPickup::IsNearPlayer(zPlayer* player, F32 range) const
 {
     F32 playerDist2 = player->bound.sph.center.Distance2(Pos());
     return playerDist2 <= xsqr(range);
+}
+
+bool zPickup::CanBeUsed(zPlayer* player) const
+{
+    if (!available) {
+        return false;
+    }
+    if (state != eResting) {
+        return false;
+    }
+    if (player->IsDead()) {
+        return false;
+    }
+    if (tableEntry->healthGain && player->NeedsHealth()) {
+        return true;
+    }
+    if (tableEntry->powerGain) {
+        return true;
+    }
+    if (tableEntry->saveFlag) {
+        return true;
+    }
+    return false;
 }
 
 bool zPickup::CanGalleryPickupBeUsed(zPlayer* player) const
@@ -315,6 +368,17 @@ void zPickup::BeUsed()
     }
 }
 
+void zPickup::BeGrabbed(zPlayer*)
+{
+    grabPos = Pos();
+    state = eFlyingToPlayer;
+    timer = 0.0f;
+
+    if (tableEntry->flyingSoundGroupHandle != ISND_INVALID_SND_GROUP_HANDLE) {
+        xSndMgrPlay(tableEntry->flyingSoundGroupHandle, 0, NULL);
+    }
+}
+
 void zPickup::BeGrabbedNoFly(zPlayer*)
 {
     grabPos = Pos();
@@ -325,6 +389,10 @@ void zPickup::BeGrabbedNoFly(zPlayer*)
         xSndMgrPlay(tableEntry->usedSoundGroupHandle, 0, NULL);
     }
 
+#if GAME == ROTU
+    zPlayer::GiveGalleryPickupPoints(1);
+    zUIIncrediblesUnlockBonus(zPlayer::GetGalleryPickupPoints());
+#endif
     xVec3 dir = { 0.0f, 1.0f, 0.0f };
 
     spiralDecay = SPIRAL_DECAY_TIME;
@@ -605,6 +673,7 @@ zPickup::TableEntry* zPickup::FindTableEntry(U32 typeHash)
     return NULL;
 }
 
+#if GAME == RAT
 #if DEBUG || RELEASE
 DECOMP_FORCEACTIVE(
     "(U32)zEconomics::lastUpgradeValue >= currentExp",
@@ -612,6 +681,204 @@ DECOMP_FORCEACTIVE(
     "index >= 0 && index < numPlayers")
 #else
 DECOMP_FORCEACTIVE(zPickup::InstanceAsset::type_name())
+#endif
+#else
+bool zPickup::GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 points, zPlayer* toPlayer)
+{
+    CheckIntegrity();
+
+    F32 delay = 0.0f;
+    bool flyToRight = toPlayer->IsUsingRightHUD();
+    S32 pointsMultiplier = 2;
+    U32 oddPoints = points & 1;
+    points = (points + 1) / 2;
+    U32 lastPoint = points - 1;
+
+    for (U32 i = 0; i < points; i++) {
+        if (oddPoints && i == lastPoint) {
+            pointsMultiplier = 1;
+        }
+
+        zPickup& pickup = extras[extras_used];
+        InstanceAsset& asset = extra_assets[extras_used];
+        bool noPickupAvailable = false;
+        if (extras_used >= extras_max) {
+            noPickupAvailable = true;
+        } else {
+            pickup.pointsMultiplier = pointsMultiplier;
+            memset(&asset, 0, sizeof(InstanceAsset));
+            asset.baseType = eBaseTypeInPickup;
+            asset.baseFlags = k_XBASE_IS_ENABLED | k_XBASE_IS_VALID | k_XBASE_IS_VISIBLE_IN_CUTSCENES | k_XBASE_NO_UPDATE_CULL;
+            asset.type = xStrHash(InstanceAsset::type_name());
+            asset.version = InstanceAsset::VERSION;
+            asset.typeHash = typeHash;
+            asset.pos.x = loc.x + 0.5f * xrand_RandomFloat();
+            asset.pos.y = loc.y + 0.1f * xrand_RandomFloat();
+            asset.pos.z = loc.z + 0.5f * xrand_RandomFloat();
+            if (!pickup.Init(asset)) {
+                noPickupAvailable = true;
+            }
+        }
+
+        extras_used++;
+
+        if (noPickupAvailable) {
+            extras_used--;
+            TableEntry* tableEntry = FindTableEntry(typeHash);
+            if (etype == eHealth) {
+                toPlayer->GiveHealth(tableEntry->healthGain * pointsMultiplier, true);
+            } else {
+                ((zCommonPlayer*)toPlayer)->GiveExperiencePoints(tableEntry->powerGain * pointsMultiplier);
+            }
+            continue;
+        }
+
+        if (toPlayer) {
+            if (pickup.CanBeUsed(toPlayer)) {
+                pickup.BeGrabbed(toPlayer);
+                pickup.player = toPlayer;
+                pickup.state = eFlyingToInterface;
+                pickup.timer = 0.0f;
+                pickup.delay = delay;
+                pickup.flyToRight = flyToRight;
+                pickup.etype = etype;
+            } else {
+                pickup.state = eOff;
+                break;
+            }
+        }
+
+        delay += SpawnDelayTime;
+    }
+
+    CheckIntegrity();
+    return true;
+}
+
+bool zPickup::SpawnExtra(U32 type, eType etype, const xVec3& loc, xEnt* killer, FlyToHUD flyToHUD, U32 points, SplitXP splitXP)
+{
+    CheckIntegrity();
+
+    F32 playerPointsPercentage[PLAYER_COUNT] = { 0.0f, 0.0f };
+    zCommonPlayer* player0 = (zCommonPlayer*)CURPLAYERS[0];
+    zCommonPlayer* player1 = (zCommonPlayer*)CURPLAYERS[1];
+
+    if (etype == eNuke) {
+        if (!killer) {
+            CheckIntegrity();
+            return false;
+        }
+
+        U32 p0Nukes = player0->GetNukes();
+        U32 p1Nukes = player1->GetNukes();
+        U32 p0NukeCapacity = player0->GetNukeCapacity();
+        U32 p1NukeCapacity = player1->GetNukeCapacity();
+        S32 p = -1;
+        if (killer == player0 && p0Nukes != p0NukeCapacity) {
+            player0->GiveNuke(1);
+            pUICustomHUDManager->PowerUpMRIAdd(p0Nukes + 1);
+            p = 0;
+        } else if (p1Nukes != p1NukeCapacity) {
+            player1->GiveNuke(1);
+            pUICustomHUDManager->PowerUpFROAdd(p1Nukes + 1);
+            p = 1;
+        }
+
+        if (extras_used >= extras_max) {
+            CheckIntegrity();
+            return false;
+        }
+
+        zPickup& pickup = extras[extras_used];
+        InstanceAsset& asset = extra_assets[extras_used];
+        extras_used++;
+
+        memset(&asset, 0, sizeof(InstanceAsset));
+        asset.baseType = eBaseTypeInPickup;
+        asset.baseFlags = k_XBASE_IS_ENABLED | k_XBASE_IS_VALID | k_XBASE_IS_VISIBLE_IN_CUTSCENES | k_XBASE_NO_UPDATE_CULL;
+        asset.type = xStrHash(InstanceAsset::type_name());
+        asset.version = InstanceAsset::VERSION;
+        asset.typeHash = type;
+        asset.pos.x = loc.x + 0.5f * xrand_RandomFloat();
+        asset.pos.y = loc.y + 0.1f * xrand_RandomFloat();
+        asset.pos.z = loc.z + 0.5f * xrand_RandomFloat();
+        if (!pickup.Init(asset)) {
+            extras_used--;
+            CheckIntegrity();
+            return false;
+        }
+
+        if (p != -1) {
+            zPlayer* pPlayer = CURPLAYERS[p];
+            if (flyToHUD) {
+                pickup.BeGrabbed(pPlayer);
+                pickup.player = pPlayer;
+                pickup.state = eFlyingToInterface;
+                pickup.timer = 0.0f;
+                pickup.delay = 0.0f;
+                pickup.flyToRight = pPlayer->IsUsingRightHUD();
+            }
+        } else {
+            pickup.state = eOff;
+        }
+    } else {
+        if (etype == eExperience) {
+            if (splitXP) {
+                if (points & 1) {
+                    points++;
+                }
+                playerPointsPercentage[0] = 0.5f;
+                playerPointsPercentage[1] = 0.5f;
+            } else if (killer == CURPLAYERS[0]) {
+                playerPointsPercentage[0] = 1.0f;
+                playerPointsPercentage[1] = 0.0f;
+            } else if (killer == CURPLAYERS[1]) {
+                playerPointsPercentage[0] = 0.0f;
+                playerPointsPercentage[1] = 1.0f;
+            } else {
+                playerPointsPercentage[0] = 0.5f;
+                playerPointsPercentage[1] = 0.5f;
+            }
+        } else if (etype == eHealth) {
+            if (!killer) {
+                CheckIntegrity();
+                return false;
+            }
+            if (CURPLAYERS[0]) {
+                playerPointsPercentage[0] = 1.0f - ((zCommonPlayer*)CURPLAYERS[0])->GetHealthPercentage();
+            }
+            if (CURPLAYERS[1]) {
+                playerPointsPercentage[1] = 1.0f - ((zCommonPlayer*)CURPLAYERS[1])->GetHealthPercentage();
+            }
+        }
+
+        U32 playerPoints[PLAYER_COUNT];
+        playerPoints[0] = points * playerPointsPercentage[0];
+        playerPoints[1] = points * playerPointsPercentage[1];
+
+        if (etype == eExperience) {
+            if (CURPLAYERS[0]) {
+                U32 currentExp = ((zCommonPlayer*)CURPLAYERS[0])->GetExperiencePoints();
+                if (currentExp + playerPoints[0] > (U32)zEconomics::lastUpgradeValue) {
+                    playerPoints[0] = zEconomics::lastUpgradeValue - currentExp;
+                }
+            }
+            if (CURPLAYERS[1]) {
+                U32 currentExp = ((zCommonPlayer*)CURPLAYERS[1])->GetExperiencePoints();
+                if (currentExp + playerPoints[1] > (U32)zEconomics::lastUpgradeValue) {
+                    playerPoints[1] = zEconomics::lastUpgradeValue - currentExp;
+                }
+            }
+        }
+
+        for (S32 p = 0; p < PLAYER_COUNT; p++) {
+            GenerateExtra(type, etype, loc, playerPoints[p], flyToHUD == eFlyToHUD ? CURPLAYERS[p] : NULL);
+        }
+    }
+
+    CheckIntegrity();
+    return true;
+}
 #endif
 
 void zPickup::DestroyExtra()
