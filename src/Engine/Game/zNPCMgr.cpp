@@ -453,12 +453,12 @@ bool zNPCMgr_isThisScientistInDanger(zNPCCommon* npc)
 {
     return zNPCMgrSelf()->IsThisScientistInDanger(npc);
 }
+#endif
 
 void zNPCMgr_PlayerDefeated(zCommonPlayer* player)
 {
     zNPCMgrSelf()->PlayerDefeated(player);
 }
-#endif
 
 void zNPCMgr_findRumbles()
 {
@@ -552,7 +552,6 @@ void zNPCMgr_sceneTimestep(xScene* xscn, F32 dt)
     mgr->SceneTimestep(xscn, dt);
 }
 
-#if GAME != RAT
 void zNPCMgr_startRumble(ezNPCRumbleType type, xVec3* pos)
 {
     zNPCMgr* mgr = zNPCMgrSelf();
@@ -576,7 +575,6 @@ void zNPCMgr_ProjectileCollisionOffAll()
     zNPCMgr* mgr = zNPCMgrSelf();
     mgr->NPCProjectileCollisionOffAll();
 }
-#endif
 
 void zNPCMgr_switchedNavmeshes()
 {
@@ -769,19 +767,20 @@ void zNPCMgr::StartRumble(ezNPCRumbleType type, xVec3* pos)
     }
 }
 
-#if GAME != RAT
 void zNPCMgr::StartRumbleWithTime(xVec3* pos, F32 inTime)
 {
-    zNPCRumble* rumble = GetFreeRumble(ezNPCRT_Time);
+    zNPCRumble* rumble = NULL;
+    S32 port = 0;
+
+    rumble = GetFreeRumble(ezNPCRT_Time);
     if (rumble && rumble->emitter) {
         rumble->emitter->pAsset->position = *pos;
         rumble->emitter->pAsset->radius = 20.0f;
         rumble->emitter->pEffectAsset->time = inTime;
         rumble->emitter->radiusSqrd = xsqr(rumble->emitter->pAsset->radius);
-        zEntEvent(rumble->emitter, eEventStartRumbleEffect, 0.0f);
+        zEntEvent(rumble->emitter, eEventStartRumbleEffect, port);
     }
 }
-#endif
 
 void zNPCMgr::SceneInit()
 {
@@ -1302,17 +1301,17 @@ void zNPCMgr::KillAll()
 }
 #endif
 
-#if GAME != RAT
 zNPCInstance* zNPCMgr::FindNPC(U32 aid)
 {
-    S32 idx = XOrdLookup(&npclist, (void*)aid, zNPCMgr_OrdTest_npcid);
+    S32 idx = -1;
+
+    idx = XOrdLookup(&npclist, (void*)aid, zNPCMgr_OrdTest_npcid);
     if (idx < 0) {
         return NULL;
     }
 
     return (zNPCInstance*)npclist.list[idx];
 }
-#endif
 
 void zNPCMgr::PreCreate()
 {
@@ -1640,6 +1639,7 @@ bool zNPCMgr::IsThisScientistInDanger(zNPCCommon* npc)
 
     return IsThisScientistInDanger(npc, NPC_TYPE_ROBOTTANK);
 }
+#endif
 
 void zNPCMgr::PlayerDefeated(zCommonPlayer* player)
 {
@@ -1653,7 +1653,6 @@ void zNPCMgr::PlayerDefeated(zCommonPlayer* player)
         }
     }
 }
-#endif
 
 void zNPCMgr::NPCProjectileCollisionOnAll()
 {
@@ -1839,10 +1838,9 @@ void zNPCIncidentalUpdate(F32 dt)
     }
 }
 
-#if GAME != RAT
 S32 zNPCMgr_OrdTest_npcid(const void* vkey, void* vitem)
 {
-    S32 rc;
+    S32 rc = 0;
     U32 key = (U32)vkey;
     zNPCInstance* item = (zNPCInstance*)vitem;
 
@@ -1856,7 +1854,6 @@ S32 zNPCMgr_OrdTest_npcid(const void* vkey, void* vitem)
 
     return rc;
 }
-#endif
 
 S32 zNPCMgr_OrdComp_npcid(void* vkey, void* vitem)
 {
