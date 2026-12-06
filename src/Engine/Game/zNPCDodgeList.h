@@ -9,8 +9,8 @@ struct xVec3;
 void zNPCDodgeListInit();
 void zNPCDodgeListReset();
 U32 zNPCDodgeListGetDodgeDirection(xEnt* ent, xVec3& poi);
-S32 zNPCDodgeListAdd(xEnt* inFlyingObject, xEnt* inTarget); // UNUSED
-bool zNPCDodgeListRemove(xEnt* outFlyingObject); // UNUSED
+S32 zNPCDodgeListAdd(xEnt* inFlyingObject, xEnt* inTarget);
+bool zNPCDodgeListRemove(xEnt* outFlyingObject);
 void zNPCDodgeListUpdate(F32);
 
 #endif

@@ -18,6 +18,10 @@ struct zThrowableSystemTarget
     U8 priority;
 };
 
+#if GAME == ROTU
+#define runningThrowsMaxCount ((U32)8)
+#endif
+
 typedef U32 (*zThrowableCollideCallback)(F32&, xEnt*, xEnt*, const xVec3*, const xVec3*, F32, F32, void*);
 typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*, bool);
 

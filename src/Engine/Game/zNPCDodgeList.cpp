@@ -8,11 +8,22 @@
 #include "xEnt.h"
 #include "xEntMotion.h"
 #include "xFont.h"
+#if GAME == ROTU
+#include "xGlobals.h"
+#endif
 #include "xHud.h"
 #include "xMemory.h"
 #include "xPtankPool.h"
 #include "xRand.h"
+#if GAME == ROTU
+#include "xSpacePartitionTree.h"
+#include "zFrozonePlayer.h"
+#include "zFrozonePlayerActions.h"
+#endif
 #include "zPlayerContainer.h"
+#if GAME == ROTU
+#include "zThrowableSystem.h"
+#endif
 
 #define MAX_DODGE_LIST_OBJECTS 40
 
@@ -141,7 +152,6 @@ U32 zNPCDodgeListGetDodgeDirection(xEnt* ent, xVec3& poi)
     return 0;
 }
 
-// UNUSED: needed to match (code from RotU GC)
 S32 zNPCDodgeListAdd(xEnt* inFlyingObject, xEnt* inTarget)
 {
     xASSERT(inFlyingObject);
@@ -158,6 +168,72 @@ S32 zNPCDodgeListAdd(xEnt* inFlyingObject, xEnt* inTarget)
     return -1;
 }
 
-void zNPCDodgeListUpdate(F32)
+bool zNPCDodgeListRemove(xEnt* outFlyingObject)
 {
+    for (S32 i = 8; i < MAX_DODGE_LIST_OBJECTS; i++) {
+        if (sNPCDodgeListObjects[i].flyingObject == outFlyingObject) {
+            sNPCDodgeListObjects[i].flyingObject = NULL;
+            sNPCDodgeListObjects[i].target = NULL;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+#if GAME == RAT
+void zNPCDodgeListUpdate(F32)
+#else
+void zNPCDodgeListUpdate(F32 dt)
+#endif
+{
+#if GAME == ROTU
+    if (CURPLAYERS.GetFrozone()) {
+        if (((zFrozonePlayer*)CURPLAYERS.GetFrozone())->actionManager.GetCurrentActionID() == ezFrozonePlayerActions_Freeze) {
+            ((zFrozonePlayerFreeze*)((zFrozonePlayer*)CURPLAYERS.GetFrozone())->actionManager.GetAction(ezFrozonePlayerActions_Freeze))->GetFreezeRayOrigin(
+                sNPCDodgeListObjectsLocation[MAX_DODGE_LIST_OBJECTS - 1]);
+            sNPCDodgeListObjects[MAX_DODGE_LIST_OBJECTS - 1].flyingObject = CURPLAYERS.GetFrozone();
+            sNPCDodgeListObjects[MAX_DODGE_LIST_OBJECTS - 1].target = NULL;
+            xVec3SMul(sNPCDodgeListObjectsVelocity[MAX_DODGE_LIST_OBJECTS - 1], CURPLAYERS.GetFrozone()->frame->mat.at,
+                      ZNPC_DODGE_LIST_FROZONE_ICE_BLAST_RANGE_MULTIPLIER * ((zFrozonePlayer*)CURPLAYERS.GetFrozone())->GetFreezeRayRange());
+            xVec3Copy(&sNPCDodgeListObjectsVelocityNormalized[MAX_DODGE_LIST_OBJECTS - 1], &CURPLAYERS.GetFrozone()->frame->mat.at);
+        } else if (((zFrozonePlayer*)CURPLAYERS.GetFrozone())->actionManager.GetCurrentActionID() == ezFrozonePlayerActions_IceGlide) {
+            xVec3Copy(&sNPCDodgeListObjectsLocation[MAX_DODGE_LIST_OBJECTS - 1], &CURPLAYERS.GetFrozone()->frame->mat.pos);
+            sNPCDodgeListObjects[MAX_DODGE_LIST_OBJECTS - 1].flyingObject = CURPLAYERS.GetFrozone();
+            sNPCDodgeListObjects[MAX_DODGE_LIST_OBJECTS - 1].target = NULL;
+            xVec3Sub(sNPCDodgeListObjectsVelocity[MAX_DODGE_LIST_OBJECTS - 1], CURPLAYERS.GetFrozone()->frame->mat.pos,
+                     CURPLAYERS.GetFrozone()->frame->oldmat.pos);
+            xVec3SMulBy(sNPCDodgeListObjectsVelocity[MAX_DODGE_LIST_OBJECTS - 1], 1.0f / dt);
+            sNPCDodgeListObjectsVelocity[MAX_DODGE_LIST_OBJECTS - 1].y = 0.0f;
+            xVec3Copy(&sNPCDodgeListObjectsVelocityNormalized[MAX_DODGE_LIST_OBJECTS - 1], &sNPCDodgeListObjectsVelocity[MAX_DODGE_LIST_OBJECTS - 1]);
+            xVec3NormalizeSafe(sNPCDodgeListObjectsVelocityNormalized[MAX_DODGE_LIST_OBJECTS - 1]);
+        } else {
+            sNPCDodgeListObjects[MAX_DODGE_LIST_OBJECTS - 1].flyingObject = NULL;
+            sNPCDodgeListObjects[MAX_DODGE_LIST_OBJECTS - 1].target = NULL;
+        }
+    }
+
+    for (S32 i = 0; i < MAX_DODGE_LIST_OBJECTS; i++) {
+        if (i < runningThrowsMaxCount) {
+            xEnt* flyingObject = zThrowableSystemFindRunningThrowObject(i);
+            if (sNPCDodgeListObjects[i].flyingObject != flyingObject) {
+                sNPCDodgeListObjects[i].flyingObject = flyingObject;
+                sNPCDodgeListObjects[i].target = zThrowableSystemFindRunningThrowTarget(i);
+            }
+        }
+
+        if (sNPCDodgeListObjects[i].flyingObject) {
+            if (i != MAX_DODGE_LIST_OBJECTS - 1) {
+                xVec3Copy(&sNPCDodgeListObjectsLocation[i], &sNPCDodgeListObjects[i].flyingObject->frame->mat.pos);
+                xVec3Sub(sNPCDodgeListObjectsVelocity[i], sNPCDodgeListObjects[i].flyingObject->frame->mat.pos, sNPCDodgeListObjects[i].oldMat.pos);
+                xVec3SMulBy(sNPCDodgeListObjectsVelocity[i], 1.0f / dt);
+                sNPCDodgeListObjectsVelocity[i].y = 0.0f;
+                xVec3Copy(&sNPCDodgeListObjectsVelocityNormalized[i], &sNPCDodgeListObjectsVelocity[i]);
+                xVec3NormalizeSafe(sNPCDodgeListObjectsVelocityNormalized[i]);
+            }
+
+            sNPCDodgeListObjects[i].oldMat = sNPCDodgeListObjects[i].flyingObject->frame->mat;
+        }
+    }
+#endif
 }
