@@ -325,8 +325,10 @@ struct zPlayer : zEnt
     bool mblur_active() const;
     bool mblur_activate(F32 lifetime, F32 alpha);
     void mblur_set_default_config();
+#if GAME == RAT
     void mblur_set_config(F32 radius, F32 color_red, F32 color_green, F32 color_blue, F32 color_alpha, F32 card_dist,
                           F32 zbias, S32 max_card_renders);
+#endif
     void mblur_set_lifetime(F32 value, F32 time);
     void mblur_set_alpha(F32 value, F32 time);
     void mblur_deactivate(); // UNUSED

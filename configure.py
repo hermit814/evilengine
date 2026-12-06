@@ -1008,7 +1008,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zHitParameters.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zHud.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zIncrediSlam.cpp", sym="on"),
-            GameObject(MatchingFor("RAT"), "Engine/Game/zInteraction.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zInteraction.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zJSPExtraData.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLaserBeam.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLightning.cpp"),

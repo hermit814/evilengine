@@ -2,8 +2,13 @@
 #include "zInteraction.h"
 
 #include "xAnim.h"
+#if GAME == ROTU
+#include "xCollide.h"
+#endif
 #include "xCutscene.h"
+#if GAME == RAT
 #include "xDebugTweak.h"
+#endif
 #include "xEnt.h"
 #include "xEntMotion.h"
 #include "xFX.h"
@@ -14,17 +19,34 @@
 #include "xHud.h"
 #include "xLight.h"
 #include "xMemory.h"
+#if GAME == ROTU
+#include "xModel.h"
+#endif
 #include "xRenderState.h"
 #include "xScene.h"
+#if GAME == ROTU
+#include "xSplineAsset.h"
+#endif
 #include "xString.h"
 #include "xstransvc.h"
 #include "zCommonPlayer.h"
 #include "zEntSimpleObj.h"
 #include "zEntTrigger.h"
+#if GAME == ROTU
+#include "zEnv.h"
+#endif
 #include "zEvent.h"
+#if GAME == ROTU
+#include "zFrozoneIce.h"
+#endif
 #include "zGlobals.h"
+#if GAME == RAT
 #include "zHeistInteractionObject.h"
 #include "zHeistLookoutPoint.h"
+#else
+#include "zProgressScript.h"
+#include "zRenderState.h"
+#endif
 #include "zReticle.h"
 #include "zScene.h"
 #include "zSparkEmitter.h"
@@ -33,14 +55,21 @@
 #include <string.h>
 
 namespace {
+#if GAME == RAT
     F32 sAlphaUpRate = 1.0f;
     F32 sAlphaDownRate = 2.0f;
     F32 sMaxDrawDist2 = xsqr(10.0f);
     F32 sMinDrawAlpha = 0.5f;
     F32 sMaxDrawAlpha = 0.6f;
+#endif
     F32 sLogoAngle;
+#if GAME == RAT
     S32 sLiftBoneIndex = 18;
+#else
+    S32 sLiftBoneIndex = 34;
+#endif
     xVec3 sLiftBoneOffset = { 0.0f, 0.0f, 0.0f };
+#if GAME == RAT
     F32 sLiftMoveBack = 0.75f;
     F32 sLaunchMaxDist2 = xsqr(1.5f);
     F32 sLaunchHalfYawRange = 1.1f * M_PI;
@@ -61,21 +90,34 @@ namespace {
     xTWEAKABLE F32 sLaunchBlurColorAlpha = 1.0f;
     xTWEAKABLE F32 sLaunchBlurCardDist = 0.075f;
     xTWEAKABLE F32 sLaunchBlurZbias = 500.0f;
+#else
+    zFrozoneIceConfig defaultBridgeConfig = { 10.0f, 1.2f, 1.8f, 2.0f, 5.0f, 0.4f, 1.0f, 0.75f, 0.2f, MeltType_NONE };
+#endif
 } // namespace
 
 void zInteraction_SceneInit(zScene* zsc)
 {
+#if GAME == RAT
 #if DEBUG || RELEASE
     zInteraction_AddTweaks();
 #endif
 
     zLaunch_SceneInit(zsc);
+#else
+    zLift::SceneInit(zsc);
+#endif
 }
 
 void zInteraction_SceneReset(zScene* zsc)
 {
+#if GAME == ROTU
+    zLift::SceneReset(zsc);
+    zIceBridge::SceneReset(zsc);
+#endif
     zSwitchLever::SceneReset(zsc);
+#if GAME == RAT
     zLaunch_SceneReset(zsc);
+#endif
 }
 
 void zInteraction_Update(F32 dt)
@@ -85,12 +127,27 @@ void zInteraction_Update(F32 dt)
 
     zScene* zsc = globals.sceneCur;
 
+#if GAME == ROTU
+    count = zsc->baseCount[eBaseTypeLift];
+    zLift* liftList = (zLift*)zsc->baseList[eBaseTypeLift];
+    for (S32 i = 0; i < count; i++) {
+        liftList[i].Update(dt);
+    }
+
+    count = zsc->baseCount[eBaseTypeIceBridge];
+    zIceBridge* bridgeList = (zIceBridge*)zsc->baseList[eBaseTypeIceBridge];
+    for (S32 i = 0; i < count; i++) {
+        bridgeList[i].Update(dt);
+    }
+#endif
+
     count = zsc->baseCount[eBaseTypeSwitchLever];
     zSwitchLever* switchList = (zSwitchLever*)zsc->baseList[eBaseTypeSwitchLever];
     for (S32 i = 0; i < count; i++) {
         switchList[i].Update(dt);
     }
 
+#if GAME == RAT
     count = zsc->baseCount[eBaseTypeHeistLookoutPoint];
     zHeistLookoutPoint* lookoutList = (zHeistLookoutPoint*)zsc->baseList[eBaseTypeHeistLookoutPoint];
     for (S32 i = 0; i < count; i++) {
@@ -110,24 +167,63 @@ void zInteraction_Update(F32 dt)
     for (S32 i = 0; i < count; i++) {
         launchList[i].Update(dt);
     }
+#endif
 }
 
+#if GAME == ROTU
+void zInteraction_PostUpdate(F32 dt)
+{
+    zScene* zsc = globals.sceneCur;
+
+    S32 count = zsc->baseCount[eBaseTypeIceBridge];
+    zIceBridge* bridgeList = (zIceBridge*)zsc->baseList[eBaseTypeIceBridge];
+    for (S32 i = 0; i < count; i++) {
+        bridgeList[i].PostUpdate(dt);
+    }
+}
+#endif
+
+#if GAME == RAT
 void zInteraction_Render()
+#else
+void zInteraction_RenderIcons()
+#endif
 {
     S32 count;
     zScene* zsc = globals.sceneCur;
 
+#if GAME == RAT
     bool wasBright = xFXHighDynamicRangeIsBright();
     xFXHighDynamicRangeBrighten(true);
+#endif
 
     xRenderStateSetAlphaDiscard(1);
+
+#if GAME == ROTU
+    count = zsc->baseCount[eBaseTypeLift];
+    zLift* liftList = (zLift*)zsc->baseList[eBaseTypeLift];
+    for (S32 i = 0; i < count; i++) {
+        liftList[i].RenderIcon();
+    }
+
+    count = zsc->baseCount[eBaseTypeIceBridge];
+    zIceBridge* bridgeList = (zIceBridge*)zsc->baseList[eBaseTypeIceBridge];
+    for (S32 i = 0; i < count; i++) {
+        bridgeList[i].RenderIcon();
+    }
+#endif
 
     count = zsc->baseCount[eBaseTypeSwitchLever];
     zSwitchLever* switchList = (zSwitchLever*)zsc->baseList[eBaseTypeSwitchLever];
     for (S32 i = 0; i < count; i++) {
+#if GAME == RAT
         switchList[i].Render();
+#else
+        switchList[i].RenderIcon();
+#endif
     }
 
+#if GAME == RAT
     count = zsc->baseCount[eBaseTypeHeistLookoutPoint];
     zHeistLookoutPoint* lookoutList = (zHeistLookoutPoint*)zsc->baseList[eBaseTypeHeistLookoutPoint];
     for (S32 i = 0; i < count; i++) {
@@ -147,11 +243,27 @@ void zInteraction_Render()
     }
 
     xFXHighDynamicRangeBrighten(wasBright);
+#endif
 
     xRenderStateResetAlphaDiscard();
 }
 
-#if DEBUG || RELEASE
+#if GAME == ROTU
+void zInteraction_RenderModels()
+{
+    zScene* zsc = globals.sceneCur;
+
+    zRenderState(eRenderStateOpaqueModels);
+
+    S32 count = zsc->baseCount[eBaseTypeSwitchLever];
+    zSwitchLever* switchList = (zSwitchLever*)zsc->baseList[eBaseTypeSwitchLever];
+    for (S32 i = 0; i < count; i++) {
+        switchList[i].RenderModels();
+    }
+}
+#endif
+
+#if (DEBUG || RELEASE) && GAME == RAT
 void zInteraction_AddTweaks()
 {
     xTWEAK("Player|Interaction|Lift|Bone Index", &sLiftBoneIndex, 1, 62, NULL, NULL, 0);
@@ -183,15 +295,25 @@ zInteraction::zInteraction(zInteractionAsset* theAsset)
 {
     asset = theAsset;
     xBaseInit(this, asset);
+#if GAME == ROTU
+    trigger = (zEntTrigger*)zSceneFindObject(asset->triggerID);
+#endif
 }
 
 void zInteraction::Reset()
 {
     interactingPlayer = NULL;
     activated = asset->initiallyActive;
+#if GAME == RAT
     available = asset->initiallyAvailable;
+#else
+    available = true;
+    logoAlpha = 0.0f;
+    baseFlags = asset->baseFlags;
+#endif
 }
 
+#if GAME == RAT
 void zInteraction::Stop()
 {
     if (interactingPlayer) {
@@ -246,6 +368,7 @@ void zTriggerInteraction::Render()
     xFXHighDynamicRangeBrighten(wasBright);
     xFXHighDynamicRangeResetGlowClamp();
 }
+#endif
 
 bool zTriggerInteraction::CheckTrigger(zCommonPlayer* player)
 {
@@ -285,7 +408,12 @@ bool zTriggerInteraction::StartInteracting(zCommonPlayer* player)
 
     xASSERT_FMT_L(369, !interactingPlayer, "Sorry, you can't start an interaction when you are already interacting ");
     if (CheckTrigger(player)) {
+#if GAME == RAT
         if (player->GetPlayerInput().pressed.contextMove) {
+#else
+        DisplayHud(player);
+        if (player->GetPlayerInput().pressed.interact) {
+#endif
             Start(player);
             return true;
         }
@@ -294,8 +422,23 @@ bool zTriggerInteraction::StartInteracting(zCommonPlayer* player)
     return false;
 }
 
+#if GAME == ROTU
+void zInteraction::DisplayHud(zCommonPlayer* player)
+{
+    if (player->brain_id == PLAYER_TYPE_FROZONE) {
+        xprintf("Press/hold the action button to have Frozone interact\n");
+    } else {
+        xprintf("Press/hold the action button to have Mr.I interact\n");
+    }
+}
+#endif
+
+#if GAME == RAT
 // UNUSED: needed to match (code from RotU GC)
 void zTriggerInteraction::Update(F32 dt)
+#else
+void zInteraction::Update(F32 dt)
+#endif
 {
     logoAlpha = zIcon_GetNewAlpha(logoAlpha, dt, trigger->frame->mat.pos, activated && !interactingPlayer, 40.0f);
     if (!available) {
@@ -303,9 +446,601 @@ void zTriggerInteraction::Update(F32 dt)
     }
 }
 
+#if GAME == ROTU
+void zInteraction::RenderIcon()
+{
+    const xMat4x3& triggerMat = trigger->frame->mat;
+
+    xMat4x3 mat;
+    mat.at = triggerMat.up;
+    mat.right = triggerMat.right;
+    mat.up = triggerMat.at;
+
+    mat.flags = triggerMat.flags;
+
+    if (trigger->subType == eEntTriggerTypeBox) {
+        mat.pos = trigger->frame->mat.pos;
+        mat.pos.y += 0.1f + trigger->triggerBox.lower.y;
+    }
+    else if (trigger->subType == eEntTriggerTypeSphere) {
+        xTriggerAsset* tasset = (xTriggerAsset*)(((U8*)trigger->asset) + sizeof(xEntAsset));
+        mat.pos = tasset->p[0];
+    }
+
+    bool wasBright = xFXHighDynamicRangeIsBright();
+    xFXHighDynamicRangeBrighten(true, false);
+    xFXHighDynamicRangeSetGlowClamp(2, false);
+
+    zIcon_Render(mat, logoAlpha, type);
+
+    xFXHighDynamicRangeBrighten(wasBright, false);
+    xFXHighDynamicRangeResetGlowClamp();
+}
+
+void zInteraction::Stop()
+{
+    if (interactingPlayer) {
+        interactingPlayer->StopInteraction(this);
+        interactingPlayer = NULL;
+    }
+}
+
+void zLift::SceneInit(zScene* zsc)
+{
+    S32 count = zsc->baseCount[eBaseTypeLift];
+    zLift* liftList = (zLift*)zsc->baseList[eBaseTypeLift];
+    for (S32 i = 0; i < count; i++) {
+        xEnt* ent = liftList[i].object;
+        if (ent->baseType == eBaseTypeStatic) {
+            zEntSimpleObj* simp = (zEntSimpleObj*)ent;
+            simp->sflags |= 0x8;
+            simp->move = zEntSimpleObj_CustomMove;
+        }
+    }
+}
+
+void zLift::SceneReset(zScene* zsc)
+{
+    S32 count = zsc->baseCount[eBaseTypeLift];
+    zLift* liftList = (zLift*)zsc->baseList[eBaseTypeLift];
+    for (S32 i = 0; i < count; i++) {
+        liftList[i].Reset();
+    }
+}
+
+void zLift::Init(xBase& data, xDynAsset& asset, size_t asset_size)
+{
+    new (&data) zLift((zLiftAsset*)&asset);
+}
+
+zLift::zLift(zLiftAsset* theAsset) : zInteraction(theAsset)
+{
+    eventFunc = EventCB;
+    type = eInteractionTypeLift;
+
+    if (linkCount)
+        link = (xLinkAsset*)(GetAsset() + 1);
+    else
+        link = NULL;
+
+    object = (xEnt*)zSceneFindObject(GetAsset()->liftObject);
+    object->moreFlags |= 0x100;
+
+    if (GetAsset()->forwardScript) {
+        forward = (zProgressScript*)zSceneFindObject(GetAsset()->forwardScript);
+    } else {
+        forward = NULL;
+    }
+
+    stand = (pointer_asset*)xSTFindAsset(GetAsset()->standPointer);
+
+    Reset();
+}
+
+void zLift::ResetLift()
+{
+    info.lift.origHeight = object->model->Mat->pos.y;
+    runFlags = 0;
+}
+
+void zLift::ResetTilt()
+{
+    xMat4x3* mat = (xMat4x3*)object->model->Mat;
+    xMat3x3Copy(&info.tilt.origMat, mat);
+
+    xVec3 dir;
+    dir.y = 0.0f;
+    F32 radYaw = DEG2RAD(stand->yaw);
+    dir.x = isin(radYaw);
+    dir.z = icos(radYaw);
+
+    F32 rightDot = xabs(xVec3Dot(&mat->right, &dir));
+    F32 atDot = xabs(xVec3Dot(&mat->at, &dir));
+
+    xVec3 offset;
+    xVec3Sub(&offset, &stand->loc, &mat->pos);
+
+    if (rightDot < atDot) {
+        if (xVec3Dot(&mat->at, &offset) > 0.0f) {
+            xVec3Init(&info.tilt.rotVec, -1.0f, 0.0f, 0.0f);
+        } else {
+            xVec3Init(&info.tilt.rotVec, 1.0f, 0.0f, 0.0f);
+        }
+    } else {
+        if (xVec3Dot(&mat->right, &offset) > 0.0f) {
+            xVec3Init(&info.tilt.rotVec, 0.0f, 0.0f, 1.0f);
+        } else {
+            xVec3Init(&info.tilt.rotVec, 0.0f, 0.0f, -1.0f);
+        }
+    }
+}
+
+void zLift::Reset()
+{
+    zInteraction::Reset();
+    liftState = eLiftStateIdle;
+
+    if (GetAsset()->liftFlags & k_ZLIFT_TILT) {
+        ResetTilt();
+    } else {
+        ResetLift();
+    }
+}
+
+void zLift::Start(zCommonPlayer* player)
+{
+    if (player->GotoInteraction(this, stand)) {
+        interactingPlayer = player;
+    }
+}
+
+void zLift::Stop()
+{
+    if (liftState == eLiftStateStruggle) {
+        liftState = eLiftStateDrop;
+    }
+
+    zInteraction::Stop();
+}
+
+void zLift::Completed()
+{
+    liftState = eLiftStateIdle;
+    interactingPlayer = NULL;
+    activated = false;
+    zEntEvent(this, eEventSuccess);
+    runFlags |= k_ZLIFT_COMPLETED;
+}
+
+void zLift::Ready()
+{
+    zLiftAsset* asset = GetAsset();
+    liftState = eLiftStateStruggle;
+    if (forward) {
+        zProgressScript_JumpTo(forward, 0.0f);
+    }
+
+    speed = 0.0f;
+
+    xMat4x3 tmpMat;
+    xMat4x3Mul(&tmpMat, (xMat4x3*)&CURPLAYERS[0]->model->Mat[sLiftBoneIndex],
+               (xMat4x3*)CURPLAYERS[0]->model->Mat);
+
+    xVec3 hand;
+    xMat3x3RMulVec(&hand, &tmpMat, &sLiftBoneOffset);
+    xVec3AddTo(&hand, &tmpMat.pos);
+
+    xMat3x3 objMat;
+    xMat3x3Normalize(&objMat, (xMat3x3*)object->model->Mat);
+    xVec3SubFrom(&hand, (xVec3*)&object->model->Mat->pos);
+
+    contactOffset.x = xVec3Dot(&hand, &objMat.right);
+    contactOffset.y = xVec3Dot(&hand, &objMat.up);
+    contactOffset.z = xVec3Dot(&hand, &objMat.at);
+
+    EvaluateContact();
+
+    zEntEvent(this, eEventStart);
+}
+
+void zLift::EvaluateContact()
+{
+    xMat4x3 tmpMat;
+    xMat4x3Mul(&tmpMat, (xMat4x3*)&interactingPlayer->model->Mat[sLiftBoneIndex],
+               (xMat4x3*)interactingPlayer->model->Mat);
+
+    xMat3x3RMulVec(&contactPoint, &tmpMat, &sLiftBoneOffset);
+    xVec3AddTo(&contactPoint, &tmpMat.pos);
+}
+
+void zLift::Update(F32 dt)
+{
+    zInteraction::Update(dt);
+
+    zLiftAsset* asset = GetAsset();
+
+    if (interactingPlayer) {
+        DisplayHud(interactingPlayer);
+    }
+
+    if (liftState == eLiftStateIdle) {
+        if (!interactingPlayer) {
+            StartInteracting((zCommonPlayer*)CURPLAYERS.GetMrI());
+        }
+    } else if (liftState == eLiftStateStruggle) {
+        if (interactingPlayer->GetPlayerInput().on.interact) {
+            xAnimSingle* single = interactingPlayer->model->Anim->Single;
+            F32 dur = single->State->Data->Duration;
+            single->Time += asset->progressSpeed * dt;
+            if (single->Time > dur) {
+                single->Time = dur;
+                liftState = eLiftStateToss;
+                if (forward) {
+                    zProgressScript_MoveTo(forward, 100.0f);
+                }
+
+                zEntEvent(this, eEventThrown);
+            }
+        } else {
+            zEntEvent(this, eEventFailure);
+            Stop();
+            return;
+        }
+
+        EvaluateContact();
+
+        if (asset->liftFlags & k_ZLIFT_TILT) {
+            CalcTilt();
+            MoveTilt();
+        } else {
+            MoveLift();
+        }
+    } else if (liftState == eLiftStateToss) {
+        if (asset->liftFlags & k_ZLIFT_TILT) {
+            info.tilt.currAngle += DEG2RAD(asset->tossSpeed) * dt;
+            F32 rFinal = DEG2RAD(asset->finalPos);
+            if (info.tilt.currAngle > rFinal) {
+                info.tilt.currAngle = rFinal;
+                MoveTilt();
+                Completed();
+            } else {
+                MoveTilt();
+            }
+        } else {
+            contactPoint.y += asset->tossSpeed * dt;
+            MoveLift();
+            if (object->model->Mat->pos.y - info.lift.origHeight > asset->finalPos) {
+                object->model->Mat->pos.y = asset->finalPos + info.lift.origHeight;
+                Completed();
+            }
+        }
+    } else if (liftState == eLiftStateDrop) {
+        if (asset->liftFlags & k_ZLIFT_TILT) {
+            speed -= DEG2RAD(asset->dropGravity) * dt;
+            info.tilt.currAngle += speed * dt;
+            if (info.tilt.currAngle < 0.0f) {
+                info.tilt.currAngle = 0.0f;
+                MoveTilt();
+                liftState = eLiftStateIdle;
+                if (forward) {
+                    zProgressScript_JumpTo(forward, 0.0f);
+                }
+
+                zEntEvent(this, eEventStopMoving);
+            } else {
+                MoveTilt();
+            }
+        } else {
+            speed -= asset->dropGravity * dt;
+            contactPoint.y += speed * dt;
+            MoveLift();
+            if (object->model->Mat->pos.y < info.lift.origHeight) {
+                object->model->Mat->pos.y = info.lift.origHeight;
+                liftState = eLiftStateIdle;
+                if (forward) {
+                    zProgressScript_JumpTo(forward, 0.0f);
+                }
+
+                zEntEvent(this, eEventStopMoving);
+            }
+        }
+    }
+}
+
+void zLift::MoveLift()
+{
+    xMat3x3 mat;
+    xMat3x3Normalize(&mat, (xMat3x3*)object->model->Mat);
+
+    F32 offsetY = mat.right.y * contactOffset.x;
+    offsetY += mat.up.y * contactOffset.y;
+    offsetY += mat.at.y * contactOffset.z;
+    object->model->Mat->pos.y = contactPoint.y - offsetY;
+}
+
+void zLift::CalcTilt()
+{
+    zLiftRotate* rot = &info.tilt;
+    xVec3 local, contact;
+
+    xVec3Sub(&contact, &contactPoint, (xVec3*)&object->model->Mat->pos);
+
+    local.x = xVec3Dot(&rot->origMat.right, &contact);
+    local.y = xVec3Dot(&rot->origMat.up, &contact);
+    local.z = xVec3Dot(&rot->origMat.at, &contact);
+    local.AddScale(rot->rotVec, -xVec3Dot(&local, &rot->rotVec));
+
+    xVec3SMul(&contact, &rot->rotVec, -xVec3Dot(&contactOffset, &rot->rotVec));
+    xVec3AddTo(&contact, &contactOffset);
+
+    xVec3SMulBy(&contact, 1.0f / xVec3Length(&contact));
+    xVec3SMulBy(&local, 1.0f / xVec3Length(&local));
+
+    rot->currAngle = xacos(xVec3Dot(&contact, &local));
+
+    xVec3 cross;
+    xVec3Cross(&cross, &contact, &local);
+    if (xVec3Dot(&cross, &rot->rotVec) < 0.0f) {
+        rot->currAngle = -rot->currAngle;
+    }
+}
+
+void zLift::MoveTilt()
+{
+    zLiftRotate* rot = &info.tilt;
+
+    xMat3x3 mat;
+    xMat3x3Rot(&mat, &rot->rotVec, rot->currAngle);
+    xMat3x3Mul((xMat3x3*)object->model->Mat, &mat, &rot->origMat);
+}
+
+void zLift::EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventActivate:
+        activated = true;
+        break;
+
+    case eEventDeactivate:
+        activated = false;
+        break;
+
+    case eEventAvailable:
+        available = true;
+        break;
+
+    case eEventUnavailable:
+        available = false;
+        break;
+
+    case eEventStop:
+        Stop();
+        break;
+    }
+}
+
+void zLift::EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                    U32 toParamWidgetID)
+{
+    ((zLift*)to)->EventCB(from, toEvent, toParam, toParamWidget, toParamWidgetID);
+}
+
+void zIceBridge::Init(xBase& data, xDynAsset& asset, size_t asset_size)
+{
+    new (&data) zIceBridge((zIceBridgeAsset*)&asset);
+}
+
+zIceBridge::zIceBridge(zIceBridgeAsset* theAsset) : zInteraction(theAsset)
+{
+    eventFunc = EventCB;
+    type = eInteractionTypeIceBridge;
+
+    if (linkCount)
+        link = (xLinkAsset*)(GetAsset() + 1);
+    else
+        link = NULL;
+
+    object = (xEnt*)zSceneFindObject(GetAsset()->bridgeObject);
+    path = (xNurbs*)xSTFindAsset(GetAsset()->pathID);
+    stand = (pointer_asset*)xSTFindAsset(GetAsset()->standPointer);
+
+    config = defaultBridgeConfig;
+    config.path_width = GetAsset()->pathWidth;
+
+    zInteraction::Reset();
+}
+
+void zIceBridge::Start(zCommonPlayer* player)
+{
+    if (player->GotoInteraction(this, stand)) {
+        interactingPlayer = player;
+    }
+}
+
+void zIceBridge::Stop()
+{
+    if (bridgeState != eIceBridgeStateIdle) {
+        if (time < GetAsset()->buildTime) {
+            zFrozoneIceBridgeMelt();
+            bridgeState = eIceBridgeStateIdle;
+            collisionPending = false;
+        } else {
+            activated = false;
+        }
+    }
+
+    zInteraction::Stop();
+}
+
+void zIceBridge::Completed()
+{
+    zFrozoneIceBridgeMelt();
+    bridgeState = eIceBridgeStateIdle;
+    zInteraction::Stop();
+    activated = false;
+    object->model->Flags &= (U16)~ModelInstance_ExternalColor;
+    object->model->Alpha = 1.0f;
+    zEntEvent(this, eEventSuccess);
+}
+
+void zIceBridge::Update(F32 dt)
+{
+    zInteraction::Update(dt);
+
+    if (interactingPlayer) {
+        DisplayHud(interactingPlayer);
+    }
+
+    if (bridgeState == eIceBridgeStateIdle) {
+        if (!interactingPlayer) {
+            StartInteracting((zCommonPlayer*)CURPLAYERS.GetFrozone());
+        }
+        return;
+    }
+
+    F32 buildTime = GetAsset()->buildTime;
+    if (time < buildTime) {
+        if (!interactingPlayer->GetPlayerInput().on.interact) {
+            Stop();
+            return;
+        }
+
+        if (time + dt >= buildTime) {
+            collisionPending = true;
+            xEntShow(object);
+            object->model->Flags |= ModelInstance_ExternalColor;
+            object->model->Alpha = 0.0f;
+        }
+    }
+
+    time += dt;
+
+    if (time >= GetAsset()->buildTime) {
+        F32 alpha = time - GetAsset()->buildTime;
+        if (alpha >= 1.0f) {
+            Completed();
+        } else {
+            object->model->Alpha = alpha;
+        }
+    } else {
+        F32 percent = time / GetAsset()->buildTime;
+        F32 range = path->end() - path->start();
+        endPos = path->evaluate(path->end() - percent * range);
+        zFrozoneIceBridgeMove(endPos, endPos, false);
+    }
+}
+
+void zIceBridge::PostUpdate(F32)
+{
+    if (!collisionPending) {
+        return;
+    }
+
+    const xSphere* spheres[5];
+    S32 count = CURPLAYERS.GetMrI()->GetCollisionSpheres(spheres);
+
+    xSphere avg = { 0.0f, 0.0f, 0.0f, 0.0f };
+    bool hit = false;
+
+    for (S32 i = 0; i < count; i++) {
+        const xSphere* sphere = spheres[i];
+        avg.center.Add(sphere->center);
+
+        xBound bound;
+        xBoundFromSphere(bound, *sphere);
+        if (xBoundHitsBound(object->bound, bound)) {
+            xCollis coll;
+            memset(&coll, 0, sizeof(coll));
+            if (xSphereHitsModel(sphere, object->model, &coll)) {
+                hit = true;
+                break;
+            }
+        }
+    }
+
+    if (!hit && count != 0) {
+        avg.r = 0.6f;
+        avg.center.Scale(1.0f / count);
+
+        xBound bound;
+        xBoundFromSphere(bound, avg);
+        if (xBoundHitsBound(object->bound, bound)) {
+            xCollis coll;
+            memset(&coll, 0, sizeof(coll));
+            if (xSphereHitsModel(&avg, object->model, &coll)) {
+                hit = true;
+            }
+        }
+    }
+
+    if (!hit) {
+        collisionPending = false;
+        object->chkby = k_XENT_COLLTYPE_UNK_0x80 | k_XENT_COLLTYPE_PC | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_DYN |
+                        k_XENT_COLLTYPE_TRIG;
+        object->penby = k_XENT_COLLTYPE_PC | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_DYN;
+        object->bupdate(object, (xVec3*)&object->model->Mat->pos);
+    }
+}
+
+void zIceBridge::Ready()
+{
+    zEntEvent(this, eEventStart);
+    bridgeState = eIceBridgeStateBuild;
+    time = 0.0f;
+    zFrozoneIceSetConfig(&config);
+    zFrozoneIceBridgeStart(true);
+    endPos = path->evaluate(path->end());
+    collisionPending = false;
+}
+
+void zIceBridge::SceneReset(zScene* zsc)
+{
+    S32 count = zsc->baseCount[eBaseTypeIceBridge];
+    zIceBridge* bridgeList = (zIceBridge*)zsc->baseList[eBaseTypeIceBridge];
+    for (S32 i = 0; i < count; i++) {
+        bridgeList[i].Reset();
+    }
+}
+
+void zIceBridge::EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventActivate:
+        activated = true;
+        break;
+
+    case eEventDeactivate:
+        activated = false;
+        break;
+
+    case eEventAvailable:
+        available = true;
+        break;
+
+    case eEventUnavailable:
+        available = false;
+        break;
+
+    case eEventStop:
+        Stop();
+        break;
+    }
+}
+
+void zIceBridge::EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                         U32 toParamWidgetID)
+{
+    ((zIceBridge*)to)->EventCB(from, toEvent, toParam, toParamWidget, toParamWidgetID);
+}
+#endif
+
 namespace {
     xTWEAKABLE xFColor LIGHT_OFF_COLOR = { 1.0f, 0.0f, 0.0f, 1.0f };
     xTWEAKABLE xFColor LIGHT_ON_COLOR = { 0.0f, 1.0f, 0.0f, 1.0f };
+#if GAME == ROTU
+    const xVec3 BOUND_UPPER = { 0.6f, 4.0f, 1.0f };
+    const xVec3 BOUND_LOWER = { -0.6f, 1.0f, 0.5f };
+#endif
     xTWEAKABLE F32 SWITCH_COMPLETE_PERCENT = 0.7f;
 
     struct SwitchObject : xEnt
@@ -333,7 +1068,11 @@ namespace {
         zEntParseModelInfo(ent, asset->modelID);
         xEntSetup(ent);
         ent->collType = k_XENT_COLLTYPE_STAT;
+#if GAME == RAT
         ent->collLev = k_XENT_COLLLEV_MODEL;
+#else
+        ent->collLev = k_XENT_COLLLEV_OBB;
+#endif
 
         ent->bound.type = k_XBOUNDTYPE_OBB;
         ent->bound.mat = (xMat4x3*)ent->model->Mat;
@@ -352,13 +1091,21 @@ namespace {
 
     U32 SwitchedOffCB(xAnimTransition*, xAnimSingle*, void* object)
     {
+#if GAME == RAT
         ((SwitchObject*)object)->lever->SwitchedOff();
+#else
+        ((SwitchObject*)object)->lever->SwitchedOff(true);
+#endif
         return 0;
     }
 
     U32 SwitchedOnCB(xAnimTransition*, xAnimSingle*, void* object)
     {
+#if GAME == RAT
         ((SwitchObject*)object)->lever->SwitchedOn();
+#else
+        ((SwitchObject*)object)->lever->SwitchedOn(true);
+#endif
         return 0;
     }
 
@@ -411,7 +1158,9 @@ namespace {
 
 void zSwitchLever::Init(xBase& data, xDynAsset& asset, size_t asset_size)
 {
+#if GAME == RAT
     xDynAssetValidate_L(514, asset, asset_size, zSwitchLeverAsset, "interaction:SwitchLever");
+#endif
     new (&data) zSwitchLever((zSwitchLeverAsset*)&asset);
 }
 
@@ -455,7 +1204,11 @@ zSwitchLever::zSwitchLever(zSwitchLeverAsset* theAsset) : zTriggerInteraction(th
     Reset();
 }
 
+#if GAME == RAT
 void zSwitchLever::SwitchedOn()
+#else
+void zSwitchLever::SwitchedOn(bool sendEvent)
+#endif
 {
     state = eSwitchLeverOn;
     if (light) {
@@ -481,11 +1234,28 @@ void zSwitchLever::SwitchedOn()
         }
     }
 
+#if GAME == RAT
     zEntEvent(this, eEventLeverSwitchTurnedOn);
+#else
+    if (sendEvent) {
+        zEntEvent(this, eEventLeverSwitchTurnedOn);
+    }
+#endif
+
     interactingPlayer = NULL;
+
+#if GAME == ROTU
+    if (object->collType == k_XENT_COLLTYPE_STAT) {
+        object->chkby |= k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
+    }
+#endif
 }
 
+#if GAME == RAT
 void zSwitchLever::SwitchedOff()
+#else
+void zSwitchLever::SwitchedOff(bool sendEvent)
+#endif
 {
     state = eSwitchLeverOff;
     if (light) {
@@ -512,8 +1282,21 @@ void zSwitchLever::SwitchedOff()
         }
     }
 
+#if GAME == RAT
     zEntEvent(this, eEventLeverSwitchTurnedOff);
+#else
+    if (sendEvent) {
+        zEntEvent(this, eEventLeverSwitchTurnedOff);
+    }
+#endif
+
     interactingPlayer = NULL;
+
+#if GAME == ROTU
+    if (object->collType == k_XENT_COLLTYPE_STAT) {
+        object->chkby |= k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
+    }
+#endif
 }
 
 void zSwitchLever::SwitchChangeCB(xAnimTransition*, xAnimSingle* anim)
@@ -530,17 +1313,32 @@ void zSwitchLever::Reset()
     xVec3 ang = { GetAsset()->yaw, 0.0f, 0.0f };
     xEntReset(object, GetAsset()->location, ang);
 
+#if GAME == ROTU
+    object->bound.box.box.upper = BOUND_UPPER;
+    object->bound.box.box.lower = BOUND_LOWER;
+#endif
+
     if (GetAsset()->initiallyOn) {
+#if GAME == RAT
         SwitchedOn();
+#else
+        SwitchedOn(false);
+#endif
         xAnimPlaySetState(object->model->Anim->Single, xAnimTableGetState(object->model->Anim->Table, "OnIdle"));
     } else {
+#if GAME == RAT
         SwitchedOff();
+#else
+        SwitchedOff(false);
+#endif
         xAnimPlaySetState(object->model->Anim->Single, xAnimTableGetState(object->model->Anim->Table, "OffIdle"));
     }
 
     Activate(GetAsset()->initiallyActive);
 
+#if GAME == RAT
     collisionTempOffTimer = 0.0f;
+#endif
 }
 
 void zSwitchLever::CollisionOn()
@@ -621,7 +1419,9 @@ void zSwitchLever::EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32)
 
     case eEventCollisionOff:
         CollisionOff();
+#if GAME == RAT
         collisionTempOffTimer = 0.0f;
+#endif
         break;
     }
 }
@@ -633,8 +1433,17 @@ void zSwitchLever::Activate(bool active)
         xLightOn(light, activated, 0.0f);
     }
 
+#if GAME == RAT
     collisionTempOffTimer = 1.3f;
+#endif
     CollisionOff();
+
+#if GAME == ROTU
+    if (globals.sceneCur->zen->easset->objectLightKit) {
+        xModelSetLightKit(object->model, (xLightKit*)xSTFindAsset(globals.sceneCur->zen->easset->objectLightKit),
+                          0.0f);
+    }
+#endif
 }
 
 void zSwitchLever::EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
@@ -656,6 +1465,9 @@ void zSwitchLever::Start(zCommonPlayer* thePlayer)
 {
     if (thePlayer->GotoInteraction(this, &playerLocation)) {
         interactingPlayer = thePlayer;
+#if GAME == ROTU
+        zEntEvent(this, eEventSwitchLeverStart);
+#endif
     }
 }
 
@@ -669,6 +1481,9 @@ void zSwitchLever::Stop()
         }
     }
 
+#if GAME == ROTU
+    zEntEvent(this, eEventSwitchLeverStop);
+#endif
     zInteraction::Stop();
 }
 
@@ -688,22 +1503,33 @@ void zSwitchLever::Update(F32 dt)
 
     object->update(object, globals.sceneCur, dt);
 
+#if GAME == RAT
     if (collisionTempOffTimer > 0.0f) {
         collisionTempOffTimer -= dt;
         if (collisionTempOffTimer < 0.0f) {
             CollisionOn();
         }
     }
+#endif
 }
 
+#if GAME == RAT
 void zSwitchLever::Render()
+#else
+void zSwitchLever::RenderModels()
+#endif
 {
+#if GAME == RAT
     zTriggerInteraction::Render();
+#endif
     object->render(object);
 }
 
 void zSwitchLever::Ready()
 {
+#if GAME == ROTU
+    object->chkby = k_XENT_COLLTYPE_NONE;
+#endif
     if (state == eSwitchLeverOff) {
         state = eSwitchLeverSwitchingOn;
     } else {
@@ -716,13 +1542,23 @@ bool zSwitchLever::Available()
     return activated && available && !Switching() && !interactingPlayer && !lockedEntity;
 }
 
-// UNUSED: needed to match (code from RotU GC)
+bool zSwitchLever::Lock(xEnt* ent)
+{
+    if (Available()) {
+        lockedEntity = ent;
+        return true;
+    }
+
+    return false;
+}
+
 void zSwitchLever::Unlock(xEnt* ent)
 {
     xASSERT_FMT(lockedEntity == ent, "The wrong entity is trying to unlock this switch");
     lockedEntity = NULL;
 }
 
+#if GAME == RAT
 void zLaunch::SceneInit()
 {
     xEnt* ent = GetObject();
@@ -1214,3 +2050,4 @@ xAnimTable* zLaunch::CreateAnimTable()
 
     return table;
 }
+#endif

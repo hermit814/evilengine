@@ -84,6 +84,10 @@ public:
 #endif
 };
 
+#if GAME != RAT
+#define zTriggerInteraction zInteraction // ALIAS (evilengine)
+#endif
+
 #if GAME == RAT
 class zTriggerInteraction : public zInteraction
 {
@@ -219,11 +223,7 @@ enum zSwitchLeverState
     eSwitchLeverCount
 };
 
-#if GAME == RAT
 class zSwitchLever : public zTriggerInteraction
-#else
-class zSwitchLever : public zInteraction
-#endif
 {
 public:
     static void Init(xBase& data, xDynAsset& asset, size_t asset_size);
@@ -255,8 +255,8 @@ public:
 #endif
     virtual void Ready();
     bool Available();
-    bool Lock(xEnt* ent); // UNUSED
-    void Unlock(xEnt* ent); // UNUSED
+    bool Lock(xEnt* ent);
+    void Unlock(xEnt* ent);
 
     bool Switching() { return state == eSwitchLeverSwitchingOff || state == eSwitchLeverSwitchingOn; }
     zSwitchLeverAsset* GetAsset() { return (zSwitchLeverAsset*)asset; }
