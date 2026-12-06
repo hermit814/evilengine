@@ -26,15 +26,13 @@
 
 struct zScene;
 struct zSlideCam;
-#if GAME == ROTU
-struct zPlayer;
-#endif
 struct xModelAssetParam;
 class zInteraction;
 struct xSweptSphere;
 struct SphereCollisionResults;
-
 #if GAME == ROTU
+struct zPlayer;
+
 namespace zHud {
 
 class HealthMeter;

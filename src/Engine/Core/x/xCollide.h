@@ -5,11 +5,11 @@
 
 struct xEnt;
 struct xEnv;
+struct xQCData;
+struct xScene;
 #if GAME == RAT
 struct xJSPHeader;
 #endif
-struct xQCData;
-struct xScene;
 
 struct xCollis
 {

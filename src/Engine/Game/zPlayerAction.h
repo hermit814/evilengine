@@ -4,12 +4,12 @@
 #include "zEnt.h"
 
 class zPlayerActionManager;
+struct SphereCollisionResults;
 #if GAME == RAT
 struct zPlayer;
 #else
 struct zCommonPlayer;
 #endif
-struct SphereCollisionResults;
 
 class zPlayerAction
 {

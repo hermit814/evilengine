@@ -13,21 +13,19 @@
 #endif
 
 struct xAnimSingle;
-#if GAME == RAT
-struct xAnimTable;
-#endif
 struct xAnimTransition;
 struct xEnt;
 struct xLight;
-#if GAME == ROTU
-class xNurbs;
-#endif
 struct zCommonPlayer;
 struct zEntTrigger;
+struct zScene;
+#if GAME == RAT
+struct xAnimTable;
+#endif
 #if GAME == ROTU
+class xNurbs;
 struct zProgressScript;
 #endif
-struct zScene;
 
 enum zInteractionType
 {
