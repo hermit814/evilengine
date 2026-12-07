@@ -69,6 +69,9 @@ private:
     S32 max_th;
     F32 old_near_plane;
     F32 old_far_plane;
+#if INCREDIBLES
+    F32 old_znear;
+#endif
 };
 
 class xFXFastRaster

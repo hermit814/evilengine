@@ -3,6 +3,10 @@
 
 #include "types.h"
 
+#if INCREDIBLES
+#define fetch_queue_ptr_offset fetch_queue_ptr // ALIAS (evilengine)
+#endif
+
 template <class T, S32 max_size> class zQueue
 {
 public:
