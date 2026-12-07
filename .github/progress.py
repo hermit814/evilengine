@@ -30,16 +30,18 @@ import sys
 from pathlib import Path
 
 GAMES = {"Rat": ["RAT-PROTO-DEBUG", "RAT-PROTO-RELEASE", "RAT-PROTO-MASTERDEBUG", "RAT-PROTO-MASTER"],
-         "RotU": ["ROTU-US-MASTER", "ROTU-PAL-MASTER"]}
-ROOTS = {"Rat": "rt", "RotU": "in2"}  # each game's source folder in the unit names (configure.py's game_root)
+         "RotU": ["ROTU-US-MASTER", "ROTU-PAL-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
+# each game's source folder in the unit names (configure.py's game_root)
+ROOTS = {"Rat": "rt", "RotU": "in2", "Incredibles": "in"}
 VERSIONS = [ver for vers in GAMES.values() for ver in vers]
 GAME_OF = {ver: game for game, vers in GAMES.items() for ver in vers}
 USERNAME = "EvilEngine"
 CATEGORY = "game"
 ABBREVS = {"RAT-PROTO-DEBUG": "D", "RAT-PROTO-RELEASE": "R", "RAT-PROTO-MASTERDEBUG": "MD", "RAT-PROTO-MASTER": "M",
-           "ROTU-US-MASTER": "US", "ROTU-PAL-MASTER": "PAL"}
+           "ROTU-US-MASTER": "US", "ROTU-PAL-MASTER": "PAL", "INCREDIBLES-US-MASTER": "US"}
 DISCS = {"RAT-PROTO-DEBUG": "RELSAB", "RAT-PROTO-RELEASE": "RELSAB", "RAT-PROTO-MASTERDEBUG": "RELSAB",
-         "RAT-PROTO-MASTER": "RELSAB", "ROTU-US-MASTER": "GIQE78", "ROTU-PAL-MASTER": "GIQX78"}  # for the Added line
+         "RAT-PROTO-MASTER": "RELSAB", "ROTU-US-MASTER": "GIQE78", "ROTU-PAL-MASTER": "GIQX78",
+         "INCREDIBLES-US-MASTER": "GICE78"}  # for the Added line
 # a previous run's reports under their older artifact names: GAME-CONFIG (before the version axis), then the
 # names from before game and config were two axes
 LEGACY = {"RAT-PROTO-DEBUG": ["RAT-DEBUG", "RAT_DEBUG"], "RAT-PROTO-RELEASE": ["RAT-RELEASE", "RAT_RELEASE"],

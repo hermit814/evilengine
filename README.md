@@ -1,17 +1,19 @@
 # EvilEngine
 
 [![Build Status]][actions] [![Shared engine]][treemap] [![Rat-only code]][treemap] [![RotU-only code]][treemap]
+[![Incredibles-only code]][treemap]
 
 [Build Status]: https://github.com/seilc/evilengine/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/evilengine/actions/workflows/build.yml
 [Shared engine]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fshared-engine.json
 [Rat-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frat-only-code.json
 [RotU-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frotu-only-code.json
+[Incredibles-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fincredibles-only-code.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
 A decompilation of [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named)
-game engine for the PlayStation 2, GameCube, and Xbox. One source tree builds two of Heavy Iron's games so far, and each
-build that has an original executable matches it byte for byte.
+game engine for the PlayStation 2, GameCube, and Xbox. One source tree builds three of Heavy Iron's games so far, and
+each build that has an original executable matches it byte for byte.
 
 The tree started as a copy of the [Ratatouille prototype](https://github.com/seilc/rat) decompilation. Code from the
 other games is merged in one file at a time. Each game also has its own decompilation, where changes are made first.
@@ -32,9 +34,11 @@ don't show them.
 | --- | --- | --- |
 | Ratatouille ([rat]) | `proto` (Jan 18, 2006) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` |
 | The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `pal` (GIQX78/GIQY78) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
+| The Incredibles ([incredibles]) | `us` (GICE78) | `MASTER` (retail) |
 
 [rat]: https://github.com/seilc/rat
 [rotu]: https://github.com/seilc/rotu
+[incredibles]: https://github.com/seilc/incredibles
 
 Only retail `MASTER` builds of Rise of the Underminer are known to exist. Its `DEBUG`, `RELEASE`, and
 `MASTERDEBUG` builds are unofficial, with no original to compare against. They use Ratatouille's compiler settings,
@@ -135,6 +139,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
     - US: `orig/GIQE78`
     - Europe: `orig/GIQX78`. The English/French disc (GIQX78) and the French/German disc (GIQY78) have the same
       executable (`sys/main.dol`, a DOL file), so either one goes here.
+  - The Incredibles: `orig/GICE78` (US)
 - To save space, the only necessary files are the following. Any others can be deleted.
   - Ratatouille:
     - `files/ratsgc_d.elf`
@@ -142,6 +147,8 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
     - `files/ratsgc_md.elf`
     - `files/ratsgc_r.elf`
   - Rise of the Underminer:
+    - `sys/main.dol`
+  - The Incredibles:
     - `sys/main.dol`
 - Rise of the Underminer's `DEBUG`, `RELEASE`, and `MASTERDEBUG` builds also need Ratatouille's files in
   `orig/RELSAB`.
@@ -153,6 +160,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   python configure.py rotu         # Rise of the Underminer US, MASTER
   python configure.py rotu pal     # Rise of the Underminer Europe, MASTER
   python configure.py rotu debug   # Rise of the Underminer US, DEBUG
+  python configure.py incredibles  # The Incredibles US, MASTER
   ```
 
   The arguments are the game, version, and config, in any order. Leave out the version or config to get the game's

@@ -172,7 +172,8 @@ def main():
                     continue
                 seen.add(key)
                 parts = key.split("/")[1:]  # without the game's source folder
-                folder = "/".join([p for p in parts[:-1] if p != "Engine"][:2]) or "(top)"
+                # the tree's folder names: Incredibles' units keep HI's GAME
+                folder = "/".join([{"GAME": "Game"}.get(p, p) for p in parts[:-1] if p != "Engine"][:2]) or "(top)"
                 files.setdefault(parts[-1], [folder, []])[1].append(unit)
     groups = {}
     for name, (folder, units) in files.items():

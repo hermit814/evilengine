@@ -35,6 +35,7 @@ GAME_FLAGS = ["N100F", "BFBB", "TSSM", "INCREDIBLES", "ROTU", "RAT"]
 GAMES = {
     "RAT": ("PROTO", None),     # Ratatouille, each game's default version and config (None: pass one)
     "ROTU": ("US", "MASTER"),   # The Incredibles: Rise of the Underminer
+    "INCREDIBLES": ("US", "MASTER"),  # The Incredibles
 }
 # Each game's versions and the defines each adds
 VERSIONS = {
@@ -44,6 +45,9 @@ VERSIONS = {
     "ROTU": {
         "US": ["-DPAL=0"],  # GC retail, USA (GIQE78)
         "PAL": ["-DPAL=1"],  # GC retail, Europe (GIQX78; GIQY78 has the same DOL)
+    },
+    "INCREDIBLES": {
+        "US": [],  # GC retail, USA (GICE78)
     },
 }
 CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
@@ -634,12 +638,15 @@ cflags_rat_extra_list = [
     ["-DBUILDNUM=135"],
     ["-DBUILDNUM=135"],
 ]
-# RotU (GIQE78): Rat MASTER's BUILDNUM in every config (xTimestamp.cpp, linked by ROTU MASTER)
-cflags_rotu_extra = ["-DBUILDNUM=135"]
+# Each other game's own defines: RotU (GIQE78) takes Rat MASTER's BUILDNUM in every config (xTimestamp.cpp, linked by
+# ROTU MASTER); Incredibles links no xTimestamp
+cflags_game_extra = {"RAT": cflags_rat_extra_list[version_num], "ROTU": ["-DBUILDNUM=135"], "INCREDIBLES": []}
+# Each game's Game subfolder (its HI root's name), searched before Game
+game_root = {"RAT": "rt", "ROTU": "in2", "INCREDIBLES": "in"}[GAME]
 cflags_game = [
-    {"-i src/Engine/Game/rt": "-i src/Engine/Game/in2"}.get(f, f) if GAME == "ROTU" else f
+    "-i src/Engine/Game/" + game_root if f == "-i src/Engine/Game/rt" else f
     for f in cflags_cfg_list[version_num]
-] + (cflags_rat_extra_list[version_num] if GAME == "RAT" else cflags_rotu_extra) + VERSIONS[GAME][VERSION]
+] + cflags_game_extra[GAME] + VERSIONS[GAME][VERSION]
 # The game flags, each passed once (a redefinition is an error where cpp_extensions is off): the version's game 1
 cflags_game += [f"-D{g}={int(g == GAME)}" for g in GAME_FLAGS]
 
@@ -702,14 +709,14 @@ def MatchingFor(*builds):
 
 
 # A game object: its path below src/ in the tree, named as in this version's splits (a Game subfolder file without
-# its subfolder); keyword flags become compiler flags (sym="on" -> -sym on), None leaves one out
-game_root = {"RAT": "rt", "ROTU": "in2"}[GAME]
-
-
+# its subfolder; Incredibles' splits keep HI's own paths, without Engine and with GAME: in/Core/x/xAnim.cpp,
+# in/GAME/zNPC.cpp); keyword flags become compiler flags (sym="on" -> -sym on), None leaves one out
 def GameObject(completed: bool, path: str, **flags: Any) -> Object:
     parts = path.split("/")
     if parts[1] == "Game" and len(parts) == 4:
         parts = [parts[0], parts[1], parts[3]]
+    if GAME == "INCREDIBLES":
+        parts = ["GAME" if part == "Game" else part for part in parts[1:]]
     return Object(completed, "/".join([game_root, *parts]), source=path,
                   extra_cflags=[f"-{flag} {value}" for flag, value in flags.items() if value is not None])
 
@@ -816,7 +823,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xIni.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xJaw.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xJSP.cpp"),
-            GameObject(Matching, "Engine/Core/x/xLaserBolt.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLaserBolt.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLight.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLightEffect.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLightKit.cpp"),
@@ -1085,7 +1092,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zDust.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEconomics.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEGenerator.cpp"),
-            GameObject(Matching, "Engine/Game/zEnergyStream.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEnergyStream.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEnt.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEntButton.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zEntSimpleObj.cpp"),
@@ -1155,7 +1162,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCMove.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCNavigation.cpp"),
-            GameObject(Matching, "Engine/Game/zNPCNavigationMesh.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCNavigationMesh.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCOneLiner.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCPerception.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zNPCProjectileFrozen.cpp", sym="on"),

@@ -12,7 +12,7 @@ jobs:
     # Fork PRs get no secrets, so no image: skip them.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     # Each version builds in its game's private build container (the original files and the compilers):
-    # seilc/rat-build, seilc/rotu-build.
+    # seilc/rat-build, seilc/rotu-build, seilc/incredibles-build.
     container:
       image: ghcr.io/seilc/${{ matrix.image }}:main
       credentials:
@@ -48,6 +48,10 @@ jobs:
             version: PAL
             config: MASTER
             image: rotu-build
+          - game: INCREDIBLES
+            version: US
+            config: MASTER
+            image: incredibles-build
 
     steps:
       - name: Checkout

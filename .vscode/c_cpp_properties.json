@@ -35,6 +35,13 @@
                 "ROTU=1",
                 "MASTER=1"
             ]
+        },
+        {
+            "name": "Incredibles",
+            "defines": [
+                "INCREDIBLES=1",
+                "MASTER=1"
+            ]
         }
     ],
     "version": 4
