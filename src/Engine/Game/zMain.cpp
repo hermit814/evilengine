@@ -285,6 +285,9 @@ void zMainLanguageSelection()
     RwRGBA bg = { 0, 0, 0, 0 };
     do {
         xPadUpdateAllPads(dt);
+#if GAME == ROTU && PAL
+        iTRCDisk::TRCCheck();
+#endif
 
         RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
         RwCameraBeginUpdateWrapper(cam);
@@ -374,7 +377,9 @@ void zMainLanguageSelection()
         xSndMgrUpdate(0.0f);
         iTime time = iTimeGet();
         dt = iTimeDiffSec(prevTime, time);
+#if !(GAME == ROTU && PAL)
         sAttractMode_timer -= dt;
+#endif
         if (sAttractMode_timer < 0.0f) {
             xCamScreen local_screen;
             globals.screen = &local_screen;
