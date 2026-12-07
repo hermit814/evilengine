@@ -172,7 +172,7 @@ void zUICustomStatsScreen::FormatTextLines(zUIText** lines, S32 playerIndex, S32
         }
 
         lines[i]->SetText(line);
-#if GAME == RAT
+#if GAME == RAT || (GAME == ROTU && PAL)
         lines[i]->SetCached(false);
 #endif
     }
@@ -189,7 +189,7 @@ void zUICustomStatsScreen::FormatPrevNumberLines(zUIText** lines, char (*buffers
 
         sprintf(buffers[i], "%d", stat);
         lines[i]->SetText(buffers[i]);
-#if GAME == RAT
+#if GAME == RAT || (GAME == ROTU && PAL)
         lines[i]->SetCached(false);
 #endif
     }
@@ -224,7 +224,7 @@ bool zUICustomStatsScreen::FormatLastNumberLine(zUIText** lines, char (*buffers)
 
     sprintf(buffers[curLine], "%d", dispStat);
     lines[curLine]->SetText(buffers[curLine]);
-#if GAME == RAT
+#if GAME == RAT || (GAME == ROTU && PAL)
     lines[curLine]->SetCached(false);
 #endif
     return stillCounting;
@@ -533,17 +533,32 @@ void zUICustomParrBestScreen::SetupText()
             sprintf(numBuff1[i], "%d", points);
             sprintf(numBuff2[i], "%d", goal);
             scoreNum[i]->SetText(numBuff1[i]);
+#if GAME == ROTU && PAL
+            scoreNum[i]->SetCached(false);
+#endif
             goalNum[i]->SetText(numBuff2[i]);
+#if GAME == ROTU && PAL
+            goalNum[i]->SetCached(false);
+#endif
         } else {
             if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
+#if GAME == ROTU && PAL
+                goalNum[i]->SetCached(false);
+#endif
                 passed = true;
             } else {
                 sprintf(numBuff2[i], "%d", goal);
                 goalNum[i]->SetText(numBuff2[i]);
+#if GAME == ROTU && PAL
+                goalNum[i]->SetCached(false);
+#endif
             }
             sprintf(numBuff1[i], "%d", points);
             scoreNum[i]->SetText(numBuff1[i]);
+#if GAME == ROTU && PAL
+            scoreNum[i]->SetCached(false);
+#endif
         }
         zEntEvent(statusText[i], passed ? eEventSuccess : eEventFailure);
     }
@@ -572,6 +587,9 @@ void zUICustomParrBestScreen::SetupText()
             if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 zEntEvent(goalNum[i], eEventUIResetMotion);
                 goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
+#if GAME == ROTU && PAL
+                goalNum[i]->SetCached(false);
+#endif
             }
         }
     }
