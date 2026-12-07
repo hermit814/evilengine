@@ -217,6 +217,7 @@ struct basic_rect
 };
 
 extern const xVec2 g_O2;
+extern const xVec2 g_X2;
 
 inline void xVec2Init(xVec2* v, F32 x, F32 y)
 {
