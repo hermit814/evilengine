@@ -578,6 +578,11 @@ inline void xMat4x3OrthoInv(xMat4x3* o, const xMat4x3* m)
     xVec3Inv(&o->pos, &tinv);
 }
 
+#if INCREDIBLES
+#define xMat4x3ToWorld xMat4x3Toworld // ALIAS (evilengine)
+#define xMat4x3ToLocal xMat4x3Tolocal // ALIAS (evilengine)
+#endif
+
 inline void xMat4x3ToWorld(xVec3* o, const xMat4x3* m, const xVec3* v)
 {
     xMat3x3RMulVec(o, m, v);
