@@ -190,8 +190,9 @@ Don't use more memory than this. From 36 MB up, Dolphin shows some textures and 
 
 ### Debug overlay
 
-Press Z+Start to show the debug overlay. In Rise of the Underminer, set `ShowMenuOnBoot = 0` in `files/in2.ini`
-first, otherwise the controller stops working once you hide the overlay. Ratatouille's disc already has this setting.
+Press Z+Start to show the debug overlay. In Rise of the Underminer, map your controller to both port 1 and port 2 in
+Dolphin first. With port 1 alone, Z+Start turns the player's controls off and on instead of showing the overlay.
+Ratatouille needs both ports only if you set `ShowMenuOnBoot = 1` in `files/rats.ini`.
 
 ## Code style
 
