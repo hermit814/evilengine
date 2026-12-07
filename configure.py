@@ -48,27 +48,29 @@ CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
 MODES = ["CONFIGURE", "PROGRESS"]
 # Unofficial builds (no HI binary: linked, no SHA): the game's target splits, with the library objects a predicate picks
 # taken from another version's split instead; with `libraries`, the other version's whole library list replaces the
-# game's, and the other version's game units the tree builds for this game join the link (link_order, below)
-UNOFFICIAL = {
+# game's, and the other version's game units the tree builds for this game join the link (link_order, below). RotU's
+# are the same for each of its versions, each over its own MASTER split.
+UNOFFICIAL_ROTU = {
     # RotU MASTERDEBUG: Rat MD's MSL and MetroTRK's mslsupp.c (iFile's host I/O needs fopen and fread)
-    "ROTU/US/MASTERDEBUG": (
+    "MASTERDEBUG": (
         "RAT/PROTO/MASTERDEBUG",
         lambda name: name.startswith("PowerPC_EABI_Support/MSL/") or name.endswith("/mslsupp.c"),
         False,
     ),
     # RotU DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), and Rat D's debug-only
     # game units (xDebugTweak, xOutputMgr, ...)
-    "ROTU/US/DEBUG": ("RAT/PROTO/DEBUG", lambda name: not name.startswith("in2/"), True),
+    "DEBUG": ("RAT/PROTO/DEBUG", lambda name: not name.startswith("in2/"), True),
     # RotU RELEASE: the same from Rat R (release RenderWare, the Apr 2004 Dolphin), except two units that lack what
     # RotU calls there: Padclamp.c (Rat R's ELF is the GRC link, without pad.a's PADClamp; Matching, built from source)
     # and the runtime's global_destructor_chain.c (only Rat D links __register_global_object; RotU's own object)
-    "ROTU/US/RELEASE": (
+    "RELEASE": (
         "RAT/PROTO/RELEASE",
         lambda name: not name.startswith("in2/")
         and name not in ("dolphin/src/pad/Padclamp.c", "PowerPC_EABI_Support/Runtime/Src/global_destructor_chain.c"),
         True,
     ),
 }
+UNOFFICIAL = {f"ROTU/{v}/{c}": build for v in VERSIONS["ROTU"] for c, build in UNOFFICIAL_ROTU.items()}
 
 ALL_VERSIONS = sorted({v for versions in VERSIONS.values() for v in versions})
 # The bare words name one list each
