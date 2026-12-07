@@ -881,7 +881,7 @@ zWaterhoseMgr* zWaterhoseMgr::waterhoseMgr;
 inline zWaterhoseMgr* zWaterhoseMgr::Get()
 {
     if (!waterhoseMgr) {
-        waterhoseMgr = new (eMemStaticType_0, eMemMgrTag_WaterHose) zWaterhoseMgr;
+        waterhoseMgr = xMEMNEW(eMemMgrTag_WaterHose) zWaterhoseMgr;
     }
     return waterhoseMgr;
 }

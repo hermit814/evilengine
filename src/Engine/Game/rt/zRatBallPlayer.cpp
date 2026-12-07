@@ -272,7 +272,7 @@ S32* zRatBallPlayer::GetHeadBones()
 void zRatBallPlayer::InitActions()
 {
     actionManager.Init(1);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zRatBallPlayerDrive);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zRatBallPlayerDrive);
 }
 
 xHierarchyBoundInitData* zRatBallPlayer::GetHierarchyBoundInitData() const

@@ -206,7 +206,7 @@ void zFilterAnglesSet(F32 start_angle)
 void zBulletTime_Init()
 {
     btObj.init();
-    btCam = new (eMemStaticType_0, eMemMgrTag_Camera) zBulletTimeCamera;
+    btCam = xMEMNEW(eMemMgrTag_Camera) zBulletTimeCamera;
     btCam->create();
 }
 

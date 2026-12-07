@@ -261,22 +261,22 @@ void zNPCChicken::init(zNPC::zNPCInstance* init_inst)
 void zNPCChicken::BuildStateMachine()
 {
     if (!idleState) {
-        idleState = new (eMemStaticType_0, eMemMgrTag_Enemy) zNPCChickenIdle;
+        idleState = xMEMNEW(eMemMgrTag_Enemy) zNPCChickenIdle;
         addBehavior(idleState, -1);
     }
 
     if (!runState) {
-        runState = new (eMemStaticType_0, eMemMgrTag_Enemy) zNPCChickenRun;
+        runState = xMEMNEW(eMemMgrTag_Enemy) zNPCChickenRun;
         addBehavior(runState, -1);
     }
 
     if (!walkState) {
-        walkState = new (eMemStaticType_0, eMemMgrTag_Enemy) zNPCChickenWalk;
+        walkState = xMEMNEW(eMemMgrTag_Enemy) zNPCChickenWalk;
         addBehavior(walkState, -1);
     }
 
     if (!flyState) {
-        flyState = new (eMemStaticType_0, eMemMgrTag_Enemy) zNPCChickenFly;
+        flyState = xMEMNEW(eMemMgrTag_Enemy) zNPCChickenFly;
         addBehavior(flyState, -1);
     }
 

@@ -337,7 +337,7 @@ void zCamMarkerActivateCamera(const xCamAsset& a, xEnt* ent)
 
 void zCamMarkerSceneEnter()
 {
-    widget_cam = new (eMemStaticType_0, eMemMgrTag_Camera) zCamWidget;
+    widget_cam = xMEMNEW(eMemMgrTag_Camera) zCamWidget;
     widget_cam->create();
     activated = false;
 

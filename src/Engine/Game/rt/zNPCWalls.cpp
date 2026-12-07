@@ -46,7 +46,7 @@ void zNPCWalls::Setup()
 void zNPCWalls::Initialize(xGroup* group, bool invertWallNormals)
 {
     numberOfWalls = xGroupGetCount(group);
-    walls = new (eMemStaticType_0, eMemMgrTag_NPCWalls) zWall[numberOfWalls];
+    walls = xMEMNEW(eMemMgrTag_NPCWalls) zWall[numberOfWalls];
 
     for (S32 i = 0; i < numberOfWalls; i++) {
         xBase* b = xGroupGetItemPtr(group, i);

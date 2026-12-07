@@ -20,7 +20,7 @@
 
 zParticleGenerator* zParticleSystemBurrowKickup::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorBurrowKickup* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorBurrowKickup;
+    zParticleGeneratorBurrowKickup* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorBurrowKickup;
     gen->create(*this, asset);
     return gen;
 }

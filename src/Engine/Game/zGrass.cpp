@@ -110,7 +110,7 @@ void zGrass::scene_enter()
     create_knolls(knolls, knolls_size);
 
     if (knolls_size > 0) {
-        grass = new (eMemStaticType_0, eMemMgrTag_Grass, 0) zGrass;
+        grass = xMEMNEW(eMemMgrTag_Grass, 0) zGrass;
     } else {
         grass = NULL;
         return;
@@ -291,7 +291,7 @@ void zGrass::create_knolls(knoll_type*& knolls, S32& knolls_size)
         return;
     }
 
-    knolls = new (eMemStaticType_0, eMemMgrTag_Grass, 0) knoll_type[knolls_size];
+    knolls = xMEMNEW(eMemMgrTag_Grass, 0) knoll_type[knolls_size];
 
     knoll_type* knoll = knolls;
     for (S32 i = 0; i < asses; i++) {
@@ -408,7 +408,7 @@ void zGrass::create_caches()
         return;
     }
 
-    caches = new (eMemStaticType_0, eMemMgrTag_Grass, 0) grass_cache[caches_size];
+    caches = xMEMNEW(eMemMgrTag_Grass, 0) grass_cache[caches_size];
 
     grass_cache* cache = caches, * end_cache = cache + caches_size;
     RpAtomic** atomic = atomics_found;
@@ -502,7 +502,7 @@ void zGrass::allocate_grid_cell_boxes()
         }
 
         if ((i & 0xFF) == 0xFF || i == grid_size - 1) {
-            grid.boxes[i >> 8] = nonempty_cells <= 0 ? NULL : new (eMemStaticType_0, eMemMgrTag_Grass, 0) xBox[nonempty_cells];
+            grid.boxes[i >> 8] = nonempty_cells <= 0 ? NULL : xMEMNEW(eMemMgrTag_Grass, 0) xBox[nonempty_cells];
             nonempty_cells = 0;
         }
     }
@@ -606,11 +606,11 @@ void zGrass::partition_meshes()
     xASSERT_L(722, (grid.sizex > 0) && (grid.sizez > 0));
     S32 grid_size = grid.sizex * grid.sizez;
     xASSERT_L(724, grid_size <= MAX_GRID_SIZE);
-    grid.cells = new (eMemStaticType_0, eMemMgrTag_Grass, 0) grid_cell[grid_size];
+    grid.cells = xMEMNEW(eMemMgrTag_Grass, 0) grid_cell[grid_size];
     xASSERT_L(726, grid.cells != 0);
-    grid.boxes = new (eMemStaticType_0, eMemMgrTag_Grass, 0) xBox*[(grid_size + 0xFF) / 256];
+    grid.boxes = xMEMNEW(eMemMgrTag_Grass, 0) xBox*[(grid_size + 0xFF) / 256];
 
-    world_mesh.tri = new (eMemStaticType_0, eMemMgrTag_Grass, 0) grass_mesh_tri[world_mesh.tri_size];
+    world_mesh.tri = xMEMNEW(eMemMgrTag_Grass, 0) grass_mesh_tri[world_mesh.tri_size];
     xASSERT_L(731, world_mesh.tri != 0);
 
     grass_mesh_tri* otri, * const end_otri = world_mesh.tri + world_mesh.tri_size;

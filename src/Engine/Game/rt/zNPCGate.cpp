@@ -25,7 +25,7 @@ zNPCGateMgr gNPCGateMgr;
 void zNPCGateMgr::SceneSetup()
 {
     if (gNPCGateMgr.numberOfGates)
-        gNPCGateMgr.npcGates = new (eMemStaticType_0, eMemMgrTag_NPCGate) zNPCGate*[gNPCGateMgr.numberOfGates];
+        gNPCGateMgr.npcGates = xMEMNEW(eMemMgrTag_NPCGate) zNPCGate*[gNPCGateMgr.numberOfGates];
 }
 
 void zNPCGateMgr::Assign(zNPCGate* npcGate)
@@ -140,7 +140,7 @@ void zNPCGate::SetupAttachedNPCs()
         numberOfNPCs += npc->GetNumberOfChildren() + 1;
     }
 
-    npcPointers = new (eMemStaticType_0, eMemMgrTag_NPCGate) zNPCBase*[numberOfNPCs];
+    npcPointers = xMEMNEW(eMemMgrTag_NPCGate) zNPCBase*[numberOfNPCs];
 
     S32 curNPC = 0;
     for (S32 i = 0; i < numberInGroup; i++) {

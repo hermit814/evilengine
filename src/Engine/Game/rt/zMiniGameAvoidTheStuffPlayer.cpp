@@ -141,5 +141,5 @@ void zMiniGameAvoidTheStuffPlayer::Exit()
 void zMiniGameAvoidTheStuffPlayer::InitActions()
 {
     actionManager.Init(1);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zAvoidTheStuffPlayerMove);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zAvoidTheStuffPlayerMove);
 }

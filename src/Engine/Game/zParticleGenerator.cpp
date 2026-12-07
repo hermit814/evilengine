@@ -70,7 +70,7 @@ void create_handler_sets()
         return;
     }
 
-    zParticleSystem** handler_buffer = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleSystem*[total_size];
+    zParticleSystem** handler_buffer = xMEMNEW(eMemMgrTag_Particle) zParticleSystem*[total_size];
 
     zParticleSystem** set = handler_buffer;
     for (S32 handler = 0; handler < NUM_HANDLER_SETS; handler++) {
@@ -141,7 +141,7 @@ void create_generators()
     }
 
     max_generators = total + EXTRA_GENERATORS;
-    generators = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGenerator*[max_generators];
+    generators = xMEMNEW(eMemMgrTag_Particle) zParticleGenerator*[max_generators];
 
     zParticleGenerator** gen = generators;
     if (total > 0) {

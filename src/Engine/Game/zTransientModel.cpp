@@ -363,7 +363,7 @@ void zTransientModelSceneEnter()
         module = NULL;
 #endif
     } else {
-        module = new (eMemStaticType_0, eMemMgrTag_Model, 0) module_type(emitters_max, instances_max, false);
+        module = xMEMNEW(eMemMgrTag_Model, 0) module_type(emitters_max, instances_max, false);
     }
 
     if (module)

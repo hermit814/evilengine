@@ -2275,9 +2275,9 @@ namespace xDecal
 
 void xDecal::scene_enter()
 {
-    decals = new (eMemStaticType_0, eMemMgrTag_Decal, 0) decal_instance[MAX_DECALS];
-    render_list = new (eMemStaticType_0, eMemMgrTag_Decal, 0) decal_instance*[MAX_DECALS];
-    immediate_buffer = new (eMemStaticType_0, eMemMgrTag_Decal, 0) immediate_mode_data[MAX_IMMEDIATE];
+    decals = xMEMNEW(eMemMgrTag_Decal, 0) decal_instance[MAX_DECALS];
+    render_list = xMEMNEW(eMemMgrTag_Decal, 0) decal_instance*[MAX_DECALS];
+    immediate_buffer = xMEMNEW(eMemMgrTag_Decal, 0) immediate_mode_data[MAX_IMMEDIATE];
     owner_groups.create(MAX_OWNER_GROUPS, eMemMgrTag_Decal, NULL);
     debug_init();
     decals_used = 0;

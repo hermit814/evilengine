@@ -24,7 +24,7 @@ static S32 sLocatorsUsed;
 
 zParticleGenerator* zParticleSystemPop::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorPop* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorPop;
+    zParticleGeneratorPop* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorPop;
     gen->create(*this, asset);
     return gen;
 }
@@ -32,7 +32,7 @@ zParticleGenerator* zParticleSystemPop::create_generator(zParticleAsset& asset)
 void zParticleSystemPop::scene_enter()
 {
     batch_group.create();
-    sLocatorPool = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleLocator[MAX_LOCATORS_ACTIVE];
+    sLocatorPool = xMEMNEW(eMemMgrTag_Particle) zParticleLocator[MAX_LOCATORS_ACTIVE];
     sLocatorsUsed = 0;
 }
 

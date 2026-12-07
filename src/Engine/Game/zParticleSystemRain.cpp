@@ -23,7 +23,7 @@ xTWEAKABLE F32 MAX_RENDER_DISTANCE = 60.0f;
 
 zParticleGenerator* zParticleSystemRain::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorRain* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorRain;
+    zParticleGeneratorRain* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorRain;
     gen->create(*this, asset);
     return gen;
 }

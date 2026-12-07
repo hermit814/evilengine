@@ -1443,7 +1443,7 @@ void xFXRibbon::scene_enter()
 
     activity_data** act = activities, ** end_act = act + MAX_ACTIVITIES;
     for (; act != end_act; act++) {
-        *act = new (eMemStaticType_0, eMemMgrTag_FXRibbon, 0) activity_data;
+        *act = xMEMNEW(eMemMgrTag_FXRibbon, 0) activity_data;
         (*act)->position = act;
         (*act)->joints.init(joint_alloc);
     }

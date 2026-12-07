@@ -630,7 +630,7 @@ zIncrediSlamMgr* zIncrediSlamMgr::incrediSlamMgr;
 inline zIncrediSlamMgr* zIncrediSlamMgr::Get()
 {
     if (incrediSlamMgr == NULL) {
-        incrediSlamMgr = new (eMemStaticType_0, eMemMgrTag_IncrediSlam) zIncrediSlamMgr;
+        incrediSlamMgr = xMEMNEW(eMemMgrTag_IncrediSlam) zIncrediSlamMgr;
     }
 
     return incrediSlamMgr;

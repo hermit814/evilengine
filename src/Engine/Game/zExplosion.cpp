@@ -1446,7 +1446,7 @@ namespace {
 
         if (total > 0) {
             cfg.anim_size = (total == 1) ? 2 : total;
-            cfg.anim = new (eMemStaticType_0, eMemMgrTag_Anim) curve_node[cfg.anim_size];
+            cfg.anim = xMEMNEW(eMemMgrTag_Anim) curve_node[cfg.anim_size];
             memset(cfg.anim, 0, total * sizeof(curve_node));
             for (U32 i = 0; i < total; ++i) {
                 curve_node& n = cfg.anim[i];
@@ -1773,7 +1773,7 @@ namespace {
             }
         }
 
-        ini_configs = new (eMemStaticType_0, eMemMgrTag_Explosion) ini_config[configs_size];
+        ini_configs = xMEMNEW(eMemMgrTag_Explosion) ini_config[configs_size];
 
         ini_config* cfg = ini_configs;
         ini_config* end_cfg = cfg + configs_size;
@@ -2176,7 +2176,7 @@ namespace {
 
     void load_runtime_configs()
     {
-        runtime_configs = new (eMemStaticType_0, eMemMgrTag_Explosion) runtime_config[configs_size];
+        runtime_configs = xMEMNEW(eMemMgrTag_Explosion) runtime_config[configs_size];
 
         ini_config* icfg = ini_configs;
         ini_config* end_icfg = icfg + configs_size;
@@ -2214,11 +2214,11 @@ namespace {
             add_config_tweaks(*ocfg, *icfg);
         }
 
-        materials = new (eMemStaticType_0, eMemMgrTag_Explosion) material_group[configs_size];
+        materials = xMEMNEW(eMemMgrTag_Explosion) material_group[configs_size];
         refresh_materials();
 
-        streak_groups = new (eMemStaticType_0, eMemMgrTag_Explosion) streak_group[configs_size];
-        spark_groups = new (eMemStaticType_0, eMemMgrTag_Explosion) spark_group[configs_size];
+        streak_groups = xMEMNEW(eMemMgrTag_Explosion) streak_group[configs_size];
+        spark_groups = xMEMNEW(eMemMgrTag_Explosion) spark_group[configs_size];
     }
 
     void init_decals()
@@ -2493,11 +2493,11 @@ void zExplosion::startup()
 
 void zExplosion::scene_enter()
 {
-    motes = new (eMemStaticType_0, eMemMgrTag_Explosion) mote[MAX_MOTES];
-    streaks = new (eMemStaticType_0, eMemMgrTag_Explosion) streak_particle[MAX_STREAKS];
-    streak_emitters = new (eMemStaticType_0, eMemMgrTag_Explosion) streak_emitter[MAX_STREAK_EMITTERS];
-    sparks = new (eMemStaticType_0, eMemMgrTag_Explosion) spark_particle[MAX_SPARKS];
-    spark_emitters = new (eMemStaticType_0, eMemMgrTag_Explosion) spark_emitter[MAX_SPARK_EMITTERS];
+    motes = xMEMNEW(eMemMgrTag_Explosion) mote[MAX_MOTES];
+    streaks = xMEMNEW(eMemMgrTag_Explosion) streak_particle[MAX_STREAKS];
+    streak_emitters = xMEMNEW(eMemMgrTag_Explosion) streak_emitter[MAX_STREAK_EMITTERS];
+    sparks = xMEMNEW(eMemMgrTag_Explosion) spark_particle[MAX_SPARKS];
+    spark_emitters = xMEMNEW(eMemMgrTag_Explosion) spark_emitter[MAX_SPARK_EMITTERS];
 
     presi_size = 0;
 

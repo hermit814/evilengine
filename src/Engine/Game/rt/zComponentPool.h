@@ -41,7 +41,7 @@ inline void zComponentPool<T, I, O>::Initialize(S32 Size)
         return;
     }
 
-    componentPool->components = new (eMemStaticType_0, eMemMgrTag_Components) T[componentPool->poolSize];
+    componentPool->components = xMEMNEW(eMemMgrTag_Components) T[componentPool->poolSize];
     xASSERT_FMT_L(57, componentPool->components, "Not enough memory for pool.");
 
     for (S32 i = 0; i < componentPool->poolSize; i++) {

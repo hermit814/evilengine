@@ -174,8 +174,8 @@ namespace
         } else
 #endif
         {
-            sphere_emitters = new (eMemStaticType_0, eMemMgrTag_Shrapnel) zShrapnelEmitterSphere::activity_data[sphere_emitters_max];
-            frag_asset_buffer = new (eMemStaticType_0, eMemMgrTag_Shrapnel) shared_frag_asset[frag_asset_max];
+            sphere_emitters = xMEMNEW(eMemMgrTag_Shrapnel) zShrapnelEmitterSphere::activity_data[sphere_emitters_max];
+            frag_asset_buffer = xMEMNEW(eMemMgrTag_Shrapnel) shared_frag_asset[frag_asset_max];
         }
 
         reset();
@@ -346,7 +346,7 @@ void zShrapnelEmitterSceneEnter()
         module = NULL;
 #endif
     } else {
-        module = new (eMemStaticType_0, eMemMgrTag_Shrapnel) module_type(sphere_emitters_max, frag_asset_max, false);
+        module = xMEMNEW(eMemMgrTag_Shrapnel) module_type(sphere_emitters_max, frag_asset_max, false);
     }
 
     if (module)

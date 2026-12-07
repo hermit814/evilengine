@@ -896,8 +896,8 @@ void zPickup::SetupExtras()
 {
     extras_max = 100;
     if (extras_max > 0) {
-        extras = new (eMemStaticType_0, eMemMgrTag_Throwable) zPickup[extras_max];
-        extra_assets = new (eMemStaticType_0, eMemMgrTag_Throwable) InstanceAsset[extras_max];
+        extras = xMEMNEW(eMemMgrTag_Throwable) zPickup[extras_max];
+        extra_assets = xMEMNEW(eMemMgrTag_Throwable) InstanceAsset[extras_max];
     }
     extras_used = 0;
 }

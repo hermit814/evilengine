@@ -437,9 +437,9 @@ void zPlayer::Init(xEntAsset* asset)
     InitHitSoundsMap();
 
 #if ROTU
-    pHealthMeter = new (eMemStaticType_0, eMemMgrTag_HUD) zHud::HealthMeter();
-    pSuperMoveVials = new (eMemStaticType_0, eMemMgrTag_HUD) zHud::SuperMoveVials();
-    pExperiencePointMeter = new (eMemStaticType_0, eMemMgrTag_HUD) zHud::ExperiencePointMeter();
+    pHealthMeter = xMEMNEW(eMemMgrTag_HUD) zHud::HealthMeter();
+    pSuperMoveVials = xMEMNEW(eMemMgrTag_HUD) zHud::SuperMoveVials();
+    pExperiencePointMeter = xMEMNEW(eMemMgrTag_HUD) zHud::ExperiencePointMeter();
 #endif
 
     reticleTarget = NULL;
@@ -3667,7 +3667,7 @@ bool zPlayer::IsNearLedgeNow() const
 
 void zPlayer::mblur_setup()
 {
-    mblur = new (eMemStaticType_0, eMemMgrTag_MotionBlur) mblur_data;
+    mblur = xMEMNEW(eMemMgrTag_MotionBlur) mblur_data;
     mblur->blur.create();
     mblur_set_default_config();
 }

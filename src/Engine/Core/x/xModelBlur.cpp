@@ -194,7 +194,7 @@ void xModelBlur::scene_enter()
     camtex.create(128, 128, true, 32, 32);
     camtex.set_background(g_CLEAR);
 
-    activity_buffer = new (eMemStaticType_0, eMemMgrTag_MotionBlur, 0) activity_data[MAX_ACTIVE];
+    activity_buffer = xMEMNEW(eMemMgrTag_MotionBlur, 0) activity_data[MAX_ACTIVE];
 
     for (S32 i = 0; i < MAX_ACTIVE; i++) {
         activity_data* activity = activity_buffer + i;

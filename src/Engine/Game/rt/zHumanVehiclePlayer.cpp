@@ -325,7 +325,7 @@ S32* zHumanVehiclePlayer::GetHeadBones()
 void zHumanVehiclePlayer::InitActions()
 {
     actionManager.Init(1);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zHumanVehiclePlayerDrive);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zHumanVehiclePlayerDrive);
 }
 
 xHierarchyBoundInitData* zHumanVehiclePlayer::GetHierarchyBoundInitData() const

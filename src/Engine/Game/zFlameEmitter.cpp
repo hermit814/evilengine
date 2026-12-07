@@ -292,7 +292,7 @@ void zFlameEmitter::create_flames(S32 flags)
             flames_size = flames_allocated;
     } else {
         flames_allocated = flames_size;
-        flames = new (eMemStaticType_0, eMemMgrTag_Flame) zFire::handle[flames_allocated];
+        flames = xMEMNEW(eMemMgrTag_Flame) zFire::handle[flames_allocated];
     }
 #endif
 

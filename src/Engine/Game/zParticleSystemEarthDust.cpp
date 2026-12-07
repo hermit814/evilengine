@@ -19,7 +19,7 @@
 
 zParticleGenerator* zParticleSystemEarthDust::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorEarthDust* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorEarthDust;
+    zParticleGeneratorEarthDust* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorEarthDust;
     gen->create(*this, asset);
     return gen;
 }

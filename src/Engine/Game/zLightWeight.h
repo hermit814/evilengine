@@ -169,7 +169,7 @@ public:
     {
         static zLightweightSystem<T, size>* system = NULL;
         if (system == NULL) {
-            system = new (eMemStaticType_0, eMemMgrTag_Lightweight) zLightweightSystem<T, size>(&system);
+            system = xMEMNEW(eMemMgrTag_Lightweight) zLightweightSystem<T, size>(&system);
         }
         return system;
     }

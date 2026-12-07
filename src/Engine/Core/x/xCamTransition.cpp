@@ -56,7 +56,7 @@ void xCamTransition::Init(zEntTrigger& theVolume)
     mAsset = NULL;
     eventFunc = zCamTransition_EventCB;
     mType = 1;
-    mCamBlendBias = new (eMemStaticType_0, eMemMgrTag_Camera) xCamPathBias(&theVolume);
+    mCamBlendBias = xMEMNEW(eMemMgrTag_Camera) xCamPathBias(&theVolume);
     mTransitionVolume = &theVolume;
 
     xASSERT_L(98, this->mCamBlendBias);
@@ -78,7 +78,7 @@ void xCamTransition::Init(xBase& data, xDynAsset& asset, size_t)
 
 void xCamTransition::AddTriggerTransition(zEntTrigger& theVolume)
 {
-    xCamTransition* trans = new (eMemStaticType_0, eMemMgrTag_Camera) xCamTransition();
+    xCamTransition* trans = xMEMNEW(eMemMgrTag_Camera) xCamTransition();
     xASSERT_L(122, trans);
 
     if (trans) {

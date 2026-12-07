@@ -20,7 +20,7 @@
 
 zParticleGenerator* zParticleSystemWaterfall::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorWaterfall* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorWaterfall;
+    zParticleGeneratorWaterfall* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorWaterfall;
     gen->create(*this, asset);
     return gen;
 }
@@ -361,7 +361,7 @@ namespace
 
 zParticleGenerator* zParticleSystemWaterfallMist::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorWaterfallMist* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorWaterfallMist;
+    zParticleGeneratorWaterfallMist* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorWaterfallMist;
     gen->create(*this, asset);
     return gen;
 }
@@ -627,7 +627,7 @@ void zParticleGeneratorWaterfallMist::debug_render(bool all)
 
 zParticleGenerator* zParticleSystemWaterfallSplash::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorWaterfallSplash* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorWaterfallSplash;
+    zParticleGeneratorWaterfallSplash* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorWaterfallSplash;
     gen->create(*this, asset);
     return gen;
 }

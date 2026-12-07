@@ -131,12 +131,12 @@ zNPCRat::zNPCRat()
 void zNPCRat::BuildStateMachine()
 {
     if (!idleState) {
-        idleState = new (eMemStaticType_0, eMemMgrTag_Enemy) zNPCRatIdle;
+        idleState = xMEMNEW(eMemMgrTag_Enemy) zNPCRatIdle;
         addBehavior(idleState, -1);
     }
 
     if (!moveState) {
-        moveState = new (eMemStaticType_0, eMemMgrTag_Enemy) zNPCRatRun;
+        moveState = xMEMNEW(eMemMgrTag_Enemy) zNPCRatRun;
         addBehavior(moveState, -1);
     }
 

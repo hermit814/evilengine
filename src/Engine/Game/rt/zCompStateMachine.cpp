@@ -148,7 +148,7 @@ S32 zCompStateMachine::Initialize()
         numberOfStates++;
     }
 
-    states = new (eMemStaticType_0, eMemMgrTag_Components) zCompState*[numberOfStates];
+    states = xMEMNEW(eMemMgrTag_Components) zCompState*[numberOfStates];
     gStateMachineExtraMemUsed = numberOfStates * sizeof(zCompState*);
 
     for (S32 i = 0; i < numberOfStates; i++) {
@@ -247,7 +247,7 @@ void zCompStateMachine::AppendTest(zCompStateTest* testToAppend, zCompStateTest*
 
 zCompStateTest* zCompStateMachine::NewTest(zCompState* toState, zCompStateTestFunc test, eStateTranstitionType type, F32 testPeriod)
 {
-    zCompStateTest* newStateTest = new (eMemStaticType_0, eMemMgrTag_Components) zCompStateTest;
+    zCompStateTest* newStateTest = xMEMNEW(eMemMgrTag_Components) zCompStateTest;
     if (!newStateTest) {
         xFAIL_MSG_L(RT_FIRST_PLAYABLE ? 359 : 315, "Not enough memory for a new state test.");
         return NULL;
@@ -367,7 +367,7 @@ S32 zCompStateTransEventFIFO::Initialize(S32 size)
 {
     xASSERT_L(RT_FIRST_PLAYABLE ? 519 : 475, size>0);
 
-    eventsPool = new (eMemStaticType_0, eMemMgrTag_Components) zCompStateTransEvent[size + 1];
+    eventsPool = xMEMNEW(eMemMgrTag_Components) zCompStateTransEvent[size + 1];
     poolSize = size;
     poolUsed = 0;
     front = 0;

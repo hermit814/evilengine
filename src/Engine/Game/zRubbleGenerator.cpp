@@ -825,7 +825,7 @@ void zRubbleGeneratorSceneSetup(zScene* scene)
         rubblePoolCount = zRubble_MAX_RUBBLES;
     }
 
-    rubblePool = new (eMemStaticType_0, eMemMgrTag_Rubble) zRubble[rubblePoolCount];
+    rubblePool = xMEMNEW(eMemMgrTag_Rubble) zRubble[rubblePoolCount];
     for (U32 i = 0; i < rubblePoolCount; i++) {
         rubblePool[i].Init(i, randomModelID);
     }
@@ -934,7 +934,7 @@ zRubbleGenerator::zRubbleGenerator(zRubbleGeneratorAsset* asset, U32) : asset(as
 {
     xBaseInit(this, asset);
 
-    models = new (eMemStaticType_0, eMemMgrTag_Model) ModelData[asset->modelCount];
+    models = xMEMNEW(eMemMgrTag_Model) ModelData[asset->modelCount];
     U32* modelIDs = (U32*)xMEMADVANCE(asset, asset->modelOffset + (U32)sizeof(xDynAsset));
     for (U32 i = 0; i < asset->modelCount; i++) {
         models[i].file = xModelFindAtomic(modelIDs[i], &modelIDs[i]);
@@ -946,7 +946,7 @@ zRubbleGenerator::zRubbleGenerator(zRubbleGeneratorAsset* asset, U32) : asset(as
 
     SetupMarkers(asset->spawnFrom, spawnFrom, spawnFromCount);
     SetupMarkers(asset->spawnTo, spawnTo, spawnToCount);
-    spawnToOccupied = new (eMemStaticType_0, eMemMgrTag_Rubble) void*[spawnToCount];
+    spawnToOccupied = xMEMNEW(eMemMgrTag_Rubble) void*[spawnToCount];
     for (U32 i = 0; i < spawnToCount; i++) {
         spawnToOccupied[i] = NULL;
     }
@@ -1158,7 +1158,7 @@ void zRubbleGenerator::SetupMarkers(U32 baseID, zRubbleMarker*& marker, U32& cou
     if (b && b->baseType == eBaseTypeGroup) {
         xGroup* group = (xGroup*)b;
         count = xGroupGetCount(group);
-        marker = new (eMemStaticType_0, eMemMgrTag_Rubble) zRubbleMarker[count];
+        marker = xMEMNEW(eMemMgrTag_Rubble) zRubbleMarker[count];
         for (U32 i = 0; i < count; i++) {
             U32 size;
             void* asset = xSTFindAsset(xGroupGetItem(group, i), &size);
@@ -1176,12 +1176,12 @@ void zRubbleGenerator::SetupMarkers(U32 baseID, zRubbleMarker*& marker, U32& cou
         void* asset = xSTFindAsset(baseID, &size);
         if (asset && size == sizeof(xVec3)) {
             count = 1;
-            marker = new (eMemStaticType_0, eMemMgrTag_Rubble) zRubbleMarker[1];
+            marker = xMEMNEW(eMemMgrTag_Rubble) zRubbleMarker[1];
             marker->pos = *(xVec3*)asset;
         }
         else if (asset && size == sizeof(pointer_asset)) {
             count = 1;
-            marker = new (eMemStaticType_0, eMemMgrTag_Rubble) zRubbleMarker[1];
+            marker = xMEMNEW(eMemMgrTag_Rubble) zRubbleMarker[1];
             marker->pos = ((pointer_asset*)asset)->loc;
         } else {
             xFAIL_MSG_L(1609, "Unsupported type");

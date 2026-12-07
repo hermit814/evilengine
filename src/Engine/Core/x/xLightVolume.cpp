@@ -25,7 +25,7 @@ void set_atomic_color(RpAtomic* atomic, xColor color); // UNUSED
 
 void xLightVolume::scene_enter()
 {
-    activities = new (eMemStaticType_0, eMemMgrTag_Light, 0) activity_type[MAX_ACTIVE];
+    activities = xMEMNEW(eMemMgrTag_Light, 0) activity_type[MAX_ACTIVE];
     activities_used = 0;
     reset_all();
 }

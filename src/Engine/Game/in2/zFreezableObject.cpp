@@ -148,7 +148,7 @@ void zFreezableObject::Setup()
         driver = (xEnt*)zSceneFindObject(mAsset->driverID);
     }
 
-    mRumble = new (eMemStaticType_0, eMemMgrTag_FrozenObject) xRumble::FreezableObjectEffect();
+    mRumble = xMEMNEW(eMemMgrTag_FrozenObject) xRumble::FreezableObjectEffect();
 
     Reset();
 }

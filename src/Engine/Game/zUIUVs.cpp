@@ -18,7 +18,7 @@ F32* zUIUVs_Init(RpAtomic* atomic, U32& texCoordsCount)
             S32 i;
             S32 numVerts = RpGeometryGetNumVertices(geom);
             texCoordsCount = numVerts * 2;
-            uvCoords = new (eMemStaticType_0, eMemMgrTag_HUD) F32[texCoordsCount];
+            uvCoords = xMEMNEW(eMemMgrTag_HUD) F32[texCoordsCount];
 
             F32* uv = uvCoords;
             RpGeometryLock(geom, rpGEOMETRYLOCKTEXCOORDS1);

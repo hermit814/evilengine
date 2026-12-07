@@ -346,6 +346,19 @@ inline bool xMemScratchInUse()
     return scratch_mem_used != 0;
 }
 
+#if INCREDIBLES
+inline void* operator new(size_t size, xMemStaticType, U32)
+{
+    return xMEMALLOC(size, 0, 0, 0);
+}
+
+inline void* operator new[](size_t size, xMemStaticType, U32)
+{
+    return xMEMALLOC(size, 0, 0, 0);
+}
+
+#define xMEMNEW(...) new (eMemStaticType_0, 0) // ALIAS (evilengine)
+#else
 inline void* operator new(size_t size, xMemStaticType, U32 tag, U32 assetID = 0)
 {
     return xMEMALLOC_L(size, 0, tag, assetID, 650);
@@ -355,6 +368,9 @@ inline void* operator new[](size_t size, xMemStaticType, U32 tag, U32 assetID = 
 {
     return xMEMALLOC_L(size, 0, tag, assetID, 655);
 }
+
+#define xMEMNEW(...) new (eMemStaticType_0, __VA_ARGS__) // ALIAS (evilengine)
+#endif
 
 #if DEBUG || RELEASE
 // Not in DWARF data

@@ -21,7 +21,7 @@
 
 zParticleGenerator* zParticleSystemPuffer::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorPuffer* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorPuffer;
+    zParticleGeneratorPuffer* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorPuffer;
     gen->create(*this, asset);
     return gen;
 }

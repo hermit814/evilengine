@@ -1128,7 +1128,7 @@ void record_dump()
 
 void zFrozoneIceSceneEnter()
 {
-    frodata = new (eMemStaticType_0, eMemMgrTag_Player) frozone_data;
+    frodata = xMEMNEW(eMemMgrTag_Player) frozone_data;
     frodata->spawn_system_id = frodata->decay_system_id = -1;
 
     load_assets();

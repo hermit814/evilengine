@@ -22,7 +22,7 @@ void zCameraRBandAsset_Init(zCameraRBandObject* object, zCameraRBandAsset* asset
     object->eventFunc = zCameraRBandAsset_EventCB;
     object->asset = asset;
 
-    rbCam = new (eMemStaticType_0, eMemMgrTag_Camera) zSlideCam;
+    rbCam = xMEMNEW(eMemMgrTag_Camera) zSlideCam;
     rbCam->create();
     rbCam->add_tweaks("Camera|RBand|");
 

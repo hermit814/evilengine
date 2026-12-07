@@ -510,7 +510,7 @@ S32 xParticleBatchEmit(S32 system_id, S32 amount, U8** mem)
 
 void xParticleBatchGroup::create()
 {
-    elements = new (eMemStaticType_0, eMemMgrTag_Particle, 0) U8[MAX_SYSTEMS_PER_GROUP];
+    elements = xMEMNEW(eMemMgrTag_Particle, 0) U8[MAX_SYSTEMS_PER_GROUP];
     elements_size = 0;
 }
 

@@ -480,8 +480,8 @@ void zSpotlight::setup_all()
         return;
     }
 
-    flares = new (eMemStaticType_0, eMemMgrTag_SpotLight) flare_element[spots_size];
-    cones = new (eMemStaticType_0, eMemMgrTag_SpotLight) cone_element[spots_size];
+    flares = xMEMNEW(eMemMgrTag_SpotLight) flare_element[spots_size];
+    cones = xMEMNEW(eMemMgrTag_SpotLight) cone_element[spots_size];
 
     for (spot = spots; spot != end_spot; spot++)
         spot->setup();
@@ -497,8 +497,8 @@ void zSpotlight::setup_all()
 
     qsort(cone_buffer, spots_size, sizeof(cone_attrib), compare_cones);
 
-    RpAtomic** lights = new (eMemStaticType_0, eMemMgrTag_SpotLight) RpAtomic*[spots_size];
-    RpAtomic** auras = new (eMemStaticType_0, eMemMgrTag_SpotLight) RpAtomic*[spots_size];
+    RpAtomic** lights = xMEMNEW(eMemMgrTag_SpotLight) RpAtomic*[spots_size];
+    RpAtomic** auras = xMEMNEW(eMemMgrTag_SpotLight) RpAtomic*[spots_size];
     S32 lights_size = 0, auras_size = 0;
     cone_attrib* last_light_cone = NULL, * last_aura_cone = NULL;
 
@@ -522,7 +522,7 @@ void zSpotlight::setup_all()
 
         cone->spot->aura_atomic = auras[auras_size - 1];
 
-        cone->spot->light_volume = new (eMemStaticType_0, eMemMgrTag_SpotLight) light_volume_type(lights[lights_size - 1], cone->spot->volumeMat);
+        cone->spot->light_volume = xMEMNEW(eMemMgrTag_SpotLight) light_volume_type(lights[lights_size - 1], cone->spot->volumeMat);
     }
 
     light_cone_atomics = lights;

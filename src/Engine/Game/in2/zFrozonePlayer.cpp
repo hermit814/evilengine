@@ -341,27 +341,27 @@ void zFrozonePlayer::InitActions()
 {
     actionManager.Init(ezFrozonePlayerActions_Count);
 
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerIdle);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerSkidStop);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerWalk);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerRun);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerSlip);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerJumpStart);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerFall);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerLand);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerTriggered);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerDodge);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerLedge);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerHit);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerLaunch);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerDefeated);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerPunch);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerSwitchLever(16.0f / 60.0f));
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerCheat);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerNuke);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerFreeze);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerIceGlide);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zFrozonePlayerBridge);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerIdle);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerSkidStop);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerWalk);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerRun);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerSlip);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerJumpStart);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerFall);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerLand);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerTriggered);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerDodge);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerLedge);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerHit);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerLaunch);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerDefeated);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerPunch);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerSwitchLever(16.0f / 60.0f));
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerCheat);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerNuke);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerFreeze);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerIceGlide);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zFrozonePlayerBridge);
 }
 
 void zFrozonePlayer::Reset()

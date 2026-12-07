@@ -26,7 +26,7 @@ void zFXRibbonPoolInit(U32 maxNumRibbons)
     for (U32 i = 0; i < ribbonCount; i++) {
         ribbonPool[i].create();
 
-        xFXRibbon::config_type* cfg = new (eMemStaticType_0, eMemMgrTag_FXRibbon) xFXRibbon::config_type;
+        xFXRibbon::config_type* cfg = xMEMNEW(eMemMgrTag_FXRibbon) xFXRibbon::config_type;
         ribbonPool[i].load_default_config(*cfg);
         ribbonPool[i].set_config(cfg);
     }

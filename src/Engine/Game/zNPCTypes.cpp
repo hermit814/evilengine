@@ -51,7 +51,7 @@
 template <class _T>
 zNPCBase* zNPCTypes_AllocateNPC(S32 numberOfNPCs)
 {
-    return new (eMemStaticType_0, eMemMgrTag_Enemy) _T[numberOfNPCs];
+    return xMEMNEW(eMemMgrTag_Enemy) _T[numberOfNPCs];
 }
 
 template <class _T>

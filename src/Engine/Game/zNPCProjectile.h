@@ -172,7 +172,7 @@ class zNPCProjectileBase : public zNPCProjectile
     {
         static zNPCProjectileSystem<T, maxProjectiles>* system = NULL;
         if (system == NULL) {
-            system = new (eMemStaticType_0, eMemMgrTag_Lightweight) zNPCProjectileSystem<T, maxProjectiles>;
+            system = xMEMNEW(eMemMgrTag_Lightweight) zNPCProjectileSystem<T, maxProjectiles>;
         }
         return system;
     }

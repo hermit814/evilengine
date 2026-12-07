@@ -1122,7 +1122,7 @@ namespace {
 
     void init_cutscene_cam()
     {
-        cutscene_cam = new (eMemStaticType_0, eMemMgrTag_Cinematic, 0) xCamCutscene;
+        cutscene_cam = xMEMNEW(eMemMgrTag_Cinematic, 0) xCamCutscene;
         cutscene_cam->create();
     }
 

@@ -570,10 +570,10 @@ namespace {
 
 void zParticleLocator::scene_enter()
 {
-    activities = new (eMemStaticType_0, eMemMgrTag_Particle) activity_data[MAX_ACTIVE];
+    activities = xMEMNEW(eMemMgrTag_Particle) activity_data[MAX_ACTIVE];
     activities_used = 0;
 
-    poppers = new (eMemStaticType_0, eMemMgrTag_Particle) popper_data[MAX_POPPERS];
+    poppers = xMEMNEW(eMemMgrTag_Particle) popper_data[MAX_POPPERS];
 
     U32 index = 0;
     for (popper_data* it = poppers, *end = it + MAX_POPPERS; it != end; it++) {

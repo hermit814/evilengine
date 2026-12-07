@@ -18,7 +18,7 @@ zDebugTweakBranch* zDebugTweakBranch::Create(const char* name, zDebugTweakBranch
         return NULL;
     }
 
-    return new (eMemStaticType_0, eMemMgrTag_Debug) zDebugTweakBranch(name, addTweaksFunction);
+    return xMEMNEW(eMemMgrTag_Debug) zDebugTweakBranch(name, addTweaksFunction);
 }
 
 void zDebugTweakBranch::sOnExpand(const tweak_info& info)

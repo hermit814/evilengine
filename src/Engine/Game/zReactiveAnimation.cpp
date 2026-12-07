@@ -249,7 +249,7 @@ void load_genres()
     if (genres_size <= 0)
         return;
 
-    genres = new (eMemStaticType_0, eMemMgrTag_ReactiveAnim) zReactiveGenre[genres_size];
+    genres = xMEMNEW(eMemMgrTag_ReactiveAnim) zReactiveGenre[genres_size];
 
     zReactiveGenre* genre = genres;
     for (S32 i = 0; i < tables; i++) {
@@ -322,7 +322,7 @@ void setup_entities()
 
     if (activities_size > MAX_ACTIVITIES)
         activities_size = MAX_ACTIVITIES;
-    activities = new (eMemStaticType_0, eMemMgrTag_ReactiveAnim) zReactiveAnimationData[activities_size];
+    activities = xMEMNEW(eMemMgrTag_ReactiveAnim) zReactiveAnimationData[activities_size];
 }
 
 zReactiveAnimationData* alloc_activity()

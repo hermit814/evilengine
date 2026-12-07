@@ -4387,7 +4387,7 @@ bool zCommonPlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& cent
 
 void zCommonPlayer::StepFX::Init_StepFX()
 {
-    decals = new (eMemStaticType_0, eMemMgrTag_Decal) zDecalEmitterList;
+    decals = xMEMNEW(eMemMgrTag_Decal) zDecalEmitterList;
     decals->Init();
 
     currentSurface = NULL;

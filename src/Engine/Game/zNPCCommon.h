@@ -44,7 +44,7 @@ struct zDebugStoredAnimChanges
 
 #define zNPC_ADD_BEHAVIOR(state, type)                                                            \
     if (!(state)) {                                                                               \
-        (state) = new (eMemStaticType_0, eMemMgrTag_Enemy) type;                                  \
+        (state) = xMEMNEW(eMemMgrTag_Enemy) type;                                  \
         addBehavior((state), -1);                                                                 \
     }
 

@@ -197,9 +197,9 @@ module_type::module_type(S32 rings_max, S32 ring_emitters_max, bool tweak_alloc)
     } else
 #endif
     {
-        rings = new (eMemStaticType_0, eMemMgrTag_SmashRing, 0) ring_type[this->rings_max];
-        ring_emitters = new (eMemStaticType_0, eMemMgrTag_SmashRing, 0) zSmashRingEmitter::activity_data[this->ring_emitters_max];
-        emitter_id_buffer = new (eMemStaticType_0, eMemMgrTag_SmashRing, 0) emitter_id_node[emitter_ids_max];
+        rings = xMEMNEW(eMemMgrTag_SmashRing, 0) ring_type[this->rings_max];
+        ring_emitters = xMEMNEW(eMemMgrTag_SmashRing, 0) zSmashRingEmitter::activity_data[this->ring_emitters_max];
+        emitter_id_buffer = xMEMNEW(eMemMgrTag_SmashRing, 0) emitter_id_node[emitter_ids_max];
     }
 
     rings_used = 0;
@@ -520,7 +520,7 @@ void zSmashRingSceneEnter()
         module = NULL;
 #endif
     } else {
-        module = new (eMemStaticType_0, eMemMgrTag_SmashRing, 0) module_type(max_rings, ring_emitters_max, false);
+        module = xMEMNEW(eMemMgrTag_SmashRing, 0) module_type(max_rings, ring_emitters_max, false);
     }
 
     if (module)

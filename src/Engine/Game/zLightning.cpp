@@ -233,7 +233,7 @@ void zLightningInit()
     LIGHTNING_FADE_DIST_SQR = xsqr(LIGHTNING_FADE_DIST);
     LIGHTNING_CULL_DIST_SQR = xsqr(LIGHTNING_CULL_DIST);
 
-    sLightning = new (eMemStaticType_0, eMemMgrTag_Lightning) zLightning[MAX_LIGHTNING];
+    sLightning = xMEMNEW(eMemMgrTag_Lightning) zLightning[MAX_LIGHTNING];
 
     for (i = 0; i < MAX_LIGHTNING; i++) {
         sLightning[i].sndHandle = XSNDMGR_INVALID_SND_HANDLE;

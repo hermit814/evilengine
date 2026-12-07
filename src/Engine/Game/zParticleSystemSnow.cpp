@@ -38,7 +38,7 @@ xTWEAKABLE S32 MAX_PARTICLE_BLOCKS = 5;
 
 zParticleGenerator* zParticleSystemSnow::create_generator(zParticleAsset& asset)
 {
-    zParticleGeneratorSnow* gen = new (eMemStaticType_0, eMemMgrTag_Particle) zParticleGeneratorSnow;
+    zParticleGeneratorSnow* gen = xMEMNEW(eMemMgrTag_Particle) zParticleGeneratorSnow;
     gen->create(*this, asset);
     return gen;
 }

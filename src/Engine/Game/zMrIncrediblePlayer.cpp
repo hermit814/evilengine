@@ -829,29 +829,29 @@ void zMrIncrediblePlayer::InitActions()
 {
     actionManager.Init(ezMrIPlayerActions_Count);
 
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerIdle);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerSkidStop);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerWalk);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerRun);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerSlip);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerJumpStart);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerFall);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerLand);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerTriggered);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerDodge);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerLedge);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerHit);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerLaunch);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerDefeated);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerPunch);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerSwitchLever(16.0f / 60.0f));
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerNuke);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerCarry);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerCarriedHit);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerGrabWhif);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerLift);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zMrIPlayerSlam);
-    actionManager.Add(this, new (eMemStaticType_0, eMemMgrTag_Player) zPlayerCheat);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerIdle);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerSkidStop);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerWalk);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerRun);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerSlip);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerJumpStart);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerFall);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerLand);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerTriggered);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerDodge);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerLedge);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerHit);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerLaunch);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerDefeated);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerPunch);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerSwitchLever(16.0f / 60.0f));
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerNuke);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerCarry);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerCarriedHit);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerGrabWhif);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerLift);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zMrIPlayerSlam);
+    actionManager.Add(this, xMEMNEW(eMemMgrTag_Player) zPlayerCheat);
 }
 
 xHierarchyBoundInitData* zMrIncrediblePlayer::GetHierarchyBoundInitData() const

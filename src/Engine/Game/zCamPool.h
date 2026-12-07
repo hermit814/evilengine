@@ -30,7 +30,7 @@ template <class T>
 class zCamPool : public zCamPoolBase
 {
 public:
-    void AddCamera(const char* tweakPrefix) { zCamPoolBase::AddCamera(new (eMemStaticType_0, eMemMgrTag_Camera) T, tweakPrefix); }
+    void AddCamera(const char* tweakPrefix) { zCamPoolBase::AddCamera(xMEMNEW(eMemMgrTag_Camera) T, tweakPrefix); }
     T* GetNextCamera() { return (T*)zCamPoolBase::GetNextCamera(); }
 };
 

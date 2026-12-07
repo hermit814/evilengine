@@ -187,7 +187,7 @@ void init_debug_cam(xScene&)
     debug_cam_group.create();
     debug_cam_group.fov_default = globals.screen->fov;
 
-    debug_cam = new (eMemStaticType_0, eMemMgrTag_Camera) xCamDebug;
+    debug_cam = xMEMNEW(eMemMgrTag_Camera) xCamDebug;
     debug_cam->create();
 
     debug_cam->cfg_common.priority = 0;
@@ -269,7 +269,7 @@ void zCamSceneEnter(zScene& scene)
     globals.cam->fov_default = globals.screen->fov;
 
 #if RAT
-    follow_cam = new (eMemStaticType_0, eMemMgrTag_Camera) zCamPlayer;
+    follow_cam = xMEMNEW(eMemMgrTag_Camera) zCamPlayer;
     follow_cam->create();
     follow_cam->owner = IDTAG('Z','C','A','M');
 #endif

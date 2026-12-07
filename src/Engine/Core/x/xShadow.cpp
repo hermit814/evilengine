@@ -1720,12 +1720,12 @@ void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches)
     sMgrTotal = numEnts;
     sMgrCount = 0;
 
-    sCacheList = new (eMemStaticType_0, eMemMgrTag_Shadow, 0) xShadowCache[SHADOW_CACHE_MAX];
+    sCacheList = xMEMNEW(eMemMgrTag_Shadow, 0) xShadowCache[SHADOW_CACHE_MAX];
 
     SHADOW_CACHE_POLY_MAX = maxPolys;
 
     S32 polys_size = SHADOW_CACHE_POLY_MAX * SHADOW_CACHE_MAX;
-    xShadowPoly* polys = new (eMemStaticType_0, eMemMgrTag_Shadow, 0) xShadowPoly[polys_size];
+    xShadowPoly* polys = xMEMNEW(eMemMgrTag_Shadow, 0) xShadowPoly[polys_size];
     for (S32 i = 0; i < SHADOW_CACHE_MAX; i++) {
         sCacheList[i].poly = polys;
         polys += SHADOW_CACHE_POLY_MAX;

@@ -450,7 +450,7 @@ void xCamGroup::debug_render(bool force, bool sparse)
 
 xCamBlend* xCamGroup::create_blend()
 {
-    xCamBlend* cam = new (eMemStaticType_0, eMemMgrTag_Camera) xCamBlend();
+    xCamBlend* cam = xMEMNEW(eMemMgrTag_Camera) xCamBlend();
     if (!cam) return NULL;
     cam->create();
     cam->owner = 'XCBL';

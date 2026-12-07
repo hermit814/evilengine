@@ -159,22 +159,22 @@ S32 zICompNPCEntity::Initialize()
 {
     S32 extraMemUsed = 0;
 
-    frame = new (eMemStaticType_0, eMemMgrTag_Components) xEntFrame;
+    frame = xMEMNEW(eMemMgrTag_Components) xEntFrame;
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 244 : 232, frame, "Not enough memory for frame. This will crash later.");
     memset(frame, 0, sizeof(xEntFrame));
     extraMemUsed += sizeof(xEntFrame);
 
-    npcDrive = new (eMemStaticType_0, eMemMgrTag_Components) xEntDrive;
+    npcDrive = xMEMNEW(eMemMgrTag_Components) xEntDrive;
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 250 : 238, npcDrive, "Not enough memory for npcDrive. This will crash later.");
     memset(npcDrive, 0, sizeof(xEntDrive));
     extraMemUsed += sizeof(xEntDrive);
 
-    simpShadow = new (eMemStaticType_0, eMemMgrTag_Components) xShadowSimpleCache;
+    simpShadow = xMEMNEW(eMemMgrTag_Components) xShadowSimpleCache;
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 256 : 244, simpShadow, "Not enough memory for simple shadow. This will crash later.");
     memset(simpShadow, 0, sizeof(xShadowSimpleCache));
     extraMemUsed += sizeof(xShadowSimpleCache);
 
-    entShadow = new (eMemStaticType_0, eMemMgrTag_Components) xEntShadow;
+    entShadow = xMEMNEW(eMemMgrTag_Components) xEntShadow;
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 262 : 250, entShadow, "Not enough memory for simple shadow. This will crash later.");
     memset(entShadow, 0, sizeof(xEntShadow));
     extraMemUsed += sizeof(xEntShadow);

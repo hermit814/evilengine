@@ -680,7 +680,7 @@ void zDustRingEmitter::refresh_activity()
 
 void zDustRingEmitter::scene_enter()
 {
-    activities = new (eMemStaticType_0, eMemMgrTag_Particle, 0) activity_data[MAX_ACTIVE];
+    activities = xMEMNEW(eMemMgrTag_Particle, 0) activity_data[MAX_ACTIVE];
     activities_used = 0;
 }
 

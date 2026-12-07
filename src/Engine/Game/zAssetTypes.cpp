@@ -770,7 +770,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
 #if RAT
         case eBrainType_Player_Remy:
         {
-            zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zRemyPlayer;
+            zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zRemyPlayer;
             CURPLAYERS.PushBack(newPlayer);
             newPlayer->brain_id = brainType;
             table = newPlayer->CreateAnimTable();
@@ -779,7 +779,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
         case eBrainType_Player_HumanVehicle:
         {
-            zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zHumanVehiclePlayer;
+            zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zHumanVehiclePlayer;
             CURPLAYERS.PushBack(newPlayer);
             newPlayer->brain_id = brainType;
             table = newPlayer->CreateAnimTable();
@@ -788,7 +788,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
         case eBrainType_Player_Ratball:
         {
-            zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zRatBallPlayer;
+            zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zRatBallPlayer;
             CURPLAYERS.PushBack(newPlayer);
             newPlayer->brain_id = brainType;
             table = newPlayer->CreateAnimTable();
@@ -797,7 +797,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
         case eBrainType_Player_MG2_RatOnball:
         {
-            zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zMiniGameRatOnBallPlayer;
+            zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zMiniGameRatOnBallPlayer;
             CURPLAYERS.PushBack(newPlayer);
             newPlayer->brain_id = brainType;
             table = newPlayer->CreateAnimTable();
@@ -806,7 +806,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
         case eBrainType_Player_MG3_Pufferoids:
         {
-            zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zMiniGamePufferoidsPlayer;
+            zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zMiniGamePufferoidsPlayer;
             CURPLAYERS.PushBack(newPlayer);
             newPlayer->brain_id = brainType;
             table = newPlayer->CreateAnimTable();
@@ -815,7 +815,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
         case eBrainType_Player_MG4_GrapeStomper:
         {
-            zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zMiniGameGrapeStomperPlayer;
+            zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zMiniGameGrapeStomperPlayer;
             CURPLAYERS.PushBack(newPlayer);
             newPlayer->brain_id = brainType;
             table = newPlayer->CreateAnimTable();
@@ -824,7 +824,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
         case eBrainType_Player_MG6_AvoidTheStuff:
         {
-            zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zMiniGameAvoidTheStuffPlayer;
+            zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zMiniGameAvoidTheStuffPlayer;
             CURPLAYERS.PushBack(newPlayer);
             newPlayer->brain_id = brainType;
             table = newPlayer->CreateAnimTable();

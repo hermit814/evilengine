@@ -167,7 +167,7 @@ void zFXShockwaveConfig::AddTweaks(const char* prefix)
 void zFXShockwaveSceneEnter(S32 maxInScene)
 {
     shockwavesSize = maxInScene;
-    shockwaves = new (eMemStaticType_0, eMemMgrTag_PlayerFX) zFXShockwave[shockwavesSize];
+    shockwaves = xMEMNEW(eMemMgrTag_PlayerFX) zFXShockwave[shockwavesSize];
     FreeAllShockwaves();
 }
 

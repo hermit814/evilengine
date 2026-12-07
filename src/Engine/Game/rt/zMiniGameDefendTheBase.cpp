@@ -290,7 +290,7 @@ void zMiniGameDefendTheBase::CreatePlayers(xDynAsset*)
     zScene* s = globals.sceneCur;
     S32 count = s->baseCount[eBaseTypePlayer];
     for (S32 i = 0; i < count; i++) {
-        zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zMiniGameDefendTheBasePlayer;
+        zPlayer* newPlayer = xMEMNEW(eMemMgrTag_Player) zMiniGameDefendTheBasePlayer;
         CURPLAYERS.PushBack(newPlayer);
         newPlayer->brain_id = eBrainType_Player_MG1;
         newPlayer->index = CURPLAYERS.size() - 1;

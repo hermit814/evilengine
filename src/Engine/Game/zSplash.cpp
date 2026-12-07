@@ -737,8 +737,8 @@ namespace
                 types_size++;
             }
 
-            planners = new (eMemStaticType_0, eMemMgrTag_Splash) splash_planner[types_size];
-            type_mappings = new (eMemStaticType_0, eMemMgrTag_Splash) type_mapping[types_size];
+            planners = xMEMNEW(eMemMgrTag_Splash) splash_planner[types_size];
+            type_mappings = xMEMNEW(eMemMgrTag_Splash) type_mapping[types_size];
 
             splash_planner* plan = planners;
             splash_planner* end_plan = planners + types_size;
@@ -1796,10 +1796,10 @@ void zSplashSceneEnter()
 
     refresh_textures();
 
-    splash_emitters = new (eMemStaticType_0, eMemMgrTag_Splash) splash_emitter[MAX_SPLASH_EMITTERS];
-    plume_emitters = new (eMemStaticType_0, eMemMgrTag_Splash) plume_emitter[MAX_PLUME_EMITTERS];
-    bubble_emitters = new (eMemStaticType_0, eMemMgrTag_Splash) bubble_emitter[MAX_BUBBLE_EMITTERS];
-    chain_emitters = new (eMemStaticType_0, eMemMgrTag_Splash) chain_emitter[MAX_CHAIN_EMITTERS];
+    splash_emitters = xMEMNEW(eMemMgrTag_Splash) splash_emitter[MAX_SPLASH_EMITTERS];
+    plume_emitters = xMEMNEW(eMemMgrTag_Splash) plume_emitter[MAX_PLUME_EMITTERS];
+    bubble_emitters = xMEMNEW(eMemMgrTag_Splash) bubble_emitter[MAX_BUBBLE_EMITTERS];
+    chain_emitters = xMEMNEW(eMemMgrTag_Splash) chain_emitter[MAX_CHAIN_EMITTERS];
 
     splash_planner* plan = planners;
     splash_planner* end_plan = plan + types_size;

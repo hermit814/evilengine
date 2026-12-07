@@ -87,14 +87,14 @@ void xSpacePartitionTree2D::create(F32 minx, F32 miny, F32 maxx, F32 maxy, F32 m
     }
 
     node_buffer_size = max_entries * 4;
-    node_buffer = new (eMemStaticType_0, eMemMgrTag_EnvSpatial) entry_node[node_buffer_size];
+    node_buffer = xMEMNEW(eMemMgrTag_EnvSpatial) entry_node[node_buffer_size];
 
     entry_buffer_size = max_entries;
-    entry_buffer = new (eMemStaticType_0, eMemMgrTag_EnvSpatial) entry_data[entry_buffer_size];
+    entry_buffer = xMEMNEW(eMemMgrTag_EnvSpatial) entry_data[entry_buffer_size];
 
     cell_buffer_size = (S32)(4.0f * max_entries);
     cell_buffer_size = (cell_buffer_size + 3) / 4 * 4 + grid_size_x * grid_size_y;
-    cell_buffer = new (eMemStaticType_0, eMemMgrTag_EnvSpatial) cell[cell_buffer_size];
+    cell_buffer = xMEMNEW(eMemMgrTag_EnvSpatial) cell[cell_buffer_size];
     grid = cell_buffer;
 
     clear();
