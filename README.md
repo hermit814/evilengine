@@ -161,9 +161,9 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
 To run a build, copy its DOL over `sys/main.dol` in an extracted copy of the game's disc, then open that file in
 Dolphin.
 
-Ratatouille's `RELEASE` build reads a prototype Wii controller, so it ignores a GameCube controller. The game also
-crashes on the loading screen, which can be worked around in Dolphin by turning off Use Panic Handlers (Options >
-Configuration > Interface).
+Ratatouille's `RELEASE` build was made for a prototype Wii controller, but it also reads a GameCube controller. It
+only does so when all 4 controller ports have a controller, otherwise it ignores the controller and crashes on the
+loading screen. In Dolphin, set every port to Standard Controller (Options > Controller Settings).
 
 ### Memory
 
