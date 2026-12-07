@@ -44,7 +44,7 @@ struct xHierarchyBoundInitData
 
 S32 xHierarchyBoundSetup(xHierarchyBound* bound, const xHierarchyBoundInitData* init, U32 extraBounds);
 S32 xHierarchyBoundSetup(xHierarchyBound* bound, U32 nodesNumber);
-#if GAME == RAT
+#if RAT
 void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init, F32 masterRadius, F32 scale);
 #else
 void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init, F32 masterRadius, U32 extraBounds, F32 scale);

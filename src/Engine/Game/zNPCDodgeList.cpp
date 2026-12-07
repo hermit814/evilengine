@@ -13,7 +13,7 @@
 #include "xPtankPool.h"
 #include "xRand.h"
 #include "zPlayerContainer.h"
-#if GAME == ROTU
+#if ROTU
 #include "xGlobals.h"
 #include "xSpacePartitionTree.h"
 #include "zFrozonePlayer.h"
@@ -177,13 +177,13 @@ bool zNPCDodgeListRemove(xEnt* outFlyingObject)
     return false;
 }
 
-#if GAME == RAT
+#if RAT
 void zNPCDodgeListUpdate(F32)
 #else
 void zNPCDodgeListUpdate(F32 dt)
 #endif
 {
-#if GAME == ROTU
+#if ROTU
     if (CURPLAYERS.GetFrozone()) {
         if (((zFrozonePlayer*)CURPLAYERS.GetFrozone())->actionManager.GetCurrentActionID() == ezFrozonePlayerActions_Freeze) {
             ((zFrozonePlayerFreeze*)((zFrozonePlayer*)CURPLAYERS.GetFrozone())->actionManager.GetAction(ezFrozonePlayerActions_Freeze))->GetFreezeRayOrigin(

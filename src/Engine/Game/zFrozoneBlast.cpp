@@ -16,7 +16,7 @@
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zParticleCustom.h"
-#if GAME == ROTU
+#if ROTU
 #include "zCineFXShared.h"
 #endif
 
@@ -679,7 +679,7 @@ void zFrozoneBlast::_CollisionSplash(const xVec3* pos, const xVec3* normal, F32 
     emitSplashParticles(pos, normal, dt);
 }
 
-#if GAME == ROTU
+#if ROTU
 void zFrozoneBlast::cinfxUpdate(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
 {
     if (fxrec->flg_stat & NCIN_FXF_START) {

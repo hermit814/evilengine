@@ -9,7 +9,7 @@ struct Scene
 {
     enum
     {
-#if GAME == RAT
+#if RAT
         MAX_SCENES = 200
 #else
         MAX_SCENES = 32

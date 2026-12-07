@@ -7,7 +7,7 @@
 
 #include <string.h>
 
-#if GAME == RAT
+#if RAT
 #define COUNT_MAX_SCENES 200
 #else
 #define COUNT_MAX_SCENES 128
@@ -15,7 +15,7 @@
 
 namespace {
 
-#if GAME == RAT
+#if RAT
 char* player_model_info[PLAYER_COUNT][4] = {
     { "remy_bind.MINF", "remy_bind.MINF", "remy_bind.MINF", "remy_bind.MINF" },
     { "linguini_bind.MINF", "linguini_bind.MINF", "linguini_bind.MINF", "linguini_bind.MINF" },
@@ -72,7 +72,7 @@ struct zConfig_ScenePlayer_MapEntry
 {
     U32 scene_tag;
     U32 scene_mask;
-#if GAME == RAT
+#if RAT
     PLAYER_ENUM player_enum[4];
 #else
     PLAYER_ENUM player_enum[2];
@@ -111,7 +111,7 @@ void zConfigSwitchPlayers(U32 sceneID)
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 U8 zConfigIsMRIOnLeft(U32 sceneID)
 {
     for (S32 i = 0; i < scene_player_map_max; i++) {
@@ -222,7 +222,7 @@ U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx)
     return 0;
 }
 
-#if GAME == RAT
+#if RAT
 U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx)
 {
     for (S32 i = 0; i < scene_player_map_max; i++) {
@@ -242,7 +242,7 @@ U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx)
 }
 #endif
 
-#if GAME == RAT
+#if RAT
 const char* zConfig_getPlayerModelInfoString(U32 _tag, U32 idx)
 #else
 const char* zConfig_getPlayerModelInfoString(U32 _tag)
@@ -250,14 +250,14 @@ const char* zConfig_getPlayerModelInfoString(U32 _tag)
 {
     for (S32 i = 0; i < PLAYER_COUNT; i++) {
         if (_tag == player_tag[i])
-#if GAME == RAT
+#if RAT
             return player_model_info[i][idx];
 #else
             return player_model_info[i];
 #endif
     }
 
-#if GAME == RAT
+#if RAT
     return player_model_info[REMY][0];
 #else
     return player_model_info[MR_INCREDIBLE_OLD_FIT];
@@ -304,7 +304,7 @@ PLAYER_ENUM zConfig_getPlayerEnum(U32 sceneID, S32 playerIdx)
         }
     }
 
-#if GAME == RAT
+#if RAT
     return REMY;
 #else
     return MR_INCREDIBLE_OLD_FIT;

@@ -149,7 +149,7 @@ F32 xMovePointGetNext(const xMovePoint* m, const xMovePoint* prev, xMovePoint** 
     for (idx = 0; idx < m->asset->numPoints; idx++) {
         *next = m->nodes[idx];
         rnd -= (*next)->asset->wt;
-#if GAME == RAT
+#if RAT
         if (!(*next)->on) {
             *next = NULL;
         }

@@ -19,7 +19,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
-#if GAME == ROTU
+#if ROTU
 #include "zBomb.h"
 #include "zNPCRobotTank.h"
 #include "zNPCTypes.h"
@@ -235,7 +235,7 @@ void zNPCProjectileMetalSheet::Collide(const xVec3& dpos, F32)
             return;
         }
 
-#if GAME == ROTU
+#if ROTU
         if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_PC, 0)) {
             xSweptSphereGetResults(&sws);
             zNPC::zNPCCommon* npc = (zNPC::zNPCCommon*)sws.optr;
@@ -260,7 +260,7 @@ void zNPCProjectileMetalSheet::Collide(const xVec3& dpos, F32)
 
 void zNPCProjectileMetalSheet::Hit()
 {
-#if GAME == ROTU
+#if ROTU
     if (((zNPC::zNPCRobotTank*)owner)->IsBoss()) {
         sphere_damage(owner, bound.box.center, radius, 30, 30, 0, 10.0f, 10.0f, zHS_EXPLOSION);
     } else {

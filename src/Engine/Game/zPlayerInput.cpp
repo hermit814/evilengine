@@ -2,7 +2,7 @@
 #include "zPlayerInput.h"
 
 #include "xMath.h"
-#if GAME == ROTU
+#if ROTU
 #include "zHelperAI.h"
 #endif
 
@@ -14,7 +14,7 @@ xTWEAKABLE U32 BUTTON_OTHER_MOVE = k_XPAD_C;
 zPlayerInput::zPlayerInput()
 {
     mPad = NULL;
-#if GAME == ROTU
+#if ROTU
     mHumanControl = false;
     mUpdateFunc = &zPlayerInput::HelperAIUpdate;
 #endif
@@ -48,7 +48,7 @@ void zPlayerInput::SetPad(zPad* pad)
     mPad->Clear();
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayerInput::SetHumanControl(bool humanControl, zPad* pad, zHelperAI* helperAI)
 {
     mHumanControl = humanControl;
@@ -77,7 +77,7 @@ bool zPlayerInput::IsHumanControlled() const
 
 void zPlayerInput::Update(F32 dt)
 {
-#if GAME == RAT
+#if RAT
     HumanPlayerUpdate(dt);
 #else
     (this->*mUpdateFunc)(dt);
@@ -101,7 +101,7 @@ void zPlayerInput::HumanPlayerUpdate(F32 dt)
     on.actionMove = mPad->On(BUTTON_ACTION_MOVE);
     on.contextMove = mPad->On(BUTTON_CONTEXT_MOVE);
     on.otherMove = mPad->On(BUTTON_OTHER_MOVE);
-#if GAME == ROTU
+#if ROTU
     on.interact = mPad->On(k_XPAD_C);
     on.bothTriggers = mPad->On(k_XPAD_L1) && mPad->On(k_XPAD_R1);
     on.leftTrigger = mPad->On(k_XPAD_L1);
@@ -115,7 +115,7 @@ void zPlayerInput::HumanPlayerUpdate(F32 dt)
     pressed.actionMove = mPad->Pressed(BUTTON_ACTION_MOVE);
     pressed.contextMove = mPad->Pressed(BUTTON_CONTEXT_MOVE);
     pressed.otherMove = mPad->Pressed(BUTTON_OTHER_MOVE);
-#if GAME == ROTU
+#if ROTU
     pressed.interact = mPad->Pressed(k_XPAD_C);
     pressed.bothTriggers = mPad->On(k_XPAD_L1) && mPad->On(k_XPAD_R1);
     pressed.leftTrigger = mPad->Pressed(k_XPAD_L1);
@@ -130,7 +130,7 @@ void zPlayerInput::HumanPlayerUpdate(F32 dt)
     released.actionMove = mPad->Released(BUTTON_ACTION_MOVE);
     released.contextMove = mPad->Released(BUTTON_CONTEXT_MOVE);
     released.otherMove = mPad->Released(BUTTON_OTHER_MOVE);
-#if GAME == ROTU
+#if ROTU
     released.interact = mPad->Released(k_XPAD_C);
     released.bothTriggers = mPad->On(k_XPAD_L1) && mPad->On(k_XPAD_R1);
     released.leftTrigger = mPad->Released(k_XPAD_L1);
@@ -141,7 +141,7 @@ void zPlayerInput::HumanPlayerUpdate(F32 dt)
     released.zLeftTrigger = mPad->Released(k_XPAD_L2);
 #endif
 
-#if GAME == RAT
+#if RAT
     if (mPad->Pressed(BUTTON_JUMP | BUTTON_ACTION_MOVE | BUTTON_CONTEXT_MOVE | BUTTON_OTHER_MOVE))
 #else
     if (mPad->Pressed(BUTTON_JUMP | BUTTON_ACTION_MOVE | BUTTON_CONTEXT_MOVE | BUTTON_OTHER_MOVE | k_XPAD_L1 | k_XPAD_R1) ||
@@ -155,7 +155,7 @@ void zPlayerInput::HumanPlayerUpdate(F32 dt)
         mActionTimer = 0.0f;
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayerInput::HelperAIUpdate(F32 dt)
 {
     if (mHelperAI) {

@@ -8,12 +8,12 @@
 #include "zCineFXShared.h"
 #include "zFrozoneIce.h"
 #include "xutil.h"
-#if GAME == ROTU
+#if ROTU
 #include "xGlobals.h"
 #include "zForceFieldEffect.h"
 #endif
 
-#if GAME == ROTU
+#if ROTU
 struct incrediball_params
 {
     S32 ball_index;
@@ -44,7 +44,7 @@ struct incrediball_params
 
 namespace CineFXSceneUT11 {
 
-#if GAME == RAT
+#if RAT
 namespace {
 
 const zFrozoneIceRecordEntry record_ut_o[] = {
@@ -371,7 +371,7 @@ static NCINEntry g_cinfx_UT11_14_manager[] = {
 
 void zCineFX_Register_SceneUT11()
 {
-#if GAME == RAT
+#if RAT
     static NCINMap cutmap[] = {
         { "ut_o", CineFXSceneUT11::g_cinfx_UT11_manager, 0 },
         { NULL, NULL, 0 }

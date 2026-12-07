@@ -1,2 +1,5 @@
-#include "game.h"
+#if N100F + BFBB + TSSM + INCREDIBLES + ROTU + RAT != 1
+#error "pass exactly one game flag (-DRAT=1, ...)"
+#endif
+
 #include <dolphin.h>

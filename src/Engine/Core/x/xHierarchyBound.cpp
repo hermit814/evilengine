@@ -164,13 +164,13 @@ S32 xHierarchyBoundSetup(xHierarchyBound* bound, U32 nodesNumber)
     return sizeof(xHierarchyNode) * nodesSize;
 }
 
-#if GAME == RAT
+#if RAT
 void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init, F32 masterRadius, F32 scale)
 #else
 void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init, F32 masterRadius, U32 extraBounds, F32 scale)
 #endif
 {
-#if GAME == RAT
+#if RAT
     xASSERT_L(227, bound->nodes);
 #endif
 
@@ -179,7 +179,7 @@ void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* 
         count++;
     bound->count = count;
 
-#if GAME != RAT
+#if !RAT
     bound->nodes = (xHierarchyNode*)xMEMALLOC(sizeof(xHierarchyNode) * (count + extraBounds), 0, eMemMgrTag_HierarchyBound, 0);
 #endif
 
@@ -193,14 +193,14 @@ void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* 
 
     xASSERT_L(246, count <= 255);
 
-#if GAME == RAT
+#if RAT
     U32 extraBounds = bound->maxCount - count;
     memset(bound->nodes + count, 0, sizeof(xHierarchyNode) * extraBounds);
 #endif
 
     memset(&bound->master.center, 0, sizeof(bound->master.center));
     bound->master.r = masterRadius * scale;
-#if GAME != RAT
+#if !RAT
     bound->maxCount = count + extraBounds;
     memset(bound->nodes + count, 0, sizeof(xHierarchyNode) * extraBounds);
 #endif

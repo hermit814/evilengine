@@ -22,7 +22,7 @@ void zMainSetPAL();
 void zMainSetNTSC();
 void zMainFirstScreen(S32 mode);
 void zMainMemCardSpaceQuery();
-#if GAME != RAT
+#if !RAT
 void zMainMemCardRenderText(const char* text, bool enabled);
 #endif
 const char* zStealthDebugGetAssertionHeader();

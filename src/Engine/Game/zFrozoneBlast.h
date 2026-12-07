@@ -5,7 +5,7 @@
 #include "xParticleBatch.h"
 
 struct xLight;
-#if GAME == ROTU
+#if ROTU
 struct zCutsceneMgr;
 struct NCINEntry;
 struct RpAtomic;
@@ -71,7 +71,7 @@ public:
     static void CollisionSplash(const xVec3* pos, const xVec3* normal, F32 dt);
     static void EmitBlastParticles(blastStream& stream, F32 dt);
 
-#if GAME == ROTU
+#if ROTU
     static void cinfxUpdate(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit);
     static void cinfxAnimate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32, U32, U32&);
     static void cinfxRender(const zCutsceneMgr*, NCINEntry*);

@@ -80,7 +80,7 @@ void zFrostEffect::_Init()
     InitDebugTweak();
 }
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 DECOMP_FORCEACTIVE(
     "FX|Frost Effect",
     "%s|Decal|Max Frost Decals",

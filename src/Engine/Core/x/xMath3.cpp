@@ -1338,7 +1338,7 @@ F32 xMat3x3LookVec5(xMat3x3& mat, F32 at_x, F32 at_y, F32 at_z, const xVec3& hin
         mat.right.normalize();
         mat.up.cross(mat.right, mat.at);
     } else {
-#if GAME == RAT
+#if RAT
         mat.right.cross(hint_up, mat.at);
 #else
         mat.right.cross(mat.at, hint_up);

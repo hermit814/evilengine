@@ -66,7 +66,7 @@ U32 zUIIncrediblesGetCurrentSceneNumber()
     return 0;
 }
 
-#if GAME == RAT
+#if RAT
 U32 zUIGetSceneNumberByID(U32 sceneID)
 {
     for (U32 i = 1; i < numScenes; i++) {
@@ -142,7 +142,7 @@ bool zUIIncrediblesSceneIsUnlocked(U32 level)
 DECOMP_FORCEACTIVE("0");
 #endif
 
-#if GAME == RAT
+#if RAT
 struct Group
 {
     char code[2];

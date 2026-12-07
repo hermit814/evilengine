@@ -4,7 +4,7 @@
 #include "xGlobals.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -116,7 +116,7 @@ bool Manager::Add(xPad* pad, emitterBase* pEmitter)
         if (CURPLAYERS[i]->IsDead() && pEmitter->pEffectAsset->id != xStrHash("VibrationSet"))
             counter++;
     }
-#if GAME == RAT
+#if RAT
     if (counter == CURPLAYERS.size()) {
 #else
     if (counter == 2) {

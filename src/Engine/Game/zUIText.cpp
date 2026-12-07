@@ -261,7 +261,7 @@ void zUITextInitSystem()
         break;
 
     case eRegionKR:
-#if GAME == ROTU && PAL
+#if ROTU && PAL
         isCJK = false;
 #else
         isCJK = true;

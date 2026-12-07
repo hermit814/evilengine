@@ -45,7 +45,7 @@
 #include "zSaveLoad.h"
 #include "zScene.h"
 #include "zUITextAsset.h"
-#if GAME == ROTU
+#if ROTU
 #include "isavegame.h"
 #include "xsavegame.h"
 #include "xSpacePartitionTree.h"
@@ -157,7 +157,7 @@ void zMenuSetup()
 
     sAllowAttract = false;
 
-#if GAME == RAT
+#if RAT
     zGameInitPlayer(0);
 #else
     zGameInitPlayer();
@@ -189,7 +189,7 @@ void zMenuSetup()
         ((zCommonPlayer*)CURPLAYERS[i])->DisableGravity(true);
     }
 
-#if !(GAME == ROTU && PAL)
+#if !(ROTU && PAL)
     if (xSTGetLocalizationEnum() == eRegionKR) {
         zUITextAsset* asset = (zUITextAsset*)xSTFindAsset(xStrHash("UI CREATESAVE TEXT"));
         if (asset && asset->fontSizeW == 16) {
@@ -505,7 +505,7 @@ S32 zMenuGetCorruptFile(char (*fileName)[64])
     return corruptFileCount;
 }
 
-#if GAME != RAT
+#if !RAT
 S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles)
 {
     st_XSAVEGAME_DATA* ldinst = xSGInit(XSG_MODE_SAVE);

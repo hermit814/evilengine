@@ -19,7 +19,7 @@
 #include "zGlobals.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == RAT
+#if RAT
 #include "zHumanVehiclePlayerActions.h"
 #endif
 
@@ -156,7 +156,7 @@ void xCamTransition::Start()
         return;
     }
 
-#if GAME != RAT
+#if !RAT
     if (!destCamera) {
         return;
     }
@@ -165,7 +165,7 @@ void xCamTransition::Start()
     xCamTransitionParams params;
     GetParams(params);
 
-#if GAME == RAT
+#if RAT
     if (destCamera) {
 #endif
         switch (destCamera->baseType) {
@@ -179,7 +179,7 @@ void xCamTransition::Start()
             xFAIL_MSG_L(221, "This kind of Transition to old cameras is not supported");
             break;
         }
-#if GAME == RAT
+#if RAT
     } else {
         zCamPlayer* followCam = zCamGetDefault();
         xASSERT_FMT_L(231, followCam, "Trying to transition to the follow camera, but it is missing");

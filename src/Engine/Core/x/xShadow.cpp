@@ -33,7 +33,7 @@
 #include "iModel.h"
 #include "iSystem.h"
 #include "iTime.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -1375,7 +1375,7 @@ static S32 shadowCacheEntityCB(xEnt* ent, void* cbdata)
         return 1;
     }
 
-#if GAME == RAT
+#if RAT
     if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC) {
 #else
     if (ent->baseType == eBaseTypeNPC) {
@@ -2186,7 +2186,7 @@ void xShadowManager_Render()
                     xASSERT_L(5963, mgr->ent);
                     xASSERT_L(5964, mgr->ent->entShadow);
 
-#if GAME == RAT
+#if RAT
                     if (mgr->ent->baseType == eBaseTypeNPCEntity) {
 #else
                     if (mgr->ent->baseType == eBaseTypeNPC) {
@@ -2270,7 +2270,7 @@ static void xShadow_PickByBaseType(xShadowMgr* mgr)
             }
             break;
         case eBaseTypeNPC:
-#if GAME == RAT
+#if RAT
         case eBaseTypeNPCEntity:
 #endif
             break;
@@ -2392,7 +2392,7 @@ static void xShadow_PickByRayCast(xShadowMgr* mgr)
 
 static void xShadow_PickEntForNPC(xShadowMgr* mgr)
 {
-#if GAME == RAT
+#if RAT
     if (mgr->ent->baseType != eBaseTypeNPCEntity) return;
 #else
     if (mgr->ent->baseType != eBaseTypeNPC) return;

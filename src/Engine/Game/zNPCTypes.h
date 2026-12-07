@@ -7,7 +7,7 @@
 enum en_npctyp
 {
     NPC_TYPE_UNKNOWN,
-#if GAME == RAT
+#if RAT
     NPC_TYPE_THIEF,
     NPC_TYPE_CHEF,
 #else
@@ -24,7 +24,7 @@ enum en_npctyp
     NPC_TYPE_BOSSUNDERMINERUM,
 #endif
     NPC_TYPE_COUNT,
-#if GAME != RAT
+#if !RAT
     PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT,
     PLAYER_TYPE_FROZONE,
 #endif
@@ -36,7 +36,7 @@ enum eNPCType
     eNPCType_None = -1,
     eNPCType_Unknown = -1,
     eNPCType_First = 0,
-#if GAME == RAT
+#if RAT
     eNPCType_SwarmMember = 0,
     eNPCType_Swarm_Owl,
     eNPCType_Swarm_Bug,
@@ -71,7 +71,7 @@ enum eNPCType
     eNPCTypeForceInt = FORCEENUMSIZEINT
 };
 
-#if GAME == RAT
+#if RAT
 class zNPCBase;
 struct xAnimTable;
 struct xDynAsset;

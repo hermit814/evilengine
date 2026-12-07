@@ -10,7 +10,7 @@
 #include "zNPCMgr.h"
 #include "zNPCTypes.h"
 #include "zScene.h"
-#if GAME == RAT
+#if RAT
 #include "zNPCAssetChef.h"
 #include "zNPCAssetIN2.h"
 #include "zNPCAssetThiefOld.h"
@@ -52,7 +52,7 @@ static S32 Valid##name(const xDynAsset* dynAsset, U32 dynAssetSize)             
 #define NPC_VALIDATOR(name, T) _NPC_VALIDATOR(__LINE__, name, #name, T)
 #define NPC_VALIDATOR_L(line, name, T) _NPC_VALIDATOR(line, name, #name, T)
 
-#if GAME == RAT
+#if RAT
 NPC_VALIDATOR_L(87, Thief, zNPCAssetThiefOld)
 NPC_VALIDATOR_L(88, Chef, zNPCAssetChef)
 #else
@@ -76,7 +76,7 @@ static S32 ValidViolet(const xDynAsset*, U32); // UNUSED
 static xBase* MakeNPCGeneric(const xDynAsset* dynAsset, U32 dynAssetSize);
 
 static DynNPCInfo g_DynNPCInfo[] = {
-#if GAME == RAT
+#if RAT
     { NPC_TYPE_THIEF, "Enemy:IN2:Thief", ValidThief, MakeNPCGeneric, 0 },
     { NPC_TYPE_CHEF, "Enemy:IN2:Chef", ValidChef, MakeNPCGeneric, 0 },
 #else

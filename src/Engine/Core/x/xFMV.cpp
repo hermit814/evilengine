@@ -31,7 +31,7 @@ static void DefaultFMVPauseSoundCB(bool doPause)
     if (zGameIsPaused()) {
         xSndMgrPauseSounds(xSndCat_UI, doPause);
 
-#if GAME == RAT || (GAME == ROTU && PAL)
+#if RAT || (ROTU && PAL)
         if (globals.sceneCur && globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {
 #else
         if (globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {

@@ -269,7 +269,7 @@ struct xCamGroup
     void notify_released(xCam& cam);
     void set_child_flags(S32 add, S32 remove);
 
-#if GAME == ROTU
+#if ROTU
     F32 get_dist_in_front(const xVec3& pos)
     {
         xVec3 offset;
@@ -652,7 +652,7 @@ inline void xCam::spring_interp_xz(xVec3& s, F32& v, const xVec3& s0, const xVec
 inline void xCam::spring_interp(xQuat& s, F32& v, const xQuat& s0, const xQuat& s1, F32 dt, F32 speed, F32 e)
 {
     F32 sa = xabs(xrmod(xQuatGetAngleDiff(&s0, &s1) + M_PI) - M_PI);
-#if GAME == RAT
+#if RAT
     if (sa < 0.001f) { s = s1; v = 0.0f; return; }
 #else
     if (sa < 0.0001f) { s = s1; v = 0.0f; return; }

@@ -3,7 +3,7 @@
 
 #include "zBase.h"
 #include "zEvent.h"
-#if GAME == RAT
+#if RAT
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xScrFx.h"
@@ -73,7 +73,7 @@ void zCameraFly_Load(zCameraFly* fly, xSerial* s)
     xBaseLoad(fly, s);
 }
 
-#if GAME == RAT
+#if RAT
 zCamFlyThrough sFlyCam;
 F32 zCamFlyThrough::skipTimeFlythrough = 2.0f;
 const F32 zCamFlyThrough::FLY_FRAMERATE = 30.0f;
@@ -248,7 +248,7 @@ void zCameraFlyEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
         xBaseDisable(fly);
         break;
     case eEventRun:
-#if GAME == RAT
+#if RAT
         zCamFlyThrough::StartFly(fly);
 #endif
         break;

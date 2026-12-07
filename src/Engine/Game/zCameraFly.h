@@ -21,7 +21,7 @@ public:
         F32 focal;
     };
 
-#if GAME == RAT
+#if RAT
     static F32 TranSpeed(zFlyKey* keys);
     static F32 MatrixSpeed(zFlyKey* keys);
     void update(xScene&, F32 dt);

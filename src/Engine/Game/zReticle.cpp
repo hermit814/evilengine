@@ -21,7 +21,7 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "zShrapnel.h"
 #endif
 
@@ -586,7 +586,7 @@ void zIcon_Render()
 
 void zIcon_Render(const xMat4x3& mat, F32 alpha, zInteractionType type)
 {
-#if GAME == RAT
+#if RAT
     switch (type) {
     case eInteractionTypeLaunch:
         break;

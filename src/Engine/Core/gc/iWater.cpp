@@ -28,7 +28,7 @@
 #include "water/fxembm.h"
 #include "water/texconv.h"
 #include "water/textures.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -225,7 +225,7 @@ static RwTexture* iWaterBumpGen(RwTexture* bump, RwTexture* src)
         return NULL;
     }
 
-#if GAME == RAT
+#if RAT
     if (!src) {
         return NULL;
     }

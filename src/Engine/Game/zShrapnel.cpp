@@ -2032,7 +2032,7 @@ static void zFrag_GooManager(F32 dt)
                 xSweptSphereGetResults(&sws);
                 model = goo->splatModel;
                 xVec3Copy(&goo->N, &sws.worldNormal);
-#if GAME == ROTU
+#if ROTU
                 goo->slide = std::fabsf(goo->N.y) <= GOO_SLIDE_Y_THRESHOLD;
 #endif
 

@@ -21,7 +21,7 @@
 #include "zOneLinerSystem.h"
 #include "zPlayerContainer.h"
 #include "zThrowableSystem.h"
-#if GAME == ROTU
+#if ROTU
 #include "xGlobals.h"
 #include "zFXFreezeNPC.h"
 #include "zNPCMelee.h"
@@ -237,7 +237,7 @@ bool zBehaviorManager::IsFrozen()
     return false;
 }
 
-#if GAME == RAT
+#if RAT
 void zBehaviorManager::nuke(xEnt*, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius)
 #else
 void zBehaviorManager::nuke(xEnt* nuker, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius)
@@ -259,7 +259,7 @@ void zBehaviorManager::nuke(xEnt* nuker, xVec3* sourcePos, F32 inTime, F32 inRad
 
     if (getFrozenBehavior() && getFrozenBehavior() == getCurrentBehavior()) {
         getCurrentBehavior()->behaviorFlags &= ~zBEHAVIORFLAG_Uninterruptable;
-#if GAME == ROTU
+#if ROTU
         ((zNPCMeleeFrozenBaseClass*)getCurrentBehavior())->Shatter(nuker);
 #endif
         return;
@@ -283,7 +283,7 @@ void zBehaviorManager::nuke(xEnt* nuker, xVec3* sourcePos, F32 inTime, F32 inRad
             }
 
             if (inTime > 0.0f) {
-#if GAME == ROTU
+#if ROTU
                 behavior* top = GetTransientTop();
                 if (top == behaviorNuke) {
                     ((npc_nuke*)top)->nukeTimer = inTime;
@@ -292,7 +292,7 @@ void zBehaviorManager::nuke(xEnt* nuker, xVec3* sourcePos, F32 inTime, F32 inRad
                 zTransientNodeData transientData;
                 transientData.contextDataF32[0] = inTime;
                 PushTransient(behaviorNuke, &transientData);
-#if GAME == ROTU
+#if ROTU
                 }
 #endif
             }
@@ -331,7 +331,7 @@ void zBehaviorManager::damage(zCombatDamageInfo& damageInfo)
 
     zNPCCommon* npcOwner = (zNPCCommon*)getOwner();
 
-#if GAME == ROTU
+#if ROTU
     if (npcOwner->GetNPCType() == eNPCType_Scientist &&
         (damageInfo.from == CURPLAYERS.GetMrI() || damageInfo.from == CURPLAYERS.GetFrozone())) {
         return;
@@ -371,7 +371,7 @@ void zBehaviorManager::damage(zCombatDamageInfo& damageInfo)
                 break;
 
             case zHR_Smash:
-#if GAME == ROTU
+#if ROTU
                 getCurrentBehavior()->behaviorFlags &= ~zBEHAVIORFLAG_Uninterruptable;
                 ((zNPCMeleeFrozenBaseClass*)getCurrentBehavior())->Shatter((xEnt*)damageInfo.from);
                 if (damageInfo.from == CURPLAYERS.GetFrozone()) {
@@ -387,7 +387,7 @@ void zBehaviorManager::damage(zCombatDamageInfo& damageInfo)
                         zOneLinerSystemPlay((zPlayer*)damageInfo.from, (zOneLinerTypes)5);
                     }
 
-#if GAME == ROTU
+#if ROTU
                     zFXFreezeNPC::Thaw(getCurrentBehavior()->getOwner(), ((zNPCCommon*)getCurrentBehavior()->getOwner())->GetNPCIceType());
 #endif
                     RunDamageBehavior(getProjectileBehavior(), damageInfo);
@@ -479,13 +479,13 @@ void zBehaviorManager::damage(zCombatDamageInfo& damageInfo)
     }
 }
 
-#if GAME == RAT
+#if RAT
 void zBehaviorManager::carry(zPlayer*)
 #else
 void zBehaviorManager::carry(zPlayer* player)
 #endif
 {
-#if GAME == ROTU
+#if ROTU
     if (getCurrentBehavior() == getFrozenBehavior()) {
         if (getFrozenCarryBehavior()) {
             getCurrentBehavior()->behaviorFlags &= ~zBEHAVIORFLAG_Uninterruptable;
@@ -566,7 +566,7 @@ bool zBehaviorManager::TestForShieldBehaviorChange(F32)
         return false;
     }
 
-#if GAME == ROTU
+#if ROTU
     S32 playerCount = CURPLAYERS.size();
     for (S32 i = 0; i < playerCount; i++) {
         if (CURPLAYERS[i] && CURPLAYERS[i]->IsDoingNuke()) {
@@ -612,7 +612,7 @@ bool zBehaviorManager::TestForDeathVolumeBehaviorChange(F32)
 
         if (getCurrentBehavior() != getProjectileBehavior() && getCurrentBehavior() != getThrowBehavior()) {
             damage(dmInfo);
-#if GAME == ROTU
+#if ROTU
         } else if ((((zNPCMeleeProjectile*)getCurrentBehavior())->flags & 0x18) == 0x10) {
             damage(dmInfo);
 #endif

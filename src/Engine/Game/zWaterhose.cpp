@@ -20,7 +20,7 @@
 #include "zEvent.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #include "zGlobals.h"
 #endif
@@ -847,7 +847,7 @@ void zWaterhose::EndRender()
 {
 }
 
-#if GAME == ROTU
+#if ROTU
 // UNUSED: needed to match (speculative code)
 void zWaterhose::RenderCard(xVec3 pos, F32 w, F32 h)
 {

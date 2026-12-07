@@ -15,14 +15,14 @@
 #include "zFXLightDust.h"
 #include "zGoo.h"
 #include "zHashes.h"
-#if GAME == RAT
+#if RAT
 #include "zINPC.h"
 #endif
 #include "zNPCCommon.h"
 #include "zOneLinerSystem.h"
 #include "zPad.h"
 #include "zPickup.h"
-#if GAME == RAT
+#if RAT
 #include "zRemyPlayerActions.h"
 #endif
 #include "zRocket.h"
@@ -48,7 +48,7 @@
 #include "xSndMgr.h"
 #include "xSpline.h"
 #include "xSurface.h"
-#if GAME == RAT
+#if RAT
 #include "zCarryableObject.h"
 #include "zCommonPlayerActions.h"
 #include "zCommonPlayerContextActions.h"
@@ -60,7 +60,7 @@
 #include "zInteraction.h"
 #include "zMrIncrediblePlayerActions.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "zEntTrigger.h"
 #include "zGame.h"
 #include "zSparkEmitter.h"
@@ -111,7 +111,7 @@ xTWEAKABLE F32 Y_SPEED_NPC_KNOCK_BACK = 5.0f;
 xTWEAKABLE F32 BOULDER_FORCE_MAX = 5.0f;
 xTWEAKABLE F32 LEAN_MIN_ANGLE = M_PI * 5.0f / 180.0f;
 xTWEAKABLE F32 LEAN_MAX_ANGLE = M_PI * 40.0f / 180.0f;
-#if GAME == RAT
+#if RAT
 xTWEAKABLE F32 LEAN_SMOOTH_CONSTANT = 20.0f;
 #else
 xTWEAKABLE F32 LEAN_SMOOTH_CONSTANT = 5.0f;
@@ -144,13 +144,13 @@ bool drawLedgeGroundRays;
 bool drawLedgeLand;
 #endif
 xTWEAKABLE F32 LEDGE_TURN_SPEED = 10.0f;
-#if GAME == RAT
+#if RAT
 xTWEAKABLE F32 LEDGE_GRAB_OFFSET_UP = 1.589f;
 #else
 xTWEAKABLE F32 LEDGE_GRAB_OFFSET_UP = 2.61f;
 #endif
 xTWEAKABLE F32 LEDGE_GRAB_OFFSET_AT = 0.22f;
-#if GAME == RAT
+#if RAT
 xTWEAKABLE F32 LEDGE_MOVE_SPEED = 10.0f;
 xTWEAKABLE F32 LEDGE_BOXWIDTH = 0.7f;
 xTWEAKABLE F32 LEDGE_BOXHEIGHT = 0.5f;
@@ -170,7 +170,7 @@ xTWEAKABLE F32 LEDGE_HAND_BOX_WIDTH = 0.3f;
 xTWEAKABLE F32 NPC_PERCENTAGE_DPOS = 0.5f;
 xTWEAKABLE F32 FADE_IN_TIME = 1.0f;
 xTWEAKABLE F32 DAMAGE_BOUNCE_SPEED_XZ = 10.0f;
-#if GAME == RAT
+#if RAT
 xTWEAKABLE F32 JAW_TRANSLATION_FAR = 0.2f;
 #else
 xTWEAKABLE F32 JAW_TRANSLATION_FAR = 0.1f;
@@ -181,12 +181,12 @@ xTWEAKABLE F32 JAW_CAMERA_DIST_FAR = 10.0f;
 xTWEAKABLE F32 JAW_ROTATION_MAX = M_PI * 90.0f / 180.0f;
 xTWEAKABLE S16 HIT_POINT_LEVEL[5] = { 100, 150, 200, 0, 0 };
 xTWEAKABLE F32 CARRY_SPHERE_CORRECTION = 0.3f;
-#if GAME == RAT
+#if RAT
 xTWEAKABLE bool drawPickup = false;
 #endif
 zFX::light_dust::config grab_dust_config;
 
-#if GAME == RAT
+#if RAT
 bool StillCarried(xEnt* ent)
 {
     switch (ent->baseType) {
@@ -265,7 +265,7 @@ void zCommonPlayerDamageDebug()
 bool drawPlayerBounds;
 #endif
 
-#if GAME == RAT
+#if RAT
 // UNUSED: needed to match (speculative code)
 void ApplyRotation(xEntFrame* frame)
 {
@@ -290,7 +290,7 @@ zDamageResponse damageResponseMelee = { 20.0f, { 0.0f, 1.0f, 0.0f } };
 zDamageResponse damageResponseEnergy = { 10.0f, { 0.0f, 1.0f, 0.0f } };
 zDamageResponse damageResponseFire = { 20.0f, { 0.0f, 1.0f, 0.0f } };
 
-#if GAME == ROTU
+#if ROTU
 bool walkOnEnabled = true;
 zSparkEmitterAsset sparkEmitter;
 #endif
@@ -346,7 +346,7 @@ inline bool SurfDamageCheckSurface(zCommonPlayer* player, xSurface* surface, S32
     return false;
 }
 
-#if GAME == ROTU
+#if ROTU
 #define NUM_FRUSTUM_PLANES 5
 
 F32 GetApproxNavMeshDist(const zMeshPosition& from, const zMeshPosition& to)
@@ -582,7 +582,7 @@ void BeforeAnimMatricesWrapper(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bo
 xRumble::compositeEffect rumbleEffects[ezCommonPlayerRumbleType_Count];
 } // namespace
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::WalkOnEnable(bool enable)
 {
     walkOnEnabled = enable;
@@ -620,14 +620,14 @@ void zCommonPlayer::Rumble(U32 rumbleType)
     xRumble::Manager::Get().Add(pad->GetXPad(), &rumbleEffects[rumbleType]);
 }
 
-#if GAME == RAT
+#if RAT
 F32 zCommonPlayer::GetCarrySphereCorrection()
 {
     return CARRY_SPHERE_CORRECTION;
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 bool zCommonPlayer::IsDefinitelyOnScreen() const
 {
     return zPlayerIsOnScreen(frame->mat.pos);
@@ -650,7 +650,7 @@ zCommonPlayer* zCommonPlayer::GetOtherPlayer() const
     return (zCommonPlayer*)CURPLAYERS[index == 0];
 }
 
-#if GAME == ROTU
+#if ROTU
 bool zCommonPlayer::TeleportNearOtherPlayer()
 {
     if (GetJump() == &helper_ai_jump) {
@@ -802,13 +802,13 @@ zCommonPlayer::zCommonPlayer() : oneLinerData(this)
 
 void zCommonPlayer::Init(xEntAsset* asset)
 {
-#if GAME == RAT
+#if RAT
     zFX::light_dust::setup();
 #endif
     actionManager.Setup();
     zPlayer::Init(asset);
 
-#if GAME == ROTU
+#if ROTU
     splashType = zSplashFindType("Default Splash");
 
     sparkEmitter.SetDefaults();
@@ -863,7 +863,7 @@ void zCommonPlayer::Init(xEntAsset* asset)
         DM_DAMAGE = xDebugModeAdd("DM_DAMAGE", zCommonPlayerDamageDebug);
     }
 #endif
-#if GAME == ROTU
+#if ROTU
     normal_jump.Init(this, "Normal");
     helper_ai_jump.Init(this, "Helper AI Jump");
     SetJump(NULL);
@@ -913,7 +913,7 @@ void zCommonPlayer::LoadINIUpgrades(U32* upgrades)
 void zCommonPlayer::Reset()
 {
     actionManager.Reset();
-#if GAME == RAT
+#if RAT
     contextManager.Reset();
 #else
     ResetWalkOn();
@@ -924,7 +924,7 @@ void zCommonPlayer::Reset()
 
     ResetFade();
 
-#if GAME == RAT
+#if RAT
     carry.Reset();
 #endif
 
@@ -949,7 +949,7 @@ void zCommonPlayer::Reset()
 
     currentHitType = eHitType_None;
     hitTimer = 0.0f;
-#if GAME == ROTU
+#if ROTU
     respawnTimer = 0.0f;
 #endif
     hitJuggleCount = 0;
@@ -1001,7 +1001,7 @@ void zCommonPlayer::Reset()
 
     currAction = NULL;
 
-#if GAME == RAT
+#if RAT
     springboard = NULL;
 
     interactingNPC = NULL;
@@ -1011,14 +1011,14 @@ void zCommonPlayer::Reset()
     has_picked_up_health = false;
     has_grabbed_zipline = false;
 
-#if GAME == ROTU
+#if ROTU
     normal_jump.Init(this, "Normal");
     helper_ai_jump.Init(this, "Helper AI Jump");
 #endif
     finishingMove = 0;
     lastHitNPC = NULL;
 
-#if GAME == RAT
+#if RAT
     Set_UseMidSphere();
 #endif
 }
@@ -1027,7 +1027,7 @@ void zCommonPlayer::AttackHit(bool)
 {
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::Update(F32 dt)
 {
     actionManager.Update(dt);
@@ -1039,7 +1039,7 @@ void zCommonPlayer::Save(xSerial* serial)
     serial->Write(expPoints);
     serial->Write(expPointsToUpgrade);
     serial->Write(nukes);
-#if GAME == ROTU
+#if ROTU
     serial->Write(galleryPickupPoints);
 #endif
 
@@ -1052,7 +1052,7 @@ void zCommonPlayer::Load(xSerial* serial)
     serial->Read(&expPoints);
     serial->Read(&expPointsToUpgrade);
     serial->Read(&nukes);
-#if GAME == ROTU
+#if ROTU
     serial->Read(&galleryPickupPoints);
 #endif
 
@@ -1062,7 +1062,7 @@ void zCommonPlayer::Load(xSerial* serial)
     LoadUpgrades();
 }
 
-#if GAME == RAT
+#if RAT
 void zCommonPlayer::DefaultUpdate(F32 dt)
 #else
 void zCommonPlayer::DefaultUpdate(F32 dt, bool defeated)
@@ -1093,7 +1093,7 @@ void zCommonPlayer::DefaultUpdate(F32 dt, bool defeated)
 
     Update_MoveSupression(dt);
 
-#if GAME == RAT
+#if RAT
     zPlayer::DefaultUpdate(dt);
 #else
     zPlayer::Update(dt);
@@ -1128,7 +1128,7 @@ void zCommonPlayer::DefaultUpdate(F32 dt, bool defeated)
     }
 #endif
 
-#if GAME == RAT
+#if RAT
     if (hitTimer > 0.0f) {
 #else
     if (actionManager.GetCurrentActionID() != ezCommonPlayerActions_Hit &&
@@ -1141,7 +1141,7 @@ void zCommonPlayer::DefaultUpdate(F32 dt, bool defeated)
         }
     }
 
-#if GAME == ROTU
+#if ROTU
     if (respawnTimer > 0.0f) {
         respawnTimer -= dt;
         if (respawnTimer < 0.0f) {
@@ -1188,7 +1188,7 @@ void zCommonPlayer::DefaultUpdate(F32 dt, bool defeated)
     Update_Camera(dt);
 
     Update_Ledge(dt);
-#if GAME == ROTU
+#if ROTU
     UpdateWalkOn(dt);
 #endif
 
@@ -1220,7 +1220,7 @@ void zCommonPlayer::ResetFade()
     SetModelAlpha(1.0f);
     SetExternalColorControl(false);
     Clear_FadeIn();
-#if GAME == ROTU
+#if ROTU
     Clear_FadeOut();
 #endif
 }
@@ -1228,7 +1228,7 @@ void zCommonPlayer::ResetFade()
 void zCommonPlayer::StartFadeIn()
 {
     SetModelAlpha(0.0f);
-#if GAME == RAT
+#if RAT
     SetExternalColorControl(true);
     Set_FadeIn();
 #else
@@ -1236,7 +1236,7 @@ void zCommonPlayer::StartFadeIn()
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::StartFadeInFromCurrentOpacity()
 {
     Clear_FadeOut();
@@ -1261,7 +1261,7 @@ void zCommonPlayer::UpdateFade(F32 dt)
         } else {
             ResetFade();
         }
-#if GAME == ROTU
+#if ROTU
     } else if (Get_FadeOut()) {
         F32 newAlpha = model->Alpha - dt / FADE_IN_TIME;
         if (newAlpha > 0.0f) {
@@ -1273,7 +1273,7 @@ void zCommonPlayer::UpdateFade(F32 dt)
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::UpdateWalkOn(F32 dt)
 {
     if (Get_attemptTeleport()) {
@@ -1361,7 +1361,7 @@ void zCommonPlayer::DefaultEndUpdate(F32 dt)
     Update_Velocity(dt);
     zCombatSystemUpdateEntity(this, dt);
 
-#if GAME == RAT
+#if RAT
     zPlayer::DefaultEndUpdate(dt);
 
     if (carry.grabbed) {
@@ -1372,7 +1372,7 @@ void zCommonPlayer::DefaultEndUpdate(F32 dt)
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zCommonPlayer::UpdateGrabObject(F32 dt)
 {
     if (!StillCarried(carry.grabbed)) {
@@ -1586,7 +1586,7 @@ void zCommonPlayer::PostRenderCleanup()
 {
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
 {
     actionManager.Move(s, dt, frame);
@@ -1596,7 +1596,7 @@ void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
 namespace {
 inline bool PushOffEnt(xEnt* ent_standing_on)
 {
-#if GAME == RAT
+#if RAT
     return ent_standing_on && ((zINPC::IsNPCEntity(ent_standing_on) && zINPC::PushOffPlayer(ent_standing_on)) || ent_standing_on->baseType == eBaseTypePlayer);
 #else
     return ent_standing_on && (ent_standing_on->baseType == eBaseTypeNPC || ent_standing_on->baseType == eBaseTypePlayer);
@@ -1633,7 +1633,7 @@ bool zCommonPlayer::DefaultCollisionResponse(const xVec3& currentDir, const Sphe
                 xEntBoulder_AddInstantForce(boulder, &force);
             }
         }
-#if GAME == RAT
+#if RAT
         else if (base->baseType == eBaseTypeSpringboard) {
             zSpringboard* collidedBoard = (zSpringboard*)base;
             if (collidedBoard->GetType() != zSpringboardAsset::Chargeboard && collidedBoard->Mount(sceneCollide)) {
@@ -1663,7 +1663,7 @@ bool zCommonPlayer::DefaultCollisionResponse(const xVec3& currentDir, const Sphe
     return true;
 }
 
-#if GAME == ROTU
+#if ROTU
 bool zCommonPlayer::CollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos)
 {
     return actionManager.CollisionResponse(currentDir, sceneCollide, responseDpos);
@@ -1672,7 +1672,7 @@ bool zCommonPlayer::CollisionResponse(const xVec3& currentDir, const SphereColli
 
 void zCommonPlayer::HandleControl(F32 dt)
 {
-#if GAME == RAT
+#if RAT
     if (!IsDead() && !OnLedge() && !(xEntGetAnimFlags(this) & 0x80)) {
 #else
     if (!IsDead() && !OnLedge() && !(xEntGetAnimFlags(this) & 0x100)) {
@@ -1683,7 +1683,7 @@ void zCommonPlayer::HandleControl(F32 dt)
     }
 }
 
-#if GAME == RAT
+#if RAT
 void zCommonPlayer::HandleMovement(xScene*, F32 dt, xEntFrame* frame)
 #else
 void zCommonPlayer::HandleMovement(xScene* s, F32 dt, xEntFrame* frame)
@@ -1695,7 +1695,7 @@ void zCommonPlayer::HandleMovement(xScene* s, F32 dt, xEntFrame* frame)
         return;
     }
 
-#if GAME == ROTU
+#if ROTU
     zPlayer::Move(s, dt, frame);
 #endif
 
@@ -1727,7 +1727,7 @@ void zCommonPlayer::HandleMovement(xScene* s, F32 dt, xEntFrame* frame)
         else shouldTurnToFace = false;
     }
 
-#if GAME == RAT
+#if RAT
     if (!cheatMode && !Get_gravityDisabled() && (!Get_floor_collision() || floor_normal.y < 0.85f) &&
 #else
     if (!cheatMode && !Get_gravityDisabled() && (!Get_floor_collision() || floor_normal.y < 0.85f) && !GetJump() &&
@@ -1747,7 +1747,7 @@ void zCommonPlayer::HandleMovement(xScene* s, F32 dt, xEntFrame* frame)
 
     if (shouldPushThisFrame == true) {
         pushedPlayerEnemyPos = *xEntGetPos(GetFloorEntity());
-#if GAME == ROTU
+#if ROTU
         noStandFloorTimer += dt;
         if (noStandFloorTimer > 0.4f) {
             Set_noStandFloorEnts();
@@ -1762,7 +1762,7 @@ void zCommonPlayer::HandleMovement(xScene* s, F32 dt, xEntFrame* frame)
     }
 
     pushedPlayerLastFrame = shouldPushThisFrame;
-#if GAME == RAT
+#if RAT
     contextManager.Update(this, dt);
     contextManager.UpdateProximityFX(this, dt);
 }
@@ -1777,20 +1777,20 @@ void zCommonPlayer::DoCollision(F32 dt)
 #endif
     surfaceDamage = 0;
 
-#if GAME == RAT
+#if RAT
     HandleCustomWidgetCollisions(sc, dt);
 #endif
 
     HandleCollision(sc, dt, 10.0f);
     if (!Get_defeated()) {
         zHitSource source = zHS_SURFACE;
-#if GAME == RAT
+#if RAT
         if ((GetFloorEntity() && zGooIs(GetFloorEntity())) || GetSurfaceDamage(GetFloorSurface(), source) > 0) {
 #else
         if (GetFloorEntity() && zGooIs(GetFloorEntity())) {
 #endif
             Damage(zCombatDamageInfo(NULL, GetMaximumHitPoints(), source, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 14));
-#if GAME == ROTU
+#if ROTU
             zSplashEmit(splashType, frame->mat.pos);
 #endif
 
@@ -1798,7 +1798,7 @@ void zCommonPlayer::DoCollision(F32 dt)
         } else if (surfaceDamage > 0) {
             Damage(zCombatDamageInfo(NULL, surfaceDamage, surfaceSource, zHT_GENERAL, surfaceKnockback, xVec3::m_Null, xVec3::m_Null, 0));
         }
-#if GAME == ROTU
+#if ROTU
         if (!Get_onMesh() && Get_floor_collision() && !IsCheating() && GetCurrentHitPoints() > 0) {
             zMeshPosition closest;
             zMeshPosition::GetClosestPosition(frame->mat.pos, closest);
@@ -1821,16 +1821,16 @@ void zCommonPlayer::DoCollision(F32 dt)
 void zCommonPlayer::DefaultMove(xScene* s, F32 dt, xEntFrame* frame)
 {
     HandleControl(dt);
-#if GAME == ROTU
+#if ROTU
     actionManager.PostControlUpdate(dt);
 #endif
     HandleMovement(s, dt, frame);
-#if GAME == RAT
+#if RAT
     DoCollision(dt);
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::ClearCurrentAction()
 {
     if (currAction) {
@@ -1878,7 +1878,7 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
     switch (toEvent) {
     case eEventControlOff:
     case eEventControlOn:
-#if GAME == RAT
+#if RAT
     case eEventControlOffNoLetterbox:
 #endif
         autoMoveSpeed = 0.0f;
@@ -1981,7 +1981,7 @@ void zCommonPlayer::DamagedFX(zHitSource source, const xVec3& hitLocation)
         dir.Sub(hitLocation, frame->mat.pos);
         dir.y = 0.0f;
         dir.safe_normalize(xVec3::m_Null);
-#if GAME == ROTU
+#if ROTU
         zSparkEmitter::EmitSparks(sparkEmitter, hitLocation, dir, globals.update_dt, -1, -1, ISND_INVALID_SND_GROUP_HANDLE);
     } else {
         xVec3 pos;
@@ -2000,7 +2000,7 @@ void zCommonPlayer::EnemyKilled(zNPC::zNPCCommon* npc)
 
 bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
 {
-#if GAME == RAT
+#if RAT
     if (IsDead() || cheatMode || !globals.settings.TakeDamage || Get_Invincibility() || Get_turretTime()) {
 #else
     if (IsDead() || cheatMode || !globals.settings.TakeDamage ||
@@ -2044,7 +2044,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     zHitSource hitSource = damageInfo.source;
     bool force_knockback = (damageInfo.flags & 0x1) || hitSource == zHS_KNOCKBACK;
     bool noJuggleDamage = true;
-#if GAME == RAT
+#if RAT
     if (hitSource == zHS_LASERBEAM) {
 #else
     if (hitSource == zHS_FIRE) {
@@ -2063,7 +2063,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         }
         else if (damageInfo.damage >= 10) {
             Rumble(ezCommonPlayerRumbleType_Medium);
-#if GAME == RAT
+#if RAT
         }
         else if (damageInfo.damage >= 5) {
 #else
@@ -2079,14 +2079,14 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     else if (damageInfo.flags & 0x2) {
         hitTimer = -1.0f;
     }
-#if GAME == RAT
+#if RAT
     else if (gCheats.halfDamage) {
 #else
     else if (gCheats.halfDamage || gCheats.makeEasier) {
 #endif
         damage = 0.5f * damage;
     }
-#if GAME == RAT
+#if RAT
     else if (NO_HIT_POINT_DAMAGE) {
         damage = 0;
 #else
@@ -2095,7 +2095,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
 #endif
     }
 
-#if GAME == RAT
+#if RAT
     if (hitTimer > 0.0f) {
         if (hitJuggleCount >= MAX_JUGGLE_COUNT) {
             return false;
@@ -2140,12 +2140,12 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     S16 newHitPoints = combat->currentHitPoints - (S16)damage;
 
     if (newHitPoints > 0 && !oneLinerData.Damage(damage)) {
-#if GAME == ROTU
+#if ROTU
         PlayGetHitSound();
 #endif
         if (combat->currentHitPoints > LOW_HEALTH_THRESHOLD && newHitPoints <= LOW_HEALTH_THRESHOLD) {
             zOneLinerSystemPlay(this, (zOneLinerTypes)0x12);
-#if GAME == RAT
+#if RAT
         } else {
             zOneLinerSystemPlay(this, (zOneLinerTypes)0x3);
 #endif
@@ -2157,7 +2157,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         combat->currentHitPoints = 0;
     }
 
-#if GAME == RAT
+#if RAT
     bool isLightHit = false;
 #else
     bool isLightHit = IsFloorColliding();
@@ -2172,7 +2172,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     DamagedFX(hitSource, damageInfo.hitLocation);
 
     switch (hitSource) {
-#if GAME == ROTU
+#if ROTU
     case zHS_GENERAL:
 #endif
     case zHS_LASER:
@@ -2183,7 +2183,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         isLightHit = false;
         break;
 
-#if GAME == ROTU
+#if ROTU
     case zHS_LASERBEAM:
         isLightHit = false;
         break;
@@ -2202,7 +2202,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     case zHS_MELEE_LOW:
         if (xabs(knockback.x) > 0.0f) {}
     case zHS_FIRE:
-#if GAME == RAT
+#if RAT
     case zHS_LASERBEAM:
 #endif
     case zHS_LEDGE_UP:
@@ -2211,7 +2211,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         break;
     }
 
-#if GAME == RAT
+#if RAT
     if (force_knockback || (xEntGetAnimFlags(this) & 0x80)) {
 #else
     if (force_knockback || (xEntGetAnimFlags(this) & 0x100)) {
@@ -2303,7 +2303,7 @@ void zCommonPlayer::ResetHealth()
     combat->currentHitPoints = combat->maximumHitPoints;
 }
 
-#if GAME == RAT
+#if RAT
 bool zCommonPlayer::IsFloorColliding() const
 {
     return zPlayer::IsFloorColliding() || actionManager.GetCurrentActionID() == ezCommonPlayerActions_Tightrope;
@@ -2348,14 +2348,14 @@ void zCommonPlayer::ParseIni()
     GetParameter("SurfDecelIdle", &surfDecelIdle, 2.0f);
     GetParameter("SurfDecelSkid", &surfDecelSkid, 8.0f);
 
-#if GAME == RAT
+#if RAT
     GetParameter("NormalTurnFactor", &normalTurnFactor, 6.0f);
 #else
     GetParameter("NormalTurnFactor", &normalTurnFactor, 7.0f);
 #endif
     GetParameter("StoppedTurnSpeedUp", &stoppedTurnSpeedUp, 1.0f);
     GetParameter("AttackTurnFactor", &attackTurnFactor, 2.0f);
-#if GAME == RAT
+#if RAT
     GetParameter("AirTurnFactor", &airTurnFactor, 5.0f);
 #else
     GetParameter("AirTurnFactor", &airTurnFactor, 4.0f);
@@ -2365,7 +2365,7 @@ void zCommonPlayer::ParseIni()
     F32 DEFAULT_SPEED[6] = { 0.6f, 3.0f, 7.0f, 0.1f, 0.5f, 1.0f };
     GetParameterList("MoveSpeedNormal", moveSpeedNormal, ARRAY_LENGTH(DEFAULT_SPEED), DEFAULT_SPEED);
     GetParameterList("MoveSpeedJump", moveSpeedJump, ARRAY_LENGTH(DEFAULT_SPEED), DEFAULT_SPEED);
-#if GAME == ROTU
+#if ROTU
     GetParameterList("MoveSpeedSwim", moveSpeedSwim, ARRAY_LENGTH(DEFAULT_SPEED), DEFAULT_SPEED);
     GetParameterList("MoveSpeedSneak", moveSpeedSneak, ARRAY_LENGTH(DEFAULT_SPEED), DEFAULT_SPEED);
 
@@ -2380,7 +2380,7 @@ void zCommonPlayer::ParseIni()
     F32 DEFAULT_ANIM[3] = { 3.0f, 0.5f, 2.5f };
     GetParameterList("AnimWalk", animWalk, ARRAY_LENGTH(DEFAULT_ANIM), DEFAULT_ANIM);
     GetParameterList("AnimRun", animRun, ARRAY_LENGTH(DEFAULT_ANIM), DEFAULT_ANIM);
-#if GAME == ROTU
+#if ROTU
     GetParameterList("AnimSwim", animSwim, ARRAY_LENGTH(DEFAULT_ANIM), DEFAULT_ANIM);
 #endif
 
@@ -2393,7 +2393,7 @@ void zCommonPlayer::ParseIni()
 
     GetParameter("MinimumRunTime", &minimumRunTime, -1.0f);
 
-#if GAME == RAT
+#if RAT
     GetParameter("UseMinimumWalkSpeed", &WALK_USE_MINSPEED, false);
 #endif
 }
@@ -2680,7 +2680,7 @@ void zCommonPlayer::SetupTweaks()
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 bool zCommonPlayer::IsDoingNuke() const
 {
     return actionManager.GetCurrentActionID() == ezCommonPlayerActions_Nuke;
@@ -2712,7 +2712,7 @@ xVec3 zCommonPlayer::GetBoundOffset()
 
 void zCommonPlayer::BoundUpdateMidSphere(U32 chestBone, F32 radius)
 {
-#if GAME == RAT
+#if RAT
     if (Get_UseMidSphere()) {
 #endif
         xSphere* midSphere = &extraSpheres[numExtraSpheres];
@@ -2726,7 +2726,7 @@ void zCommonPlayer::BoundUpdateMidSphere(U32 chestBone, F32 radius)
         if (midSphere->center.y - midSphere->r < bound.sph.center.y - bound.sph.r) {
             midSphere->center.y = midSphere->r + (bound.sph.center.y - bound.sph.r);
         }
-#if GAME == RAT
+#if RAT
     }
 #endif
 }
@@ -2759,7 +2759,7 @@ void zCommonPlayer::EGenUpdate(F32)
 
 void zCommonPlayer::BeginUpdate(F32 dt)
 {
-#if GAME == RAT
+#if RAT
     contextManager.BeginUpdate(this, dt);
     zPlayer::BeginUpdate(dt);
 #else
@@ -2770,7 +2770,7 @@ void zCommonPlayer::BeginUpdate(F32 dt)
 void zCommonPlayer::DefaultBeginUpdate(F32 dt)
 {
     Update_FlyCheatMode(dt);
-#if GAME == RAT
+#if RAT
     zPlayer::DefaultBeginUpdate(dt);
 #else
     zPlayer::BeginUpdate(dt);
@@ -2805,7 +2805,7 @@ xVec3 zCommonPlayer::get_target()
 void zCommonPlayer::ApplyAnimPhysics(F32)
 {
     if (model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY) {
-#if GAME == ROTU
+#if ROTU
         if (GetJump()) {
             SetJump(NULL);
         }
@@ -2829,7 +2829,7 @@ void zCommonPlayer::ApplyAnimPhysics(F32)
         model->Anim->Single->YawDisp = 0.0f;
         model->Anim->Single->SingleFlags &= ~AnimSingle_PhysDisp;
 
-#if GAME == RAT
+#if RAT
         if (DRAW_ANIM_PHYSICS) {
             xAnimSingle* single = model->Anim->Single;
             xAnimState* state = single->State;
@@ -2883,11 +2883,11 @@ void zCommonPlayer::InitCombat(zCombatAttack* attackTableStates, U16 attackTable
     user_data = xMEMALLOC_L(sizeof(zCombat), 0, eMemMgrTag_Player, 0, 3225);
     zCombat* combat = GetCombat();
 
-#if GAME == RAT
+#if RAT
     combat->Setup(GetHierarchyBoundInitData(), 0);
 #endif
     combat->Init(GetHierarchyBoundInitData(), GetHierarchyMasterRadius(), attackTableStates, attackTableStateCount,
-#if GAME == RAT
+#if RAT
                  HIT_POINT_LEVEL[powerUpTbl[3]], 1.0f, "Player", GetBoneNames(), -1);
 #else
                  HIT_POINT_LEVEL[powerUpTbl[3]], "Player", GetBoneNames(), -1, 1.0f);
@@ -2904,7 +2904,7 @@ void zCommonPlayer::DrawBounds() const
     else
         xDrawSetColor(0, 255, 0);
 
-#if GAME == RAT
+#if RAT
     if (Get_useBaseSphere()) {
         xDrawSphere(&bound.sph, 0xC0006);
     }
@@ -2916,7 +2916,7 @@ void zCommonPlayer::DrawBounds() const
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 const char* zCommonPlayer::GetComboSection(S32 section) const
 {
     const char* sections[5] = { NULL, "Basic", "Run", "Jump", NULL };
@@ -2954,7 +2954,7 @@ void zCommonPlayer::Update_Velocity(F32 dt)
 
         xASSERT_L(3331, rft > 0);
 
-#if GAME == RAT
+#if RAT
         if (!IsJumping()) {
 #else
         if (!GetJump()) {
@@ -3063,7 +3063,7 @@ void zCommonPlayer::Update_Velocity(F32 dt)
 
 bool zCommonPlayer::StayOnGround()
 {
-#if GAME == RAT
+#if RAT
     return (!IsJumping() && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY)) &&
 #else
     return (!GetJump() && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY)) &&
@@ -3085,7 +3085,7 @@ void zCommonPlayer::RegisterCollision(const SphereCollisionResults& sceneCollide
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 bool gAdvanceBossStage;
 #endif
 
@@ -3095,7 +3095,7 @@ void zCommonPlayer::Update_FlyCheatMode(F32)
         return;
     }
 
-#if GAME == ROTU
+#if ROTU
     if (enableSuperSoaker) {
         return;
     }
@@ -3120,7 +3120,7 @@ void zCommonPlayer::Update_FlyCheatMode(F32)
             collis->chk = k_XENT_COLLTYPE_NONE;
             cheatMode = 1;
 
-#if GAME == RAT
+#if RAT
             if (currAction) {
                 zEntEvent(currAction, eEventStop);
                 currAction = NULL;
@@ -3131,7 +3131,7 @@ void zCommonPlayer::Update_FlyCheatMode(F32)
 #endif
         }
     }
-#if GAME == ROTU
+#if ROTU
     if (pad->On(k_XPAD_R1) && pad->Pressed(k_XPAD_LEFT)) {
         gAdvanceBossStage = true;
     }
@@ -3189,7 +3189,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         turnfactor = airTurnFactor;
     }
     else if ((animUserFlag & 0xF) == 5) {
-#if GAME == RAT
+#if RAT
         turnfactor = FAST_RUN_TURN_FACTOR;
 #else
         turnfactor = swimTurnFactor;
@@ -3212,7 +3212,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
     if (autoMoveMode != eAutoMoveOff && currAction && walkToActionTimer > 0.0f) {
         walkToActionTimer -= dt;
-#if GAME == RAT
+#if RAT
         if (walkToActionTimer <= 0.0f) {
             zEntEvent(currAction, eEventStop);
             currAction = NULL;
@@ -3233,7 +3233,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         move = mag > 0.0f;
     }
 
-#if GAME == RAT
+#if RAT
     if (mag && WALK_USE_MINSPEED) {
         mag = MAX(mag, MIN_WALK_ANALOGMAG);
     }
@@ -3327,7 +3327,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         stickFlickMaxTimer += dt;
     }
 
-#if GAME == ROTU
+#if ROTU
     if (!Get_humanPlayer()) {
         if (zPlayerIsOnScreen(frame->mat.pos)) {
             memcpy(moveSpeedNormal, helperAIMoveSpeedJump, sizeof(moveSpeedNormal));
@@ -3343,13 +3343,13 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
     zCombat* combat = GetCombat();
     const zCombatAttack* attack = combat->runningAttack;
-#if GAME == RAT
+#if RAT
     bool disableTurning = (animUserFlag & 0xA0) != 0;
 #else
     bool disableTurning = (animUserFlag & 0x160) != 0;
 #endif
 
-#if GAME == RAT
+#if RAT
     if ((model->Anim->Single->State->UserFlags & 0x800) && useThrowTarget) {
 #else
     if ((model->Anim->Single->State->UserFlags & 0x8000) && useThrowTarget) {
@@ -3467,7 +3467,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             }
         }
 
-#if GAME == ROTU
+#if ROTU
         if (animUserFlag & 0x40) {
             dir_dp = 1.0f;
         }
@@ -3483,7 +3483,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         case 8:
             moveSpeed = moveSpeedJump;
             break;
-#if GAME == ROTU
+#if ROTU
         case 5:
             moveSpeed = moveSpeedSwim;
             break;
@@ -3493,7 +3493,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 #endif
         case 12:
         {
-#if GAME == RAT
+#if RAT
             zRemyPlayerCarry* carry = (zRemyPlayerCarry*)actionManager.GetAction(ezRemyPlayerActions_Carry);
             xASSERT_FMT_L(4015, carry && actionManager.GetCurrentActionID() == ezRemyPlayerActions_Carry, "In order to use this flag the player should have the carry action and should be carrying something");
 #else
@@ -3510,7 +3510,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             if (mag > singleSpeedParams->stickMagMin && (!largeTurn || lastSpeed != 0)) {
                 maxVelmag = singleSpeedParams->moveSpeedMax;
                 scalemag = mag * singleSpeedParams->moveSpeedMax / singleSpeedParams->stickMagMax;
-#if GAME == ROTU
+#if ROTU
                 if (scalemag > 1.0f) {
                     scalemag = 1.0f;
                 }
@@ -3589,7 +3589,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
     Clear_gravityDisabled();
 
-#if GAME == RAT
+#if RAT
     if (((animUserFlag & 0xF) || (blendUserFlag & 0xF)) && !(animUserFlag & 0x2000)) {
 #else
     if (((animUserFlag & 0xF) || (blendUserFlag & 0xF)) && !(animUserFlag & 0x20000)) {
@@ -3603,7 +3603,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         case 6:
             mag = 0.0f;
             break;
-#if GAME == RAT
+#if RAT
         case 14:
             if (dir_dp <= 0.0f) goto lean;
             mag = GLIDE_DAMP_FACTOR * (scalemag * dir_dp);
@@ -3611,7 +3611,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 #endif
         case 1:
         case 2:
-#if GAME == ROTU
+#if ROTU
         case 5:
 #endif
         case 7:
@@ -3622,7 +3622,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             mag = scalemag * dir_dp;
             break;
         case 3:
-#if GAME == RAT
+#if RAT
         case 5:
 #endif
         case 11:
@@ -3661,7 +3661,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         case 6:
             break;
         case 5:
-#if GAME == RAT
+#if RAT
             model->Anim->Single->CurrentSpeed = 1.0f;
 #else
             CalcAnimSpeed(mag, animSwim);
@@ -3701,7 +3701,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 }
             }
 
-#if GAME == RAT
+#if RAT
             if (!(model->Anim->Single->SingleFlags & AnimSingle_PhysDisp)) {
 #endif
                 F32 sinAngle = isin(angle);
@@ -3710,7 +3710,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 frame->setDpos().z = cosAngle * mag;
 
                 frame->mode |= k_XENT_SET_DPOS;
-#if GAME == RAT
+#if RAT
             }
 #endif
 
@@ -3759,7 +3759,7 @@ lean:
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::ResetHelperAISpeeds()
 {
     memcpy(helperAIMoveSpeedJump, helperAIMoveSpeedNormal, sizeof(helperAIMoveSpeedJump));
@@ -4053,14 +4053,14 @@ void zCommonPlayer::Update_Ledge(F32 dt)
 {
     ledge.flags.foundValidLedge = false;
 
-#if GAME == RAT
+#if RAT
     bool on_ledge_now = (xEntGetAnimFlags(this) & 0x80) != 0;
 #else
     bool on_ledge_now = (xEntGetAnimFlags(this) & 0x100) != 0;
 #endif
 
     if (ledge.flags.inLedgeAnim != on_ledge_now) {
-#if GAME == RAT
+#if RAT
         if (on_ledge_now) {
             zCamGetDefault()->track_target();
         } else {
@@ -4092,7 +4092,7 @@ void zCommonPlayer::Update_Ledge(F32 dt)
         }
     }
 
-#if GAME == RAT
+#if RAT
     if (xEntGetAnimFlags(this) & 0x80) {
 #else
     if (xEntGetAnimFlags(this) & 0x100) {
@@ -4150,12 +4150,12 @@ void zCommonPlayer::Update_Ledge(F32 dt)
 
     if (ledge.state == LedgeState_JumpInterp && !ledge.flags.foundValidLedge) {
         ledge.state = LedgeState_None;
-#if GAME == RAT
+#if RAT
         return;
 #endif
     }
 
-#if GAME == RAT
+#if RAT
     Clear_gravityDisabled();
 #endif
 }
@@ -4566,7 +4566,7 @@ void zCommonPlayer::StepFX::Update_StepFX(F32 dt, U32 leftAnkleIndex, U32 leftTo
 
     player->HandleFootstepCustom(currentSurface);
 
-#if GAME == RAT
+#if RAT
     if (player->model->Anim->Single->State->UserFlags & 0x400) {
 #else
     if (player->model->Anim->Single->State->UserFlags & 0x4000) {
@@ -4661,7 +4661,7 @@ void zCommonPlayer::ResetInvincibilityTimer()
     hitTimer = globals.settings.DamageInvincibility;
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::ResetRespawnTimer()
 {
     respawnTimer = 4.0f;
@@ -4683,18 +4683,18 @@ void zCommonPlayer::AddStates(xAnimTable* table)
     actionManager.AddStates(table);
 }
 
-#if GAME == RAT
+#if RAT
 void zCommonPlayer::AddTransitions(xAnimTable*)
 #else
 void zCommonPlayer::AddTransitions(xAnimTable* table)
 #endif
 {
-#if GAME == ROTU
+#if ROTU
     actionManager.AddTransitions(table);
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 void zCommonPlayer::SetJump(zJump* new_jump)
 {
     zPlayer::SetJump(new_jump);
@@ -4853,7 +4853,7 @@ void zCommonPlayer::MoveJaw(xJawSpeaker speaker, xVec3* jawTranslation, xQuat* j
     }
 }
 
-#if GAME == RAT
+#if RAT
 F32 zCommonPlayer::GetNoiseLevel()
 {
     F32 noise = 0.0f;
@@ -4865,7 +4865,7 @@ F32 zCommonPlayer::GetNoiseLevel()
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 S32 zCommonPlayer::IsPunching()
 {
     return actionManager.GetCurrentActionID() == ezCommonPlayerActions_Punch;

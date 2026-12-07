@@ -11,7 +11,7 @@ extern S32 xent_entent;
 extern S32 xent_nqcrejects;
 #endif
 
-#if GAME == RAT
+#if RAT
 #define NUM_SEPERATION_AXES 13
 #endif
 
@@ -125,7 +125,7 @@ void xBoundGetSphere(xSphere& o, const xBound& bound)
     }
 }
 
-#if GAME == RAT
+#if RAT
 // UNUSED: needed to match (speculative code)
 void xBoundGetSphere2(xSphere& o, const xBound& bound)
 {
@@ -470,7 +470,7 @@ void xBoundGetCenter(const xBound* b, xVec3* center)
     }
 }
 
-#if GAME == RAT
+#if RAT
 bool xOBBHitsTriangle(const xBox& box, const xMat4x3& mat, const xVec3* vertices)
 {
     xVec3 dist;

@@ -31,7 +31,7 @@
 #include "zNPCProjectileFrozen.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == RAT
+#if RAT
 #include "zNPCChef.h"
 #include "zNPCThiefOld.h"
 #include "zNPCTypesIN2.h"
@@ -62,7 +62,7 @@
 
 using namespace zNPC;
 
-#if GAME == RAT
+#if RAT
 struct zNPCMgrGroupTarget
 {
     bool valid;
@@ -103,7 +103,7 @@ namespace {
 
 struct creationData
 {
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
     void (*addStaticTweaks)();
 #endif
     void (*createTable)(xAnimTable*);
@@ -121,7 +121,7 @@ inline zNPCInstance* create(void* object, const xModelAssetInfo* model_asset, U3
 
 creationData g_creationData[NPC_TYPE_COUNT] = {
     {},
-#if GAME == RAT
+#if RAT
     {
 #if DEBUG || RELEASE
         zNPCThiefOld::AddStaticTweaks,
@@ -223,7 +223,7 @@ creationData g_creationData[NPC_TYPE_COUNT] = {
 #endif
 };
 
-#if GAME == RAT
+#if RAT
 S32 g_poolSize[NPC_TYPE_COUNT] = { 0, 10, 10 };
 #else
 S32 g_poolSize[NPC_TYPE_COUNT] = { 0, 20, 10, 10, 20, 20, 10, 5, 10, 10, 1, 1 };
@@ -240,7 +240,7 @@ const F32 ONE_LINER_NO_ENEMIES_TIME = 10.0f;
 
 void zNPCSetupFreezeAndThawTimeTable()
 {
-#if GAME == RAT
+#if RAT
     zNPCFreezeTimeTable[NPC_TYPE_THIEF][0] = 0.0f;
     zNPCFreezeTimeTable[NPC_TYPE_THIEF][1] = 0.0f;
     zNPCThawTimeTable[NPC_TYPE_THIEF][0] = 0.0f;
@@ -378,7 +378,7 @@ void event_wrapper(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBas
         return;
     case eEventNPCSetMovementRadius:
     {
-#if GAME == RAT
+#if RAT
         xASSERT_FMT_L(301, toParam[ 0 ] > 0.f, "NPCSetMovementRadius on %s has invalid radius parameter.", xSceneID2Name(xglobals->sceneCur, inst->id));
 #else
         if (toParamWidget) {
@@ -390,7 +390,7 @@ void event_wrapper(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBas
                 pos = xEntGetPos((xEnt*)toParamWidget);
             }
             inst->SetManualMovementRadiusCenter(pos);
-#if GAME != RAT
+#if !RAT
         }
 #endif
 
@@ -439,7 +439,7 @@ zNPCMgr* zNPCMgrSelf()
     return g_npcmgr;
 }
 
-#if GAME != RAT
+#if !RAT
 bool zNPCMgr_isThisScientistInDanger(zNPCCommon* npc)
 {
     return zNPCMgrSelf()->IsThisScientistInDanger(npc);
@@ -470,7 +470,7 @@ void zNPCMgr_Startup()
 
     g_npcmgr = new (IDTAG('N','P','C','M'), eMemMgrTag_Enemy, NULL) zNPCMgr;
     xASSERT_L(404, g_npcmgr);
-#if GAME != RAT
+#if !RAT
     zNPCBlurFXSetup();
 #endif
 
@@ -626,7 +626,7 @@ void zNPCMgr_KillAll()
 }
 #endif
 
-#if GAME != RAT
+#if !RAT
 void zNPCMgrStartNukeMoveVisual(xEnt* ent, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius)
 {
     zNPCMgrSelf()->StartNukeMoveVisual(ent, sourcePos, inTime, inRadius, outRadius);
@@ -654,7 +654,7 @@ void zNPCMgr::Shutdown()
 {
 }
 
-#if GAME != RAT
+#if !RAT
 xAnimTable* zNPCMgr::CreateAnimTable(en_npctyp type)
 {
     if (type <= NPC_TYPE_UNKNOWN || type >= NPC_TYPE_COUNT || !g_creationData[type].createTable) {
@@ -794,7 +794,7 @@ void zNPCMgr::ScenePrepare(S32 cnt)
 
     zNPCOneLinerSceneReset();
 
-#if GAME != RAT
+#if !RAT
     gzNPCDrillerMgr.Reset(true);
 #endif
 
@@ -838,11 +838,11 @@ void zNPCMgr::SceneReset()
 {
     gNotSentPoolCreatedEvent = true;
     zNPCIncidentalReset();
-#if GAME != RAT
+#if !RAT
     gzNPCDrillerMgr.Reset(true);
 #endif
     zNPCDodgeListReset();
-#if GAME != RAT
+#if !RAT
     zFX::zNPCDrillMovementDust::Reset();
 #endif
 
@@ -1088,7 +1088,7 @@ static const tweak_callback listAllToggleTweakCB = { _OnSelectListAllToggle };
 static const tweak_callback bonesNVertsTweakCB = { _OnExpandBonesNVerts };
 #endif
 
-#if GAME != RAT
+#if !RAT
 void zNPCMgr::StartNukeMoveVisual(xEnt* ent, xVec3* sourcePos, F32 inTime, F32 inRadius, F32 outRadius)
 {
     for (en_npctyp type = NPC_TYPE_UNKNOWN; type < NPC_TYPE_COUNT; ((S32&)type)++) {
@@ -1127,7 +1127,7 @@ void zNPCMgr::FreezeInRadius(xVec3* pos, F32 radius, F32 intensity)
 void zNPCMgr::ScenePostInit()
 {
     zNPCProjectileFrozenInit(20);
-#if GAME != RAT
+#if !RAT
     zNPCFireballSetup();
     zFX::zNPCDrillMovementDust::setup();
 #endif
@@ -1364,7 +1364,7 @@ xBase* zNPCMgr::CreateDynNPC(const xEntAsset* ent_asset, const xDynAsset* dyn_as
     xEntAsset* hackiness = (xEntAsset*)ent_asset;
     hackiness->modelInfoID = aid_minf;
 
-#if GAME == RAT
+#if RAT
     en_npctyp nt = (en_npctyp)GetBrainType(modelInfoAsset->BrainID, dyn_asset->id);
 #else
     en_npctyp nt = GetBrainID(modelInfoAsset->BrainID, dyn_asset->id);
@@ -1492,7 +1492,7 @@ void zNPCMgr::SceneTimestep(xScene* xscn, F32 dt)
         }
     }
 
-#if GAME != RAT
+#if !RAT
     gzNPCDrillerMgr.SceneTimestep(dt);
 #endif
 
@@ -1575,7 +1575,7 @@ void zNPCMgr::SceneTimestep(xScene* xscn, F32 dt)
     } else {
         npcOutOfRangeTimer += dt;
         if (npcOutOfRangeTimer > ONE_LINER_NO_ENEMIES_TIME) {
-#if GAME == RAT
+#if RAT
             zOneLinerSystemPlay(NULL, (zOneLinerTypes)0x1B);
 #else
             zOneLinerSystemPlay(NULL, (zOneLinerTypes)0x36);
@@ -1589,7 +1589,7 @@ void zNPCMgr::SceneTimestep(xScene* xscn, F32 dt)
     zNPCOneLinerSystemPostUpdate(dt);
 }
 
-#if GAME != RAT
+#if !RAT
 U8 zNPCMgr::IsThisScientistInDanger(zNPCCommon* npc, en_npctyp type)
 {
     xVec3* pos = xEntGetPos(npc);
@@ -1735,7 +1735,7 @@ void zNPCIncidentalReset()
     }
 }
 
-#if GAME == RAT
+#if RAT
 void zNPCIncidentalAddPossibleFromType(en_npctyp npcType, zNPCCommon** possibleActor, S32* totalPossible)
 #else
 static void zNPCIncidentalAddPossibleFromType(en_npctyp npcType, zNPCCommon** possibleActor, S32* totalPossible)
@@ -1768,12 +1768,12 @@ void zNPCIncidentalUpdate(F32 dt)
             break;
         case ezINCIDENTALSTATE_Testing:
         {
-#if GAME != RAT
+#if !RAT
             zNPCCommon* possibleActor[k_POSSIBLE_ACTOR_MAX];
 #endif
             S32 totalPossible = 0;
 
-#if GAME == RAT
+#if RAT
             if (totalPossible <= 1) {
 #else
             zNPCIncidentalAddPossibleFromType(NPC_TYPE_HUMANOID, possibleActor, &totalPossible);

@@ -13,7 +13,7 @@
 #include "xString.h"
 #include "xutil.h"
 #include "zGame.h"
-#if GAME == RAT
+#if RAT
 #include "zNPCAnimViewer.h"
 #endif
 #include "zPad.h"
@@ -1363,7 +1363,7 @@ namespace {
 
         F32 set_box_name(const value_type& v, F32 y)
         {
-#if GAME == RAT
+#if RAT
             fit_value(value_box, v, y, 0.06f, zNPCAnimViewer::IsPresent() ? 0.2f : 0.6f, 0.03f * depth(v), DTF_NO_SCALE_NAME);
 #else
             fit_value(value_box, v, y, 0.06f, 0.6f, 0.03f * depth(v), DTF_NO_SCALE_NAME);
@@ -1376,7 +1376,7 @@ namespace {
 
         F32 set_box_value(const value_type& v, F32 y)
         {
-#if GAME == RAT
+#if RAT
             fit_value(value_box, v, y, zNPCAnimViewer::IsPresent() ? 0.2f : 0.6f, 0.98f, 0.0f, DTF_NO_SCALE_VALUE);
 #else
             fit_value(value_box, v, y, 0.6f, 0.98f, 0.0f, DTF_NO_SCALE_VALUE);

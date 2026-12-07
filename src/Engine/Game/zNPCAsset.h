@@ -26,7 +26,7 @@ void zNPCAsset_CreateNPCs();
 void zNPCAsset_RegisterNPCs(zScene*, S32* base_idx);
 bool zNPCAsset_IsNPC(const xDynAsset& asset);
 
-#if GAME != RAT
+#if !RAT
 struct zNPCAsset : xDynAsset
 {
     xEntAsset ent_asset;

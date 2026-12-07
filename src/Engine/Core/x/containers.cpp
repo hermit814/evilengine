@@ -60,7 +60,7 @@ void pool_list_base::reset(S32 node_size)
 
 pool_list_base::node_base* pool_list_base::insert(node_base* it)
 {
-#if GAME == RAT
+#if RAT
     node_base* alive = head.next;
     for (; alive; alive = alive->next)
         if (it == alive)

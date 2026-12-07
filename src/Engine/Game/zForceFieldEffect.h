@@ -71,7 +71,7 @@ class zForceFieldEffect
     void impact_surface(const xVec2& grid_center, const xVec3& dir, F32 radius, F32 mag, bool depress);
     void shade_sphere(xVec3* verts, xColor* colors, const xMat4x3&, const xFColor* shieldColor);
     void Setup();
-#if GAME == RAT
+#if RAT
     void FadeOutShield();
 #endif
     void updateColor(F32 dt);
@@ -90,7 +90,7 @@ public:
     void FreeForceField();
     void Move(const xMat4x3& mat);
     static F32 GetShieldFadeOutTime();
-#if GAME != RAT
+#if !RAT
     void FadeOutShield();
 #endif
     void Update(F32 dt);
@@ -98,7 +98,7 @@ public:
     static void RenderAll();
     void ImpactSimple(const xVec3& loc, F32 force);
     void Impact(const xVec3& loc, F32 radius, F32 amount, bool depress);
-#if GAME == RAT
+#if RAT
     inline void SetShieldColor(const xFColor& color); // UNUSED
 #else
     void SetShieldColor(const xFColor& color)

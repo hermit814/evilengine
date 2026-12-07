@@ -102,7 +102,7 @@
 #include "zGrid.h"
 #include "zHangable.h"
 #include "zHashes.h"
-#if GAME == RAT
+#if RAT
 #include "zHeistLookoutPoint.h"
 #endif
 #include "zHud.h"
@@ -124,7 +124,7 @@
 #include "zNPCGroup.h"
 #include "zNPCMgr.h"
 #include "zNPCNavigationMesh.h"
-#if GAME == RAT
+#if RAT
 #include "zNPCWalls.h"
 #endif
 #include "zOneLinerSystem.h"
@@ -181,7 +181,7 @@
 #include "zZipLine.h"
 #include "xLightVolume.h"
 #include "xOneLiner.h"
-#if GAME == RAT
+#if RAT
 #include "zButtonMasherWidget.h"
 #include "zCarryableObject.h"
 #include "zComponentTypes.h"
@@ -211,7 +211,7 @@
 #include "zRaftTrack.h"
 #include "zSpringboard.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #include "zBulletMarkAsset.h"
 #include "zBulletTime.h"
@@ -397,12 +397,12 @@ static const dynamic_type_data dynamic_types[] =
     { "camera:transition_path", eBaseTypeCamTransitionPath, sizeof(xCamTransition), false, xCamTransition::Init },
     { "camera:binary_poi", eBaseTypeCamBinaryPOI, sizeof(zCamBinaryPOI), false, zCamBinaryPOI::Init },
     { "effect:spark_emitter", eBaseTypeSparkEmitter, sizeof(zSparkEmitter), false, zSparkEmitter::Load },
-#if GAME == RAT
+#if RAT
     { "logic:Player Location Platform Connector", eBaseTypePlayerLocationPlatform, sizeof(zPlayerLocationPlatformConnector), false, zPlayerLocationPlatformConnector::Init },
 #endif
     { "game_object:Grapple", eBaseTypeGrapple, sizeof(zGrapple), false, zGrapple_Init },
     { "game_object:Hangable", eBaseTypeHangableObj, sizeof(zHangable), false, zHangable_Init },
-#if GAME == RAT
+#if RAT
     { "interaction:Launch", eBaseTypeLaunch, sizeof(zLaunch), false, zLaunch::Init },
 #else
     { "interaction:Lift", eBaseTypeLift, sizeof(zLift), false, zLift::Init },
@@ -418,24 +418,24 @@ static const dynamic_type_data dynamic_types[] =
     { "game_object:laser_beam", eBaseTypeLaserBeam, sizeof(zLaserBeam), false, zLaserBeam::load },
     { "game_object:camera_param_asset", eBaseTypeStaticCameraAsset, sizeof(zStaticCameraObject), false, zStaticCameraAsset_Init },
     { "game_object:rband_camera_asset", eBaseTypeCameraRBandAsset, sizeof(zCameraRBandObject), false, zCameraRBandAsset_Init },
-#if GAME == ROTU
+#if ROTU
     { "game_object:bullet_mark", eBaseTypeBulletMarkAsset, sizeof(zBulletMarkAsset), false, zBulletMarkAsset_Init },
     { "game_object:bullet_time", eBaseTypeBulletTimeAsset, sizeof(zBulletTimeAsset), false, zBulletTimeAsset_Init },
 #endif
     { "game_object:IN_Pickup", eBaseTypeInPickup, sizeof(zPickup), false, zPickup::InitDynamic },
     { "game_object:RubbleGenerator", eBaseTypeRubbleGenerator, sizeof(zRubbleGenerator), false, zRubbleGenerator::InitDynamic },
-#if GAME == ROTU
+#if ROTU
     { "game_object:FreezableObject", eBaseTypeFreezableObject, sizeof(zFreezableObject), true, zFreezableObject::InitDynamic },
 #endif
     { "effect:grass", eBaseTypeGrass, sizeof(zGrass::base_widget), false, zGrass::load },
-#if GAME == ROTU
+#if ROTU
     { "effect:Boss Brain", eBaseTypeBossBrain, sizeof(zFXBossBrain), false, zFXBossBrain::Init },
 #endif
     { "camera:preset", eBaseTypeCamPreset, sizeof(zCamPreset), false, zCamPreset::load },
     { "game_object:VentType", eBaseTypeVentType, sizeof(zVentType), false, zVentType::load },
     { "game_object:Vent", eBaseTypeVent, sizeof(zVent), false, zVent::load },
     { "Interest_Pointer", eBaseTypeInterestPointer, sizeof(zNPC::zNPCInterestPointer), false, zNPC::zNPCInterestPointer::Init },
-#if GAME == RAT
+#if RAT
     { "Button_Masher_Widget", eBaseTypeButtonMasherWidget, sizeof(zButtonMasherMashChecker), false, zButtonMasherMashChecker::Init },
     { "interaction:heist_lookout_point", eBaseTypeHeistLookoutPoint, sizeof(zHeistLookoutPoint), false, zHeistLookoutPoint::Init },
     { "Heist_Path", eBaseTypeHeistMovementPath, sizeof(zHeistMovementPath), false, zHeistMovementPath::Init },
@@ -451,7 +451,7 @@ static const dynamic_type_data dynamic_types[] =
     { "npc:CoverPoint", eBaseTypeNPCCoverPoint, sizeof(zNPCCoverPoint), false, zNPCCoverPoint::Init },
     { "audio:conversation", eBaseTypeConversation, sizeof(zConversation), false, zConversation::Init },
     { "Checkpoint", eBaseTypeCheckpoint, sizeof(zCheckpoint), false, zCheckpoint::Init },
-#if GAME == RAT
+#if RAT
     { "Context Object:Tightrope", eBaseTypeTightrope, sizeof(zContextObjectTightrope), false, zContextObjectTightrope::Init },
     { "Context Object:Pole Swing", eBaseTypePoleSwing, sizeof(zContextObjectPoleSwing), false, zContextObjectPoleSwing::Init },
     { "Context Object:Springboard", eBaseTypeSpringboard, sizeof(zSpringboard), false, zSpringboard::Init },
@@ -978,7 +978,7 @@ struct iAnimFile;
 
 U32 gTransitionSceneID;
 
-#if GAME == ROTU
+#if ROTU
 namespace {
 bool gMriOnTheLeft;
 bool gSwitchedPlayersOnInit;
@@ -988,7 +988,7 @@ U32 gLastSceneID;
 
 bool gInSceneResetOrInit;
 
-#if GAME == ROTU
+#if ROTU
 void zSceneSetLastSceneID(U32 value)
 {
     gLastSceneID = value;
@@ -1045,7 +1045,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     zJSPExtraData::ClearGroupAssociations();
     xDebugGraphSceneEnter();
 
-#if GAME == RAT
+#if RAT
     zPlayerLoadHIP(theSceneID);
 #endif
 
@@ -1053,7 +1053,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xTRACE_FUNCTION_TIME_L(1456, __FILE__);
 
-#if GAME == ROTU
+#if ROTU
     zPlayerSceneInit(theSceneID);
 #endif
 
@@ -1090,7 +1090,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     zAnimCustomInit(64);
 
     zNPCMgr_sceneInit();
-#if GAME == RAT
+#if RAT
     zNPCManagerSceneInit();
 
     zHUDCompassController::Init();
@@ -1119,7 +1119,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     s->sceneID = theSceneID;
 
-#if GAME == RAT
+#if RAT
     zComponentTypes_SceneInit();
 #endif
 
@@ -1254,7 +1254,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xModelWarpSceneEnter();
 
-#if GAME == ROTU
+#if ROTU
     zNPCMgr_findFX();
 #endif
 
@@ -1272,7 +1272,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     ztaskbox::init();
     z::symbol::init();
 
-#if GAME == ROTU
+#if ROTU
     bulletmark_mgr.init();
 #endif
 
@@ -1287,7 +1287,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     zShrapnelEmitterSceneEnter();
     zTransientModelSceneEnter();
     zFrozoneIceSceneEnter();
-#if GAME == ROTU
+#if ROTU
     zFrostEffect::Init();
     zFXFreezeNPC::Init();
     zFrozoneBlast::SceneEnter();
@@ -1328,7 +1328,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         i++;
     }
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_ScenePrepare();
 #endif
 
@@ -1338,7 +1338,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     zAnimCacheClear();
 
     zLightweightManager::Setup();
-#if GAME == RAT
+#if RAT
     zMiniGameManager::SceneInit();
     zPlayerSceneInit(theSceneID);
 #endif
@@ -1346,7 +1346,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     iTRC_CHECK_L(1940);
 
-#if GAME == RAT
+#if RAT
     S32 total_npcs = 0;
     S32 total_new_npcs = zNPCManagerAllocateNPCs();
     S32 total_old_npcs = zNPCMgr_preCreateNPCs();
@@ -1358,7 +1358,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     s->baseCount[eBaseTypeNPC] = total_npcs;
     s->num_base += total_npcs;
 
-#if GAME == RAT
+#if RAT
     zNPCManagerScenePrepare(total_new_npcs);
     zNPCMgr_scenePrepare(total_old_npcs);
 #else
@@ -1380,7 +1380,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xASSERT_L(1975, s->num_base <= SCOBJ_HASHTABLE_SIZE);
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_SceneInit();
 #endif
 
@@ -1425,7 +1425,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     s->baseList[eBaseTypeNPC] = NULL;
 
-#if GAME == RAT
+#if RAT
     zNPCManagerLoadNPCs();
     zNPCManagerRegisterNPCs(s, &base_idx);
 #endif
@@ -1459,7 +1459,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xLightResolveLinks();
 
-#if DEBUG && GAME == RAT
+#if DEBUG && RAT
     zEditorLinkInit();
 #endif
 
@@ -1476,7 +1476,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zGrapple_SceneInit(globals.sceneCur);
 
-#if GAME == RAT
+#if RAT
     zMiniME::SceneEnter(globals.sceneCur);
 #endif
 
@@ -1486,7 +1486,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zParticleFXCommon_SceneInit();
 
-#if GAME == ROTU
+#if ROTU
     zBulletTime_Init();
 #endif
 
@@ -1551,7 +1551,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zCombatInit();
     zCombatSystemReset();
-#if GAME == ROTU
+#if ROTU
     zNPCCombatReset();
 #endif
 
@@ -1602,13 +1602,13 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xNavigationMeshAsset::SceneInit();
 
-#if GAME == ROTU
+#if ROTU
     zSceneSwitchPlayersConfig(theSceneID);
 #endif
 
     zEntTriggerSceneEnter();
 
-#if GAME == ROTU
+#if ROTU
     zNPCProjectileGrub::GetSystem();
     zNPCProjectileTrackingGrub::GetSystem();
     zNPCProjectileExplodingGrub::GetSystem();
@@ -1659,14 +1659,14 @@ void zSceneExit(S32 beginReload)
         CURPLAYERS[i]->SceneExit(globals.sceneCur);
     }
 
-#if GAME == RAT
+#if RAT
     zNPCGateMgr::SceneExit();
 #else
     gMriOnTheLeft = CURPLAYERS.GetMrI()->IsUsingLeftHUD();
     pUICustomGenericHUDManager->ResetUVs();
 #endif
     zNPCMgr_sceneExit();
-#if GAME == RAT
+#if RAT
     zNPCManagerSceneExit();
 
     zPlayerLocationPlatformConnector::Exit();
@@ -1707,7 +1707,7 @@ void zSceneExit(S32 beginReload)
     xFXHighDynamicRangeSceneExit();
     zNavigationMesh::SceneEnd();
 
-#if GAME == RAT
+#if RAT
     zHeistManager::Exit();
     zMiniME::SceneExit();
 #endif
@@ -1718,7 +1718,7 @@ void zSceneExit(S32 beginReload)
 
     zSceneForAllBase(xParSysExit, eBaseTypeParticleSystem);
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_SceneExit();
 #endif
 
@@ -1757,12 +1757,12 @@ void zSceneExit(S32 beginReload)
 
     zGooExit();
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_SceneFinish();
 #endif
 
     zNPCMgr_sceneFinish();
-#if GAME == RAT
+#if RAT
     zNPCManagerSceneFinish();
 #endif
 
@@ -1807,7 +1807,7 @@ void zSceneExit(S32 beginReload)
     xParticleBatchSceneExit();
     xPTankPoolSceneExit();
 
-#if GAME == RAT
+#if RAT
     zComponentTypes_SceneExit();
 #endif
 
@@ -1839,7 +1839,7 @@ void zSceneExit(S32 beginReload)
         sMemDepthJustHIPStart = -1;
     }
 
-#if GAME == RAT
+#if RAT
     zPlayerUnloadHIP();
 #endif
     zPlayerSceneExit();
@@ -1893,13 +1893,13 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
     xPortalAsset* passet = globals.sceneCur->pendingPortal->passet;
 
     if (!sameScene && (globals.sceneCur->sceneID != globals.sceneCur->pendingPortal->passet->sceneID || forceSameScene)) {
-#if GAME == ROTU
+#if ROTU
         pUICustomHUDManager->HideHUD();
         zUIIncrediblesSetPauseType(PAUSE_STATS);
 #endif
         zUISetActivePlayersAtInitiatedPause(xTRCPadCountWereActiveTotal());
 
-#if GAME == ROTU
+#if ROTU
         if (globals.enableHUD && !zGameIsPaused()) {
             zEntEvent(pUICustomHUDManager->GetUI(), eEventUIHUDPauseGame);
         }
@@ -2108,7 +2108,7 @@ void zSceneSave(zScene* ent)
 
     s->Write_b1(1);
 
-#if GAME == RAT
+#if RAT
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         CURPLAYERS[i]->Save(s);
 #else
@@ -2287,7 +2287,7 @@ void zSceneSave(zScene* ent)
                 case eBaseTypeCutsceneMgr:
                     DECOMP_FORCEVREGS(0);
                     break;
-#if GAME == RAT
+#if RAT
                 case eBaseTypeTask:
                     ((zTask*)b)->Save(s);
                     break;
@@ -2337,7 +2337,7 @@ void zSceneLoad(zScene* ent)
     S32 sceneExist = 0;
     s->Read_b1(&sceneExist);
     if (sceneExist) {
-#if GAME == RAT
+#if RAT
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             CURPLAYERS[i]->Load(s);
 #else
@@ -2520,7 +2520,7 @@ void zSceneLoad(zScene* ent)
                 case eBaseTypeCutsceneMgr:
                     DECOMP_FORCEVREGS(0);
                     break;
-#if GAME == RAT
+#if RAT
                 case eBaseTypeTask:
                     ((zTask*)b)->Load(s);
                     break;
@@ -2562,7 +2562,7 @@ void zSceneReset()
 
     zScene* s = globals.sceneCur;
 
-#if GAME == ROTU
+#if ROTU
     zDestructibleAsset_Reset_HACK();
 
     gMriOnTheLeft = CURPLAYERS.GetMrI()->IsUsingLeftHUD();
@@ -2584,7 +2584,7 @@ void zSceneReset()
         zHud::hud_system::instance().show();
     }
 
-#if GAME == ROTU
+#if ROTU
     pUICustomGenericHUDManager->ResetUVs();
 #endif
 
@@ -2629,13 +2629,13 @@ void zSceneReset()
 
     zTransient::reset();
 
-#if GAME == ROTU
+#if ROTU
     zFrozoneIceSceneReset();
 #endif
 
     zNavigationMesh::SceneReset();
 
-#if GAME == RAT
+#if RAT
     zMission::OnChangeInMissionConditions();
 #endif
 
@@ -2655,7 +2655,7 @@ void zSceneReset()
 
     xRumble::Manager::Get().Reset();
 
-#if GAME == ROTU
+#if ROTU
     zCommonPlayer::WalkOnEnable(true);
 #endif
 
@@ -2663,7 +2663,7 @@ void zSceneReset()
         zPlayerReset(CURPLAYERS[i]);
     }
 
-#if GAME == ROTU
+#if ROTU
     pUICustomHUDManager->HandleEvent(NULL, eEventSceneEnter, NULL, NULL, 0);
 #endif
 
@@ -2722,7 +2722,7 @@ void zSceneReset()
     zFlameThrowerMgr::Reset();
     zIncrediSlamMgr::Reset();
     zWaterhoseMgr::Reset();
-#if GAME == ROTU
+#if ROTU
     zFrozoneBlast::Reset();
 #endif
 
@@ -2734,12 +2734,12 @@ void zSceneReset()
 
     xOneLiner::SceneReset();
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_SceneReset();
 #endif
 
     zNPCMgr_sceneReset();
-#if GAME == RAT
+#if RAT
     zNPCManagerSceneReset();
 #endif
 
@@ -2781,7 +2781,7 @@ void zSceneReset()
 
 void zSceneStoreCheckPoint(U32 initialCameraID)
 {
-#if GAME == RAT
+#if RAT
     zPlayerCheckPoint checkPoints[4];
 #else
     zPlayerCheckPoint checkPoints[2];
@@ -2846,12 +2846,12 @@ void zSceneSetup()
     s->drag = 0.08f;
     s->flags = 5;
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_ScenePostInit();
 #endif
 
     zNPCMgr_scenePostInit();
-#if GAME == RAT
+#if RAT
     zNPCManagerScenePostInit();
 #endif
 
@@ -2928,7 +2928,7 @@ void zSceneSetup()
             case eBaseTypeBoulder:
                 xEntBoulder_Setup((xEntBoulder*)b);
                 break;
-#if GAME == RAT
+#if RAT
             case eBaseTypeNPCWalls:
                 ((zNPCWalls*)b)->Setup();
                 break;
@@ -2940,7 +2940,7 @@ void zSceneSetup()
             case eBaseTypeZipLine:
                 zZipLineSetup((zZipLine*)b, s);
                 break;
-#if GAME == RAT
+#if RAT
             case eBaseTypeCarryableObject:
                 ((zCarryableObject*)b)->Setup();
 #else
@@ -2948,7 +2948,7 @@ void zSceneSetup()
                 ((zFreezableObject*)b)->Setup();
 #endif
                 break;
-#if GAME == RAT
+#if RAT
             case eBaseTypeMission:
                 ((zMission*)b)->Setup();
                 break;
@@ -2974,7 +2974,7 @@ void zSceneSetup()
         }
     }
 
-#if GAME == RAT
+#if RAT
     zMission::OnChangeInMissionConditions();
 #endif
     zTransient::setup();
@@ -2986,7 +2986,7 @@ void zSceneSetup()
     zVent::setupAll();
     zForceFieldEffect::SceneSetup();
 
-#if GAME == RAT
+#if RAT
     zContextObjectManager::Setup();
 #endif
 
@@ -3023,7 +3023,7 @@ void zSceneSetup()
 
     xSerialTraverse(zSceneSetup_serialTraverseCB);
 
-#if GAME == ROTU
+#if ROTU
     zUIIncrediblesInit();
 #endif
 
@@ -3031,12 +3031,12 @@ void zSceneSetup()
 
     zLOD_Setup(s->parameters->lodFadeDistance);
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_SceneSetup();
 #endif
 
     zNPCMgr_sceneSetup();
-#if GAME == RAT
+#if RAT
     zNPCManagerSceneSetup();
 #endif
 
@@ -3261,7 +3261,7 @@ void zSceneSetup()
     zNPCNavigationMesh::static_setup();
 #endif
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_ScenePostSetup();
 #endif
 
@@ -3379,7 +3379,7 @@ void zSceneUpdate(F32 elapsedSec)
     }
     zCombatSystemFrameStart();
 
-#if GAME == RAT
+#if RAT
     zUILevelsUpdate();
 #endif
     xOneLiner::UpdateSounds();
@@ -3400,7 +3400,7 @@ void zSceneUpdate(F32 elapsedSec)
     if (enableScreenAdj) {
         for (S32 i = 0; i < k_XPAD_MAX; i++) {
             if (xTRCPadIsPort(i, TRC_PadActive)) {
-#if GAME == ROTU && PAL
+#if ROTU && PAL
                 xRegion region = xSTGetLocalizationEnum();
 #endif
                 if (mPad[i].pressed & k_XPAD_C) {
@@ -3563,7 +3563,7 @@ void zSceneUpdate(F32 elapsedSec)
         case eBaseTypeBoulder:
         case eBaseTypeTeleportBox:
         case eBaseTypeFreezableObject:
-#if GAME == RAT
+#if RAT
         case eBaseTypeSpringboard:
         case eBaseTypeCarryableObject:
         case eBaseTypePushableObject:
@@ -3642,7 +3642,7 @@ void zSceneUpdate(F32 elapsedSec)
         }
     }
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_Timestep(elapsedSec);
 #else
     if (CURPLAYERS[0]->Get_nearEnemy()) {
@@ -3651,11 +3651,11 @@ void zSceneUpdate(F32 elapsedSec)
 #endif
 
     if (!isPaused) {
-#if GAME == RAT
+#if RAT
         zNPCGateMgr::SceneUpdate();
 #endif
         zNPCMgr_sceneTimestep(pScene, elapsedSec);
-#if GAME == RAT
+#if RAT
         zNPCManagerSceneTimestep(pScene, elapsedSec);
 #endif
     }
@@ -3684,7 +3684,7 @@ void zSceneUpdate(F32 elapsedSec)
         zLaserBeam::update_all(elapsedSec);
         zHangable_Update(elapsedSec);
         zFlameEmitter::update_all(elapsedSec);
-#if GAME == ROTU
+#if ROTU
         zFrostEffect::Update(elapsedSec);
         zFrozoneBlast::Update(elapsedSec);
         zFXFreezeNPC::Update(elapsedSec);
@@ -3728,7 +3728,7 @@ void zSceneUpdate(F32 elapsedSec)
 
         xScreenFade::update_all(elapsedSec);
 
-#if GAME == RAT
+#if RAT
         zHUDCompassController::UpdateAll(elapsedSec);
         zButtonMasherController::UpdateAll(elapsedSec);
 
@@ -3759,11 +3759,11 @@ void zSceneUpdate(F32 elapsedSec)
         }
     }
 
-#if DEBUG && GAME == RAT
+#if DEBUG && RAT
     zEditorLinkUpdate();
 #endif
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_PostTimestep(elapsedSec);
 #endif
 
@@ -3852,7 +3852,7 @@ void zSceneRenderPreFX()
     xEnt** entptr = &sc->actEnts[sc->numActEnts - 1];
     xEnt** entlast = &sc->actEnts[s->baseCount[eBaseTypeTrigger] + s->baseCount[eBaseTypePickup] + s->baseCount[eBaseTypeStatic]];
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_RenderPrep();
 #endif
 
@@ -3880,12 +3880,12 @@ void zSceneRenderPreFX()
         entptr--;
     }
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_RenderToBuckets();
 #endif
 
     zNPCMgr_sceneRender();
-#if GAME == RAT
+#if RAT
     zNPCManagerSceneRender();
 #endif
 
@@ -3893,14 +3893,14 @@ void zSceneRenderPreFX()
     zShrapnelEmitterRender();
     zTransientModelRender();
     zFXModelRender();
-#if GAME == ROTU
+#if ROTU
     zFXFrozoneSkis::Render();
     zFXBossBrain::EarlyRenderAll();
 #endif
 
     zLightweightManager::Render();
 
-#if GAME == RAT
+#if RAT
     zContextObjectClimbableRope::RenderAll();
 
     zContextObjectManager::Render();
@@ -3916,7 +3916,7 @@ void zSceneRenderPreFX()
         xLightKit_Enable(NULL, globals.currWorld);
     }
 
-#if GAME == ROTU
+#if ROTU
     zInteraction_RenderModels();
 #endif
 
@@ -4004,7 +4004,7 @@ void zSceneRenderPreFX()
 
     zRenderStateSetDirty(k_ZRENDERSTATE_VERTEXALPHA);
     zFrozoneIceRender();
-#if GAME == ROTU
+#if ROTU
     zFrostEffect::Render();
 #endif
 
@@ -4025,7 +4025,7 @@ void zSceneRenderPreFX()
     zRenderState(eRenderStateFreezingNPCs);
     zNPCMgr_sceneRenderFreezing();
 
-#if GAME == ROTU
+#if ROTU
     zRenderState(eRenderStateAlphaModelsExplicit);
     zFXFreezeNPC::Render();
 #endif
@@ -4067,7 +4067,7 @@ void zSceneRenderPreFX()
     xLightDebugRender();
 #endif
 
-#if GAME == RAT
+#if RAT
     zInteraction_Render();
 #else
     zInteraction_RenderIcons();
@@ -4104,7 +4104,7 @@ void zSceneRenderPreFX()
         xModelBucket_RenderAlphaLayer(eLAYER_PRELASTFX);
     }
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_RenderLayer(eLAYER_LAST);
 #endif
 
@@ -4117,7 +4117,7 @@ void zSceneRenderPreFX()
     zIncrediSlamMgr::Render();
     zSmashRingRender();
     xModelBlur::render_all();
-#if GAME == ROTU
+#if ROTU
     zFXBossBrain::RenderAll();
 #endif
 
@@ -4152,7 +4152,7 @@ void zSceneRenderPreFX()
 
     zNPCMgr_scenePostRenderCleanup();
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_RenderDone();
 #endif
 
@@ -4211,7 +4211,7 @@ static void zSceneRenderPostFX()
     xDrawTextRender();
     ztalkbox::render_all();
     xScreenFade::render_all();
-#if GAME == RAT
+#if RAT
     zHUDCompassController::RenderAll();
 #endif
 
@@ -4221,7 +4221,7 @@ static void zSceneRenderPostFX()
 
     zUIMgrRender();
 
-#if GAME == RAT
+#if RAT
     zMiniME::Render();
 #endif
 
@@ -5417,7 +5417,7 @@ U32 zSceneGetTextureIDFromRaster(RwRaster* raster)
 }
 #endif
 
-#if GAME == RAT
+#if RAT
 namespace {
 U32 gLastSceneID;
 } // namespace

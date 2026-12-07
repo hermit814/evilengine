@@ -25,12 +25,12 @@
 #include "xHud.h"
 #include "xFile.h"
 #include "iModel.h"
-#if GAME == RAT
+#if RAT
 #include "zContextObject.h"
 #else
 #include "zUICustomArtworkManager.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #include "zConfiguration.h"
 #include "zEconomics.h"
@@ -240,14 +240,14 @@ void zPickupEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBa
 {
     xASSERT_L(304, to);
     xASSERT_L(305, to->baseType == eBaseTypeInPickup);
-#if GAME == RAT
+#if RAT
     ((zPickup*)to)->EventCB(from, to, toEvent, toParam, toParamWidget, toParamWidgetID);
 #else
     ((zPickup*)to)->EventCB(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zPickup::EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
 #else
 void zPickup::EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32)
@@ -272,7 +272,7 @@ void zPickup::EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32)
         if (state == eResting)
             BeUsed();
         break;
-#if GAME == RAT
+#if RAT
     case eEventContextFX:
         zContextObjectManager::AddEntFX((xEnt*)to);
         break;
@@ -285,7 +285,7 @@ void zPickup::TryBeGrabbedAll(zPlayer* currentPlayer)
     zPickup* it = PickupsBegin(), *end = PickupsEnd();
     for (S32 i = 0; i < 2; i++) {
         for (; it != end; it++) {
-#if GAME == ROTU
+#if ROTU
             if (it->asset->typeHash == HASH_Gallery) {
 #endif
             if (it->IsNearPlayer(currentPlayer, 2.0f)) {
@@ -296,7 +296,7 @@ void zPickup::TryBeGrabbedAll(zPlayer* currentPlayer)
                     zEntEvent(it, eEventPickup);
                 }
             }
-#if GAME == ROTU
+#if ROTU
             }
 #endif
         }
@@ -385,7 +385,7 @@ void zPickup::BeGrabbedNoFly(zPlayer*)
         xSndMgrPlay(tableEntry->usedSoundGroupHandle, 0, NULL);
     }
 
-#if GAME == ROTU
+#if ROTU
     zPlayer::GiveGalleryPickupPoints(1);
     zUIIncrediblesUnlockBonus(zPlayer::GetGalleryPickupPoints());
 #endif
@@ -669,7 +669,7 @@ zPickup::TableEntry* zPickup::FindTableEntry(U32 typeHash)
     return NULL;
 }
 
-#if GAME == RAT
+#if RAT
 #if DEBUG || RELEASE
 DECOMP_FORCEACTIVE(
     "(U32)zEconomics::lastUpgradeValue >= currentExp",

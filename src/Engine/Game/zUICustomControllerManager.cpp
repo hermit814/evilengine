@@ -13,7 +13,7 @@
 #include "zUIIncredibles.h"
 #include "zUIImage.h"
 #include "zUIText.h"
-#if GAME == ROTU
+#if ROTU
 #include "zConfiguration.h"
 #include "zFrozonePlayer.h"
 #include "zMrIncrediblePlayer.h"
@@ -32,7 +32,7 @@ void zSystemEventCB(xBase*, xBase*, U32 toEvent, const F32*, xBase*, U32)
 {
     switch (toEvent) {
     case eEventSys_Nope:
-#if GAME == ROTU
+#if ROTU
         if (totalPlayers == 2) {
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
                 zPad* pad = CURPLAYERS[i]->GetPad();
@@ -119,7 +119,7 @@ zUICustomControllerManager::zUICustomControllerManager(zUI* ui) : zUICustom(ui)
 void zUICustomControllerManager::Init()
 {
     portPressedStart = -1;
-#if GAME == ROTU
+#if ROTU
     acceptText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT ACCEPT TEXT"));
     backText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT BACK TEXT"));
     secondPlayerText = (zUIText*)zSceneFindObject(xStrHash("UIS SELECT ACCEPT PLYR2 TEXT"));
@@ -132,14 +132,14 @@ void zUICustomControllerManager::Init()
 void zUICustomControllerManager::ResetMriOnLeft()
 {
     if (!mriIsOnTheLeft) {
-#if GAME == ROTU
+#if ROTU
         zConfigSwitchPlayers(IDTAG('U','T','0','1'));
         mriIsOnTheLeft = true;
 #endif
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 void zUICustomControllerManager::SwapPlayerPadPorts()
 {
     if (xTRCPadCountWereActiveTotal() == 2) {
@@ -160,7 +160,7 @@ bool zUICustomControllerManager::HandleEvent(xBase* from, U32 toEvent, const F32
 {
     switch (toEvent) {
     case eEventPadPressRight:
-#if GAME == ROTU
+#if ROTU
         if (mriIsOnTheLeft) {
             zConfigSwitchPlayers(IDTAG('U','T','0','1'));
             mriIsOnTheLeft = false;
@@ -169,7 +169,7 @@ bool zUICustomControllerManager::HandleEvent(xBase* from, U32 toEvent, const F32
 #endif
         break;
     case eEventPadPressLeft:
-#if GAME == ROTU
+#if ROTU
         if (!mriIsOnTheLeft) {
             zConfigSwitchPlayers(IDTAG('U','T','0','1'));
             mriIsOnTheLeft = true;

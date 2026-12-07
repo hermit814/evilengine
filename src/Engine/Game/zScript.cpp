@@ -12,7 +12,7 @@
 #include "zHashes.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME != RAT
+#if !RAT
 #include "xString.h"
 #endif
 
@@ -175,7 +175,7 @@ static bool zScriptExecuteEvents(zScript* t, F32 start, F32 end)
             if (t->current->time < end) {
                 if (t->current->paramEvent != eEventScriptNoop && t->current->enabled) {
                     U32 widget;
-#if GAME == RAT
+#if RAT
                     if (t->current->widget == HASH_THIS_PLYR) {
 #else
                     if (t->current->widget == xStrHash("THIS_PLYR")) {

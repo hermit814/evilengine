@@ -17,7 +17,7 @@
 #include "xScene.h"
 #include "xutil.h"
 #include "zGrid.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -473,7 +473,7 @@ namespace {
 namespace losbar_tweak {
 
 xTWEAKABLE bool enable_collision = true;
-#if GAME == RAT
+#if RAT
 xTWEAKABLE bool enable_coll_entity = true;
 #else
 xTWEAKABLE bool enable_coll_entity = false;

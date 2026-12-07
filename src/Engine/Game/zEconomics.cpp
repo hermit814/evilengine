@@ -6,7 +6,7 @@
 #include "zCommonPlayer.h"
 #include "zGlobals.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "zCheat.h"
 #include "zConfiguration.h"
 #include "zHashes.h"
@@ -36,7 +36,7 @@ zEconomics::zEconomics()
 void zEconomics::ParseINI(xIniFile* ini)
 {
     char normal[64], below[64], above[64], low[64], high[64], upgrade[64], bonus[64];
-#if GAME == ROTU
+#if ROTU
     char healthReward[64];
 #endif
 
@@ -48,7 +48,7 @@ void zEconomics::ParseINI(xIniFile* ini)
         NPCCombo[i].normal = xIniGetInt(ini, normal, 0);
         NPCCombo[i].below = xIniGetInt(ini, below, 0);
         NPCCombo[i].above = xIniGetInt(ini, above, 0);
-#if GAME == ROTU
+#if ROTU
         NPCCombo[i].healthReward = 0;
 #endif
     }
@@ -62,14 +62,14 @@ void zEconomics::ParseINI(xIniFile* ini)
             sprintf(normal, "%s.%s.Normal", NPCName, levelName);
             sprintf(below, "%s.%s.Below", NPCName, levelName);
             sprintf(above, "%s.%s.Above", NPCName, levelName);
-#if GAME == ROTU
+#if ROTU
             sprintf(healthReward, "%s.%s.HealthReward", NPCName, levelName);
 #endif
 
             NPCAwardXP[npc][level].normal = xIniGetInt(ini, normal, 0);
             NPCAwardXP[npc][level].below = xIniGetInt(ini, below, 0);
             NPCAwardXP[npc][level].above = xIniGetInt(ini, above, 0);
-#if GAME == ROTU
+#if ROTU
             NPCAwardXP[npc][level].healthReward = xIniGetInt(ini, healthReward, 5);
 #endif
         }
@@ -118,7 +118,7 @@ S32 zEconomics::GetUpgradesEarned(S32 expPoints)
     S32 earnedUpgrades = 0;
 
     for (S32 i = 0; i < MAX_UPGRADES; i++) {
-#if GAME == RAT
+#if RAT
         if (points + upgrades[i] > expPoints)
 #else
         if (upgrades[i] == 0 || points + upgrades[i] > expPoints)
@@ -132,7 +132,7 @@ S32 zEconomics::GetUpgradesEarned(S32 expPoints)
     return earnedUpgrades;
 }
 
-#if GAME == ROTU
+#if ROTU
 void zEconomics::GivePlayerXPFromNPC(S32 NPCtype, xEnt* owner, xEnt* killer)
 {
     S32 level, currentExp, expPoints, low, high;
@@ -279,7 +279,7 @@ S32 zEconomics::GetLevelCompletionBonus()
     return missionCompleteBonus[level];
 }
 
-#if GAME == RAT
+#if RAT
 void zEconomics::GiveLevelCompletionBonus()
 {
     return;
@@ -413,7 +413,7 @@ const char* zEconomics::GetNPCName(S32 npc)
     const char* name;
 
     switch (npc) {
-#if GAME == ROTU
+#if ROTU
     case eNPCType_Humanoid:
         name = "moleman";
         break;

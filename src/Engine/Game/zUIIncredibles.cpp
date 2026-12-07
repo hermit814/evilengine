@@ -49,7 +49,7 @@ const char* SCENE_STATUS_BONUS;
 bool unlockCheatOn;
 bool sceneUnlockAll;
 
-#if GAME == ROTU
+#if ROTU
 const char* zUIStringAdvanceThroughChar(const char* str, char c);
 const char* zUIStringAdvanceToChar(const char* str, char c);
 #endif
@@ -391,7 +391,7 @@ void zUIIncrediblesInitINI(xIniFile* ini)
     numStoryScenes = 0;
     numArenaScenes = 0;
 
-#if GAME == ROTU
+#if ROTU
     for (S32 i = 1;; i++) {
         Scene* scene = zUIIncrediblesGetScene(i);
         SceneUnlock* unlock = zUIGetSceneUnlock(i);
@@ -456,7 +456,7 @@ void zUIIncrediblesInitINI(xIniFile* ini)
     strcpy(sceneBaseImage, xIniGetString(ini, "SceneBaseImage", ""));
 }
 
-#if GAME == ROTU
+#if ROTU
 namespace {
 
 const char* zUIStringAdvanceThroughChar(const char* str, char c)
@@ -598,7 +598,7 @@ U32 zUIIncrediblesGetHitCheckpoints()
 
 void zUIIncrediblesWarp(xCounter* counter)
 {
-#if GAME == RAT
+#if RAT
     xASSERT_L(741, counter->count != 0);
     zUIIncrediblesWarpDirect(zUISceneNumberFromCounter(counter));
 #else
@@ -610,7 +610,7 @@ void zUIIncrediblesWarp(xCounter* counter)
 
 void zUIIncrediblesWarpDirect(U32 sceneIndex)
 {
-#if GAME == RAT
+#if RAT
     if (sceneIndex == 0 || sceneIndex >= (U32)numScenes) {
         xASSERT_FMT_L(749, sceneIndex < (U32)numScenes, "Scene Index out of bounds, max is %d", numScenes - 1);
         xASSERT_FMT_L(750, sceneIndex != 0, "Attempted warp to non-registered Scene. Please make sure the scene is listed in the ScenePlayerMapping section of the .ini file");
@@ -686,7 +686,7 @@ void zUIIncrediblesOpenBonus(S32 index)
 
 void zUIIncrediblesSave(xSerial* serial)
 {
-#if GAME == RAT
+#if RAT
     return;
 #endif
 
@@ -732,7 +732,7 @@ void zUIIncrediblesSetPauseType(ePauseType type)
 
 void zUIIncrediblesLoad(xSerial* serial)
 {
-#if GAME == RAT
+#if RAT
     return;
 #endif
 

@@ -38,7 +38,7 @@
 #include "zSmoke.h"
 #include "zSplash.h"
 #include "zSurface.h"
-#if GAME == ROTU
+#if ROTU
 #include "xCam.h"
 #include "zHelperAI.h"
 #include "zNPCRobotTank.h"
@@ -253,7 +253,7 @@ struct PointTarget
 
 RunningThrow* runningThrows;
 PointTarget* addedTargets;
-#if GAME == RAT
+#if RAT
 U32 addedTargetsCount;
 #else
 S32 addedTargetsCount;
@@ -508,7 +508,7 @@ void DestroyThrow(RunningThrow& thr)
 {
     xEnt* ent = thr.object;
 
-#if GAME == ROTU
+#if ROTU
     if (ent) {
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             if (!CURPLAYERS[i]->Get_humanPlayer()) {
@@ -1050,7 +1050,7 @@ void zThrowableSystemLaunchDirection(zPlayer* player, xEnt* ent, const xVec3* di
     }
 }
 
-#if GAME != RAT
+#if !RAT
 void zThrowableSystemDrop(xEnt* ent, const xVec3* direction)
 {
     RunningThrow* thr = AllocateThrow(ent, NULL);
@@ -1193,7 +1193,7 @@ void zThrowableSystemUpdate(F32 dt)
 #if RT_FIRST_PLAYABLE
         xASSERT_FMT_L(1416, thr.object->baseType != eBaseTypeNPCEntity, "There is old IN2 NPC Code Ahead Fix Me!!");
 #endif
-#if GAME == RAT
+#if RAT
         if (thr.object->baseType == eBaseTypeNPCEntity &&
 #else
         if (thr.object->baseType == eBaseTypeNPC &&
@@ -1249,7 +1249,7 @@ void zThrowableSystemUpdate(F32 dt)
         }
         xClumpColl_RestoreFilterFlags(old_filter_flags);
 
-#if GAME == RAT
+#if RAT
         result |= xSweptSphereToPlayer(&sws, globals.sceneCur, CURPLAYERS[0], k_XENT_COLLTYPE_PC, 0);
 #else
         result |= xSweptSphereToPlayer(&sws, globals.sceneCur, CURPLAYERS.GetMrI(), k_XENT_COLLTYPE_PC, 0);
@@ -1364,7 +1364,7 @@ public:
         }
 
         zDestructible* dest;
-#if GAME == RAT
+#if RAT
         if (ent.baseType != eBaseTypeNPCEntity || !((zNPC::zNPCCommon*)&ent)->CanBeTargeted()) {
 #else
         if (ent.baseType != eBaseTypeNPC || !((zNPC::zNPCCommon*)&ent)->CanBeTargeted()) {
@@ -1376,7 +1376,7 @@ public:
         }
 
         U8 priority;
-#if GAME == RAT
+#if RAT
         if (ent.baseType == eBaseTypeNPCEntity) {
 #else
         if (ent.baseType == eBaseTypeNPC) {
@@ -1394,7 +1394,7 @@ public:
             return true;
         }
 
-#if GAME == ROTU
+#if ROTU
         if (ent.baseType == eBaseTypeNPC && ((zNPC::zNPCCommon*)&ent)->GetNPCType() == eNPCType_RobotTank) {
             return AddPossibleTarget(&ent, ((zNPC::zNPCRobotTank*)&ent)->GetReticlePos(), priority, COS_THROW_TARGET_MAX_ANGLE);
         }
@@ -1430,7 +1430,7 @@ public:
             return -1;
         }
 
-#if GAME == RAT
+#if RAT
         return target1->priority < target2->priority ? 1 : -1;
 #else
         return target1->priority > target2->priority ? -1 : 1;
@@ -1560,7 +1560,7 @@ U32 zThrowableSystemGeneralCollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, 
 
     zHitTarget hitTarget = (zHitTarget)zCombatGetHitTarget(thrown, hit);
 
-#if GAME == RAT
+#if RAT
     if (hit && hit->baseType == eBaseTypeNPCEntity) {
 #else
     if (hit && hit->baseType == eBaseTypeNPC) {
@@ -1574,21 +1574,21 @@ U32 zThrowableSystemGeneralCollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, 
 
     if (row && !xfeq0(row->damageRadius)) {
         blastRadius = row->damageRadius * radiusMultiplier;
-#if GAME == RAT
+#if RAT
         sphere_damage(CURPLAYERS[0], *pos, blastRadius, 0, damage, knockback.length(), 0.0f, zHS_THROW, hitTarget);
 #else
         sphere_damage(CURPLAYERS.GetMrI(), *pos, blastRadius, 0, damage, knockback.length(), 0.0f, zHS_THROW, hitTarget);
 #endif
     } else if (hit) {
         blastRadius = 0.0f;
-#if GAME == RAT
+#if RAT
         zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS[0], damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null, 0));
 #else
         zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS.GetMrI(), damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null, 0));
 #endif
     }
 
-#if GAME == RAT
+#if RAT
     if (hit && hit->baseType == eBaseTypeNPCEntity) {
 #else
     if (hit && hit->baseType == eBaseTypeNPC) {

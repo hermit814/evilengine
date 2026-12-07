@@ -21,16 +21,16 @@ public:
     void SelectActive();
     void DeselectActive();
     void RefreshAll();
-#if GAME == ROTU
+#if ROTU
     void SetLockAll(bool lock);
 #endif
     virtual void PreUpdate(F32 dt);
-#if GAME == ROTU
+#if ROTU
     void SetContinueTextVisibility(bool visible);
     virtual bool IsSignalAllowed(U32 toEvent);
 #endif
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
-#if GAME == ROTU
+#if ROTU
     void SetUpgradeDescriptionText();
     bool IsActive() { return activeItem > -1; }
 #endif
@@ -46,7 +46,7 @@ private:
     zPlayer* pPlayer;
     zUIText** upgrades;
     zUIText** counts;
-#if GAME == ROTU
+#if ROTU
     zUIText* leftDescText;
     zUIText* rightDescText;
     zUIText* continueText;
@@ -62,7 +62,7 @@ private:
 extern zUICustomUpgrade* pUICustomUpgradeManager;
 
 void zSystemMessageUpgradeCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
-#if GAME == ROTU
+#if ROTU
 bool zUICustomUpgradeScreenSwapEventsHack();
 void zUICustomUpgradeScreenSwapEventsSetHack(bool value);
 #endif

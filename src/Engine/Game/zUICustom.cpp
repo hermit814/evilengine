@@ -33,7 +33,7 @@
 #include "zUICustomUpgrade.h"
 #include "zUICustomVolume.h"
 #include "zUICustomWireframe.h"
-#if GAME == ROTU
+#if ROTU
 #include "zUICustomGenericHUD.h"
 #include "zUICustomHUD.h"
 #endif
@@ -161,7 +161,7 @@ zUICustom* zUICustomAllocate(U32 hashID, zUI* ui)
         return pUICustomParrBestScreen = new zUICustomParrBestScreen(ui);
     case HASH_JoinScreenManager:
         return pUICustomDropJoinSceneManager = new zUICustomJoinScreenManager(ui);
-#if GAME == ROTU
+#if ROTU
     case HASH_UI_HUDManager:
         return pUICustomHUDManager = new zUICustomHUDManager(ui);
     case HASH_UI_GenericHUDManager:
@@ -169,7 +169,7 @@ zUICustom* zUICustomAllocate(U32 hashID, zUI* ui)
 #endif
     case HASH_UI_SaveLoadManager:
         return pUICustomSaveLoadManager = new zUICustomSaveLoadManager(ui);
-#if GAME == ROTU
+#if ROTU
     case HASH_UI_NewGameManager:
         return pUICustomNewGameManager = new zUICustomNewGameManager(ui);
 #endif

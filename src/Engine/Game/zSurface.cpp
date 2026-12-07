@@ -15,7 +15,7 @@
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -222,7 +222,7 @@ xSurface* zSurfaceGetSurface(const xSweptSphere* sphere)
 {
     if (sphere->hitIt || sphere->init_collide) {
         xSurface* surf = NULL;
-#if GAME == RAT
+#if RAT
         if (sphere->optr && ((xBase*)sphere->optr)->baseType != eBaseTypeCollidable) {
             xASSERT_L(274, sphere->optr == NULL || sphere->mptr != NULL);
         }
@@ -245,7 +245,7 @@ xSurface* zSurfaceGetSurface(const xSweptSphere* sphere)
 xSurface* zSurfaceGetSurface(const xCollis* coll)
 {
     xSurface* surf = NULL;
-#if GAME == RAT
+#if RAT
     if (coll->optr && ((xBase*)coll->optr)->baseType != eBaseTypeCollidable) {
         xASSERT_L(299, coll->optr == NULL || coll->mptr != NULL);
     }

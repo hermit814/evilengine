@@ -194,7 +194,7 @@ static void xSoundFXPlay(xSoundFX* t)
             sndFlags |= xSnd_FOLLOW;
             t->sndHandle = xSndMgrPlay(t->asset->soundAsset, sndFlags, xEntGetPos(ent), NULL, ent);
         }
-#if GAME == RAT
+#if RAT
     } else if (t->asset->soundAsset != ISND_INVALID_SND_GROUP_HANDLE) {
 #else
     } else {

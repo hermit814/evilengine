@@ -3,7 +3,7 @@
         {
             "name": "Rat Debug",
             "defines": [
-                "GAME=RAT",
+                "RAT=1",
                 "DEBUG=1",
                 "RWDEBUG"
             ]
@@ -11,28 +11,28 @@
         {
             "name": "Rat Release",
             "defines": [
-                "GAME=RAT",
+                "RAT=1",
                 "RELEASE=1"
             ]
         },
         {
             "name": "Rat MasterDebug",
             "defines": [
-                "GAME=RAT",
+                "RAT=1",
                 "MASTERDEBUG=1"
             ]
         },
         {
             "name": "Rat Master",
             "defines": [
-                "GAME=RAT",
+                "RAT=1",
                 "MASTER=1"
             ]
         },
         {
             "name": "RotU",
             "defines": [
-                "GAME=ROTU",
+                "ROTU=1",
                 "MASTER=1"
             ]
         }

@@ -5,7 +5,7 @@
 
 enum xJawSpeaker
 {
-#if GAME == RAT
+#if RAT
     exJawSpeaker_Remy,
 #else
     exJawSpeaker_MrIncredible,

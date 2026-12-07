@@ -110,7 +110,7 @@ void zUICustomMissionSelect::PreUpdate(F32 dt)
 {
     zUICustom::PreUpdate(dt);
 
-#if GAME == RAT
+#if RAT
     return;
 #endif
 
@@ -217,7 +217,7 @@ void zUICustomMissionSelect::SetLevelBubblesExtraState(S32 i, bool& allComplete,
 
 void zUICustomMissionSelect::SetLevelImageState()
 {
-#if GAME == RAT
+#if RAT
     return;
 #endif
 
@@ -245,7 +245,7 @@ bool zUICustomMissionSelect::HandleEvent(xBase* from, U32 toEvent, const F32* to
     case eEventPadPressStart:
     case eEventPadPressTriangle:
     case eEventUIFocusOff_Unselect:
-#if GAME == ROTU
+#if ROTU
         for (S32 j = 0; j < 3; j++) {
             zEntEvent(bubblesExtra[j], eEventInvisible);
             zEntEvent(bubblesExtraGlow[j], eEventInvisible);
@@ -337,7 +337,7 @@ bool zUICustomMissionSelect::HandleEvent(xBase* from, U32 toEvent, const F32* to
         break;
     }
     case eEventVisible:
-#if GAME == ROTU
+#if ROTU
     {
         U16 count = zUIIncrediblesGetCurrentSceneNumber();
         Scene* sceneCur = zUIIncrediblesFindCurrentScene();
@@ -353,7 +353,7 @@ bool zUICustomMissionSelect::HandleEvent(xBase* from, U32 toEvent, const F32* to
             blinkyLights[selectedStage - 1]->HandleEvent(NULL, eEventVisible);
 #endif
         break;
-#if GAME == ROTU
+#if ROTU
     }
 #endif
     case eEventInvisible:

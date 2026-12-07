@@ -1,7 +1,7 @@
 #include "xCommon.h"
 #include "zNPCTypes.h"
 
-#if GAME == RAT
+#if RAT
 #include "zNPCSwarmMember.h"
 #include "zNPCSwarmOwl.h"
 #include "zNPCSwarmBug.h"

@@ -4,7 +4,7 @@
 #include "xGlobals.h"
 #include "xSndMgr.h"
 #include "zConfiguration.h"
-#if GAME == RAT
+#if RAT
 #include "zBrainTypes.h"
 #include "zMiniGameManager.h"
 #else
@@ -69,13 +69,13 @@ struct zGlobals : xGlobals
     xVec3 cameraPlayersMidpoint;
     xVec3 cameraLookAt;
     S32 cameraAIFocus;
-#if GAME == RAT
+#if RAT
     eBrainType firstPlayerBrainID;
 #else
     en_npctyp firstPlayerBrainID;
 #endif
     zEconomics* economics;
-#if GAME == RAT
+#if RAT
     zMiniGameManager* mgManager;
 #endif
     bool fmvJustFinished;

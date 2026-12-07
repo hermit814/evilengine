@@ -18,7 +18,7 @@
 #include "zPad.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == RAT
+#if RAT
 #include "zCameraTweak.h"
 #endif
 
@@ -162,7 +162,7 @@ namespace
 U32 input_disabled;
 bool have_default_orientation;
 xVec3 default_orientation = { 0.0f, 0.0f, 0.0f };
-#if GAME == RAT
+#if RAT
 zCamPlayer* follow_cam;
 #endif
 xCamGroup global_cam;
@@ -268,14 +268,14 @@ void zCamSceneEnter(zScene& scene)
     globals.cam->create();
     globals.cam->fov_default = globals.screen->fov;
 
-#if GAME == RAT
+#if RAT
     follow_cam = new (eMemStaticType_0, eMemMgrTag_Camera) zCamPlayer;
     follow_cam->create();
     follow_cam->owner = IDTAG('Z','C','A','M');
 #endif
 
 #if DEBUG || RELEASE
-#if GAME == RAT
+#if RAT
     follow_cam->add_tweaks("Camera|Follow|");
 #endif
 
@@ -285,7 +285,7 @@ void zCamSceneEnter(zScene& scene)
     xTWEAK_BOOL("Camera|Debug|Allow 60fps Camera Update", &allow60fpsEmulation, NULL, NULL, 0);
 #endif
 
-#if GAME == RAT
+#if RAT
     globals.cameraLookAt = xVec3::m_Null;
 #endif
 
@@ -308,7 +308,7 @@ void zCamSceneExit()
     firstFrame = true;
 }
 
-#if GAME == RAT
+#if RAT
 static void zCamStartDefaultCamera()
 {
     zCamPlayer& cam = *zCamGetDefault();
@@ -330,7 +330,7 @@ void zCamReset(bool refreshCameraTarget)
 
     reset_debug_cam();
 
-#if GAME == ROTU
+#if ROTU
     CURPLAYERS[0]->SetCamera();
 #endif
 
@@ -347,12 +347,12 @@ void zCamReset(bool refreshCameraTarget)
         zCamUpdateBlendedTargets(0.0f);
         lastCameraLookAt = globals.cameraLookAt;
 
-#if GAME == RAT
+#if RAT
         zCamStartDefaultCamera();
 #endif
     }
 
-#if GAME == RAT
+#if RAT
     CURPLAYERS[0]->SetCamera();
 
     zCameraTweakGlobal_Update(0.0f);
@@ -380,7 +380,7 @@ void zCamSetCamera(U32 cameraID, bool forceRestart)
             xVec3NormalizeXZMacro(&globals.cam->coll_atXZ, &globals.cam->coll_mat.at, &len);
             globals.cam->coll_atXZ.y = 0.0f;
         }
-#if GAME == RAT
+#if RAT
     } else {
         zCamRestartDefaultCamera();
 #endif
@@ -667,7 +667,7 @@ static void zCamUpdateBlendedTargets(F32 dt)
 
 static void zCamDoAnalogInput()
 {
-#if GAME == RAT
+#if RAT
     if (globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {
         return;
     }
@@ -678,7 +678,7 @@ static void zCamDoAnalogInput()
         globals.cam->analog.dir.assign(1.0f, 0.0f);
         globals.cam->analog.mag = 0.0f;
         globals.cam->analog.offset.assign(0.0f);
-#if GAME == RAT
+#if RAT
         return;
     }
 
@@ -737,7 +737,7 @@ void zCamUpdate(F32 dt)
 
     zCamCollideTriggersCamTarget(globals.sceneCur);
 
-#if GAME == RAT
+#if RAT
     zCameraTweakGlobal_Update(dt);
 #endif
 }
@@ -797,7 +797,7 @@ void zCamSetStartOrientation(F32 yaw, F32 pitch, F32 roll)
     have_default_orientation = true;
     default_orientation.assign(yaw, pitch, roll);
 
-#if GAME == RAT
+#if RAT
     follow_cam->set_start_theta(M_PI + yaw);
 #endif
 }
@@ -838,7 +838,7 @@ bool zCamGetDebugMode(xMat4x3** ppDebugCamMtx)
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 zCamPlayer* zCamGetDefault()
 {
     return follow_cam;

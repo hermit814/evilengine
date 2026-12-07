@@ -855,7 +855,7 @@ void zCombatEffects::hit_effect(const zCombatAttack* runningAttack, xSurface* su
             }
         } else if (target && target->baseType == eBaseTypeNPC) {
             const zNPC::zNPCCommon* npc = (const zNPC::zNPCCommon*)target;
-#if GAME == ROTU
+#if ROTU
             switch (npc->get_type()) {
             }
 #endif
@@ -948,7 +948,7 @@ void init_spiral_ribbons()
     xTWEAK_REMOVE("Combat|Effects|Spiral Ribbon");
 }
 
-#if GAME == ROTU
+#if ROTU
 void init_spiral_ribbon(xFXRibbon& ribbon, spiral_config& cfg, spiral_data&, const xFXRibbon::curve_node* curve,
                         size_t curve_size, const char* debug_name)
 {
@@ -1028,7 +1028,7 @@ spiral_data slam_drop_data;
 
 void zCombatEffects::init_slam_drop_ribbon()
 {
-#if GAME == ROTU
+#if ROTU
     init_spiral_ribbon(slam_drop_ribbon, slam_drop_cfg, slam_drop_data, slam_drop_ribbon_curve,
                        ARRAY_LENGTH(slam_drop_ribbon_curve), "Body Slam Drop");
 #endif

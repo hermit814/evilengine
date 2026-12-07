@@ -12,7 +12,7 @@
 #include "zUICustomSysMessage.h"
 #include "zUIIncredibles.h"
 #include "zUIText.h"
-#if GAME == ROTU
+#if ROTU
 #include "xPad.h"
 #include "xRumbleManager.h"
 #include "xSpacePartitionTree.h"
@@ -28,7 +28,7 @@ void zSystemEventCB(xBase*, xBase*, U32 toEvent, const F32*, xBase*, U32)
 {
     switch (toEvent) {
     case eEventSys_Nope:
-#if GAME == RAT
+#if RAT
         xASSERT_L(27, zUIGetPadPortInitiatedPause() != -1);
         xFAIL_MSG_L(28, "This is invalid for this game, since it is single player");
         break;
@@ -114,7 +114,7 @@ void zSystemEventCB(xBase*, xBase*, U32 toEvent, const F32*, xBase*, U32)
 }
 
 bool bJoinDropActionConfirmed;
-#if GAME == ROTU
+#if ROTU
 F32 hackTimer;
 #endif
 } // namespace
@@ -166,7 +166,7 @@ bool zUICustomJoinScreenManager::HandleEvent(xBase* from, U32 toEvent, const F32
     {
         pSysMessageManager->Signal(ui, eEventUISysMessageWaitResponse);
         F32 toParams[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
-#if GAME == ROTU
+#if ROTU
         ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->enablePrevScreenHandler = false;
 #endif
         xASSERT_L(107, zUIGetPadPortInitiatedPause() != -1);
@@ -183,7 +183,7 @@ bool zUICustomJoinScreenManager::HandleEvent(xBase* from, U32 toEvent, const F32
         break;
     }
     case eEventUISysMessageActionDeclined:
-#if GAME == ROTU
+#if ROTU
     case eEventUISysMessageActionCanceled:
         hackTimer = 0.2f;
         ui->focus = true;
@@ -201,7 +201,7 @@ bool zUICustomJoinScreenManager::HandleEvent(xBase* from, U32 toEvent, const F32
             xTRCPadSetStatePadPort(zUIGetPadPortInitiatedPause(), TRC_PadInserted);
             xTRCPadReOrder();
         }
-#if GAME == ROTU
+#if ROTU
         ui->visible = false;
         ui->selected = false;
 #endif
@@ -213,7 +213,7 @@ bool zUICustomJoinScreenManager::HandleEvent(xBase* from, U32 toEvent, const F32
     return true;
 }
 
-#if GAME == ROTU
+#if ROTU
 void zUICustomJoinScreenManager::PreUpdate(F32 dt)
 {
     if (hackTimer) {

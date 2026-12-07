@@ -91,7 +91,7 @@ struct zNPCMgr : RyzMemData
     void NPCProjectileCollisionOffAll();
 };
 
-#if GAME == RAT
+#if RAT
 void zNPCIncidentalAddPossibleFromType(en_npctyp npcType, zNPC::zNPCCommon** possibleActor, S32* totalPossible); // UNUSED
 #endif
 

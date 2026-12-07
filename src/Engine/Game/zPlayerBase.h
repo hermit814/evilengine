@@ -13,7 +13,7 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt);
 void zPlayerRender(zEnt* ent);
 void zPlayerReset(zEnt* ent);
 void zPlayerMove(xEnt* ent, xScene* s, F32 dt, xEntFrame* frame);
-#if GAME == RAT
+#if RAT
 void zPlayerLoadHIP(U32 gameSceneID);
 void zPlayerUnloadHIP();
 #else

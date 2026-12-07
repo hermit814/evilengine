@@ -53,7 +53,7 @@
 #include "xNavigationMeshAsset.h"
 #include "xHud.h"
 #include "xMovePoint.h"
-#if GAME == RAT
+#if RAT
 #include "zINPC.h"
 #include "zPickup.h"
 #else
@@ -71,7 +71,7 @@
 #include "zUICustomHUD.h"
 #include "zUIIncredibles.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "zMeshCollision.h"
 #endif
 
@@ -82,7 +82,7 @@
 
 #define MAX_COLLISION_DEPTH 8
 
-#if GAME == ROTU
+#if ROTU
 S32 zPlayer::galleryPickupPoints;
 #endif
 
@@ -95,7 +95,7 @@ namespace
 {
     xTWEAKABLE F32 EXTRA_START_FADE_DIST = 0.0f;
     xTWEAKABLE F32 EXTRA_END_FADE_DIST = 10.0f;
-#if GAME == RAT
+#if RAT
     xTWEAKABLE F32 LEVITATE_RATE = 1.56f;
     xTWEAKABLE F32 SOME_MOVE_CONSTANT = 7.0f;
 #endif
@@ -152,7 +152,7 @@ namespace
         ((zPlayer*)ent)->BoundUpdate(pos);
     }
 
-#if GAME == ROTU
+#if ROTU
     void BeforeAnimMatricesWrapper(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone)
     {
         ((zPlayer*)play->Object)->BeforeAnimMatrices(play, quat, tran, bone);
@@ -175,7 +175,7 @@ namespace
         return length;
     }
 
-#if GAME == RAT
+#if RAT
     void ScaleHeadAnimMatrices(xAnimPlay*, xQuat*, xVec3* tran, S32)
     {
         const S32* bones = CURPLAYERS[0]->GetHeadBones();
@@ -205,7 +205,7 @@ bool zPlayerIsOnScreen(xVec3 pos)
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayer::GiveGalleryPickupPoints(S32 points)
 {
     galleryPickupPoints += points;
@@ -296,12 +296,12 @@ fire_trail::config chronos_effect_config;
 
 void zPlayer::Init(xEntAsset* asset)
 {
-#if GAME == ROTU
+#if ROTU
     meshCircle.Reset();
 #endif
     zPlayerFlags = 0;
 
-#if GAME == RAT
+#if RAT
     pad = zPad::GetUnusedPad(false);
     if (pad)
         playerInput.SetPad(pad);
@@ -436,7 +436,7 @@ void zPlayer::Init(xEntAsset* asset)
 
     InitHitSoundsMap();
 
-#if GAME == ROTU
+#if ROTU
     pHealthMeter = new (eMemStaticType_0, eMemMgrTag_HUD) zHud::HealthMeter();
     pSuperMoveVials = new (eMemStaticType_0, eMemMgrTag_HUD) zHud::SuperMoveVials();
     pExperiencePointMeter = new (eMemStaticType_0, eMemMgrTag_HUD) zHud::ExperiencePointMeter();
@@ -447,14 +447,14 @@ void zPlayer::Init(xEntAsset* asset)
     reticleAlpha = 0.0f;
     reticleModel = (RpAtomic*)xSTFindAsset(HASH_target_reticle, NULL);
 
-#if GAME == ROTU
+#if ROTU
     zHud::hud_system::instance().add(pHealthMeter);
     zHud::hud_system::instance().add(pSuperMoveVials);
     zHud::hud_system::instance().add(pExperiencePointMeter);
 #endif
 
     mblur_setup();
-#if GAME == RAT
+#if RAT
     if (model->Anim)
         model->Anim->BeforeAnimMatrices = ScaleHeadAnimMatrices;
 #else
@@ -463,7 +463,7 @@ void zPlayer::Init(xEntAsset* asset)
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayer::BeforeAnimMatrices(xAnimPlay*, xQuat*, xVec3* tran, S32)
 {
     const S32* bones = GetHeadBones();
@@ -491,7 +491,7 @@ void zPlayer::SceneSetup()
 
 void zPlayer::SceneEnter(zScene* scene)
 {
-#if GAME == ROTU
+#if ROTU
     if (globals.enableHelperAI) {
         helperAI.SceneEnter(scene);
     }
@@ -502,7 +502,7 @@ void zPlayer::SceneEnter(zScene* scene)
 
 void zPlayer::SceneExit(zScene* scene)
 {
-#if GAME == ROTU
+#if ROTU
     if (globals.enableHelperAI) {
         helperAI.SceneExit(scene);
     }
@@ -519,7 +519,7 @@ void zPlayer::SetEnemyIsNear(bool isit)
 #if DEBUG || RELEASE
 void zPlayer::SetupTweaks()
 {
-#if GAME == RAT
+#if RAT
     actionManager.AddTweaks();
 #endif
 
@@ -594,7 +594,7 @@ bool zPlayer::Damage(const zCombatDamageInfo& damageInfo)
         if (damageInfo.from) {
             zEntEvent(damageInfo.from, eEventNPCKillsPlayer);
         }
-#if GAME == RAT
+#if RAT
     } else {
         zHitSource hitSource = damageInfo.source;
         S32 damage = damageInfo.damage;
@@ -744,7 +744,7 @@ namespace
 
 void zPlayer::Update_MiscDamage(F32)
 {
-#if GAME == RAT
+#if RAT
     if (!CollisionOn()) {
         return;
     }
@@ -833,7 +833,7 @@ void zPlayer::CollideTrigger(xScene* sc)
 
     trigLastFramePos = end_pos;
 
-#if GAME == RAT
+#if RAT
     if (IsDead() == true) {
         return;
     }
@@ -844,14 +844,14 @@ void zPlayer::CollideTrigger(xScene* sc)
     S32 triggerTypes;
     U32 playerMask;
     switch (brain_id) {
-#if GAME == RAT
+#if RAT
     case eBrainType_Player_Remy:
 #else
     case PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT:
 #endif
         playerMask = 0x8;
         break;
-#if GAME == ROTU
+#if ROTU
     case PLAYER_TYPE_FROZONE:
         playerMask = 0x10;
         break;
@@ -1027,7 +1027,7 @@ zPlayer::zPlayer()
     lorezModelID = 0;
     depenetration_velocity = -1.0f;
     fallingTime = 0.0f;
-#if GAME == ROTU
+#if ROTU
     meshCircle.ownerEntity = this;
 #endif
 }
@@ -1042,7 +1042,7 @@ xVec3 zPlayer::get_bone_world_position(S32 bone)
     return position;
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayer::SetJump(zJump* new_jump)
 {
     zCamTrackGround(!new_jump || !new_jump->GetCameraTrack());
@@ -1109,7 +1109,7 @@ void zPlayer::HeadScaleBeforeRender()
 
 void zPlayer::RenderEffects()
 {
-#if GAME == ROTU
+#if ROTU
     VisuallyIdentifyRender();
 #endif
 }
@@ -1140,7 +1140,7 @@ void zPlayer::Render()
 
     xEntRender(this);
 
-#if GAME == RAT
+#if RAT
     actionManager.Render();
 #endif
 
@@ -1191,25 +1191,25 @@ void zPlayer::RenderTransparent(F32 alpha)
 
 void zPlayer::Reset()
 {
-#if GAME == ROTU
+#if ROTU
     floor_entity = NULL;
 #endif
     floor_surface = &zSurfaceGetDefault();
     Clear_cutsceneReady();
     Set_wasRendered(false);
     Set_wasUpdated(false);
-#if GAME == RAT
+#if RAT
     Set_settlePass(true);
 #endif
     Set_visible(true);
     Set_defeated(false);
-#if GAME == RAT
+#if RAT
     Set_useBaseSphere(true);
 #endif
     Set_navMeshCollision(true);
     oldSlidePen = 0;
     Clear_floor_collision();
-#if GAME == ROTU
+#if ROTU
     visuallyIdentifyDecal.Reset();
 
     if (xTRCPadCountWereActiveTotal() != 2 && brain_id == globals.firstPlayerBrainID && !Get_humanPlayer()) {
@@ -1233,7 +1233,7 @@ void zPlayer::Reset()
     trigLastFramePos.z = 0.0f;
 
     Set_collisionOn();
-#if GAME == ROTU
+#if ROTU
     SetJump(NULL);
 #endif
 
@@ -1253,7 +1253,7 @@ void zPlayer::Reset()
 
     controlOff = 0;
     controlOnEvent = 0;
-#if GAME == ROTU
+#if ROTU
     teeter = 0;
 #endif
     slide = 0;
@@ -1281,7 +1281,7 @@ void zPlayer::Reset()
 
     model = hirezModel;
 
-#if GAME == RAT
+#if RAT
     if (model->Anim) {
 #endif
         xAnimState* firstState = model->Anim->Table->StateList;
@@ -1292,7 +1292,7 @@ void zPlayer::Reset()
         if (firstState->BeforeEnter) {
             firstState->BeforeEnter(single->Play, firstState, single->Play->Object);
         }
-#if GAME == RAT
+#if RAT
     }
 #endif
 
@@ -1313,7 +1313,7 @@ void zPlayer::Reset()
     }
 
     mblur_reset();
-#if GAME == ROTU
+#if ROTU
     visuallyIdentifyTimer = 0.0f;
 #endif
 
@@ -1321,7 +1321,7 @@ void zPlayer::Reset()
     AnimPhysicsDebugReset();
 #endif
 
-#if GAME == ROTU
+#if ROTU
     currentMeshPos.FindAnyValidAutoY(frame->mat.pos, ePlayerJumpVolume, false);
     if (!currentMeshPos.Valid()) {
         zMeshPosition::GetClosestPosition(frame->mat.pos, currentMeshPos);
@@ -1356,7 +1356,7 @@ void zPlayer::ParseIni()
 {
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayer::BeginUpdate(F32 dt)
 {
     actionManager.BeginUpdate(dt);
@@ -1372,7 +1372,7 @@ void zPlayer::BeginUpdate(F32 dt)
     }
 
     if (GetControlOff()) {
-#if GAME == RAT
+#if RAT
         playerInput.Clear();
 #else
         if (GetControlOff() & CONTROL_OWNER_INTERACTION) {
@@ -1462,7 +1462,7 @@ void zPlayer::UpdatePlayerDrive(F32 dt)
     if (!floor_entity) {
         if (drv->driver) {
             zEntEvent(drv->driver, eEventDismount);
-#if GAME == RAT
+#if RAT
             if (!IsJumping()) {
 #else
             if (GetJump()) {
@@ -1534,7 +1534,7 @@ void zPlayer::UpdatePlayerDrive(F32 dt)
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayer::Update_Entity(F32 dt)
 {
     Update_Teeter(dt);
@@ -1564,7 +1564,7 @@ void zPlayer::Update_Teeter(F32 dt)
 }
 #endif
 
-#if GAME == RAT
+#if RAT
 void zPlayer::EndUpdate(F32 dt)
 {
     actionManager.EndUpdate(dt);
@@ -1609,7 +1609,7 @@ void zPlayer::EndUpdate(F32 dt)
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
 {
     actionManager.Move(s, dt, frame);
@@ -1705,7 +1705,7 @@ void zPlayer::Update_Prediction(F32 dt)
         xVec3Sub(&predictTranslate, (xVec3*)&ent->model->Mat->pos, &predictRotate);
     }
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
     if (drawPrediction) {
         xVec3 futurePos;
 
@@ -1736,7 +1736,7 @@ void zPlayer::Update_Prediction(F32 dt)
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayer::Predict(xVec3* pos, F32 timeIntoFuture, F32 leadFactor, bool useTurn, bool useY)
 {
     F32 useVel = predictCurrVel * leadFactor;
@@ -1780,7 +1780,7 @@ void zPlayer::Update_Fall(F32 dt)
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayer::Move(xScene*, F32 dt, xEntFrame*)
 {
     if (GetJump()) {
@@ -1802,7 +1802,7 @@ void zPlayer::Exit()
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 bool zPlayer::IsDoingNuke() const
 {
     return false;
@@ -1840,7 +1840,7 @@ void zPlayer::RegisterDamage(S32 damage, zHitSource hitSource)
     case zHS_DODGE_ROLL_LEVEL3:
         playStats.dodgeDamage += damage;
         break;
-#if GAME == RAT
+#if RAT
     default:
 #else
     case zHS_PUNCH_MRI_1_LEVEL1:
@@ -1883,7 +1883,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
         TurnControlOn(CONTROL_OWNER_BLAST_DOORS);
         break;
     case eEventControlOff:
-#if GAME == RAT
+#if RAT
     case eEventControlOffNoLetterbox:
 #endif
     {
@@ -1891,7 +1891,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
         TurnControlOff(CONTROL_OWNER_EVENT);
         controlOnEvent = 0;
         controlOffTimer = 1.0f;
-#if GAME == RAT
+#if RAT
         if (toEvent == eEventControlOff) {
             xScrFxLetterbox(TRUE);
         }
@@ -1926,7 +1926,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
     }
     case eEventKill:
         if (!IsDead()) {
-#if GAME == RAT
+#if RAT
             Damage(zCombatDamageInfo(
                 from, GetMaximumHitPoints(), zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
 #else
@@ -1975,7 +1975,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
     case eEventPlayerCameraFocusOn:
         Set_cameraOverrideFocus(false);
         break;
-#if GAME == ROTU
+#if ROTU
     case eEventSceneBegin:
         if (globals.sceneCur->sceneID == IDTAG('A','1','0','1') || globals.sceneCur->sceneID == IDTAG('A','1','0','2') ||
             globals.sceneCur->sceneID == IDTAG('A','1','0','3') || globals.sceneCur->sceneID == IDTAG('A','2','0','1') ||
@@ -1992,13 +1992,13 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
 
 static F32 reactiveAnimSpeed;
 
-#if GAME == ROTU
+#if ROTU
 F32 FOLLOW_SND_PITCH = 2.0f;
 static const F32 CLOSEFOLLOW_SND_PITCH = 4.0f;
 static const F32 GUARD_SND_PITCH = 0.0f;
 #endif
 
-#if GAME == RAT
+#if RAT
 void zPlayer::Update_Control()
 {
     if (controlOnEvent) {
@@ -2008,7 +2008,7 @@ void zPlayer::Update_Control()
 }
 #endif
 
-#if GAME == RAT
+#if RAT
 void zPlayer::Update(F32 dt)
 {
     actionManager.Update(dt);
@@ -2046,7 +2046,7 @@ void zPlayer::Update(F32 dt)
 
     Update_Fall(dt);
 
-#if GAME == ROTU
+#if ROTU
     Update_Entity(dt);
 #endif
 
@@ -2081,7 +2081,7 @@ void zPlayer::Update(F32 dt)
 
     Update_MiscDamage(dt);
 
-#if GAME == ROTU
+#if ROTU
     VisuallyIdentifyUpdate(dt);
 
     if (playerInput.pressed.dpadUp && CURPLAYERS.size() > 1) {
@@ -2194,7 +2194,7 @@ void zPlayer::AnimPhysicsDebugUpdate(F32)
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 void zPlayer::SetAIController()
 {
     if (globals.enableHelperAI) {
@@ -2436,7 +2436,7 @@ ReticleOrder zPlayer::GetReticleOrder(xEnt* ent) const
 
 void zPlayer::Render_Reticle(xEnt*)
 {
-#if GAME == RAT
+#if RAT
     if (reticleTarget && reticleModel) {
         iModelSetMaterialAlpha(reticleModel, 255.0f * reticleAlpha);
 
@@ -2561,7 +2561,7 @@ xAnimTable* zPlayer::CreateAnimTable()
     xAnimTable* table = xAnimTableNew("Player", 3);
 
     AddStates(table);
-#if GAME == RAT
+#if RAT
     actionManager.AddTransitions(table);
 #else
     AddTransitions(table);
@@ -2606,7 +2606,7 @@ S32 zPlayer::GetCollisionSpheres(const xSphere** sphereArray)
 {
     xASSERT_L(2669, numExtraSpheres >= 0 || numExtraSpheres <= MAX_EXTRA_SPHERES);
 
-#if GAME == RAT
+#if RAT
     S32 sphereCount = 0;
     if (Get_useBaseSphere()) {
         sphereArray[sphereCount] = &bound.sph;
@@ -2711,7 +2711,7 @@ void zPlayer::HandleCollision(xScene* sc, F32 dt, F32 settleRate)
     xVec3 newPos;
     xVec3Add(&newPos, &frame->mat.pos, &frame->dpos);
 
-#if GAME == ROTU
+#if ROTU
     currentMeshPos.UpdatePositionAutoY(newPos, ePlayerJumpVolume);
     if (currentMeshPos.Valid() == true) {
         Set_onMesh(true);
@@ -2793,7 +2793,7 @@ void zPlayer::Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F
         return;
     }
 
-#if GAME == RAT
+#if RAT
     if (Get_settlePass()) {
         CollideSettle(last_floor_collision, dt, settle_rate, max_settle_amount, ground_threshold);
     }
@@ -2803,7 +2803,7 @@ void zPlayer::Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F
 
     if (Get_floor_collision()) {
         floor_collision_timer = 0.05f;
-#if GAME == ROTU
+#if ROTU
         if (GetJump() && GetJump()->State()) {
             SetJump(NULL);
         }
@@ -2867,7 +2867,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
                 Set_floor_collision();
                 Clear_floor_interior();
                 floor_entity = (xEnt*)sws.optr;
-#if GAME == RAT
+#if RAT
                 if (floor_entity && ((zINPC::IsNPCEntity(floor_entity) && zINPC::PushOffPlayer(floor_entity)) ||
                                      floor_entity->baseType == eBaseTypePlayer)) {
 #else
@@ -2909,7 +2909,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
         }
 
         floor_entity = (xEnt*)sws.optr;
-#if GAME == RAT
+#if RAT
         if (floor_entity && ((zINPC::IsNPCEntity(floor_entity) && zINPC::PushOffPlayer(floor_entity)) ||
                              floor_entity->baseType == eBaseTypePlayer)) {
 #else
@@ -2931,7 +2931,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
 
 bool zPlayer::StayOnGround()
 {
-#if GAME == RAT
+#if RAT
     return !IsJumping() && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY);
 #else
     return !GetJump() && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY);
@@ -2991,7 +2991,7 @@ void zPlayer::ComputeDepenetration(const xSphere** spheres, S32 num_spheres, con
 
         FindStaticCollisions(spheres, num_spheres, initial_disp, valid_dpen);
 
-#if GAME == ROTU
+#if ROTU
         if (num_spheres > 0 && Get_navMeshCollision()) {
             zMeshPosition position(currentMeshPos);
             currentMeshPos.UpdatePositionAutoY(spheres[0]->center, ePlayerJumpVolume);
@@ -3079,7 +3079,7 @@ bool zPlayer::FindShortestCollision(xSweptSphere& sws, U32& collisionFlags, S32 
         UpdateSWSCollision(sws, 0x1, collisionFlags, last_hit_dist);
     }
 
-#if GAME == RAT
+#if RAT
     if (last_hit_dist > EPSILON && CollideWithNPC() &&
         xSweptSphereToNPC(&sws, xglobals->sceneCur, this, k_XENT_COLLTYPE_PC, penby)) {
 #else
@@ -3090,7 +3090,7 @@ bool zPlayer::FindShortestCollision(xSweptSphere& sws, U32& collisionFlags, S32 
         UpdateSWSCollision(sws, 0x2, collisionFlags, last_hit_dist);
     }
 
-#if GAME == RAT
+#if RAT
     if (last_hit_dist > EPSILON && xSweptSphereToPlayer(&sws, xglobals->sceneCur, this, k_XENT_COLLTYPE_PC, penby)) {
 #else
     if (last_hit_dist > EPSILON && !Get_noStandFloorEnts() &&
@@ -3100,7 +3100,7 @@ bool zPlayer::FindShortestCollision(xSweptSphere& sws, U32& collisionFlags, S32 
         UpdateSWSCollision(sws, 0x20, collisionFlags, last_hit_dist);
     }
 
-#if GAME == ROTU
+#if ROTU
     if (meshCollide == true && last_hit_dist > EPSILON && Get_navMeshCollision() &&
         currentMeshPos.Valid() == true) {
         zSweptCircle circle;
@@ -3226,7 +3226,7 @@ void zPlayer::SweptSphereCollideCheckFloor(SphereCollisionResults& scene_collide
         }
 
         floor_entity = (xEnt*)scene_collide.optr;
-#if GAME == RAT
+#if RAT
         if (floor_entity && ((zINPC::IsNPCEntity(floor_entity) && zINPC::PushOffPlayer(floor_entity)) ||
                              floor_entity->baseType == eBaseTypePlayer)) {
 #else
@@ -3419,7 +3419,7 @@ void zPlayer::SweptSphereCollide(const xSphere** spheres, S32 num_spheres, const
     xFIX_NAN_VEC3_L(3892, dpos);
 }
 
-#if GAME == RAT
+#if RAT
 bool zPlayer::CollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos)
 {
     return actionManager.CollisionResponse(currentDir, sceneCollide, responseDpos);
@@ -3439,7 +3439,7 @@ bool zPlayer::CollisionResponse(const xVec3& current_dir, const SphereCollisionR
     return true;
 }
 
-#if GAME == ROTU
+#if ROTU
 S32 zPlayer::IShouldMoveAwayFrom(zPlayer* other)
 {
     S32 idle = IsIdle();
@@ -3571,7 +3571,7 @@ void zPlayer::FindStaticCollisions(const xSphere** spheres, S32 numSpheres, cons
         xASSERT_FMT_L(4067, collis->idx <= k_XENT_MAX_COLL, "The collision index is off, which could potentially cause a bad array access. Please fix this immediately!");
     }
 
-#if GAME == ROTU
+#if ROTU
     if (!IsPunching() && !IsInteractioning()) {
 #endif
     for (curSphere = 0; curSphere < numSpheres; curSphere++) {
@@ -3592,11 +3592,11 @@ void zPlayer::FindStaticCollisions(const xSphere** spheres, S32 numSpheres, cons
         xGridCheckBound(npcs_grid, tempBound, tempBound.qcd, npc_callback);
         xASSERT_FMT_L(4089, collis->idx <= k_XENT_MAX_COLL, "The collision index is off, which could potentially cause a bad array access. Please fix this immediately!");
     }
-#if GAME == ROTU
+#if ROTU
     }
 #endif
 
-#if GAME == RAT
+#if RAT
     if (Get_defeated()) {
 #else
     if (IsInteractioning()) {
@@ -3605,7 +3605,7 @@ void zPlayer::FindStaticCollisions(const xSphere** spheres, S32 numSpheres, cons
     }
 
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
-#if GAME == RAT
+#if RAT
         if (CURPLAYERS[i] == this) {
 #else
         if (CURPLAYERS[i] == this || !IShouldMoveAwayFrom(CURPLAYERS[i])) {
@@ -3621,7 +3621,7 @@ void zPlayer::FindStaticCollisions(const xSphere** spheres, S32 numSpheres, cons
             xVec3Add(sphere.center, spheres[curSphere]->center, initialDisplacement);
             xVec3Add(sphere.center, validDepenetration);
             sphere.r = spheres[curSphere]->r;
-#if GAME == ROTU
+#if ROTU
             if (IShouldMoveAwayFrom(CURPLAYERS[i])) {
                 sphere.r *= 1.7f;
             }
@@ -3697,7 +3697,7 @@ bool zPlayer::mblur_activate(F32 lifetime, F32 alpha)
 
 void zPlayer::mblur_update(F32)
 {
-#if GAME == RAT
+#if RAT
     if (tweak::blur::override) {
         mblur_refresh_test();
     }
@@ -3745,7 +3745,7 @@ void zPlayer::mblur_set_default_config()
         mblur->blur.set_config(mblur->cfg);
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayer::mblur_set_config(F32 radius, F32 color_red, F32 color_green, F32 color_blue, F32 color_alpha, F32 card_dist,
                                F32 zbias, S32 max_card_renders)
 {
@@ -3779,7 +3779,7 @@ void zPlayer::mblur_set_alpha(F32 value, F32 time)
         mblur->blur.set_alpha(value, time);
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayer::mblur_refresh_test()
 {
 #if DEBUG || RELEASE
@@ -3852,13 +3852,13 @@ S32 zPlayer::NPCAttackerGetTotalForAll(ezNPCAttackerType inType)
 
 void zPlayer::EnemyKilled(zNPC::zNPCCommon* npc)
 {
-#if GAME == ROTU
+#if ROTU
     S32 deathType = -1;
 #endif
 
     playStats.enemiesDefeated++;
 
-#if GAME == ROTU
+#if ROTU
     switch (npc->GetNPCType()) {
     case eNPCType_Humanoid:
     case eNPCType_Driller:
@@ -3883,7 +3883,7 @@ void zPlayer::EnemyKilled(zNPC::zNPCCommon* npc)
 
     enemyKilledComboTimer = 2.0f;
 
-#if GAME == RAT
+#if RAT
     xVec3 loc = { npc->frame->mat.pos.x, npc->frame->mat.pos.y, npc->frame->mat.pos.z };
     globals.economics->GiveComboPoints(enemyKilledCombo, this, loc);
 #else
@@ -3958,7 +3958,7 @@ void zPlayer::RoundRobinUpdate(F32 dt)
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 bool zPlayer::JumpCheck() const
 {
     if (currentJump) {
@@ -3979,7 +3979,7 @@ bool zPlayer::AllControlOff()
     return true;
 }
 
-#if GAME == RAT || DEBUG || RELEASE
+#if RAT || DEBUG || RELEASE
 bool zPlayer::IsAnyCheating()
 {
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
@@ -3991,7 +3991,7 @@ bool zPlayer::IsAnyCheating()
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 void zPlayer::Set_walkingOn(bool bSet)
 {
     if (bSet) {
@@ -4008,7 +4008,7 @@ S32 zPlayer::GetCameraFocus()
     return (Get_cameraFocus() || (!Get_humanPlayer() && globals.cameraAIFocus)) && !Get_cameraOverrideFocus();
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayer::AddStates(xAnimTable* table)
 {
     InitActions();
@@ -4055,7 +4055,7 @@ bool zPlayer::HandleFlyCheat(xScene*, F32 dt, xEntFrame* frame)
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 // UNUSED: needed to match (speculative code)
 void zJump::InitBlur()
 {

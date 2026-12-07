@@ -1,7 +1,7 @@
 #include "xCommon.h"
 #include "zPlayerContainer.h"
 
-#if GAME == ROTU
+#if ROTU
 #include "zMrIncrediblePlayer.h"
 #include "zFrozonePlayer.h"
 
@@ -21,7 +21,7 @@ zPlayerContainer::zPlayerContainer()
 
 bool zPlayerContainer::IsPlayer(xEnt* ptr)
 {
-#if GAME == RAT
+#if RAT
     for (S32 i = 0; i < numPlayers; i++) {
         if ((xEnt*)playerArray[i] == ptr)
             return true;

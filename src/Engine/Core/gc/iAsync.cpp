@@ -57,7 +57,7 @@ void iAsyncTerminate()
 void iAsyncBeginUpdate()
 {
     OSCancelAlarms(IDTAG('A','S','Y','N'));
-#if GAME != RAT && !(GAME == ROTU && PAL)
+#if !RAT && !(ROTU && PAL)
     xPadUpdate(0, 0.0f);
 #endif
 }

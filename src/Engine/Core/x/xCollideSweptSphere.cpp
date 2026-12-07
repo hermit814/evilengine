@@ -17,7 +17,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zReactiveAnimation.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

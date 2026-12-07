@@ -13,7 +13,7 @@ enum ezCommonPlayerActions
     ezCommonPlayerActions_Run,
     ezCommonPlayerActions_Slip,
     ezCommonPlayerActions_Jump,
-#if GAME == RAT
+#if RAT
     ezCommonPlayerActions_DoubleJump,
 #endif
     ezCommonPlayerActions_Fall,
@@ -24,15 +24,15 @@ enum ezCommonPlayerActions
     ezCommonPlayerActions_Hit,
     ezCommonPlayerActions_Launch,
     ezCommonPlayerActions_Defeated,
-#if GAME == RAT
+#if RAT
     ezCommonPlayerActions_FallToDeath,
 #endif
     ezCommonPlayerActions_Punch,
-#if GAME == ROTU
+#if ROTU
     ezCommonPlayerActions_Nuke,
 #endif
     ezCommonPlayerActions_SwitchLever,
-#if GAME == RAT
+#if RAT
     ezCommonPlayerActions_Tightrope,
     ezCommonPlayerActions_PoleSwing,
     ezCommonPlayerActions_Trampoline,
@@ -56,7 +56,7 @@ enum ezCommonPlayerActions
 class zCommonPlayerAction : public zPlayerAction
 {
 public:
-#if GAME == RAT
+#if RAT
     zCommonPlayer* GetCommonPlayer() { return (zCommonPlayer*)player; }
 #else
 #define GetCommonPlayer() player // ALIAS (evilengine)
@@ -64,7 +64,7 @@ public:
 
     PLAYER_ACTION_DEST_CHECK(zCommonPlayerAction, LandCheck)
     PLAYER_ACTION_DEST_CHECK(zCommonPlayerAction, FallCheck)
-#if GAME == RAT
+#if RAT
     PLAYER_ACTION_DEST_CHECK(zCommonPlayerAction, RunCheck)
     PLAYER_ACTION_DEST_CHECK(zCommonPlayerAction, WalkCheck)
 #else
@@ -73,7 +73,7 @@ public:
 #endif
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerIdle : public zCommonPlayerAction
 #else
 class zPlayerIdle : public zPlayerAction
@@ -84,7 +84,7 @@ public:
 
     virtual void AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags);
     void AddRunningLandTransitionsFrom(xAnimTable* table, const char* fromStates);
-#if GAME == RAT
+#if RAT
     void AddStartWalkTransitionsFrom(xAnimTable* table, const char* fromStates);
 #endif
     static void AddTransitionsTo(zPlayerActionManager* manager, xAnimTable* table, const char* state);
@@ -94,19 +94,19 @@ public:
     virtual void AddActionTransitions(xAnimTable* table);
     virtual void Reset();
     virtual void Begin();
-#if GAME == RAT
+#if RAT
     virtual void AddTweaks();
 #endif
 
     PLAYER_ACTION_DEST_CHECK(zPlayerIdle, IdleNormalCheck)
     PLAYER_ACTION_DEST_CHECK(zPlayerIdle, IdleEnemyCheck)
     PLAYER_ACTION_DEST_CHECK(zPlayerIdle, InactiveCheck)
-#if GAME == ROTU
+#if ROTU
     PLAYER_ACTION_DEST_CHECK(zPlayerIdle, AIInactiveCheck)
 #endif
     PLAYER_ACTION_CHECK_L(zPlayerIdle, FrontPlayerHitCheck, 108)
     PLAYER_ACTION_CHECK_L(zPlayerIdle, BackPlayerHitCheck, 109)
-#if GAME == RAT
+#if RAT
     PLAYER_ACTION_DEST_CHECK(zPlayerIdle, StartWalkDoneCheck)
 #endif
     U32 IdleAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -119,7 +119,7 @@ public:
     void IdleBeforeHandler(xAnimPlay* play, xAnimState* state, xAnimFile** extras, U32 extraCount);
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerSkidStop : public zCommonPlayerAction
 #else
 class zPlayerSkidStop : public zPlayerAction
@@ -144,7 +144,7 @@ public:
     static const char* GetTransitionString() { return "Walk#"; }
 
     virtual void AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags);
-#if GAME == RAT
+#if RAT
     void AddRunTransitionsFrom(xAnimTable* table, const char* fromStates);
 #else
     void AddRunNormalTransitionsFrom(xAnimTable* table, const char* fromStates);
@@ -153,13 +153,13 @@ public:
     virtual U32 GetID() { return ezCommonPlayerActions_Walk; }
     virtual void AddStates(xAnimTable* table);
     virtual void AddActionTransitions(xAnimTable* table);
-#if GAME == ROTU
+#if ROTU
     PLAYER_ACTION_DEST_CHECK(zPlayerWalk, WalkNormalCheck)
     PLAYER_ACTION_DEST_CHECK(zPlayerWalk, WalkEnemyCheck)
 #endif
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerWalkStart : public zCommonPlayerAction
 {
 public:
@@ -177,14 +177,14 @@ public:
 class zPlayerRun : public zCommonPlayerAction
 {
 public:
-#if GAME == RAT
+#if RAT
     static const char* GetTransitionString() { return "Run*"; }
 #else
     static const char* GetTransitionString() { return "Run#"; }
 #endif
 
     virtual void AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags);
-#if GAME == RAT
+#if RAT
     void AddWalkTransitionsFrom(xAnimTable* table, const char* fromStates);
 #else
     void AddWalkNormalTransitionsFrom(xAnimTable* table, const char* fromStates);
@@ -192,11 +192,11 @@ public:
 #endif
     virtual U32 GetID() { return ezCommonPlayerActions_Run; }
     virtual void AddStates(xAnimTable* table);
-#if GAME == RAT
+#if RAT
     virtual void AddInternalTransitions(xAnimTable* table);
 #endif
     virtual void AddActionTransitions(xAnimTable* table);
-#if GAME == RAT
+#if RAT
     virtual void Update(F32 dt);
     virtual void Begin();
 #if DEBUG || RELEASE
@@ -214,7 +214,7 @@ protected:
 #endif
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerSlip : public zCommonPlayerAction
 #else
 class zPlayerSlip : public zPlayerAction
@@ -232,7 +232,7 @@ public:
     PLAYER_ACTION_DEST_CHECK(zPlayerSlip, SlipCheck)
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerJump : public zCommonPlayerAction
 {
 public:
@@ -390,7 +390,7 @@ public:
     virtual void Begin();
     virtual void End();
     virtual void Timestep(F32 dt);
-#if GAME == RAT
+#if RAT
 #if DEBUG || RELEASE
     virtual void AddTweaks();
 #endif
@@ -406,7 +406,7 @@ public:
     PLAYER_ACTION_DEST_CHECK(zPlayerDodge, DodgeRightCheck)
 
     PLAYER_ACTION_STATE_CHECK(zPlayerDodge, DodgeJumpCheck)
-#if GAME == RAT
+#if RAT
     PLAYER_ACTION_STATE_CHECK(zPlayerDodge, DodgeWalkCheck)
     PLAYER_ACTION_STATE_CHECK(zPlayerDodge, DodgeRunCheck)
 #else
@@ -416,7 +416,7 @@ public:
     PLAYER_ACTION_STATE_CHECK(zPlayerDodge, DodgeRun2Check)
 #endif
     PLAYER_ACTION_STATE_CHECK(zPlayerDodge, DodgePunchCheck)
-#if GAME == ROTU
+#if ROTU
     PLAYER_ACTION_STATE_CHECK(zPlayerDodge, DodgeNukeCheck)
 #endif
 
@@ -430,7 +430,7 @@ protected:
     F32 dodgeTimer;
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerLedge : public zCommonPlayerAction
 #else
 class zPlayerLedge : public zPlayerAction
@@ -455,7 +455,7 @@ public:
     void AddAttacks(zCombatAttack* attackStates, U16 bone, zCombatAttack::hitCallback hitCB);
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerHit : public zCommonPlayerAction
 #else
 class zPlayerHit : public zPlayerAction
@@ -498,7 +498,7 @@ public:
     void AddMovingTransitionsFrom(xAnimTable* table, const char* fromStates);
     void AddLandFrontTransitionsFrom(xAnimTable* table, const char* fromStates);
     void AddLandBackTransitionsFrom(xAnimTable* table, const char* fromStates);
-#if GAME == ROTU
+#if ROTU
     void AddFallTransitionsFrom(xAnimTable* table, const char* fromStates);
     void AddGooTransitionsFrom(xAnimTable* table, const char* fromStates);
     void AddGooTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags);
@@ -510,7 +510,7 @@ public:
     virtual void Update(F32 dt);
     virtual void Begin();
     virtual void End();
-#if GAME == RAT
+#if RAT
 #if DEBUG || RELEASE
     virtual void AddTweaks();
 #endif
@@ -520,7 +520,7 @@ public:
 
     PLAYER_ACTION_DEST_CHECK(zPlayerDefeated, DeathCheck)
     PLAYER_ACTION_DEST_CHECK(zPlayerDefeated, LandDeadCheck)
-#if GAME == ROTU
+#if ROTU
     PLAYER_ACTION_DEST_CHECK(zPlayerDefeated, FallHitCheck)
     PLAYER_ACTION_CHECK(zPlayerDefeated, FallHitCB)
     PLAYER_ACTION_DEST_CHECK(zPlayerDefeated, FallInGooCheck)
@@ -537,7 +537,7 @@ protected:
 #endif
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerFallToDeath : public zCommonPlayerAction
 {
 public:
@@ -565,7 +565,7 @@ public:
     virtual U32 GetID() { return ezCommonPlayerActions_Cheat; }
     virtual void AddStates(xAnimTable* table);
     virtual void AddActionTransitions(xAnimTable* table);
-#if GAME == RAT
+#if RAT
     virtual void AddTransitionsFrom(xAnimTable*, const char*, U16, F32, U32, U32) {}
 #endif
 
@@ -574,7 +574,7 @@ public:
     PLAYER_ACTION_STATE_CHECK(zPlayerCheat, CheatEndCheck)
 };
 
-#if GAME == RAT
+#if RAT
 class zPlayerPunch : public zCommonPlayerAction
 #else
 class zPlayerPunch : public zPlayerAction
@@ -591,7 +591,7 @@ public:
     virtual void Update(F32 dt);
     virtual void Begin();
     virtual void End();
-#if GAME == RAT
+#if RAT
 #if DEBUG || RELEASE
     virtual void AddTweaks();
 #endif
@@ -607,20 +607,20 @@ public:
 
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchButtonCheck)
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchNoFinishCheck)
-#if GAME == ROTU
+#if ROTU
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchNoFinishCheck0)
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchNoFinishCheck1)
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchNoFinishCheck2)
 #endif
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchFinishCheck)
-#if GAME == ROTU
+#if ROTU
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchFinishCheck0)
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchFinishCheck1)
     PLAYER_ACTION_DEST_CHECK(zPlayerPunch, PunchFinishCheck2)
 #endif
 };
 
-#if GAME == ROTU
+#if ROTU
 class zPlayerNuke : public zPlayerAction
 {
 public:
@@ -635,7 +635,7 @@ public:
 };
 #endif
 
-#if GAME == RAT
+#if RAT
 class zPlayerInteraction : public zCommonPlayerAction
 #else
 class zPlayerInteraction : public zPlayerAction
@@ -662,7 +662,7 @@ public:
     virtual void Update(F32 dt);
     virtual void Begin();
     virtual void End();
-#if GAME == RAT
+#if RAT
 #if DEBUG || RELEASE
     virtual void AddTweaks();
 #endif
@@ -678,7 +678,7 @@ protected:
     bool started;
 };
 
-#if GAME == RAT
+#if RAT
 class zCommonPlayerDash : public zCommonPlayerAction
 {
 public:
@@ -706,7 +706,7 @@ protected:
 extern F32 zPlayerDodge_delay;
 
 void zCommonPlayerActionsNormalTransitions(zPlayerActionManager* manager, xAnimTable* table, const char* fromState, U16 priority, F32 blend, U32 flags = 0, U32 userFlags = 0);
-#if GAME == RAT
+#if RAT
 void zCommonPlayerActionsAirTransitions(zPlayerActionManager* manager, xAnimTable* table, const char* transitionString);
 #endif
 

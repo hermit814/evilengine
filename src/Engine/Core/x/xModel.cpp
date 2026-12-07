@@ -441,11 +441,11 @@ void xModelEvalSingle(xModelInstance* modelInst, xBox* combinedAnimBound)
     }
 
     if ((flags & ModelInstance_Render) && modelInst->BoneCount) {
-#if GAME == RAT
+#if RAT
         RwMatrix* modelMat = modelInst->Mat;
 #endif
         if (modelInst->Scale.x != 0.0f) {
-#if GAME == RAT
+#if RAT
             xMat4x3& mat = *(xMat4x3*)modelMat;
 #else
             xMat4x3& mat = *(xMat4x3*)modelInst->Mat;
@@ -453,7 +453,7 @@ void xModelEvalSingle(xModelInstance* modelInst, xBox* combinedAnimBound)
 
             xMat3x3 temp_mat = mat;
             xMat3x3MulScale(&mat, &mat, &modelInst->Scale);
-#if GAME == RAT
+#if RAT
             iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelMat, modelMat + 1);
 #else
             iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelInst->Mat, modelInst->Mat + 1);
@@ -461,7 +461,7 @@ void xModelEvalSingle(xModelInstance* modelInst, xBox* combinedAnimBound)
 
             (xMat3x3&)mat = temp_mat;
         } else {
-#if GAME == RAT
+#if RAT
             iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelMat, modelMat + 1);
 #else
             iModelAnimBoundWorld(&modelInst->animBound, combinedAnimBound, modelInst->Data, modelInst->Mat, modelInst->Mat + 1);

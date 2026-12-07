@@ -17,7 +17,7 @@ struct zThrowableSystemTarget
     U8 priority;
 };
 
-#if GAME == ROTU
+#if ROTU
 #define runningThrowsMaxCount ((U32)8)
 #endif
 

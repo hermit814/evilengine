@@ -380,7 +380,7 @@ xCam* xCamGroup::get_blend(xCamTransition* transition, xCam& to)
         xCamBlend* blend = grab_blend_cam();
         xASSERT_MSG_L(473, blend != 0, "Ran out of blend cameras.");
         if (!blend) return &to;
-#if GAME == RAT
+#if RAT
         blend->blender = NULL;
 #endif
 
@@ -622,7 +622,7 @@ void xCamTimeBias::Update(F32 dt)
 
 void xCamTimeBias::Reverse()
 {
-#if GAME == RAT
+#if RAT
     time = blendTime - time; if (time < 0.0f)
         time = 0.0f;
 #else
@@ -700,7 +700,7 @@ void xCamBlend::start()
 
     xASSERT_L(893, (src != 0) && (dst != 0));
     if (!src->started()) {
-#if GAME == RAT
+#if RAT
         src->group = group;
 #endif
         src->mat = mat;
@@ -710,7 +710,7 @@ void xCamBlend::start()
     }
 
     if (!dst->started()) {
-#if GAME == RAT
+#if RAT
         dst->group = group;
 #endif
         dst->mat = mat;
@@ -750,7 +750,7 @@ void xCamBlend::stop()
 
     group->notify_released(*src);
     group->notify_released(*dst);
-#if GAME == RAT
+#if RAT
     blender = NULL;
 #endif
 

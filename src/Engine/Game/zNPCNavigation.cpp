@@ -16,7 +16,7 @@
 #include "zMeshPosition.h"
 #include "zNPCCommon.h"
 #include "zPlayerContainer.h"
-#if GAME != RAT
+#if !RAT
 #include "zNPCJump.h"
 #endif
 

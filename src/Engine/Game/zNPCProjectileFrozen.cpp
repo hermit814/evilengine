@@ -31,7 +31,7 @@
 #include "zScene.h"
 #include "zShrapnelAsset.h"
 #include "zThrowableSystem.h"
-#if GAME == ROTU
+#if ROTU
 #include "zMrIncrediblePlayer.h"
 #endif
 
@@ -88,11 +88,11 @@ namespace
     {
         blastRadius = THROWN_DAMAGE_RADIUS * radiusMultiplier;
 
-#if GAME == ROTU
+#if ROTU
         ((zMrIncrediblePlayer*)CURPLAYERS.GetMrI())->SetFrozenThrowDamage(TRUE);
 #endif
         zHitTarget hitTarget = (zHitTarget)zCombatGetHitTarget(thrown, hit);
-#if GAME == RAT
+#if RAT
         sphere_damage(CURPLAYERS[0], *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f, zHS_THROW,
                       zHT_GENERAL);
 #else

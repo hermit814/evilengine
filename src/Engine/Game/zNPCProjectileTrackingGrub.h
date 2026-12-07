@@ -11,7 +11,7 @@ struct xEnt;
 struct xModelInstance;
 struct zShrapnelAsset;
 
-#if GAME != RAT
+#if !RAT
 struct TGrubConfig
 {
     xEnt* owner;

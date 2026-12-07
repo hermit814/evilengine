@@ -42,14 +42,14 @@
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zVar.h"
-#if GAME == RAT
+#if RAT
 #include "zCompStateMachine.h"
 #include "zMiniGameManager.h"
 #include "zMiniME.h"
 #else
 #include "zCommonPlayer.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #include "zBulletTime.h"
 #include "zUICustomHUD.h"
@@ -740,7 +740,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
     {
         ePauseType pauseType = zUIIncrediblesGetPauseType();
         if (pauseType == PAUSE_NORMAL || pauseType == PAUSE_UPGRADE || pauseType == PAUSE_JOIN) {
-#if GAME == RAT
+#if RAT
             DECOMP_FORCEVREGS(globals.sceneCur);
 #else
             if (globals.enableHUD) {
@@ -757,7 +757,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
 #endif
         }
         zGameStateSwitchEvent(toEvent);
-#if GAME == ROTU
+#if ROTU
         zUICustomUpgradeScreenSwapEventsSetHack(false);
 #endif
         break;
@@ -801,7 +801,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         break;
     case eEventDispatcher_StoreCheckPoint:
     {
-#if GAME == RAT
+#if RAT
         zPlayerCheckPoint checkPoints[4];
 #else
         zPlayerCheckPoint checkPoints[2];
@@ -899,7 +899,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         zSceneEnableScreenAdj(0);
         break;
     case eEventForceSceneReset:
-#if GAME == ROTU
+#if ROTU
         if (globals.sceneCur->sceneID == IDTAG('U','W','0','1') || globals.sceneCur->sceneID == IDTAG('C','C','0','1')) {
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
                 if (!CURPLAYERS[i]->IsDead())
@@ -912,7 +912,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
     case eEventCameraFXShake:
         xCameraFXShake(toParam[0], toParam[1], toParam[2], toParam[3], 0.0f, NULL, NULL, false);
         break;
-#if GAME == ROTU
+#if ROTU
     case eEventBulletTime:
         if (!zBulletTime_IsActive()) {
             zBulletTime_Activate(toParam[1] ? true : false, true);
@@ -947,7 +947,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         }
         break;
     case eEventWarpGo:
-#if GAME == RAT
+#if RAT
         if (toParam[1] != 0.0f)
 #else
         if (toParam[0] == 101.0f)
@@ -955,7 +955,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         else if (toParam[1] != 0.0f)
 #endif
             zUIIncrediblesWarp(*(U32*)toParam);
-#if GAME == RAT
+#if RAT
         else if (toParam[2] == 1.0f && toParamWidget && toParamWidget->baseType == eBaseTypeCounter)
             zUIIncrediblesWarpDirect(zUIGetSceneNumberByID(zMiniGameManagerGetSceneID((xCounter*)toParamWidget)));
 #endif
@@ -1039,7 +1039,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
     case eEventCameraYTrackingReset:
         zCamSetYTracking(toEvent == eEventCameraYTrackingOn);
         break;
-#if GAME == RAT
+#if RAT
     case eEventEnable:
     case eEventCookingMinigameStart:
         zMiniME::StartMinigame(toParamWidgetID, toParam[0], toParam);
@@ -1068,7 +1068,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
     case eEventSceneEnd:
     case eEventRoomBegin:
     case eEventRoomEnd:
-#if GAME == RAT
+#if RAT
     case eEventNPCPlayAnim:
 #endif
         break;

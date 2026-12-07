@@ -3,7 +3,7 @@
 
 #include "xMath3.h"
 
-#if GAME == RAT
+#if RAT
 #define IANIM_MAX_BONES 100
 #else
 #define IANIM_MAX_BONES 64

@@ -37,7 +37,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zThrowableSystem.h"
-#if GAME == ROTU
+#if ROTU
 #include "zCombat.h"
 #include "zMrIncrediblePlayer.h"
 #endif
@@ -62,7 +62,7 @@ xTWEAKABLE S32 THROWN_DAMAGE = 10;
 xTWEAKABLE F32 THROWN_DAMAGE_RADIUS = 1.0f;
 xTWEAKABLE F32 MELTING_TIME = 3.0f;
 
-#if GAME == RAT
+#if RAT
 static U32 CollideCB(F32& blastRadius, xEnt*, xEnt*, const xVec3* point, const xVec3*, F32 damageMultiplier,
                      F32 radiusMultiplier, void*)
 #else
@@ -71,7 +71,7 @@ static U32 CollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, const xVec3* poi
 #endif
 {
     blastRadius = THROWN_DAMAGE_RADIUS * radiusMultiplier;
-#if GAME == RAT
+#if RAT
     sphere_damage(CURPLAYERS[0], *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f, zHS_EXPLOSION,
                   zHT_GENERAL);
 #else

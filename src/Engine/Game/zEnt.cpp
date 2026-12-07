@@ -20,7 +20,7 @@
 #include "zNPCBaseIN2.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == RAT
+#if RAT
 #include "zICompNPCEntity.h"
 #endif
 
@@ -402,7 +402,7 @@ void zEntParseModelInfo(xEnt* ent, U32 assetID)
     }
 }
 
-#if GAME == RAT
+#if RAT
 static void zEntTransitionToState(xAnimPlay* play, xAnimState* state)
 {
     xAnimTransition* trans = xAnimTempTransitionAlloc();
@@ -450,7 +450,7 @@ void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, c
                     xAnimState* ast = xAnimTableGetState(atbl, name);
                     xVALIDATE_L(718, ast);
                     if (ast) {
-#if GAME == RAT
+#if RAT
                         zEntTransitionToState(play, ast);
 #else
                         xAnimPlaySetState(single, ast);
@@ -509,7 +509,7 @@ void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, c
                     xAnimState* ast = xAnimTableGetState(atbl, name);
                     xVALIDATE_L(789, ast);
                     if (ast) {
-#if GAME == RAT
+#if RAT
                         zEntTransitionToState(play, ast);
 #else
                         xAnimPlaySetState(single, ast);
@@ -541,7 +541,7 @@ void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, c
                     xVALIDATE_L(820, ast);
                     if (ast) {
                         single->CurrentSpeed = 1.0f;
-#if GAME == RAT
+#if RAT
                         zEntTransitionToState(play, ast);
 #else
                         xAnimPlaySetState(single, ast);
@@ -618,7 +618,7 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
             }
         }
 
-#if GAME == RAT
+#if RAT
         zEntTransitionToState(play, ast);
 #else
         xAnimPlaySetState(single, ast);
@@ -641,7 +641,7 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
         if (!ast) {
             break;
         }
-#if GAME == RAT
+#if RAT
         zEntTransitionToState(play, ast);
 #else
         xAnimPlaySetState(single, ast);
@@ -697,7 +697,7 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
             ast->Flags &= ~AnimState_EndLoop;
         }
 
-#if GAME == RAT
+#if RAT
         zEntTransitionToState(play, ast);
 #else
         xAnimPlaySetState(single, ast);
@@ -807,7 +807,7 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, xVec3* radius, F32* strength,
         *strength = npc->GetShadowStrength();
     } else {
 #else
-#if GAME == RAT
+#if RAT
     if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC) {
 #else
     if (ent->baseType == eBaseTypeNPC) {
@@ -869,7 +869,7 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
         *strength = npc->GetShadowStrength();
     } else {
 #else
-#if GAME == RAT
+#if RAT
     if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC) {
 #else
     if (ent->baseType == eBaseTypeNPC) {
@@ -892,7 +892,7 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
 
         F32 cacheFudgeFactor = 1.5f;
 
-#if GAME == RAT
+#if RAT
         if (ent->model->modelID == HASH_linguini_bind_dff) {
             *radius *= 0.5f;
         }

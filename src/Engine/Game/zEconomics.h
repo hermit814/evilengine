@@ -19,7 +19,7 @@ struct AwardXP
     S32 normal;
     S32 below;
     S32 above;
-#if GAME == ROTU
+#if ROTU
     S32 healthReward;
 #endif
 };

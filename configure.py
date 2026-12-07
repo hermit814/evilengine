@@ -27,9 +27,11 @@ from tools.project import (
     is_windows,
 )
 
-# Builds: a game (include/game.h), its version (a release: region, proto) and a config, named GAME/VERSION/CONFIG. A
+# Builds: a game (GAMES), its version (a release: region, proto) and a config, named GAME/VERSION/CONFIG. A
 # build with a target DOL (config/<GAME>/<VERSION>/<CONFIG>/) links and checks its SHA; an unofficial build
 # (UNOFFICIAL) links without one; any other is compile-only: its game's units, no link.
+# The game flags in release order (`#if RAT || ROTU`; include/prefix.pch++ checks that exactly one is 1)
+GAME_FLAGS = ["N100F", "BFBB", "TSSM", "INCREDIBLES", "ROTU", "RAT"]
 GAMES = {
     "RAT": ("PROTO", None),     # Ratatouille, each game's default version and config (None: pass one)
     "ROTU": ("US", "MASTER"),   # The Incredibles: Rise of the Underminer
@@ -580,7 +582,6 @@ cflags_rat_base = [
     "-DMASTER=0",
     "-DRT_FIRST_PLAYABLE=0",
     "-DRT_GRC=0",
-    "-DGAME=RAT",
     "-prefix prefix.mch",
 ]
 # Each config's flags (HI's EvilEngine set, Rat's builds), then each game's own defines. Another game's D/R/MD are an
@@ -636,9 +637,11 @@ cflags_rat_extra_list = [
 # RotU (GIQE78): Rat MASTER's BUILDNUM in every config (xTimestamp.cpp, linked by ROTU MASTER)
 cflags_rotu_extra = ["-DBUILDNUM=135"]
 cflags_game = [
-    {"-i src/Engine/Game/rt": "-i src/Engine/Game/in2", "-DGAME=RAT": "-DGAME=ROTU"}.get(f, f) if GAME == "ROTU" else f
+    {"-i src/Engine/Game/rt": "-i src/Engine/Game/in2"}.get(f, f) if GAME == "ROTU" else f
     for f in cflags_cfg_list[version_num]
 ] + (cflags_rat_extra_list[version_num] if GAME == "RAT" else cflags_rotu_extra) + VERSIONS[GAME][VERSION]
+# The game flags, each passed once (a redefinition is an error where cpp_extensions is off): the version's game 1
+cflags_game += [f"-D{g}={int(g == GAME)}" for g in GAME_FLAGS]
 
 config.linker_version = "GC/2.6"
 

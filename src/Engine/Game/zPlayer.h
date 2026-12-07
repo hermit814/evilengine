@@ -13,10 +13,10 @@
 #include "xCam.h"
 #include "xPtankPool.h"
 #include "zPlayerContainer.h"
-#if GAME == RAT
+#if RAT
 #include "zBrainTypes.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xDecal.h"
 #include "xGlobals.h"
 #include "zHelperAI.h"
@@ -30,7 +30,7 @@ struct xModelAssetParam;
 class zInteraction;
 struct xSweptSphere;
 struct SphereCollisionResults;
-#if GAME == ROTU
+#if ROTU
 struct zPlayer;
 
 namespace zHud {
@@ -69,7 +69,7 @@ enum ReticleOrder
     ROR_None
 };
 
-#if GAME == ROTU
+#if ROTU
 struct zJump
 {
     virtual void Begin() = 0;
@@ -159,7 +159,7 @@ struct zPlayer : zEnt
 #endif
     static const S32 MAX_EXTRA_SPHERES = 5;
 
-#if GAME == RAT
+#if RAT
     zPlayerActionManager actionManager;
 #endif
     S32 index;
@@ -173,19 +173,19 @@ struct zPlayer : zEnt
     virtual bool AllowInteraction(zInteraction*) { return true; }
     virtual void AttackHit(bool) {}
     virtual void BeginUpdate(F32 dt);
-#if GAME == RAT
+#if RAT
     virtual void DefaultBeginUpdate(F32 dt);
 #endif
     virtual void Update(F32 dt);
-#if GAME == RAT
+#if RAT
     virtual void DefaultUpdate(F32 dt);
 #endif
     virtual void EndUpdate(F32 dt);
-#if GAME == RAT
+#if RAT
     virtual void DefaultEndUpdate(F32 dt);
 #endif
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
-#if GAME == RAT
+#if RAT
     virtual void DefaultMove(xScene*, F32, xEntFrame*) {}
 #endif
     virtual void Render();
@@ -194,12 +194,12 @@ struct zPlayer : zEnt
     virtual void Reset();
     virtual bool IsDead() const;
     virtual void Exit();
-#if GAME == ROTU
+#if ROTU
     virtual bool IsDoingNuke() const;
 #endif
     virtual void Save(xSerial*) {}
     virtual void Load(xSerial*) {}
-#if GAME == ROTU
+#if ROTU
     virtual void BeforeAnimMatrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone);
 #endif
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
@@ -224,7 +224,7 @@ struct zPlayer : zEnt
 
     virtual void SetCamera() {}
     virtual void RenderEffects();
-#if GAME == ROTU
+#if ROTU
     virtual void SetJump(zJump* new_jump);
     virtual bool JumpCheck() const;
 #endif
@@ -235,7 +235,7 @@ struct zPlayer : zEnt
 
     xModelInstance* GetLorezModel() const { return lorezModel; }
     xModelInstance* GetHirezModel() const { return hirezModel; }
-#if GAME == ROTU
+#if ROTU
     zPlayer* GetOtherPlayer() const { return CURPLAYERS[index == 0]; }
 #endif
 
@@ -244,7 +244,7 @@ struct zPlayer : zEnt
     virtual bool NeedsHealth() const { return false; }
     virtual const xVec3& GetFloorNormal() const { return floor_normal; }
 
-#if GAME == RAT
+#if RAT
     virtual bool IsFloorColliding() const { return Get_floor_collision() && CollisionOn(); }
 #else
     bool IsFloorColliding() const { return Get_floor_collision() && CollisionOn(); }
@@ -265,20 +265,20 @@ struct zPlayer : zEnt
     virtual void GiveIncrediPower(S16, bool) {}
     virtual void TakeIncrediPower(F32) {}
     virtual bool IsSwimming() const { return false; }
-#if GAME == ROTU
+#if ROTU
     virtual S32 IsPunching() { return FALSE; }
     virtual S32 IsIdle() { return FALSE; }
     virtual S32 IsFalling() { return FALSE; }
 #endif
 
     zPlayerInput& GetPlayerInput() { return playerInput; }
-#if GAME == ROTU
+#if ROTU
     zHelperAI& GetHelperAI() { return helperAI; }
     const zMeshPosition& GetCurrentMeshPos() const { return currentMeshPos; }
     void SetCurrentMeshPos(zMeshPosition* pos) { currentMeshPos = *pos; }
 #endif
 
-#if GAME == RAT
+#if RAT
     F32 GetPredictedVelocityMag() const { return predictCurrVel; }
 #endif
     void GetPredictedVelocity(xVec3& velocity) const; // UNUSED
@@ -292,7 +292,7 @@ struct zPlayer : zEnt
     F32 GetFallingTime() { return fallingTime; }
     virtual F32 GetScreenFadeTime() { return 0.5f; }
     virtual F32 StartScreenFadeAt() { return 0.0f; }
-#if GAME == RAT
+#if RAT
     virtual F32 PredictY(F32 time) const;
 #endif
 
@@ -305,7 +305,7 @@ struct zPlayer : zEnt
     S32 GetCameraFocus();
     xVec3 get_bone_world_position(S32 bone);
     void UpdatePlayerDrive(F32 dt);
-#if GAME == RAT
+#if RAT
     void Predict(xVec3* pos, F32 timeIntoFuture, F32 leadFactor, bool useTurn, bool useY = true);
 #endif
     void CollideTrigger(xScene* sc);
@@ -319,7 +319,7 @@ struct zPlayer : zEnt
     bool mblur_active() const;
     bool mblur_activate(F32 lifetime, F32 alpha);
     void mblur_set_default_config();
-#if GAME == RAT
+#if RAT
     void mblur_set_config(F32 radius, F32 color_red, F32 color_green, F32 color_blue, F32 color_alpha, F32 card_dist,
                           F32 zbias, S32 max_card_renders);
 #endif
@@ -335,7 +335,7 @@ struct zPlayer : zEnt
     bool RoundRobinIsValid();
     bool RoundRobinIsNPC(zNPC::zNPCCommon* isNPC);
     zNPC::zNPCCommon* RoundRobinGet();
-#if GAME == RAT
+#if RAT
     bool HandleFlyCheat(xScene*, F32 dt, xEntFrame* frame);
 #endif
     void Update_MiscDamage(F32);
@@ -351,7 +351,7 @@ struct zPlayer : zEnt
     void GetParameter(const char* name, xVec3* value, xVec3 default_value); // UNUSED
     void GetParameter(const char* name, const char** value, const char* default_value); // UNUSED
     void HeadScaleBeforeRender();
-#if GAME == ROTU
+#if ROTU
     void Update_Entity(F32 dt);
     void Update_Teeter(F32 dt);
 #endif
@@ -382,7 +382,7 @@ struct zPlayer : zEnt
     void SweptSphereCollide(const xSphere** spheres, S32 num_spheres, const xVec3& initial_disp, xVec3& dpos);
     bool IsNearLedgeNow() const;
     void mblur_get_center(xVec3& center);
-#if GAME == RAT
+#if RAT
     void mblur_refresh_test();
 #endif
     void NPCAttackerAddPrvt(zNPC::zNPCCommon* addAttacker, S32 listIdx);
@@ -395,7 +395,7 @@ struct zPlayer : zEnt
     virtual bool IsInteractioning() { return false; }
 
     bool CanSayOneLiner();
-#if GAME == ROTU
+#if ROTU
     bool IsUsingLeftHUD();
     bool IsUsingRightHUD() { return !IsUsingLeftHUD(); }
     void Portaling(U32);
@@ -439,7 +439,7 @@ struct zPlayer : zEnt
     void Set_gravityDisabled() { zPlayerFlags |= (1 << 4); }
     void Set_floor_is_npc() { zPlayerFlags |= (1 << 13); }
     void Set_cutsceneReady() { zPlayerFlags |= (1 << 14); }
-#if GAME == ROTU
+#if ROTU
     void Set_noStandFloorEnts() { zPlayerFlags |= (1 << 23); }
 #endif
 
@@ -450,11 +450,11 @@ struct zPlayer : zEnt
     void Set_wasUpdated(bool bSet) { bSet ? (zPlayerFlags |= (1 << 10)) : (zPlayerFlags &= ~(1 << 10)); }
     void Set_nearEnemy(bool bSet) { bSet ? (zPlayerFlags |= (1 << 11)) : (zPlayerFlags &= ~(1 << 11)); }
     void Set_nearEnemyPrevious(bool bSet) { bSet ? (zPlayerFlags |= (1 << 12)) : (zPlayerFlags &= ~(1 << 12)); }
-#if GAME == ROTU
+#if ROTU
     void Set_attemptTeleport(bool bSet) { bSet ? (zPlayerFlags |= (1 << 21)) : (zPlayerFlags &= ~(1 << 21)); }
 #endif
     void Set_defeated(bool bSet) { bSet ? (zPlayerFlags |= (1 << 15)) : (zPlayerFlags &= ~(1 << 15)); }
-#if GAME == RAT
+#if RAT
     void Set_cameraFocus(bool bSet) { bSet ? (zPlayerFlags |= (1 << 16)) : (zPlayerFlags &= ~(1 << 16)); }
     void Set_humanPlayer(bool bSet) { bSet ? (zPlayerFlags |= (1 << 18)) : (zPlayerFlags &= ~(1 << 18)); }
     void Set_cameraOverrideFocus(bool bSet) { bSet ? (zPlayerFlags |= (1 << 19)) : (zPlayerFlags &= ~(1 << 19)); }
@@ -476,7 +476,7 @@ struct zPlayer : zEnt
     bool Get_nearEnemyPrevious() const { return (zPlayerFlags >> 12) & 0x1; }
     bool Get_cutsceneReady() const { return (zPlayerFlags >> 14) & 0x1; }
     bool Get_defeated() const { return (zPlayerFlags >> 15) & 0x1; }
-#if GAME == RAT
+#if RAT
     bool Get_cameraFocus() const { return (zPlayerFlags >> 16) & 0x1; }
     bool Get_walkingOn() const { return (zPlayerFlags >> 17) & 0x1; }
     bool Get_humanPlayer() const { return (zPlayerFlags >> 18) & 0x1; }
@@ -502,7 +502,7 @@ struct zPlayer : zEnt
     void Clear_gravityDisabled() { zPlayerFlags &= ~(1 << 4); }
     void Clear_floor_is_npc() { zPlayerFlags &= ~(1 << 13); }
     void Clear_cutsceneReady() { zPlayerFlags &= ~(1 << 14); }
-#if GAME == ROTU
+#if ROTU
     void Clear_noStandFloorEnts() { zPlayerFlags &= ~(1 << 23); }
 #endif
 
@@ -515,7 +515,7 @@ struct zPlayer : zEnt
     void Set_collision_underneath() { zPlayerFlags |= (1 << 5); }
     void Clear_collision_underneath() { zPlayerFlags &= ~(1 << 5); }
 
-#if GAME == RAT
+#if RAT
     void Update_Control();
 #endif
 
@@ -539,7 +539,7 @@ struct zPlayer : zEnt
         return pad;
     }
 
-#if GAME == ROTU
+#if ROTU
     void SetPad(zPad* newPad)
     {
         pad = newPad;
@@ -550,22 +550,22 @@ struct zPlayer : zEnt
 
     virtual void SetEnemyIsNear(bool isit);
     virtual void EnemyKilled(zNPC::zNPCCommon* npc);
-#if GAME == RAT
+#if RAT
     virtual bool IsJumping() const = 0;
 #endif
     virtual void ParseIni();
     xAnimTable* CreateAnimTable();
-#if GAME == RAT
+#if RAT
     virtual void AddStates(xAnimTable* table);
 #else
     virtual void AddStates(xAnimTable*) {}
 #endif
     virtual void AddTransitions(xAnimTable*) {}
-#if GAME == RAT
+#if RAT
     virtual void InitActions() = 0;
 #endif
     virtual bool CollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos);
-#if GAME == RAT
+#if RAT
     virtual bool DefaultCollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos);
 #endif
     virtual void RegisterCollision(const SphereCollisionResults&) {}
@@ -579,7 +579,7 @@ struct zPlayer : zEnt
         return floor_surface;
     }
 
-#if GAME == ROTU
+#if ROTU
     F32 GetHealthRatio() const;
 #endif
 
@@ -623,7 +623,7 @@ struct zPlayer : zEnt
         return currentIsNearLedge;
     }
 
-#if GAME == ROTU
+#if ROTU
     zPad* TakePad()
     {
         zPad* p = pad;
@@ -652,7 +652,7 @@ struct zPlayer : zEnt
     };
 
     xVec3 trigLastFramePos;
-#if GAME == ROTU
+#if ROTU
     zHud::HealthMeter* pHealthMeter;
     zHud::SuperMoveVials* pSuperMoveVials;
     zHud::ExperiencePointMeter* pExperiencePointMeter;
@@ -660,7 +660,7 @@ struct zPlayer : zEnt
     xScene* sc;
     xMat4x3 lastmat;
     PlayerStats playStats;
-#if GAME == RAT
+#if RAT
     eBrainType brain_id;
 #else
     S32 brain_id;
@@ -676,7 +676,7 @@ struct zPlayer : zEnt
 
 protected:
     zPad* pad;
-#if GAME == ROTU
+#if ROTU
     S32 teeter;
 #endif
     F32 slipFadeTimer;
@@ -688,13 +688,13 @@ protected:
     U32 controlOnEvent;
     zPlayerCheckPoint checkPoint;
     bool cheatMode;
-#if GAME == ROTU
+#if ROTU
     zMeshPosition validMeshPos;
     zMeshPosition currentMeshPos;
     zMeshCircle meshCircle;
 #endif
     zPlayerInput playerInput;
-#if GAME == ROTU
+#if ROTU
     U8 unk2D4[0xC];
     zHelperAI helperAI;
     F32 visuallyIdentifyTimer;
@@ -705,7 +705,7 @@ protected:
     F32 last_update_dt;
     xVec3 update_motion;
     xVec3 previous_position;
-#if GAME == ROTU
+#if ROTU
     zJump* currentJump;
 #endif
     xVec3 predictRotate;
@@ -728,7 +728,7 @@ protected:
     mutable bool currentIsNearLedgeValid;
     F32 fallingTime;
     F32 idleAnimationTimer;
-#if GAME == ROTU
+#if ROTU
     F32 noStandFloorTimer;
 #endif
     U32 lorezModelID;
@@ -746,7 +746,7 @@ private:
     xShadowSimpleCache simpShadow_embedded;
     U32 loaded_assetid;
     xEntDrive drv;
-#if GAME == ROTU
+#if ROTU
     F32 floorDist[4];
     F32 floorTimer[4];
     xVec3 floorSupp[4];
@@ -777,14 +777,14 @@ private:
 public:
     U32* hitSoundsMap;
 
-#if GAME == ROTU
+#if ROTU
     static S32 galleryPickupPoints;
 #endif
 };
 
 bool zPlayerIsOnScreen(xVec3 pos);
 
-#if GAME == ROTU
+#if ROTU
 extern F32 FOLLOW_SND_PITCH;
 #endif
 

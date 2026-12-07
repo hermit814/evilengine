@@ -89,7 +89,7 @@ void zCheckpoint::Init(zCheckpointAsset* asset)
 
     U32 size;
     pointerMrI = (pointer_asset*)xSTFindAsset(asset->pointerMrIID, &size);
-#if GAME == ROTU
+#if ROTU
     pointerFrozone = (pointer_asset*)xSTFindAsset(asset->pointerFrozoneID, &size);
 #endif
 

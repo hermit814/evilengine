@@ -91,7 +91,7 @@ struct zDestructible
     S32 baseChildrenCount;
 };
 
-#if GAME == ROTU
+#if ROTU
 void zDestructibleAsset_Reset_HACK();
 #endif
 void zDestructibleAsset_Reset(zDestructible*& dest, xEnt* ent);

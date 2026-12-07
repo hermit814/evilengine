@@ -5,10 +5,10 @@
 #include "xMath3.h"
 #include "zInteractionAsset.h"
 #include "zOtherAsset.h"
-#if GAME == RAT
+#if RAT
 #include "xCollide.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "zFrozoneIce.h"
 #endif
 
@@ -19,17 +19,17 @@ struct xLight;
 struct zCommonPlayer;
 struct zEntTrigger;
 struct zScene;
-#if GAME == RAT
+#if RAT
 struct xAnimTable;
 #endif
-#if GAME == ROTU
+#if ROTU
 class xNurbs;
 struct zProgressScript;
 #endif
 
 enum zInteractionType
 {
-#if GAME == RAT
+#if RAT
     eInteractionTypeSwitchLever,
     eInteractionTypeLaunch,
     eInteractionTypeLookoutPoint,
@@ -45,7 +45,7 @@ enum zInteractionType
 class zInteraction : public xBase
 {
 protected:
-#if GAME == RAT
+#if RAT
     zCommonPlayer* interactingPlayer;
     zInteractionAsset* asset;
     zInteractionType type;
@@ -64,7 +64,7 @@ protected:
 public:
     zInteraction(zInteractionAsset* theAsset);
     void Reset();
-#if GAME == ROTU
+#if ROTU
     bool CheckTrigger(zCommonPlayer* player);
     bool StartInteracting(zCommonPlayer* player);
     void DisplayHud(zCommonPlayer* player);
@@ -77,16 +77,16 @@ public:
     virtual void Ready() {}
     zInteractionType GetType() const { return type; }
     xEnt* GetObject() { return object; }
-#if GAME == RAT
+#if RAT
     bool IsInteractionable() const { return activated && available; }
 #endif
 };
 
-#if GAME != RAT
+#if !RAT
 #define zTriggerInteraction zInteraction // ALIAS (evilengine)
 #endif
 
-#if GAME == RAT
+#if RAT
 class zTriggerInteraction : public zInteraction
 {
 public:
@@ -230,7 +230,7 @@ public:
     static void SceneReset(zScene* zsc);
 
     zSwitchLever(zSwitchLeverAsset* theAsset);
-#if GAME == RAT
+#if RAT
     void SwitchedOn();
     void SwitchedOff();
 #else
@@ -246,7 +246,7 @@ public:
     virtual void Start(zCommonPlayer* thePlayer);
     virtual void Stop();
     void Update(F32 dt);
-#if GAME == RAT
+#if RAT
     void Render();
 #else
     void RenderModels();
@@ -259,7 +259,7 @@ public:
     bool Switching() { return state == eSwitchLeverSwitchingOff || state == eSwitchLeverSwitchingOn; }
     zSwitchLeverAsset* GetAsset() { return (zSwitchLeverAsset*)asset; }
     zSwitchLeverState GetState() { return state; }
-#if GAME == ROTU
+#if ROTU
     xVec3* GetLocation() { return &((zSwitchLeverAsset*)asset)->location; }
 #endif
 
@@ -271,12 +271,12 @@ protected:
     xEnt* lockedEntity;
     xBase* sparksOff;
     xBase* sparksOn;
-#if GAME == RAT
+#if RAT
     F32 collisionTempOffTimer;
 #endif
 };
 
-#if GAME == RAT
+#if RAT
 struct LeavesState
 {
     bool have_bone_pos;
@@ -345,7 +345,7 @@ public:
 void zInteraction_SceneInit(zScene* zsc);
 void zInteraction_SceneReset(zScene* zsc);
 void zInteraction_Update(F32 dt);
-#if GAME == RAT
+#if RAT
 void zInteraction_Render();
 void zInteraction_AddTweaks();
 void zLaunch_SceneInit(zScene* zsc);

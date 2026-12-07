@@ -34,7 +34,7 @@
 #include "zUICustomSysMessage.h"
 #include "zUIIncredibles.h"
 #include "zUIText.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -1288,7 +1288,7 @@ static void BuildIt(char* build_txt, S32 i)
 
     memset(displaySizeUnit, 0, sizeof(displaySizeUnit));
 
-#if GAME == ROTU && PAL
+#if ROTU && PAL
     xRegion region = xSTGetLocalizationEnum();
     if (zSaveLoadGameTable[i].size == 1) {
         switch (region) {
@@ -1380,7 +1380,7 @@ void zSaveLoad_BuildName(char* name_txt, size_t max_len, S32 idx)
     }
 }
 
-#if GAME == ROTU && PAL
+#if ROTU && PAL
 namespace {
 
 void zSaveLoad_ClearCache()
@@ -1402,7 +1402,7 @@ S32 zSaveLoad_GameSelect(S32 mode, bool waitInput)
     S32 done = 0;
     badCard = TRUE;
 
-#if GAME == ROTU && PAL
+#if ROTU && PAL
     zSaveLoad_ClearCache();
 #else
     zUIText* uiTxtSavedGame1 = (zUIText*)zSceneFindObject(xStrHash("UI SAVE SLOT0 TEXT"));
@@ -1587,7 +1587,7 @@ S32 zSaveLoad_GameSelect(S32 mode, bool waitInput)
                     }
                 } else {
                     currentGame = -1; done = 0;
-#if GAME == ROTU && PAL
+#if ROTU && PAL
                     zSaveLoad_ClearCache();
 #endif
                 }
@@ -1629,7 +1629,7 @@ void zSaveLoadAutoSaveUpdate()
 {
     xBase* sendTo = NULL;
     if (globals.autoSaveFeature) {
-#if !(GAME == ROTU && PAL)
+#if !(ROTU && PAL)
         if (preAutoSaving && xSTGetLocalizationEnum() == eRegionKR) {
             char* list[3] = { "AUTO_SAVE", "AUTO_SAVE_CHANGED", NULL };
             for (S32 i = 0; list[i]; i++) {
@@ -1838,7 +1838,7 @@ S32 zSaveLoad_SaveGame()
 
     U32 progress = zSceneCalcProgress();
     char label[256];
-#if GAME == ROTU && PAL
+#if ROTU && PAL
     const char* area = zSceneGetLevelName(startSceneID == IDTAG('M','N','U','S') ? IDTAG('U','T','0','1') : startSceneID);
 #else
     const char* area = zSceneGetLevelName(startSceneID);
@@ -2345,7 +2345,7 @@ U32 zSaveLoad_SaveLoop()
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventInvisible);
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
                 UnselectGameSlot(false);
-#if GAME == ROTU
+#if ROTU
                 if (saveState == 12) {
                     pUICustomNewGameManager->HandleEvent(NULL, eEventUISysMessageActionDeclined, NULL, NULL, 0);
                 }

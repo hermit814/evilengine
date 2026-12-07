@@ -32,7 +32,7 @@
 #include "zNPCTypes.h"
 #include "zPlatform.h"
 #include "zScene.h"
-#if GAME == RAT
+#if RAT
 #include "zHumanVehiclePlayer.h"
 #include "zMiniGameAvoidTheStuffPlayer.h"
 #include "zMiniGameGrapeStomperPlayer.h"
@@ -49,7 +49,7 @@
 #include "zPlayer.h"
 #endif
 
-#if GAME == ROTU
+#if ROTU
 #include "decomp.h"
 #endif
 
@@ -59,7 +59,7 @@
 struct BrainTableEntry
 {
     const char* name;
-#if GAME == RAT
+#if RAT
     eBrainType type;
 #else
     en_npctyp type;
@@ -69,7 +69,7 @@ struct BrainTableEntry
 
 typedef xAnimTable*(*AnimTableConstructor)();
 
-#if GAME == RAT
+#if RAT
 struct AnimTableList
 {
     const char* name;
@@ -85,7 +85,7 @@ static void* BSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize
 static void BSP_Unload(void* userdata, U32);
 static void* JSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize);
 static void JSP_Unload(void* userdata, U32);
-#if GAME == RAT
+#if RAT
 static void ATBL_Init();
 #endif
 static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize);
@@ -198,7 +198,7 @@ static PKRAssetType assetTypeHandlers[] = {
     { 0 }
 };
 
-#if GAME == RAT
+#if RAT
 BrainTableEntry g_brainTable[] = {
     { "NPC_TYPE_UNKNOWN", eBrainType_Unknown, 0 },
     { "NPC_TYPE_THIEF", eBrainType_NPC_Thief, 0 },
@@ -305,7 +305,7 @@ const char* GetBrainName(eBrainType brainType)
 void zAssetStartup()
 {
     xSTStartup(assetTypeHandlers);
-#if GAME == RAT
+#if RAT
     ATBL_Init();
 #endif
 }
@@ -577,7 +577,7 @@ void TextureRW3_Unload(void* userdata, U32)
     }
 }
 
-#if GAME == RAT
+#if RAT
 AnimTableList animTable[] = {
     { "Springboard", zSpringboard::CreateAnimTable, 0 },
     { "zLaunch_AnimTable", zLaunch::CreateAnimTable, 0 }
@@ -586,7 +586,7 @@ AnimTableList animTable[] = {
 
 static AnimTableConstructor tableFuncList[] = { NULL };
 
-#if GAME == RAT
+#if RAT
 static void ATBL_Init()
 {
     for (S32 i = 0; i < (S32)ARRAY_LENGTH(animTable); i++) {
@@ -738,7 +738,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
     if (zaTbl->ConstructFunc < ARRAY_LENGTH(tableFuncList)) {
         xFAIL_MSG_L(RT_FIRST_PLAYABLE ? 1156 : 1155, "Using old-style function list in Incredibles!");
         constructor = tableFuncList[zaTbl->ConstructFunc];
-#if GAME == RAT
+#if RAT
     } else {
         for (S32 i = 0; i < (S32)ARRAY_LENGTH(animTable); i++) {
             if (zaTbl->ConstructFunc == animTable[i].id) {
@@ -753,7 +753,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
 
     gxAnimUseGrowAlloc = 1;
     if (!constructor) {
-#if GAME == RAT
+#if RAT
         eBrainType brainType = GetBrainType(zaTbl->ConstructFunc, assetid);
 #else
         en_npctyp brainType = GetBrainID(zaTbl->ConstructFunc, assetid);
@@ -761,13 +761,13 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         xASSERT_DESIGN_L(RT_FIRST_PLAYABLE ? 1188 : 1187, brainType != NPC_TYPE_UNKNOWN, "ATBL %s has no associated brain!",
                          xSceneID2Name(xglobals->sceneCur, assetid));
 
-#if GAME == RAT
+#if RAT
         zBehaviorManager* npc_manager = NULL;
 #endif
         static zPlayer* player = NULL;
 
         switch (brainType) {
-#if GAME == RAT
+#if RAT
         case eBrainType_Player_Remy:
         {
             zPlayer* newPlayer = new (eMemStaticType_0, eMemMgrTag_Player) zRemyPlayer;
@@ -850,7 +850,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
 #endif
         default:
-#if GAME == RAT
+#if RAT
             table = zNPCManagerCreateAnimTable(brainType);
 #else
             table = zNPCMgrSelf()->CreateAnimTable(brainType);

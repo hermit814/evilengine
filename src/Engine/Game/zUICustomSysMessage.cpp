@@ -64,7 +64,7 @@ void zUICustomSysMessageManager::Init()
     xASSERT_L(73, itemYes);
     xASSERT_L(74, itemMsg);
 
-#if GAME == ROTU
+#if ROTU
     itemOk->forcehdr = true;
     itemNo->forcehdr = true;
     itemYes->forcehdr = true;
@@ -137,7 +137,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         xPadClear();
         break;
     case eEventPadPressX:
-#if GAME == RAT
+#if RAT
         if (itemOk->focus || itemYes->focus || (itemOkExtra && itemOkExtra->focus) ||
             (itemYesExtra && itemYesExtra->focus)) {
 #else
@@ -149,7 +149,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
             }
         }
 
-#if GAME == RAT
+#if RAT
         if (!(itemOk->focus || itemYes->focus || (itemOkExtra && itemOkExtra->focus) ||
               (itemYesExtra && itemYesExtra->focus))) {
 #else
@@ -202,7 +202,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
 
         infoNoPressTriangle = true;
 
-#if GAME == ROTU
+#if ROTU
         panelLowLeft->visible = false;
         panelLowRight->visible = false;
         panelUpLeft->visible = false;
@@ -216,7 +216,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         itemOk->visible = false;
         itemMsg->visible = false;
 
-#if GAME == ROTU
+#if ROTU
         itemYesExtra->focus = false;
         itemNoExtra->focus = false;
         itemOkExtra->focus = false;

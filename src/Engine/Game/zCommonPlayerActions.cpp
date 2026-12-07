@@ -11,18 +11,18 @@
 #include "zOneLinerSystem.h"
 #include "zScene.h"
 #include "zSurface.h"
-#if GAME == RAT
+#if RAT
 #include "xDebugTweak.h"
 #include "zPlayerActionRopeClimb.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #include "zNPCMgr.h"
 #include "zUI.h"
 #include "zUICustomHUD.h"
 #endif
 
-#if GAME == ROTU
+#if ROTU
 namespace
 {
 
@@ -104,7 +104,7 @@ void zCommonPlayerActionsNormalTransitions(zPlayerActionManager* manager, xAnimT
     manager->AddTransitionsTo(ezCommonPlayerActions_Slip, table, fromState, priority + 100, blend, flags | AnimTransition_Default, userFlags);
 }
 
-#if GAME == RAT
+#if RAT
 void zCommonPlayerActionsAirTransitions(zPlayerActionManager* manager, xAnimTable* table, const char* transitionString)
 {
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Land, table, transitionString);
@@ -124,7 +124,7 @@ void zCommonPlayerActionsAirTransitions(zPlayerActionManager* manager, xAnimTabl
 
 U32 zCommonPlayerAction::LandCheck(xAnimTransition*, xAnimSingle*)
 {
-#if GAME == RAT
+#if RAT
     if (player->actionManager.GetCurrentActionID() == ezCommonPlayerActions_Jump &&
         !((zPlayerJump*)player->actionManager.GetAction(ezCommonPlayerActions_Jump))->CanLand())
         return 0;
@@ -141,7 +141,7 @@ U32 zCommonPlayerAction::FallCheck(xAnimTransition*, xAnimSingle*)
     return (!player->Get_floor_collision() || player->Get_floor_is_npc()) && player->GetFallingTime() > 0.2f;
 }
 
-#if GAME == RAT
+#if RAT
 U32 zCommonPlayerAction::WalkCheck(xAnimTransition*, xAnimSingle*)
 {
     return GetCommonPlayer()->GetSpeed() == 1;
@@ -179,7 +179,7 @@ void zPlayerIdle::Reset()
 
 void zPlayerIdle::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewStateMany(table, "Idle01", 2, AnimState_EndTranToSelf, 0x2000000, 1.0f, NULL, NULL, 0.0f, NULL, anIdleBeforeHandler12);
     NewState(table, "Idle03", AnimState_EndTransition, 0x2000000, 1.0f, NULL, NULL, 0.0f, NULL, anIdleBeforeHandler3);
     NewState(table, "Idle04", AnimState_EndTransition, 0x2000000, 1.0f, NULL, NULL, 0.0f, NULL, anIdleBeforeHandler4);
@@ -212,7 +212,7 @@ void zPlayerIdle::AddRunningLandTransitionsFrom(xAnimTable* table, const char* f
     AddActionTransition(table, fromStates, "Idle01", anIdleNormalCheck, 900, 0.08f, 0, 0);
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerIdle::AddStartWalkTransitionsFrom(xAnimTable* table, const char* fromStates)
 {
     AddActionTransition(table, fromStates, "Idle01", anStartWalkDoneCheck, 1100, 0.0f, 0, 0);
@@ -236,7 +236,7 @@ void zPlayerIdle::AddInternalTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "IdlePlayerHit*", "Idle01", anIdleNormalCheck, anIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "IdlePlayerHit*", "Idle02", anIdleEnemyCheck, anIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
 
-#if GAME == ROTU
+#if ROTU
     xAnimTableNewTransition(table, "Idle01", "IdleAILook", anAIInactiveCheck, anInactiveIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1005, 0, 0.15f);
     xAnimTableNewTransition(table, "Idle02", "IdleAILook", anAIInactiveCheck, anInactiveIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1005, 0, 0.15f);
     xAnimTableNewTransition(table, "IdleAILook", "Idle01", NULL, anIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
@@ -245,7 +245,7 @@ void zPlayerIdle::AddInternalTransitions(xAnimTable* table)
 
 void zPlayerIdle::AddTransitionsTo(zPlayerActionManager* manager, xAnimTable* table, const char* state)
 {
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_WalkStart, table, state);
 #else
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Walk, table, state);
@@ -260,12 +260,12 @@ void zPlayerIdle::AddTransitionsTo(zPlayerActionManager* manager, xAnimTable* ta
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, state);
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Defeated, table, state);
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Punch, table, state);
-#if GAME == ROTU
+#if ROTU
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Nuke, table, state);
 #endif
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_SwitchLever, table, state);
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Fall, table, state);
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_ActionLaunch, table, state);
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Chargeboard, table, state);
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_UseLookoutPoint, table, state);
@@ -279,7 +279,7 @@ void zPlayerIdle::AddActionTransitions(xAnimTable* table)
 
 U32 zPlayerIdle::InactiveIdleCB(xAnimTransition* tran, xAnimSingle* anim)
 {
-#if GAME == RAT
+#if RAT
     zOneLinerSystemPlay(player, (zOneLinerTypes)8);
 #endif
     return IdleCB(tran, anim);
@@ -308,7 +308,7 @@ U32 zPlayerIdle::BackPlayerHitCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zPlayerIdle::IdleAnyCheck(xAnimTransition*, xAnimSingle*)
 {
-#if GAME == RAT
+#if RAT
     return GetCommonPlayer()->GetSpeed() == 0;
 #else
     return !player->GetJump() && player->GetSpeed() == 0;
@@ -334,7 +334,7 @@ U32 zPlayerIdle::InactiveCheck(xAnimTransition*, xAnimSingle*)
     return !GetCommonPlayer()->IsBadlyHurt() && GetCommonPlayer()->extraIdleTimer >= xglobals->sceneCur->parameters->extraIdleDelay;
 }
 
-#if GAME == ROTU
+#if ROTU
 U32 zPlayerIdle::AIInactiveCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     if (player->IsHumanControlled()) {
@@ -389,7 +389,7 @@ void zPlayerIdle::IdleBeforeHandler(xAnimPlay*, xAnimState* state, xAnimFile** e
         state->Data = idles[xrand_RandomInt32() % idleCount];
 }
 
-#if GAME == RAT
+#if RAT
 U32 zPlayerIdle::StartWalkDoneCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     return IdleAnyCheck(tran, anim) && anim->Time > PLAYER_WALK_MIN_TIME;
@@ -398,7 +398,7 @@ U32 zPlayerIdle::StartWalkDoneCheck(xAnimTransition* tran, xAnimSingle* anim)
 
 void zPlayerSkidStop::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewStateMany(table, "SkidStop01", 2, AnimState_EndTransition, 0x9, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
 #else
     NewStateMany(table, "SkidStop01", 2, AnimState_EndTransition, 0x809, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
@@ -419,11 +419,11 @@ void zPlayerSkidStop::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Defeated, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Punch, table, GetTransitionString());
-#if GAME == ROTU
+#if ROTU
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Nuke, table, GetTransitionString());
 #endif
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_SwitchLever, table, GetTransitionString());
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_ActionLaunch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_UseLookoutPoint, table, GetTransitionString());
 #endif
@@ -452,7 +452,7 @@ U32 zPlayerSkidStop::IdleEnemyStopCheck(xAnimTransition*, xAnimSingle*)
            GetCommonPlayer()->GetRunTimer() > GetCommonPlayer()->GetMinimumRunTime();
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerWalkStart::AddStates(xAnimTable* table)
 {
     NewState(table, "StartWalk01", AnimState_EndTransition, 0xD, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
@@ -505,7 +505,7 @@ void zPlayerWalkStart::Update(F32 dt)
 
 void zPlayerWalk::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "Walk01", AnimState_EndLoop, 0x12, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
 #else
     NewStateMany(table, "Walk01", 2, AnimState_EndLoop, 0x812, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
@@ -525,11 +525,11 @@ void zPlayerWalk::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Hit, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Punch, table, GetTransitionString());
-#if GAME == ROTU
+#if ROTU
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Nuke, table, GetTransitionString());
 #endif
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_SwitchLever, table, GetTransitionString());
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_ActionLaunch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Chargeboard, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_UseLookoutPoint, table, GetTransitionString());
@@ -541,7 +541,7 @@ void zPlayerWalk::AddActionTransitions(xAnimTable* table)
     defeated->AddMovingTransitionsFrom(table, GetTransitionString());
 
     zPlayerRun* run = (zPlayerRun*)manager->GetAction(ezCommonPlayerActions_Run);
-#if GAME == RAT
+#if RAT
     run->AddWalkTransitionsFrom(table, "Walk01");
 #else
     run->AddWalkNormalTransitionsFrom(table, "Walk01");
@@ -553,7 +553,7 @@ void zPlayerWalk::AddActionTransitions(xAnimTable* table)
 
 void zPlayerWalk::AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags)
 {
-#if GAME == RAT
+#if RAT
     AddActionTransition(table, fromStates, "Walk01", anWalkCheck, priority, blend, flags, userFlags);
 #else
     AddActionTransition(table, fromStates, "Walk01", anWalkNormalCheck, priority, blend, flags, userFlags);
@@ -561,7 +561,7 @@ void zPlayerWalk::AddTransitionsFrom(xAnimTable* table, const char* fromStates, 
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerWalk::AddRunTransitionsFrom(xAnimTable* table, const char* fromStates)
 {
     xAnimTableNewTransition(table, fromStates, "Walk01", anWalkCheck, NULL, AnimTransition_TimeKeep, 0, 0.0f, 0.0f, 1100, 0, 0.0f);
@@ -595,7 +595,7 @@ U32 zPlayerWalk::WalkEnemyCheck(xAnimTransition*, xAnimSingle*)
 }
 #endif
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 void zPlayerRun::AddTweaks()
 {
     const char* prefix = "Player|Run|";
@@ -607,7 +607,7 @@ void zPlayerRun::AddTweaks()
 
 void zPlayerRun::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "Run01", AnimState_EndLoop, 0x13, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "RunFastStart01", AnimState_EndTransition, 0x13, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "RunFastCycle01", AnimState_EndLoop, 0x15, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
@@ -617,7 +617,7 @@ void zPlayerRun::AddStates(xAnimTable* table)
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerRun::AddInternalTransitions(xAnimTable* table)
 {
     xAnimTableNewTransition(table, "Run#", "RunFastStart01", anFastRunCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
@@ -638,11 +638,11 @@ void zPlayerRun::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Hit, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Punch, table, GetTransitionString());
-#if GAME == ROTU
+#if ROTU
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Nuke, table, GetTransitionString());
 #endif
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_SwitchLever, table, GetTransitionString());
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_ActionLaunch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Chargeboard, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_WallRun, table, GetTransitionString());
@@ -652,7 +652,7 @@ void zPlayerRun::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Dash, table, GetTransitionString());
 #endif
 
-#if GAME == RAT
+#if RAT
     zPlayerJump* jump = (zPlayerJump*)manager->GetAction(ezCommonPlayerActions_Jump);
     jump->AddRunningTransitionsFrom(table, GetTransitionString());
 #else
@@ -667,7 +667,7 @@ void zPlayerRun::AddActionTransitions(xAnimTable* table)
     defeated->AddMovingTransitionsFrom(table, GetTransitionString());
 
     zPlayerWalk* walk = (zPlayerWalk*)manager->GetAction(ezCommonPlayerActions_Walk);
-#if GAME == RAT
+#if RAT
     walk->AddRunTransitionsFrom(table, "Run01");
 #else
     walk->AddRunNormalTransitionsFrom(table, "Run01");
@@ -679,7 +679,7 @@ void zPlayerRun::AddActionTransitions(xAnimTable* table)
 
 void zPlayerRun::AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags)
 {
-#if GAME == RAT
+#if RAT
     AddActionTransition(table, fromStates, "Run01", anRunCheck, priority, blend, flags, userFlags);
 #else
     AddActionTransition(table, fromStates, "Run01", anRunNormalCheck, priority, blend, flags, userFlags);
@@ -687,7 +687,7 @@ void zPlayerRun::AddTransitionsFrom(xAnimTable* table, const char* fromStates, U
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerRun::AddWalkTransitionsFrom(xAnimTable* table, const char* fromStates)
 {
     AddActionTransition(table, fromStates, "Run01", anRunCheck, 1100, 0.0f, AnimTransition_TimeKeep, 0);
@@ -744,7 +744,7 @@ U32 zPlayerRun::RunEnemyCheck(xAnimTransition*, xAnimSingle*)
 
 void zPlayerSlip::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "Slip01", AnimState_EndLoop, 0x2, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
 #else
     NewState(table, "Slip01", AnimState_EndLoop, 0x802, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
@@ -762,11 +762,11 @@ void zPlayerSlip::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Hit, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Punch, table, GetTransitionString());
-#if GAME == ROTU
+#if ROTU
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Nuke, table, GetTransitionString());
 #endif
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_SwitchLever, table, GetTransitionString());
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_ActionLaunch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_UseLookoutPoint, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Chargeboard, table, GetTransitionString());
@@ -788,7 +788,7 @@ void zPlayerSlip::AddTransitionsFrom(xAnimTable* table, const char* fromStates, 
 
 U32 zPlayerSlip::SlipCheck(xAnimTransition*, xAnimSingle*)
 {
-#if GAME == RAT
+#if RAT
     return GetCommonPlayer()->GetSpeed() > 0 && GetCommonPlayer()->GetSurfSlickRatio() != 0.0f;
 #else
     return !player->GetJump() && player->GetSpeed() > 0 && player->GetSurfSlickRatio() != 0.0f;
@@ -798,7 +798,7 @@ U32 zPlayerSlip::SlipCheck(xAnimTransition*, xAnimSingle*)
 namespace
 {
     const char* JUMP_START_DEFAULT_STATE = "JumpStart01";
-#if GAME == RAT
+#if RAT
     xTWEAKABLE F32 JUMP_TIME_TOTAL = 0.3f;
     xTWEAKABLE F32 JUMP_TIME_DECEL = 0.1f;
     xTWEAKABLE F32 JUMP_TIME_CONST = JUMP_TIME_TOTAL - JUMP_TIME_DECEL;
@@ -827,7 +827,7 @@ namespace
 #endif
 }
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 void zPlayerJump::AddTweaks()
 {
     static const tweak_callback recalcJumpParamsCB = { RecalcJumpParams };
@@ -846,7 +846,7 @@ void zPlayerJump::AddTweaks()
 }
 #endif
 
-#if GAME == RAT
+#if RAT
 void zPlayerJump::AddStates(xAnimTable* table)
 {
     NewStateMany(table, JUMP_START_DEFAULT_STATE, 2, AnimState_EndTransition, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL);
@@ -858,7 +858,7 @@ void zPlayerJumpStart::AddStates(xAnimTable* table)
 }
 #endif
 
-#if GAME == RAT
+#if RAT
 void zPlayerJump::AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags)
 #else
 void zPlayerJumpStart::AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags)
@@ -867,7 +867,7 @@ void zPlayerJumpStart::AddTransitionsFrom(xAnimTable* table, const char* fromSta
     AddActionTransition(table, fromStates, JUMP_START_DEFAULT_STATE, anJumpCheck, priority, blend, flags, userFlags);
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerJump::AddActionTransitions(xAnimTable* table)
 #else
 void zPlayerJumpStart::AddActionTransitions(xAnimTable* table)
@@ -876,7 +876,7 @@ void zPlayerJumpStart::AddActionTransitions(xAnimTable* table)
     zPlayerFall* fall = (zPlayerFall*)manager->GetAction(ezCommonPlayerActions_Fall);
     fall->AddMatchedTransitionsFrom(table, "JumpStart{#}");
 
-#if GAME == RAT
+#if RAT
     zPlayerDoubleJump* doubleJump = (zPlayerDoubleJump*)manager->GetAction(ezCommonPlayerActions_DoubleJump);
     doubleJump->AddMatchedTransitionsFrom(table, "JumpStart{#}");
 #endif
@@ -886,7 +886,7 @@ void zPlayerJumpStart::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Hit, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Defeated, table, GetTransitionString());
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_PoleSwing, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Tightrope, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_BoardLaunch, table, GetTransitionString());
@@ -894,13 +894,13 @@ void zPlayerJumpStart::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_WallClimb, table, GetTransitionString());
 #endif
 
-#if GAME == ROTU
+#if ROTU
     zPlayerDefeated* defeated = (zPlayerDefeated*)manager->GetAction(ezCommonPlayerActions_Defeated);
     defeated->AddFallTransitionsFrom(table, GetTransitionString());
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerJump::AddRunningTransitionsFrom(xAnimTable* table, const char* fromStates)
 #else
 void zPlayerJumpStart::AddRunningTransitionsFrom(xAnimTable* table, const char* fromStates)
@@ -909,7 +909,7 @@ void zPlayerJumpStart::AddRunningTransitionsFrom(xAnimTable* table, const char* 
     AddActionTransition(table, fromStates, "JumpStart02", anJumpCheck, 1000, 0.15f, 0, 0);
 }
 
-#if GAME == RAT
+#if RAT
 U32 zPlayerJump::JumpCheck(xAnimTransition*, xAnimSingle*)
 {
     return (player->GetPlayerInput().pressed.jump &&
@@ -1070,7 +1070,7 @@ void zPlayerJumpStart::Begin()
 
 void zPlayerFall::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewStateMany(table, "Fall01", 2, AnimState_EndTransition, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL);
     NewStateMany(table, "FallHigh01", 2, AnimState_EndLoop, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL);
 #else
@@ -1089,7 +1089,7 @@ void zPlayerFall::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Ledge, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Hit, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, GetTransitionString());
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Tightrope, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_RopeClimb, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_PoleSwing, table, GetTransitionString());
@@ -1098,7 +1098,7 @@ void zPlayerFall::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_WallClimb, table, GetTransitionString());
 #endif
 
-#if GAME == ROTU
+#if ROTU
     zPlayerDefeated* defeated = (zPlayerDefeated*)manager->GetAction(ezCommonPlayerActions_Defeated);
     defeated->AddFallTransitionsFrom(table, GetTransitionString());
 #endif
@@ -1107,7 +1107,7 @@ void zPlayerFall::AddActionTransitions(xAnimTable* table)
     zPlayerLand* land = (zPlayerLand*)manager->GetAction(ezCommonPlayerActions_Land);
     land->AddHighTransitionsFrom(table, "FallHigh#");
 
-#if GAME == RAT
+#if RAT
     zPlayerDoubleJump* doubleJump = (zPlayerDoubleJump*)manager->GetAction(ezCommonPlayerActions_DoubleJump);
     doubleJump->AddMatchedTransitionsFrom(table, "Fall{#}");
 #endif
@@ -1135,7 +1135,7 @@ void zPlayerFall::AddMatchedTransitionsFrom(xAnimTable* table, const char* fromS
 
 void zPlayerLand::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "Land01", AnimState_EndTransition, 0xA, 1.0f, NULL, NULL, 0.0f, NULL, anLandBeforeEnter);
     NewState(table, "Land02", AnimState_EndTransition, 0xB, 1.0f, NULL, NULL, 0.0f, NULL, anLandBeforeEnter);
 #else
@@ -1155,7 +1155,7 @@ void zPlayerLand::AddInternalTransitions(xAnimTable* table)
 void zPlayerLand::AddActionTransitions(xAnimTable* table)
 {
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Jump, table, "Land01 LandHigh02");
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Dodge, table, "Land01 LandHigh#");
 #else
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Dodge, table, "Land01 Land02 LandHigh#");
@@ -1170,11 +1170,11 @@ void zPlayerLand::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Launch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Defeated, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Punch, table, GetTransitionString());
-#if GAME == ROTU
+#if ROTU
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Nuke, table, GetTransitionString());
 #endif
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_SwitchLever, table, GetTransitionString());
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_ActionLaunch, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_UseLookoutPoint, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Chargeboard, table, GetTransitionString());
@@ -1185,7 +1185,7 @@ void zPlayerLand::AddActionTransitions(xAnimTable* table)
     zPlayerIdle* idle = (zPlayerIdle*)manager->GetAction(ezCommonPlayerActions_Idle);
     idle->AddRunningLandTransitionsFrom(table, "Land02");
 
-#if GAME == RAT
+#if RAT
     zPlayerJump* jump = (zPlayerJump*)manager->GetAction(ezCommonPlayerActions_Jump);
     jump->AddRunningTransitionsFrom(table, "Land02");
 #else
@@ -1195,7 +1195,7 @@ void zPlayerLand::AddActionTransitions(xAnimTable* table)
 
     zCommonPlayerActionsNormalTransitions(manager, table, "Land# LandHigh02", 1000, 0.0f);
 
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Dash, table, GetTransitionString());
 #endif
 }
@@ -1218,7 +1218,7 @@ void zPlayerLand::AddHighTransitionsFrom(xAnimTable* table, const char* fromStat
 
 void zPlayerLand::Begin()
 {
-#if GAME == RAT
+#if RAT
     GetCommonPlayer()->EmitDust();
 #else
     player->EmitDust();
@@ -1321,7 +1321,7 @@ namespace
         attack->state = stateID;
         attack->attackStart = 0.0f;
         attack->attackEnd = 3.0f;
-#if GAME == RAT
+#if RAT
         attack->attackRadius = 1.0f;
 #else
         attack->attackRadius = 1.3f;
@@ -1346,7 +1346,7 @@ void zPlayerDodge::AddActionTransitions(xAnimTable* table)
 {
     zCommonPlayerActionsNormalTransitions(manager, table, "Dodge*", 1000, 0.15f);
     AddActionTransition(table, "Dodge*", JUMP_START_DEFAULT_STATE, anDodgeJumpCheck, 1000, 0.1f, 0, 0);
-#if GAME == RAT
+#if RAT
     AddActionTransition(table, "Dodge*", "Walk01", anDodgeWalkCheck, 1000, 0.2f, 0, 0);
     AddActionTransition(table, "Dodge*", "Run01", anDodgeRunCheck, 1000, 0.2f, 0, 0);
 #else
@@ -1356,7 +1356,7 @@ void zPlayerDodge::AddActionTransitions(xAnimTable* table)
     AddActionTransition(table, "Dodge*", "Run02", anDodgeRun2Check, 1000, 0.2f, 0, 0);
 #endif
     AddActionTransition(table, "Dodge*", "AttackPunch1L01", anDodgePunchCheck, 1000, 0.1f, 0, 0);
-#if GAME == ROTU
+#if ROTU
     AddActionTransition(table, "Dodge*", "NukeMove01", anDodgeNukeCheck, 1000, 0.1f, 0, 0);
 #endif
 
@@ -1435,7 +1435,7 @@ void zPlayerDodge::End()
     StopDodgeBlur();
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerDodge::Timestep(F32)
 {
 }
@@ -1518,7 +1518,7 @@ U32 zPlayerDodge::DodgeJumpCheck(xAnimTransition* tran, xAnimSingle* anim)
         return 0;
     }
 
-#if GAME == RAT
+#if RAT
     zPlayerJump* jump = (zPlayerJump*)manager->GetAction(ezCommonPlayerActions_Jump);
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 1424 : 1418, jump, "In order for this transition to exist, there should be a jump");
     return jump->JumpCheck(tran, anim);
@@ -1528,7 +1528,7 @@ U32 zPlayerDodge::DodgeJumpCheck(xAnimTransition* tran, xAnimSingle* anim)
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 U32 zPlayerDodge::DodgeWalkCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     if (anim->Time < zPlayerDodge_delay) {
@@ -1603,7 +1603,7 @@ U32 zPlayerDodge::DodgePunchCheck(xAnimTransition* tran, xAnimSingle* anim)
     return action->PunchButtonCheck(tran, anim);
 }
 
-#if GAME == ROTU
+#if ROTU
 U32 zPlayerDodge::DodgeNukeCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     if (anim->Time < zPlayerDodge_delay) {
@@ -1615,7 +1615,7 @@ U32 zPlayerDodge::DodgeNukeCheck(xAnimTransition* tran, xAnimSingle* anim)
 }
 #endif
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 void zPlayerDodge::AddTweaks()
 {
     const char* prefix = "Player|Dodge|";
@@ -1630,7 +1630,7 @@ void zPlayerDodge::AddTweaks()
 
 void zPlayerLedge::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "LedgeGrab01", AnimState_EndTransition, 0x80);
     NewState(table, "LedgeUp01", AnimState_EndTransition, 0x40000A0);
 #else
@@ -1670,7 +1670,7 @@ void zPlayerLedge::AddActionTransitions(xAnimTable* table)
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Hit, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Defeated, table, GetTransitionString());
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Punch, table, GetTransitionString());
-#if GAME == ROTU
+#if ROTU
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_Nuke, table, GetTransitionString());
 #endif
 
@@ -1694,7 +1694,7 @@ U32 zPlayerLedge::LedgeGrabCheck(xAnimTransition*, xAnimSingle*)
 
 void zPlayerLedge::Begin()
 {
-#if GAME == ROTU
+#if ROTU
     player->SetJump(NULL);
 #endif
     player->Clear_collisionOn();
@@ -1734,7 +1734,7 @@ void zPlayerLedge::Update(F32 dt)
 
 void zPlayerHit::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "HitFront01", AnimState_EndTransition, 0x1020);
     NewState(table, "HitBack01", AnimState_EndTransition, 0x1020);
 #else
@@ -1779,7 +1779,7 @@ U32 zPlayerHit::HitBackCheck(xAnimTransition*, xAnimSingle*)
 
 void zPlayerLaunch::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "LaunchFront01", AnimState_EndLoop, 0x1020);
     NewState(table, "LaunchBack01", AnimState_EndLoop, 0x1020);
     NewState(table, "LaunchLandFront01", AnimState_EndTransition, 0x1020);
@@ -1807,11 +1807,11 @@ void zPlayerLaunch::AddActionTransitions(xAnimTable* table)
     zPlayerDefeated* defeated = (zPlayerDefeated*)manager->GetAction(ezCommonPlayerActions_Defeated);
     defeated->AddLandFrontTransitionsFrom(table, "LaunchFront01");
     defeated->AddLandBackTransitionsFrom(table, "LaunchBack01");
-#if GAME == ROTU
+#if ROTU
     defeated->AddFallTransitionsFrom(table, "Launch*");
 #endif
 
-#if GAME == RAT
+#if RAT
     manager->AddStandardTransitionsTo(ezCommonPlayerActions_FallToDeath, table, "Launch*");
 #endif
 }
@@ -1851,7 +1851,7 @@ U32 zPlayerLaunch::LaunchBackCheck(xAnimTransition*, xAnimSingle*)
     return GetCommonPlayer()->currentHitType == zCommonPlayer::eHitType_BackAir;
 }
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 void zPlayerDefeated::AddTweaks()
 {
 }
@@ -1859,18 +1859,18 @@ void zPlayerDefeated::AddTweaks()
 
 void zPlayerDefeated::Begin()
 {
-#if GAME == ROTU
+#if ROTU
     player->GetCombat()->currentHitPoints = 0;
     player->ClearCurrentAction();
 #endif
     zOneLinerSystemPlay(player, (zOneLinerTypes)6);
     player->playStats.timesDefeated++;
-#if GAME == ROTU
+#if ROTU
     recoverTimer = 0.0f;
 #endif
     player->Set_defeated(true);
 
-#if GAME == ROTU
+#if ROTU
     if (!player->Get_humanPlayer()) {
         player->GetHelperAI().Reset();
     }
@@ -1897,7 +1897,7 @@ void zPlayerDefeated::Begin()
 
 void zPlayerDefeated::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "DefeatedBeginStand01", AnimState_EndStop, 0x20);
     NewState(table, "DefeatedBeginMove01", AnimState_EndStop, 0x20);
     NewState(table, "DefeatedBeginLandBack01", AnimState_EndStop, 0x20);
@@ -1915,7 +1915,7 @@ void zPlayerDefeated::AddStates(xAnimTable* table)
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 U32 zPlayerDefeated::FallHitCheck(xAnimTransition*, xAnimSingle*)
 {
     return player->IsFloorColliding();
@@ -1933,7 +1933,7 @@ U32 zPlayerDefeated::DeathCheck(xAnimTransition*, xAnimSingle*)
     return player->IsDead();
 }
 
-#if GAME == ROTU
+#if ROTU
 U32 zPlayerDefeated::FallToDeathCheck(xAnimTransition*, xAnimSingle*)
 {
     return player->currentHitType == zCommonPlayer::eHitType_InfiniteFall;
@@ -1950,7 +1950,7 @@ U32 zPlayerDefeated::LandDeadCheck(xAnimTransition* tran, xAnimSingle* anim)
     return LandCheck(tran, anim) && player->IsDead();
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerDefeated::Update(F32 dt)
 {
     player->DefaultUpdate(dt);
@@ -2132,7 +2132,7 @@ void zPlayerDefeated::AddGooTransitionsFrom(xAnimTable* table, const char* fromS
 void zPlayerDefeated::AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags)
 {
     AddActionTransition(table, fromStates, "DefeatedBeginStand01", anDeathCheck, priority, blend, flags, userFlags);
-#if GAME == ROTU
+#if ROTU
     AddGooTransitionsFrom(table, fromStates, priority, blend, flags, userFlags);
 #endif
 }
@@ -2140,12 +2140,12 @@ void zPlayerDefeated::AddTransitionsFrom(xAnimTable* table, const char* fromStat
 void zPlayerDefeated::AddMovingTransitionsFrom(xAnimTable* table, const char* fromStates)
 {
     AddActionTransition(table, fromStates, "DefeatedBeginMove01", anDeathCheck, 1000, 0.0f, 0, 0);
-#if GAME == ROTU
+#if ROTU
     AddGooTransitionsFrom(table, fromStates);
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 void zPlayerDefeated::AddFallTransitionsFrom(xAnimTable* table, const char* fromStates)
 {
     AddActionTransition(table, fromStates, "DefeatedInfiniteFall01", anFallToDeathCheck, 1002, 0.2f, 0, 0);
@@ -2156,7 +2156,7 @@ void zPlayerDefeated::AddFallTransitionsFrom(xAnimTable* table, const char* from
 void zPlayerDefeated::AddLandFrontTransitionsFrom(xAnimTable* table, const char* fromStates)
 {
     AddActionTransition(table, fromStates, "DefeatedBeginLandFront01", anLandDeadCheck, 1001, 0.0f, 0, 0);
-#if GAME == ROTU
+#if ROTU
     AddGooTransitionsFrom(table, fromStates);
 #endif
 }
@@ -2164,12 +2164,12 @@ void zPlayerDefeated::AddLandFrontTransitionsFrom(xAnimTable* table, const char*
 void zPlayerDefeated::AddLandBackTransitionsFrom(xAnimTable* table, const char* fromStates)
 {
     AddActionTransition(table, fromStates, "DefeatedBeginLandBack01", anLandDeadCheck, 1001, 0.0f, 0, 0);
-#if GAME == ROTU
+#if ROTU
     AddGooTransitionsFrom(table, fromStates);
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 namespace
 {
     xTWEAKABLE F32 FALL_DISTANCE_LIMIT = 100.0f;
@@ -2230,7 +2230,7 @@ void zPlayerFallToDeath::Update(F32 dt)
 
 void zPlayerCheat::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "Cheat01", AnimState_EndLoop, 2, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
 #else
     NewState(table, "Cheat01", AnimState_EndLoop, 0x802, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
@@ -2254,7 +2254,7 @@ U32 zPlayerCheat::CheatEndCheck(xAnimTransition*, xAnimSingle*)
     return !player->IsCheating();
 }
 
-#if GAME == RAT
+#if RAT
 xTWEAKABLE F32 zPlayerPunchInterruptTime = 0.275f;
 xTWEAKABLE bool zPlayerPunchForceFinishingMoves = false;
 #else
@@ -2268,7 +2268,7 @@ void zPlayerPunch::AddStates(xAnimTable* table)
     NewState(table, "AttackPunch2L01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "AttackPunch3L01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "AttackPunch4L01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
-#if GAME == ROTU
+#if ROTU
     NewState(table, "AttackPunch5L01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "AttackPunch6L01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
 #endif
@@ -2276,7 +2276,7 @@ void zPlayerPunch::AddStates(xAnimTable* table)
     NewState(table, "AttackPunch2R01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "AttackPunch3R01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "AttackPunch4R01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
-#if GAME == ROTU
+#if ROTU
     NewState(table, "AttackPunch5R01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
     NewState(table, "AttackPunch6R01", AnimState_EndTransition, 0x4000007, 1.0f, NULL, NULL, 0.0f, NULL, xAnimDefaultBeforeEnter);
 #endif
@@ -2301,35 +2301,35 @@ void zPlayerPunch::AddInternalTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "AttackPunch1R01", "AttackPunch2L01", anPunchFinishCheck, anPunch2CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
     xAnimTableNewTransition(table, "AttackPunch1R01", "AttackPunch1L01", anPunchNoFinishCheck, anPunch1CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 
-#if GAME == RAT
+#if RAT
     xAnimTableNewTransition(table, "AttackPunch2L01", "AttackPunch3R01", anPunchFinishCheck, anPunch3CB, 0, 0, 0.0f, 0.0f, 1010, 0, 0.08f);
 #else
     xAnimTableNewTransition(table, "AttackPunch2L01", "AttackPunch3R01", anPunchFinishCheck0, anPunch3CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 #endif
     xAnimTableNewTransition(table, "AttackPunch2L01", "AttackPunch1R01", anPunchNoFinishCheck, anPunch1CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 
-#if GAME == RAT
+#if RAT
     xAnimTableNewTransition(table, "AttackPunch2R01", "AttackPunch3L01", anPunchFinishCheck, anPunch3CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 #else
     xAnimTableNewTransition(table, "AttackPunch2R01", "AttackPunch3L01", anPunchFinishCheck0, anPunch3CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 #endif
     xAnimTableNewTransition(table, "AttackPunch2R01", "AttackPunch1L01", anPunchNoFinishCheck, anPunch1CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 
-#if GAME == RAT
+#if RAT
     xAnimTableNewTransition(table, "AttackPunch3L01", "AttackPunch4R01", anPunchFinishCheck, anPunch4CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 #else
     xAnimTableNewTransition(table, "AttackPunch3L01", "AttackPunch4R01", anPunchFinishCheck0, anPunch4CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 #endif
     xAnimTableNewTransition(table, "AttackPunch3L01", "AttackPunch1R01", anPunchNoFinishCheck, anPunch1CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 
-#if GAME == RAT
+#if RAT
     xAnimTableNewTransition(table, "AttackPunch3R01", "AttackPunch4L01", anPunchFinishCheck, anPunch4CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 #else
     xAnimTableNewTransition(table, "AttackPunch3R01", "AttackPunch4L01", anPunchFinishCheck0, anPunch4CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 #endif
     xAnimTableNewTransition(table, "AttackPunch3R01", "AttackPunch1L01", anPunchNoFinishCheck, anPunch1CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 
-#if GAME == RAT
+#if RAT
     xAnimTableNewTransition(table, "AttackPunch4L01", "AttackPunch1R01", anPunchNoFinishCheck, anPunch1CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
 
     xAnimTableNewTransition(table, "AttackPunch4R01", "AttackPunch1L01", anPunchNoFinishCheck, anPunch1CB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
@@ -2386,7 +2386,7 @@ void zPlayerPunch::End()
 
 void zPlayerPunch::AddTransitionsFrom(xAnimTable* table, const char* fromStates, U16 priority, F32 blend, U32 flags, U32 userFlags)
 {
-#if GAME == RAT
+#if RAT
     AddActionTransition(table, fromStates, "AttackPunch1L01", anPunchButtonCheck, priority, blend, flags, userFlags);
 #else
     AddActionTransition(table, fromStates, "AttackPunch1L01", anPunchButtonCheck, priority, 0.08f, flags, userFlags);
@@ -2420,14 +2420,14 @@ U32 zPlayerPunch::PunchFinishCheck(xAnimTransition*, xAnimSingle* anim)
         return 0;
     }
 
-#if GAME == RAT
+#if RAT
     return player->GetPlayerInput().pressed.actionMove && (GetCommonPlayer()->finishingMove || zPlayerPunchForceFinishingMoves);
 #else
     return player->GetPlayerInput().pressed.actionMove && player->finishingMove;
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 U32 zPlayerPunch::PunchFinishCheck0(xAnimTransition* tran, xAnimSingle* anim)
 {
     if (player->GetUpgradeLevel(ezCommonPlayerUpgradeType_Melee) == ezCommonPlayerUpgradeLevel_Normal) {
@@ -2479,7 +2479,7 @@ U32 zPlayerPunch::PunchNoFinishCheck2(xAnimTransition* tran, xAnimSingle* anim)
 
 U32 zPlayerPunch::Punch1CB(xAnimTransition*, xAnimSingle*)
 {
-#if GAME == RAT
+#if RAT
     GetCommonPlayer()->finishingMove = FALSE;
     zOneLinerSystemPlay(player, (zOneLinerTypes)0);
 #else
@@ -2490,7 +2490,7 @@ U32 zPlayerPunch::Punch1CB(xAnimTransition*, xAnimSingle*)
 
 U32 zPlayerPunch::Punch2CB(xAnimTransition*, xAnimSingle*)
 {
-#if GAME == RAT
+#if RAT
     GetCommonPlayer()->finishingMove = FALSE;
     zOneLinerSystemPlay(player, (zOneLinerTypes)0);
 #else
@@ -2530,14 +2530,14 @@ void zPlayerPunch::Update(F32 dt)
     }
 
     player->model->Anim->Single->BilinearLerp[0] = lerp;
-#if GAME == RAT
+#if RAT
     player->DefaultUpdate(dt);
 #else
     player->DefaultUpdate(dt, false);
 #endif
 }
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 void zPlayerPunch::AddTweaks()
 {
     xTWEAK("Player|Melee|Punch Delay", &zPlayerPunchInterruptTime, 0.0f, 10.0f, NULL, NULL, 0);
@@ -2546,7 +2546,7 @@ void zPlayerPunch::AddTweaks()
 }
 #endif
 
-#if GAME == ROTU
+#if ROTU
 void zPlayerNuke::Begin()
 {
     player->Set_Invincibility();
@@ -2594,7 +2594,7 @@ void zPlayerInteraction::Begin()
 
 void zPlayerInteraction::End()
 {
-#if GAME == RAT
+#if RAT
     if (GetCommonPlayer()->currAction) {
         zEntEvent(GetCommonPlayer()->currAction, eEventStop);
         GetCommonPlayer()->currAction = NULL;
@@ -2618,7 +2618,7 @@ U32 zPlayerInteraction::StartCheck(zInteractionType type)
     return GetCommonPlayer()->autoMoveMode == zCommonPlayer::eAutoMoveOff;
 }
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 void zPlayerSwitchLever::AddTweaks()
 {
     char prefix[256];
@@ -2629,7 +2629,7 @@ void zPlayerSwitchLever::AddTweaks()
 
 void zPlayerSwitchLever::AddStates(xAnimTable* table)
 {
-#if GAME == RAT
+#if RAT
     NewState(table, "SwitchLeverOff01", AnimState_EndTransition, 0x2020);
     NewState(table, "SwitchLeverOn01", AnimState_EndTransition, 0x2020);
     NewState(table, "SwitchLeverOnLand01", AnimState_EndTransition, 0x2020);
@@ -2689,7 +2689,7 @@ U32 zPlayerSwitchLever::TurnOffCheck(xAnimTransition*, xAnimSingle*)
 
 void zPlayerSwitchLever::Update(F32 dt)
 {
-#if GAME == RAT
+#if RAT
     player->DefaultUpdate(dt);
     if (GetCommonPlayer()->currAction && !started && player->model->Anim->Single->Time >= switchTime) {
         started = true;
@@ -2721,7 +2721,7 @@ void zPlayerSwitchLever::End()
     GetCommonPlayer()->Clear_Invincibility();
 }
 
-#if GAME == RAT
+#if RAT
 namespace
 {
     xTWEAKABLE F32 FILL_RATE = 1.0f;

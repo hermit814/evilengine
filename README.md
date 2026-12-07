@@ -60,13 +60,22 @@ code is decompiled.
   - `SB` - SpongeBob SquarePants: Battle for Bikini Bottom
   - `SD2` - Scooby-Doo! Night of 100 Frights
 - `src/<sdk>` - the SDKs and libraries (dolphin, rwsdk, PowerPC_EABI_Support, bink, fmod, revolution).
-- `include/game.h` - the games in release order, from `N100F` (Scooby-Doo) to `RAT`.
 - `config/<GAME>/<VERSION>/<CONFIG>/` - the configuration for each build that has an original to match.
 
-Code that differs between games is separated at compile time with `#if` checks on `GAME`, such as `#if GAME >= RAT`:
+Each build sets one flag per game. Its own game's flag is 1, and the others are 0:
+
+- `N100F` - Scooby-Doo! Night of 100 Frights
+- `BFBB` - SpongeBob SquarePants: Battle for Bikini Bottom
+- `TSSM` - The SpongeBob SquarePants Movie
+- `INCREDIBLES` - The Incredibles
+- `ROTU` - The Incredibles: Rise of the Underminer
+- `RAT` - Ratatouille
+
+Code that differs between games is separated at compile time with `#if` checks on these flags, such as `#if RAT` or
+`#if RAT || ROTU`:
 
 ```cpp
-#if GAME >= RAT
+#if RAT
 void xRayHitsSceneFlags(xScene* sc, const xRay3* r, xCollis* coll, U8 collType, U8 chk);
 #else
 void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk);

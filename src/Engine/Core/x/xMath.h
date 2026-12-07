@@ -94,7 +94,7 @@ void xMathTest(); // UNUSED
 void xcossin3fast(F32&, F32&, F32&, F32&, F32&, F32&, F32, F32, F32); // UNUSED
 S32 xeqtwt(F32 a, F32 b, F32 x); // UNUSED
 F32 xquant(F32 x, F32 t); // UNUSED
-#if GAME == RAT
+#if RAT
 #define xatof xStrParseFloat // ALIAS (evilengine)
 #else
 F32 xatof(const char* x);

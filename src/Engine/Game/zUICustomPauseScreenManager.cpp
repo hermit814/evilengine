@@ -14,7 +14,7 @@
 #include "zUI.h"
 #include "zUICustomLevelManager.h"
 #include "zUICustomSysMessage.h"
-#if GAME == ROTU
+#if ROTU
 #include "zPlayer.h"
 #include "zUICustomArtworkManager.h"
 #include "zUICustomHUD.h"
@@ -83,7 +83,7 @@ bool zUICustomPauseScreenManager::HandleEvent(xBase* from, U32 toEvent, const F3
             xTRCPadReOrder();
             globals.autoSaveFeature = false;
             globals.UnlimitedNukes = false;
-#if GAME == ROTU
+#if ROTU
             pUICustomHUDManager->SetFROMasterCheat(false);
             pUICustomHUDManager->SetMRIMasterCheat(false);
             pUICustomArtworkManager->LockAll();

@@ -21,7 +21,7 @@
 #include "zNPCCommon.h"
 #include "zScene.h"
 #include "zSurface.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -348,7 +348,7 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
     hitSource = _hitSource;
 
     xScene& scene = *globals.sceneCur;
-#if GAME == RAT
+#if RAT
     zCommonPlayer* player = (zCommonPlayer*)CURPLAYERS[0];
 #else
     zCommonPlayer* player = (zCommonPlayer*)CURPLAYERS.GetMrI();
@@ -727,7 +727,7 @@ DECOMP_FORCEACTIVE(
 void zIncrediSlamMgr::Update(F32 dt)
 {
     if (zIncrediSlam::isStartOnKey) {
-#if GAME == RAT
+#if RAT
         zPlayer* player = CURPLAYERS[0];
 #else
         zPlayer* player = CURPLAYERS.GetMrI();

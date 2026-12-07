@@ -10,7 +10,7 @@
 #include "zMeshCircle.h"
 #include "zNPCMgr.h"
 #include "zPlayerContainer.h"
-#if GAME == ROTU
+#if ROTU
 #include "zPlayer.h"
 #endif
 
@@ -40,20 +40,20 @@ void zNavigationMesh::Init(xNavigationMeshAsset* asset)
 void zNavigationMesh::SceneReset()
 {
     zNavigationMesh* activeNavMesh = zNavigationMesh::activeNavMesh;
-#if GAME == RAT
+#if RAT
     if (!activeNavMesh)
         return;
 #endif
 
     zNavigationMesh* curNavMesh = activeNavMesh;
-#if GAME == RAT
+#if RAT
     if (curNavMesh) {
 #endif
         do {
             xBaseInit(curNavMesh, curNavMesh->mAsset);
             curNavMesh = curNavMesh->nextNavMesh;
         } while (curNavMesh != activeNavMesh);
-#if GAME == RAT
+#if RAT
     }
 
     if (activeNavMesh)
@@ -146,7 +146,7 @@ void zNavigationMesh::SetNavigationMeshActive()
     SetEnable(true);
     activeNavMesh = this;
 
-#if GAME == ROTU
+#if ROTU
     zPlayer::SwitchedNavmeshes();
 #endif
     zNPCMgr_switchedNavmeshes();

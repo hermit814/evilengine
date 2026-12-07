@@ -18,7 +18,7 @@
 
 namespace zNPC {
 
-#if GAME == RAT
+#if RAT
 void zNPCInstance::set_data(zNPCBaseIN2* data)
 {
     data->change_instance(this);
@@ -187,7 +187,7 @@ bool zNPCInstance::ShouldHaveData()
         sNPCInstanceSetMatchingEntityVisibilityCullFlag(get_data(), flags.visibilityCull);
         return flags.living && !flags.visibilityCull;
 
-#if GAME == ROTU
+#if ROTU
     case NPC_TYPE_HUMANOID:
     case NPC_TYPE_DRILLER:
     case NPC_TYPE_SHOOTER:

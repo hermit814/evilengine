@@ -5,7 +5,7 @@
 #include "zEvent.h"
 #include "iCamera.h"
 #include "zPlayerContainer.h"
-#if GAME == RAT
+#if RAT
 #include "zBase.h"
 #include "zRenderState.h"
 #else
@@ -20,7 +20,7 @@ struct SkyDomeInfo
     S32 sortorder;
     S32 lockXZ;
     S32 lockY;
-#if GAME == RAT
+#if RAT
     S32 zReadWrite;
 #endif
 };
@@ -39,7 +39,7 @@ void xSkyDome_Setup()
     sSkyCount = 0;
 }
 
-#if GAME == RAT
+#if RAT
 void xSkyDome_AddEntity(xEnt* ent, S32 sortorder, S32 lockY, S32 lockXZ, S32 ZReadWrite)
 #else
 void xSkyDome_AddEntity(xEnt* ent, S32 sortorder, S32 lockY, S32 lockXZ)
@@ -78,7 +78,7 @@ void xSkyDome_AddEntity(xEnt* ent, S32 sortorder, S32 lockY, S32 lockXZ)
         sSkyList[i].sortorder = sortorder;
         sSkyList[i].lockY = lockY;
         sSkyList[i].lockXZ = lockXZ;
-#if GAME == RAT
+#if RAT
         sSkyList[i].zReadWrite = ZReadWrite;
 #endif
         sSkyCount++;
@@ -88,7 +88,7 @@ void xSkyDome_AddEntity(xEnt* ent, S32 sortorder, S32 lockY, S32 lockXZ)
 
     ent->render = xSkyDome_EmptyRender;
     ent->baseFlags &= (U16)~k_XBASE_RECEIVES_SHADOWS;
-#if GAME == RAT
+#if RAT
     if (ent->baseType == eBaseTypePlatform) {
         ent->baseFlags |= k_XBASE_NO_UPDATE_CULL;
     }
@@ -103,18 +103,18 @@ void xSkyDome_Render()
     RwCamera* cam = RwCameraGetCurrentCamera();
     RwFrame* camframe = RwCameraGetFrame(cam);
     RwMatrix* cammat = RwFrameGetMatrix(camframe);
-#if GAME != RAT
+#if !RAT
     RwReal far_clip = RwCameraGetFarClipPlane(cam);
 #endif
 
     RwCameraEndUpdate(cam);
 
-#if GAME == RAT
+#if RAT
     if (sSkyCount > 0) {
         RwReal far_clip = RwCameraGetFarClipPlane(cam);
 #endif
         RwCameraSetFarClipPlane(cam, 10000.0f);
-#if GAME == RAT
+#if RAT
         RwCameraBeginUpdateWrapper(cam);
         zRenderState(eRenderStateSkyDomeBack);
 
@@ -151,7 +151,7 @@ void xSkyDome_Render()
                     xModelRenderLogSetEntity(ent);
 #endif
 
-#if GAME == RAT
+#if RAT
                 if (useZBuf != sSkyList[i].zReadWrite) {
                     xASSERT_DESIGN_L(202, i != 0 || !sSkyList[i].zReadWrite,
                                        "ART/DESIGN: Outermost SkyDome layer must have \"Set SkyDome\" parameter 4 set to 0!");
@@ -175,7 +175,7 @@ void xSkyDome_Render()
 
         RwCameraEndUpdate(cam);
         RwCameraSetFarClipPlane(cam, far_clip);
-#if GAME == RAT
+#if RAT
     }
 
     RwRGBA color = { 0, 0, 0, 0 };

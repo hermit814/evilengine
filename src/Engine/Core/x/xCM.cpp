@@ -16,7 +16,7 @@
 #include "zGlobals.h"
 #include "zScene.h"
 #include "zUI.h"
-#if GAME == ROTU
+#if ROTU
 #include "zUICustom.h"
 #endif
 
@@ -643,7 +643,7 @@ void xCMstop()
             zEntEvent(credits_parentID, eEventCreditsEndedBackToMainMenu);
         else if (!zGameIsPaused())
             zEntEvent(credits_parentID, eEventCreditsEnded);
-#if GAME == ROTU
+#if ROTU
         else
             zSendUIEvent("UI PREV SCREEN HANDLER", eEventPadPressTriangle);
 #endif

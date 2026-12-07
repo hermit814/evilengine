@@ -26,10 +26,10 @@
 #include "zScene.h"
 #include "zShrapnel.h"
 #include "zSurface.h"
-#if GAME == RAT
+#if RAT
 #include "zINPC.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "zBulletTime.h"
 #include "zCombatCombo.h"
 #include "zNPCTypes.h"
@@ -101,7 +101,7 @@ S32 zCombat::Setup(const xHierarchyBoundInitData* initHierarchy, U32 boundsNumbe
     return xHierarchyBoundSetup(&bounds, boundsNumber + EXTRA_DEBUG_BOUNDS);
 }
 
-#if GAME == RAT
+#if RAT
 void zCombat::Init(const xHierarchyBoundInitData* initHierarchy, F32 masterRadius, const zCombatAttack* stateTable,
                    U16 stateTableSize, S32 hitPoints, F32 scale, const char* baseName, const char** boneNames,
                    S32 boneCount)
@@ -111,13 +111,13 @@ void zCombat::Init(const xHierarchyBoundInitData* initHierarchy, F32 masterRadiu
 #endif
 {
     if (initHierarchy) {
-#if GAME == RAT
+#if RAT
         xHierarchyBoundInit(&bounds, initHierarchy, masterRadius, scale);
 #else
         xHierarchyBoundInit(&bounds, initHierarchy, masterRadius, 0, scale);
 #endif
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
         if (baseName && (boneNames || boneCount != -1)) {
             char name[128];
 
@@ -466,7 +466,7 @@ void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo)
 {
     PushDamageInfo(&damageInfo);
 
-#if GAME == RAT
+#if RAT
     if (damageInfo.from) {
         switch (damageInfo.from->baseType) {
         case eBaseTypeNPC:
@@ -484,7 +484,7 @@ void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo)
         }
         ((zPlayer*)ent)->Damage(damageInfo);
         break;
-#if GAME == RAT
+#if RAT
     case eBaseTypeNPC:
     case eBaseTypeNPCEntity:
         if (damageInfo.from && damageInfo.from->baseType == eBaseTypePlayer) {
@@ -519,7 +519,7 @@ void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo)
             zReactiveDamage(*(zEntSimpleObj*)ent, damageInfo.source, 0.0f);
         }
     default:
-#if GAME == ROTU
+#if ROTU
         if (damageInfo.from && damageInfo.from->baseType == eBaseTypePlayer) {
             zDestructible* destructible = zDestructibleGetFromEntity(ent);
             if (destructible && destructible->hit_pts > destructible->cur_hit_pts) {
@@ -535,7 +535,7 @@ void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo)
         case zHS_THROW:
             toEvent = eEventHit_Throw;
             break;
-#if GAME == RAT
+#if RAT
         case zHS_INCREDISLAM_FALL_LEVEL1:
             toEvent = eEventHit_Melee;
             break;
@@ -677,7 +677,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         zCombatDamageInfo params(attacker, currentDamage, (zHitSource)runningAttack->source, hitTarget, dir, *hit_loc, *direction, 0);
 
         if (attacker->baseType == eBaseTypePlayer) {
-#if GAME == ROTU
+#if ROTU
             if (target->baseType == eBaseTypeNPC && ((zNPC::zNPCCommon*)target)->giveBonus() &&
                 ((zCommonPlayer*)attacker)->Get_usingPower()) {
                 zBulletTime_Activate(true, false);
@@ -742,7 +742,7 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
             targetCombat->UpdateBounds(target);
         }
 
-#if GAME == RAT
+#if RAT
         hitIt = xHierarchyBoundTest(&targetCombat->bounds, sphere, &hitTargetU16, &subsphere, false);
 #else
         hitIt = xHierarchyBoundTest(&targetCombat->bounds, sphere, &hitTargetU16, &subsphere,
@@ -751,7 +751,7 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
         hitTarget = (zHitTarget)hitTargetU16;
 
         if (hitIt) {
-#if GAME == RAT
+#if RAT
             if (attacker && attacker->frame && target && target->frame) {
                 xVec3 attack_dir;
                 xVec3SubMacro(&attack_dir, &target->frame->mat.pos, &attacker->frame->mat.pos);
@@ -822,7 +822,7 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
 
         hitObject = true;
 
-#if GAME == RAT
+#if RAT
         SendObjectHit(attacker, target, target->model ? target->model->Surf : NULL, hitTarget, &direction, &hitLoc, &hitNorm, hitDirection, hitEffect);
 #else
         SendObjectHit(attacker, target, target->model->Surf, hitTarget, &direction, &hitLoc, &hitNorm, hitDirection, hitEffect);

@@ -20,7 +20,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zVolume.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

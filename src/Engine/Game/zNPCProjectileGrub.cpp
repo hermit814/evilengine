@@ -22,7 +22,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
-#if GAME == ROTU
+#if ROTU
 #include "zNPCTypes.h"
 #endif
 
@@ -283,7 +283,7 @@ void zNPCProjectileGrub::Collide(const xVec3& dpos, F32)
     if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_PC)) {
         xSweptSphereGetResults(&sws);
 
-#if GAME == ROTU
+#if ROTU
         if (((zNPC::zNPCCommon*)sws.optr)->GetNPCType() == eNPCType_Scientist)
             Explode(true, (xEnt*)sws.optr);
         else
@@ -338,7 +338,7 @@ bool zNPCProjectileGrub::LaunchFromEnt(xEnt* ent, const xVec3* localOffset, F32 
     memset(&config, 0, sizeof(config));
 
     config.owner = ent;
-#if GAME == RAT
+#if RAT
     config.damage = 20;
 #else
     config.damage = 10;

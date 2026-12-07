@@ -24,7 +24,7 @@
 #include "zUIMgr.h"
 #include "zUIMotionAsset.h"
 #include "zUIMotionCmdAsset.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #include "zUICustomUpgrade.h"
 #endif
@@ -331,7 +331,7 @@ void zUI::DoUpdate(F32 dt)
                 pad = &mPad[port];
                 region = xSTGetLocalizationEnum();
 
-#if GAME == RAT
+#if RAT
                 if (!pSysMessageManager_Custom) {
                     return;
                 }
@@ -385,14 +385,14 @@ void zUI::DoUpdate(F32 dt)
                             }
                         }
 
-#if GAME == ROTU
+#if ROTU
                         if (!gSysMessageManager_active && zUICustomUpgradeScreenSwapEventsHack()) {
                             Signal(eEventPadPressSelect);
                             zUISetTimer(0.7f);
                         } else {
 #endif
                         Signal(eEventPadPressStart);
-#if GAME == ROTU
+#if ROTU
                         }
 #endif
                         xTRCClearPadMsg();
@@ -413,13 +413,13 @@ void zUI::DoUpdate(F32 dt)
                             break;
                         }
 
-#if GAME == ROTU
+#if ROTU
                         if (!gSysMessageManager_active && zUICustomUpgradeScreenSwapEventsHack()) {
                             Signal(eEventPadPressSelect);
                         } else {
 #endif
                         Signal(eEventPadPressTriangle);
-#if GAME == ROTU
+#if ROTU
                         }
 #endif
                         break;

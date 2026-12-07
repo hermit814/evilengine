@@ -6,7 +6,7 @@
 #include "xPad.h"
 #include "xPtankPool.h"
 #include "zPlayerContainer.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

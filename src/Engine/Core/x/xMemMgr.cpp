@@ -244,7 +244,7 @@ static xMemMgrUsageTrackerLookup xMemMgrUsageTrackerLookupTable[eMemMgrTag_NumTa
     { eMemMgrTag_Bomb, eMemMgrDeptTag_Design, "Small Throwable Bombs" },
     { eMemMgrTag_Camera, eMemMgrDeptTag_Design, "Camera" },
     { eMemMgrTag_Cinematic, eMemMgrDeptTag_Anim, "Cinematic" },
-#if GAME == RAT
+#if RAT
     { eMemMgrTag_Components, eMemMgrDeptTag_Prog, "Components System" },
 #endif
     { eMemMgrTag_Destructible, eMemMgrDeptTag_Design, "Destructible Objects" },
@@ -281,7 +281,7 @@ static xMemMgrUsageTrackerLookup xMemMgrUsageTrackerLookupTable[eMemMgrTag_NumTa
     { eMemMgrTag_MovePoint, eMemMgrDeptTag_Design, "Move Point" },
     { eMemMgrTag_NavigationMesh, eMemMgrDeptTag_Art, "Navigation Mesh" },
     { eMemMgrTag_NPCFX, eMemMgrDeptTag_Anim, "NPC FX" },
-#if GAME == RAT
+#if RAT
     { eMemMgrTag_NPCWalls, eMemMgrDeptTag_Design, "NPC Walls" },
     { eMemMgrTag_NPCGate, eMemMgrDeptTag_Design, "NPC Gate" },
 #endif
@@ -961,7 +961,7 @@ void* xMemAlloc(U32 heapID, U32 size, S32 align)
 #else
         xASSERT_FMT_L(1621, sp->used + total <= heap->size, "out of memory allocating %d bytes\n(over by %d bytes)\n", total, sp->used + total - heap->size);
 #endif
-#if GAME == RAT
+#if RAT
         iExceptionMemCrash("xMemAlloc", size, NULL);
 #endif
         return NULL;

@@ -43,7 +43,7 @@ enum
     eVarEntryIsSceneUnlocked,
     eVarEntryIsSceneCompleted,
     eVarEntryShowHints,
-#if GAME == ROTU
+#if ROTU
     eVarEntryUpgradeMrIHealth,
     eVarEntryUpgradeMrINuke,
     eVarEntryUpgradeMrIMelee,
@@ -63,7 +63,7 @@ enum
     eVarEntryIsPAL,
 #endif
     eVarEntryVibrationOnP2,
-#if GAME == ROTU
+#if ROTU
     eVarEntryShouldShowBonus,
     eVarEntryIsLanguageUS,
     eVarEntryIsLanguageUK,
@@ -167,7 +167,7 @@ U32 zVarEntryCB_HitCheckpoints(void*);
 U32 zVarEntryCB_TotalCheckpoints(void*);
 U32 zVarEntryCB_PauseType(void*);
 U32 zVarEntryCB_ShowEnglishVideos(void*);
-#if GAME == ROTU
+#if ROTU
 U32 zVarEntryCB_UpgradeMrIHealth(void*);
 U32 zVarEntryCB_UpgradeMrINuke(void*);
 U32 zVarEntryCB_UpgradeMrIMelee(void*);

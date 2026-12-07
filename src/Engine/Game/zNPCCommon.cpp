@@ -34,7 +34,7 @@
 #include "zRenderState.h"
 #include "zScene.h"
 #include "zTransient.h"
-#if GAME == ROTU
+#if ROTU
 #include "zFXFreezeNPC.h"
 #include "zMrIncrediblePlayer.h"
 #include "zNPCBehavior.h"
@@ -81,7 +81,7 @@ static F32 FREEZING_MUL_G = 0.2f;
 static F32 FREEZING_MUL_B = 0.9f;
 xTWEAKABLE F32 TEST_ALPHA = 1.0f;
 
-#if GAME == RAT
+#if RAT
 static S32 sNPCHitPoints[NPC_TYPE_COUNT][2] = { { 0, 0 }, { 1, 1 }, { 0, 0 } };
 #else
 static S32 sNPCHitPoints[NPC_TYPE_COUNT][2] = {
@@ -822,7 +822,7 @@ void zNPCCommon::ExitingSpawnState()
 
 bool zNPCCommon::IsGrabbable()
 {
-#if GAME == RAT
+#if RAT
     if (((zCommonPlayer*)CURPLAYERS[0])->GetUpgradeLevel(ezCommonPlayerUpgradeType_Distance) > ezCommonPlayerUpgradeLevel_Normal) {
 #else
     if (((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Distance) > ezCommonPlayerUpgradeLevel_Normal) {
@@ -1079,7 +1079,7 @@ void zNPCCommon::update_npc(F32 dt)
 
 void zNPCCommon::NPCFXUpdate(F32)
 {
-#if GAME == ROTU
+#if ROTU
     if (freezeValue > 0.0f) {
         zFXFreezeNPC::Freezing(this, freezeValue);
     } else {
@@ -1103,7 +1103,7 @@ zCombat* zNPCCommon::get_combat()
     return zCombatGetFrom(this);
 }
 
-#if GAME != RAT
+#if !RAT
 void zNPCCommon::RegisterOurDeath(zPlayer* fromPlayer)
 {
     if (!ourDeathHasBeenRegistered) {
@@ -1153,7 +1153,7 @@ void zNPCCommon::deliver_damage(const zCombatDamageInfo& damageInfo)
         return;
     }
 
-#if GAME == ROTU
+#if ROTU
     if (GetNPCType() == eNPCType_Scientist &&
         (damageInfo.from == CURPLAYERS.GetMrI() || damageInfo.from == CURPLAYERS.GetFrozone())) {
         return;
@@ -1176,7 +1176,7 @@ void zNPCCommon::deliver_damage(const zCombatDamageInfo& damageInfo)
 
         if (combat->currentHitPoints <= 0) {
             combat->currentHitPoints = 0;
-#if GAME == RAT
+#if RAT
             if (damageInfo.source != zHS_NUKE_MRI) {
                 DECOMP_FORCEVREGS(0);
             }
@@ -1258,7 +1258,7 @@ bool zNPCCommon::valid_damage(const zCombatDamageInfo& damageInfo)
     if (!damageInfo.from) {
         return true;
     }
-#if GAME == RAT
+#if RAT
     if (damageInfo.from->baseType == eBaseTypeNPC) {
 #else
     if (damageInfo.from->baseType == eBaseTypeNPC && GetNPCType() != eNPCType_Scientist) {
@@ -1304,7 +1304,7 @@ void zNPCCommon::PlayDamageSound()
 {
     U32 sndID = 0, sndID2 = 0, loopSndID = 0;
 
-#if GAME == ROTU
+#if ROTU
     switch (GetNPCType()) {
     case eNPCType_Humanoid:
         if (GetVariant() == 0) {
@@ -1651,7 +1651,7 @@ void zNPCCommon::deactivate()
     destroyShieldGeneratorTimer = 0.0f;
     destroyShieldSparkTimer = 0.0f;
 
-#if GAME == ROTU
+#if ROTU
     zFXFreezeNPC::Release(this, GetNPCIceType());
     zFXFreezeNPC::StopFreezing(this);
 #endif
@@ -1701,7 +1701,7 @@ void zNPCCommon::imminent_death()
         return;
     }
 
-#if GAME == RAT
+#if RAT
     if (incredi_power_points > 0) {
         DECOMP_FORCEVREGS(0);
     }
@@ -2283,7 +2283,7 @@ void zNPCCommon::reset()
     lastHitBy = aboutToBeHitBy = NULL;
     hitByThrowable = false;
 
-#if GAME == ROTU
+#if ROTU
     zFXFreezeNPC::Release(this, GetNPCIceType());
     zFXFreezeNPC::StopFreezing(this);
 #endif
@@ -2408,7 +2408,7 @@ void zNPCCommon::render_npc()
             render_npc_stun();
         }
 
-#if GAME == ROTU
+#if ROTU
         if (blurInstance) {
             zNPCBlurFXRender(this);
         }
@@ -2705,7 +2705,7 @@ bool zNPCCommon::GetParameter(const char* name, const char** value, const char* 
 S32 zNPCCommon::GetMaxHitPoints()
 {
     S32 hp = sNPCHitPoints[GetNPCType()][GetVariant()];
-#if GAME == ROTU
+#if ROTU
     if (GetNPCType() == eNPCType_Enforcer && gNPCGameLevel == ezGAMELEVEL_B301) {
         hp *= 3;
     }
@@ -2745,7 +2745,7 @@ void zNPCCommon::TellTargetAboutUs()
     }
 }
 
-#if GAME != RAT
+#if !RAT
 ezNPCRumbleType zNPCCommon::GetGenericRumbleType()
 {
     ezNPCRumbleType type;
@@ -2780,7 +2780,7 @@ bool zNPCCommon::Freeze(F32 intensity)
 
     behavior* cur = manager.getCurrentBehavior();
     xASSERT_L(3895, cur);
-#if GAME == ROTU
+#if ROTU
     if (cur == manager.getShieldBehavior()) {
         zCombatDamageInfo params(NULL, 0, zHS_FREEZE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0);
         cur->damage(params);

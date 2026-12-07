@@ -114,7 +114,7 @@ public:
 
     bool Init(InstanceAsset& asset_);
     void Reset();
-#if GAME == RAT
+#if RAT
     void EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32);
 #else
     void EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32);

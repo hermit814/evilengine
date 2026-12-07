@@ -6,16 +6,16 @@
 
 struct zInteractionAsset : xDynAsset
 {
-#if GAME != RAT
+#if !RAT
     U32 triggerID;
 #endif
     bool initiallyActive;
-#if GAME == RAT
+#if RAT
     bool initiallyAvailable;
 #endif
 };
 
-#if GAME == RAT
+#if RAT
 struct zTriggerInteractionAsset : zInteractionAsset
 {
     U32 triggerID;
@@ -66,7 +66,7 @@ struct zSwitchLeverAsset : zInteractionAsset
     bool initiallyOn;
 };
 
-#if GAME == RAT
+#if RAT
 struct zLaunchAsset : zInteractionAsset
 {
     enum { VERSION = 3 };

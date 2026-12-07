@@ -24,7 +24,7 @@
 #include "zUIMotionCmdAsset.h"
 #include "zUIText.h"
 #include "zUIUserString.h"
-#if GAME == ROTU
+#if ROTU
 #include "zUICustomHUD.h"
 #endif
 
@@ -262,7 +262,7 @@ void zUIMgrUpdate(F32 dt)
 void zUIMgrSetScreenLetterBox(bool value)
 {
     screenLetterBoxActive = value;
-#if GAME == ROTU
+#if ROTU
     if (value) {
         pUICustomHUDManager->ClearExpPointsTextPly1();
         pUICustomHUDManager->ClearExpPointsTextPly2();

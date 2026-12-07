@@ -15,7 +15,7 @@
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zUIText.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

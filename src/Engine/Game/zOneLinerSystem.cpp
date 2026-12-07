@@ -7,7 +7,7 @@
 #include "xEnt.h"
 #include "xPtankPool.h"
 #include "zPlayerContainer.h"
-#if GAME == ROTU
+#if ROTU
 #include "xOneLiner.h"
 #include "iTime.h"
 #include "xRand.h"
@@ -204,7 +204,7 @@ namespace
 
 void zOneLinerSystemSetup()
 {
-#if GAME == ROTU
+#if ROTU
     oneLinerPlayTime = iTimeGetGame() - 20.0f;
     oneLiners[0].InitWithSounds(mrIData, zOLT_Total);
     oneLiners[1].InitWithSounds(frozoneData, zOLT_Total);
@@ -214,7 +214,7 @@ void zOneLinerSystemSetup()
 
 void zOneLinerSystemReset()
 {
-#if GAME == ROTU
+#if ROTU
     oneLinerPlayTime = iTimeGetGame() - 20.0f;
     for (S32 i = 0; i < PLAYER_COUNT; i++) {
         oneLiners[i].Reset();
@@ -224,7 +224,7 @@ void zOneLinerSystemReset()
 
 void zOneLinerSystemPlay(zPlayer* player, zOneLinerTypes type)
 {
-#if GAME == ROTU
+#if ROTU
     F32 minDelay = 18.0f * zUIIncrediblesGetGameProgress() + 20.0f;
     if (iTimeGetGame() - oneLinerPlayTime < minDelay) {
         return;

@@ -26,7 +26,7 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -743,14 +743,14 @@ void zSpotlight::update(F32 dt)
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
                 U32 playerMask;
                 switch (CURPLAYERS[i]->brain_id) {
-#if GAME == RAT
+#if RAT
                 case eBrainType_Player_Remy:
 #else
                 case PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT:
 #endif
                     playerMask = k_ZSPOTLIGHT_INSIDE_MRI;
                     break;
-#if GAME != RAT
+#if !RAT
                 case PLAYER_TYPE_FROZONE:
                     playerMask = k_ZSPOTLIGHT_INSIDE_FROZONE;
                     break;
@@ -763,7 +763,7 @@ void zSpotlight::update(F32 dt)
                 bool hit = !CURPLAYERS[i]->Get_defeated() &&
                            xSphereHitsCone(CURPLAYERS[i]->bound.sph.center, tweak::player_detect_radius, mat.pos, asset->radius, end_loc, end_radius);
                 if (hit) {
-#if GAME == RAT
+#if RAT
                     if (((playerMask & k_ZSPOTLIGHT_INSIDE_MRI) && !(flags & k_ZSPOTLIGHT_INSIDE_MRI)) || justActivated) {
 #else
                     if ((playerMask & k_ZSPOTLIGHT_INSIDE_MRI) && (!(flags & k_ZSPOTLIGHT_INSIDE_MRI) || justActivated)) {
@@ -773,7 +773,7 @@ void zSpotlight::update(F32 dt)
                         zEntEvent(this, this, eEventEnterMrI);
                         flags |= k_ZSPOTLIGHT_INSIDE_MRI;
                         zEntEvent(this, this, eEventEnterAny);
-#if GAME == RAT
+#if RAT
                         zEntEvent(this, this, eEventEnterOne);
                     }
 #else
@@ -801,7 +801,7 @@ void zSpotlight::update(F32 dt)
                     zEntEvent(this, this, eEventExitMrI);
                     flags &= ~k_ZSPOTLIGHT_INSIDE_MRI;
                     zEntEvent(this, this, eEventExitAny);
-#if GAME == RAT
+#if RAT
                     zEntEvent(this, this, eEventExitAll);
                 }
 #else
@@ -859,7 +859,7 @@ void zSpotlight::activate()
 
     justActivated = true;
     warnTimer = warnTime;
-#if GAME == RAT
+#if RAT
     flags &= ~k_ZSPOTLIGHT_INSIDE_MRI;
 #else
     flags &= ~(k_ZSPOTLIGHT_INSIDE_MRI | k_ZSPOTLIGHT_INSIDE_FROZONE);

@@ -4,13 +4,13 @@
 #include "xEnt.h"
 #include "zNPC.h"
 #include "zAnimFx.h"
-#if GAME == RAT
+#if RAT
 #include "zNPCAssetIN2.h"
 #else
 #include "zNPCAsset.h"
 #endif
 
-#if GAME == RAT
+#if RAT
 namespace zNPC {
 
 class zNPCBaseIN2 : public xEnt

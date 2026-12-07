@@ -8,7 +8,7 @@
 #include "zAutoTweak.h"
 #include "zGlobals.h"
 #include "zPlayer.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -175,7 +175,7 @@ bool zPlayerConstrainer::SweptSphereToCameraFarWall(xSweptSphere& sws)
     if (!sEnabled || sPlayerDisable)
         return false;
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
     if (sDebugRender)
         DebugRender();
 #endif

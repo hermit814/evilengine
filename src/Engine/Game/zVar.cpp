@@ -30,7 +30,7 @@
 #include "zScene.h"
 #include "zSurface.h"
 #include "zUIIncredibles.h"
-#if GAME == ROTU
+#if ROTU
 #include "zHelperAI.h"
 #include "zUICustomHUD.h"
 #include "zUICustomLevelManager.h"
@@ -356,7 +356,7 @@ namespace
     {
         static char buffer[5];
         zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS[0];
-#if GAME == RAT
+#if RAT
         if (play)
             sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
 #else
@@ -375,12 +375,12 @@ namespace
     const char* var_text_UpgradePoints1()
     {
         static char buffer[5];
-#if GAME == RAT
+#if RAT
         return buffer;
 #endif
 
         zCommonPlayer* play = (zCommonPlayer*)CURPLAYERS[1];
-#if GAME == RAT
+#if RAT
         if (play)
             sprintf(buffer, "%d", play->GetAvailableUpgradePoints());
 #else
@@ -416,7 +416,7 @@ namespace
         return buffer;
     }
 
-#if GAME == RAT
+#if RAT
     const char* var_text_Experience0()
     {
         static char buffer[10];
@@ -664,7 +664,7 @@ zVarEntry zVarEntryTable[] = {
     { eVarEntryIsSceneUnlocked, 0, "Is Scene Unlocked?", zVarEntryCB_IsSceneUnlocked },
     { eVarEntryIsSceneCompleted, 0, "Is Scene Completed?", zVarEntryCB_IsSceneCompleted },
     { eVarEntryShowHints, 0, "Show Hints?", zVarEntryCB_ShowHints },
-#if GAME == ROTU
+#if ROTU
     { eVarEntryUpgradeMrIHealth, 0, "Upgrade MrI Health", zVarEntryCB_UpgradeMrIHealth },
     { eVarEntryUpgradeMrINuke, 0, "Upgrade MrI Nuke", zVarEntryCB_UpgradeMrINuke },
     { eVarEntryUpgradeMrIMelee, 0, "Upgrade MrI Melee", zVarEntryCB_UpgradeMrIMelee },
@@ -684,7 +684,7 @@ zVarEntry zVarEntryTable[] = {
     { eVarEntryIsPAL, 0, "Is PAL", zVarEntryCB_IsPAL },
 #endif
     { eVarEntryVibrationOnP2, 0, "Vibration is on Player2", zVarEntryCB_VibrationOnP2 },
-#if GAME == ROTU
+#if ROTU
     { eVarEntryShouldShowBonus, 0, "Should Show Bonus Option", zVarEntryCB_ShouldShowBonus },
     { eVarEntryIsLanguageUS, 0, "Is Language US", zVarEntryCB_IsLanguageUS },
     { eVarEntryIsLanguageUK, 0, "Is Language UK", zVarEntryCB_IsLanguageUK },
@@ -837,7 +837,7 @@ U32 zVarEntryCB_ShowHints(void*)
     return globals.enableHUD ? 1 : 0;
 }
 
-#if GAME == RAT
+#if RAT
 U32 zVarEntryCB_IsSceneUnlocked(void*)
 {
     return 1;
@@ -959,7 +959,7 @@ U32 zVarEntryCB_ShowEnglishVideos(void*)
     return region == eRegionUS || region == eRegionUK || region == eRegionJP || region == eRegionKR;
 }
 
-#if GAME == ROTU
+#if ROTU
 U32 zVarEntryCB_UpgradeMrIHealth(void*)
 {
     return ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetUpgradeLevel(ezCommonPlayerUpgradeType_Health);

@@ -22,7 +22,7 @@
 #include "zRenderState.h"
 #include "zScene.h"
 #include "zUberLaserAsset.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

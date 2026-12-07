@@ -23,7 +23,7 @@ public:
 
     bool IsActive(U32 npcType) const
     {
-#if GAME == RAT
+#if RAT
         if (npcType >= eNPCType_CMG_PourNSwirl) {
 #else
         if (npcType >= eNPCType_BossUnderminerUM) {
@@ -36,7 +36,7 @@ public:
 
     void SetActivate(bool activate, U32 npcType)
     {
-#if GAME == RAT
+#if RAT
         if (npcType >= eNPCType_CMG_PourNSwirl) {
 #else
         if (npcType >= eNPCType_BossUnderminerUM) {

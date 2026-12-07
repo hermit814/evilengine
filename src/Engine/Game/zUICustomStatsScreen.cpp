@@ -29,7 +29,7 @@ void zUISetCreditsType(S32 value)
     cheapCreditsCheat = value;
 }
 
-#if GAME == RAT
+#if RAT
 static const en_zStatistics PlayerStats[] = {
     eStatMeleeDamage,
     eStatAirMeleeDamage,
@@ -55,7 +55,7 @@ void zUICustomStatsScreen::Init()
     doneUpdating = false;
 }
 
-#if GAME != RAT
+#if !RAT
 static const en_zStatistics PlayerStats[] = {
     eStatMeleeDamage,
     eStatAirMeleeDamage,
@@ -116,7 +116,7 @@ void zUICustomStatsScreen::PreUpdate(F32 dt)
         doneUpdating = true;
     }
 
-#if GAME == RAT
+#if RAT
     doneUpdating = true;
 #endif
 
@@ -172,7 +172,7 @@ void zUICustomStatsScreen::FormatTextLines(zUIText** lines, S32 playerIndex, S32
         }
 
         lines[i]->SetText(line);
-#if GAME == RAT || (GAME == ROTU && PAL)
+#if RAT || (ROTU && PAL)
         lines[i]->SetCached(false);
 #endif
     }
@@ -189,7 +189,7 @@ void zUICustomStatsScreen::FormatPrevNumberLines(zUIText** lines, char (*buffers
 
         sprintf(buffers[i], "%d", stat);
         lines[i]->SetText(buffers[i]);
-#if GAME == RAT || (GAME == ROTU && PAL)
+#if RAT || (ROTU && PAL)
         lines[i]->SetCached(false);
 #endif
     }
@@ -224,7 +224,7 @@ bool zUICustomStatsScreen::FormatLastNumberLine(zUIText** lines, char (*buffers)
 
     sprintf(buffers[curLine], "%d", dispStat);
     lines[curLine]->SetText(buffers[curLine]);
-#if GAME == RAT || (GAME == ROTU && PAL)
+#if RAT || (ROTU && PAL)
     lines[curLine]->SetCached(false);
 #endif
     return stillCounting;
@@ -415,17 +415,17 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
 {
     S32 points, goal;
     bool passed;
-#if GAME == RAT
+#if RAT
     U32 targetFlag;
 #endif
     Scene* sceneCur;
     S32 sceneFlags, i;
-#if GAME == RAT
+#if RAT
     return;
 #endif
 
     sceneCur = zUIIncrediblesFindCurrentScene();
-#if GAME == RAT
+#if RAT
     sceneFlags = zUIIncrediblesFindCurrentScene()->flags;
 #else
     S32* goals[4] = {
@@ -442,7 +442,7 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
 
     for (i = 0; i <= 2; i += 2) {
         points = ComputeScore(i / 2, 0);
-#if GAME == RAT
+#if RAT
         goal = i == 0 ? sceneCur->goalOffenseMrI : sceneCur->goalOffenseFrozone;
 #else
         goal = *goals[i];
@@ -454,7 +454,7 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
             }
         }
         if (passed) {
-#if GAME == RAT
+#if RAT
             targetFlag = SCENEFLAGS_GOAL1 << i;
             zUIIncrediblesFindCurrentScene()->flags |= targetFlag;
 #else
@@ -466,7 +466,7 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
 
     for (i = 1; i < 4; i += 2) {
         points = ComputeScore(i / 2, 1);
-#if GAME == RAT
+#if RAT
         goal = 0;
         passed = points <= goal;
 #else
@@ -478,7 +478,7 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
             }
         }
         if (passed) {
-#if GAME == RAT
+#if RAT
             targetFlag = SCENEFLAGS_GOAL1 << i;
             zUIIncrediblesFindCurrentScene()->flags |= targetFlag;
 #else
@@ -491,20 +491,20 @@ void zUICustomParrBestScreen::SetCompletedGoalsFlags()
 
 void zUICustomParrBestScreen::SetupText()
 {
-#if GAME != RAT
+#if !RAT
     U32 wasCompleted;
 #endif
     S32 points, goal;
     bool passed;
     Scene* sceneCur;
     S32 sceneFlags, i;
-#if GAME == RAT
+#if RAT
     doneUpdating = true;
     return;
 #endif
 
     sceneCur = zUIIncrediblesFindCurrentScene();
-#if GAME != RAT
+#if !RAT
     S32* goals[4] = {
         &sceneCur->goalOffenseMrI,
         &sceneCur->goalDefenseMrI,
@@ -513,19 +513,19 @@ void zUICustomParrBestScreen::SetupText()
     };
 #endif
     sceneFlags = oldCurSceneFlags;
-#if GAME != RAT
+#if !RAT
     wasCompleted = sceneFlags & SCENEFLAGS_WAS_COMPLETED;
 #endif
 
     for (i = 0; i <= 2; i += 2) {
         points = ComputeScore(i / 2, 0);
-#if GAME == RAT
+#if RAT
         goal = i == 0 ? sceneCur->goalOffenseMrI : sceneCur->goalOffenseFrozone;
 #else
         goal = *goals[i];
 #endif
         passed = points >= goal;
-#if GAME == RAT
+#if RAT
         if (!(sceneFlags & SCENEFLAGS_WAS_COMPLETED)) {
 #else
         if (!wasCompleted) {
@@ -533,30 +533,30 @@ void zUICustomParrBestScreen::SetupText()
             sprintf(numBuff1[i], "%d", points);
             sprintf(numBuff2[i], "%d", goal);
             scoreNum[i]->SetText(numBuff1[i]);
-#if GAME == ROTU && PAL
+#if ROTU && PAL
             scoreNum[i]->SetCached(false);
 #endif
             goalNum[i]->SetText(numBuff2[i]);
-#if GAME == ROTU && PAL
+#if ROTU && PAL
             goalNum[i]->SetCached(false);
 #endif
         } else {
             if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
-#if GAME == ROTU && PAL
+#if ROTU && PAL
                 goalNum[i]->SetCached(false);
 #endif
                 passed = true;
             } else {
                 sprintf(numBuff2[i], "%d", goal);
                 goalNum[i]->SetText(numBuff2[i]);
-#if GAME == ROTU && PAL
+#if ROTU && PAL
                 goalNum[i]->SetCached(false);
 #endif
             }
             sprintf(numBuff1[i], "%d", points);
             scoreNum[i]->SetText(numBuff1[i]);
-#if GAME == ROTU && PAL
+#if ROTU && PAL
             scoreNum[i]->SetCached(false);
 #endif
         }
@@ -565,7 +565,7 @@ void zUICustomParrBestScreen::SetupText()
 
     for (i = 1; i < 4; i += 2) {
         points = ComputeScore(i / 2, 1);
-#if GAME == RAT
+#if RAT
         goal = 0;
         passed = points <= goal;
         if (sceneFlags & SCENEFLAGS_WAS_COMPLETED) {
@@ -579,7 +579,7 @@ void zUICustomParrBestScreen::SetupText()
         }
         zEntEvent(statusText[i], passed ? eEventSuccess : eEventFailure);
         zEntEvent(goalNum[i], passed ? eEventSuccess : eEventFailure);
-#if GAME == RAT
+#if RAT
         if (sceneFlags & SCENEFLAGS_WAS_COMPLETED) {
 #else
         if (wasCompleted) {
@@ -587,7 +587,7 @@ void zUICustomParrBestScreen::SetupText()
             if (sceneFlags & (SCENEFLAGS_GOAL1 << i)) {
                 zEntEvent(goalNum[i], eEventUIResetMotion);
                 goalNum[i]->SetText(xTextFindString(xStrHash("UI TXT PARRBEST N/A")));
-#if GAME == ROTU && PAL
+#if ROTU && PAL
                 goalNum[i]->SetCached(false);
 #endif
             }
@@ -595,7 +595,7 @@ void zUICustomParrBestScreen::SetupText()
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 S32 zUICustomParrBestScreen::ComputeScore(S32 playerNum, S32 scoreType)
 {
     zPlayer* play;

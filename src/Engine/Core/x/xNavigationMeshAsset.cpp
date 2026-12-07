@@ -11,7 +11,7 @@
 #include "zScene.h"
 #include "xGlobals.h"
 #include "zNPCCommon.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

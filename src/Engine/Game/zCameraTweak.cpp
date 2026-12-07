@@ -8,7 +8,7 @@
 
 #define MAX_NESTED_CAM_TWEAKS 8
 
-#if GAME == ROTU
+#if ROTU
 F32 zcam_near_d = 3.0f;
 F32 zcam_near_h = 1.8f;
 F32 zcam_near_pitch = DEG2RAD(10.0f);
@@ -24,7 +24,7 @@ struct zCamTweak
     F32 time;
     F32 pitch;
     F32 distMult;
-#if GAME == RAT
+#if RAT
     F32 pivotHeight;
     F32 FOV;
 #endif
@@ -43,7 +43,7 @@ static F32 sCamTweakDistMultCur;
 static F32 sCamTweakPivotHeightCur;
 static F32 sCamTweakFOVCur;
 
-#if GAME == ROTU
+#if ROTU
 struct zCamTweakLook
 {
     F32 h;
@@ -66,7 +66,7 @@ static void zCameraTweak_LookPreCalc(zCamTweakLook* look, F32 d, F32 h, F32 pitc
 
 void zCameraTweakGlobal_Init()
 {
-#if GAME == ROTU
+#if ROTU
     zCameraTweak_LookPreCalc(&zcam_neartweak, zcam_near_d, zcam_near_h, zcam_near_pitch);
     zCameraTweak_LookPreCalc(&zcam_fartweak, zcam_far_d, zcam_far_h, zcam_far_pitch);
 #endif
@@ -74,7 +74,7 @@ void zCameraTweakGlobal_Init()
     zCameraTweakGlobal_Reset();
 }
 
-#if GAME == RAT
+#if RAT
 void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch, F32 distMult, F32 pivotHeight, F32 fov)
 #else
 void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch, F32 distMult)
@@ -102,7 +102,7 @@ void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch, F32 di
     sCamTweakList[i].priority = priority;
     sCamTweakList[i].time = MAX(time, 0.001f);
     sCamTweakList[i].pitch = DEG2RAD(pitch);
-#if GAME == RAT
+#if RAT
     if (distMult == 0.0f)
         sCamTweakList[i].distMult = zCamGetDefault()->get_rest_dist_default();
     else
@@ -117,7 +117,7 @@ void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch, F32 di
     if (i == 0) {
         sCamTweakPitch[1] = sCamTweakPitch[1] * sCamTweakLerp + sCamTweakPitch[0] * (1.0f - sCamTweakLerp);
         sCamTweakDistMult[1] = sCamTweakDistMult[1] * sCamTweakLerp + sCamTweakDistMult[0] * (1.0f - sCamTweakLerp);
-#if GAME == RAT
+#if RAT
         // BUG: reads sCamTweakPitch[1], not sCamTweakPivotHeight[1]
         sCamTweakPivotHeight[1] = sCamTweakPitch[1] * sCamTweakLerp + sCamTweakPivotHeight[0] * (1.0f - sCamTweakLerp);
         sCamTweakFOV[1] = sCamTweakFOV[1] * sCamTweakLerp + sCamTweakFOV[0] * (1.0f - sCamTweakLerp);
@@ -127,7 +127,7 @@ void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch, F32 di
         sCamTweakTime = sCamTweakList[0].time;
         sCamTweakPitch[0] = sCamTweakList[0].pitch;
         sCamTweakDistMult[0] = sCamTweakList[0].distMult;
-#if GAME == RAT
+#if RAT
         sCamTweakPivotHeight[0] = sCamTweakList[0].pivotHeight;
         sCamTweakFOV[0] = sCamTweakList[0].FOV;
 #endif
@@ -141,7 +141,7 @@ void zCameraTweakGlobal_Remove(U32 owner)
             if (i == 0) {
                 sCamTweakPitch[1] = sCamTweakPitch[1] * sCamTweakLerp + sCamTweakPitch[0] * (1.0f - sCamTweakLerp);
                 sCamTweakDistMult[1] = sCamTweakDistMult[1] * sCamTweakLerp + sCamTweakDistMult[0] * (1.0f - sCamTweakLerp);
-#if GAME == RAT
+#if RAT
                 sCamTweakPivotHeight[1] = sCamTweakPivotHeight[1] * sCamTweakLerp + sCamTweakPivotHeight[0] * (1.0f - sCamTweakLerp);
                 sCamTweakFOV[1] = sCamTweakFOV[1] * sCamTweakLerp + sCamTweakFOV[0] * (1.0f - sCamTweakLerp);
 #endif
@@ -151,13 +151,13 @@ void zCameraTweakGlobal_Remove(U32 owner)
                 if (sCamTweakCount > 1) {
                     sCamTweakPitch[0] = sCamTweakList[1].pitch;
                     sCamTweakDistMult[0] = sCamTweakList[1].distMult;
-#if GAME == RAT
+#if RAT
                     sCamTweakPivotHeight[0] = sCamTweakList[1].pivotHeight;
                     sCamTweakFOV[0] = sCamTweakList[1].FOV;
 #endif
                 } else {
                     sCamTweakPitch[0] = 0.0f;
-#if GAME == RAT
+#if RAT
                     sCamTweakDistMult[0] = zCamGetDefault()->get_rest_dist_default();
                     sCamTweakPivotHeight[0] = 0.0f;
                     sCamTweakFOV[0] = 0.0f;
@@ -181,7 +181,7 @@ void zCameraTweakGlobal_Reset()
     sCamTweakCount = 0;
     sCamTweakPitch[0] = 0.0f;
     sCamTweakPitch[1] = 0.0f;
-#if GAME == RAT
+#if RAT
     sCamTweakDistMult[0] = zCamGetDefault()->get_rest_dist_default();
     sCamTweakDistMult[1] = zCamGetDefault()->get_rest_dist_default();
 #else
@@ -191,7 +191,7 @@ void zCameraTweakGlobal_Reset()
     sCamTweakTime = 0.1f;
     sCamTweakLerp = 0.0f;
     sCamTweakPitchCur = 0.0f;
-#if GAME == RAT
+#if RAT
     sCamTweakDistMultCur = zCamGetDefault()->get_rest_dist_default();
     sCamTweakPivotHeightCur = 0.0f;
     sCamTweakFOVCur = 0.0f;
@@ -200,7 +200,7 @@ void zCameraTweakGlobal_Reset()
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zCameraTweakGlobal_Update(F32 dt)
 {
     sCamTweakLerp -= dt / sCamTweakTime;
@@ -283,7 +283,7 @@ void zCameraTweak_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U3
         if (xBaseIsEnabled(tweak)) {
             zCameraTweakGlobal_Add(
                 tweak->id, tweak->casset->priority, tweak->casset->time, tweak->casset->pitch_adjust,
-#if GAME == RAT
+#if RAT
                 tweak->casset->dist_adjust, tweak->casset->pivot_height_adjust, tweak->casset->fov_adjust);
 #else
                 tweak->casset->dist_adjust);
@@ -294,7 +294,7 @@ void zCameraTweak_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U3
         if (xBaseIsEnabled(tweak)) {
             zCameraTweakGlobal_Remove(tweak->id);
 
-#if GAME == RAT
+#if RAT
             if (tweak->casset->dist_adjust > 0.0f) {
                 zCamPlayer::rest_config tempCfg;
                 zCamGetDefault()->get_rest_default(tempCfg);

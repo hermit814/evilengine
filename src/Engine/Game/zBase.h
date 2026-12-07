@@ -165,7 +165,7 @@ enum en_ZBASETYPE
     eBaseTypeFrozenProjectile,
     eBaseTypeInterestPointer,
     eBaseTypeCheckpoint,
-#if GAME == RAT
+#if RAT
     eBaseTypeTightrope,
     eBaseTypePoleSwing,
     eBaseTypeSpringboard,

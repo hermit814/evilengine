@@ -8,7 +8,7 @@
 #include "zBase.h"
 #include "zCommonPlayer.h"
 #include "zNPCCommon.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

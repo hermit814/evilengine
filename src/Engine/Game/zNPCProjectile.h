@@ -22,7 +22,7 @@ public:
 
         T::StaticSetup();
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
         AddStaticTweaks();
 #endif
     }
@@ -81,7 +81,7 @@ public:
 
     void SceneSetup() {}
 
-#if GAME == ROTU
+#if ROTU
     T* Get(S32 index) { return &projectiles[activeList[index]]; }
 
     S32 GetActiveCount() { return endIndex + 1; }
@@ -124,7 +124,7 @@ public:
         }
     }
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
     virtual void AddStaticTweaks()
     {
         T::AddStaticTweaks();

@@ -33,7 +33,7 @@
 #include "zParEmitter.h"
 #include "zScene.h"
 #include "zShrapnel.h"
-#if GAME == ROTU
+#if ROTU
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileTrackingGrub.h"
 #endif
@@ -1519,7 +1519,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
     xASSERT_L(2240, to);
 
     zPlatform* plat = (zPlatform*)to;
-#if GAME == RAT
+#if RAT
     F32 tp[4];
 #endif
 
@@ -1629,7 +1629,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventTransToAbsoluteX:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - plat->model->Mat->pos.x;
@@ -1642,7 +1642,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventTransToAbsoluteY:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - plat->model->Mat->pos.y;
@@ -1655,7 +1655,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventTransToAbsoluteZ:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - plat->model->Mat->pos.z;
@@ -1668,7 +1668,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotLocalX:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1681,7 +1681,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotLocalY:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1694,7 +1694,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotLocalZ:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1707,7 +1707,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotWorldX:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1720,7 +1720,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotWorldY:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1733,7 +1733,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotWorldZ:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1766,7 +1766,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
     case eEventRotToAbsoluteX:
         if (plat->subType == ePlatformTypeFM) {
             F32 desired_angle = xAngleClampFast(DEG2RAD(toParam[0]));
-#if GAME == RAT
+#if RAT
             F32 current_angle = xatan2(plat->model->Mat->up.z, plat->model->Mat->up.y);
 #else
             // BUG: the Y axis's angle, not X's
@@ -1776,7 +1776,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (delta_angle > M_PI) {
                 delta_angle -= 2.0f * M_PI;
             }
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = delta_angle;
@@ -1795,7 +1795,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (delta_angle > M_PI) {
                 delta_angle -= 2.0f * M_PI;
             }
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = delta_angle;
@@ -1814,7 +1814,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (delta_angle > M_PI) {
                 delta_angle -= 2.0f * M_PI;
             }
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = delta_angle;
@@ -1827,7 +1827,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventScale:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - 1.0f;
@@ -1840,7 +1840,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventScaleX:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - 1.0f;
@@ -1853,7 +1853,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventScaleY:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - 1.0f;
@@ -1866,7 +1866,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventScaleZ:
         if (plat->subType == ePlatformTypeFM) {
-#if GAME == ROTU
+#if ROTU
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - 1.0f;
@@ -1962,7 +1962,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         break;
 
     case eEventSetSkyDome:
-#if GAME == RAT
+#if RAT
         xSkyDome_AddEntity(plat, toParam[0], toParam[1], toParam[2] == 0.0f, toParam[3]);
 #else
         xSkyDome_AddEntity(plat, toParam[0], toParam[1], toParam[2] == 0.0f);
@@ -2054,7 +2054,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventLaunchGrub: {
         xVec3* offset = (xVec3*)toParam;
-#if GAME == ROTU
+#if ROTU
         zNPCProjectileGrub::GetSystem()->CreateProjectile(plat, offset, toParam[3], (xEnt*)toParamWidget);
 #endif
         break;
@@ -2062,7 +2062,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventLaunchTGrub: {
         xVec3* offset = (xVec3*)toParam;
-#if GAME == ROTU
+#if ROTU
         zNPCProjectileTrackingGrub::GetSystem()->CreateProjectile(plat, offset, toParam[3], (xEnt*)toParamWidget);
 #endif
         break;

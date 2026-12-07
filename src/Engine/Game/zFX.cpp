@@ -11,7 +11,7 @@
 #include "zNPCProjectileGrubFX.h"
 #include "zParSysSnowsplosion.h"
 #include "zPlayerContainer.h"
-#if GAME == ROTU
+#if ROTU
 #include "zFXScreenCrack.h"
 #endif
 
@@ -51,7 +51,7 @@ void zFX_SceneEnter(RpWorld* world)
     zFXShockwaveSceneEnter(MAX_SHOCKWAVES);
     zParSysSnowsplosionSceneSetup();
     zFXScreenDecalSceneEnter();
-#if GAME == ROTU
+#if ROTU
     zFXScreenCrack::Init();
 #endif
     zNPCProjectileGrubFX_SceneSetup();

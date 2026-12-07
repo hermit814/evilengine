@@ -82,14 +82,14 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "zUICustomWireframe.h"
 #include "zUIIncredibles.h"
 #include "zVar.h"
-#if GAME == RAT
+#if RAT
 #include "zComponentTypes.h"
 #include "zMiniGameManager.h"
 #include "zMiniME.h"
 #include "zModuleMgr.h"
 #include "zNPCManager.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xCam.h"
 #include "zNPCCombat.h"
 #include "zPlayerBase.h"
@@ -149,7 +149,7 @@ static void zMainMemLvlChkCB();
 static void zMainLoop();
 static void zMainReadINI(const char* iniName);
 static void zMainMemCardQueryPost(S32 bytesNeeded, S32 availOnDisk, S32 neededFiles, S32 showMsg);
-#if RELEASE && GAME == RAT
+#if RELEASE && RAT
 static void zMainReadMemReserveINI(const char* iniName);
 #endif
 static void zMainLoadFontHIP();
@@ -285,7 +285,7 @@ void zMainLanguageSelection()
     RwRGBA bg = { 0, 0, 0, 0 };
     do {
         xPadUpdateAllPads(dt);
-#if GAME == ROTU && PAL
+#if ROTU && PAL
         iTRC_CHECK();
 #endif
 
@@ -377,7 +377,7 @@ void zMainLanguageSelection()
         xSndMgrUpdate(0.0f);
         iTime time = iTimeGet();
         dt = iTimeDiffSec(prevTime, time);
-#if !(GAME == ROTU && PAL)
+#if !(ROTU && PAL)
         sAttractMode_timer -= dt;
 #endif
         if (sAttractMode_timer < 0.0f) {
@@ -416,7 +416,7 @@ void main(S32 argc, char** argv)
     zCheatInit();
 
     options = 0;
-#if GAME == RAT
+#if RAT
     ini = "RATS.INI";
 
     options = 4;
@@ -452,11 +452,11 @@ void main(S32 argc, char** argv)
 
     zMainReadINI(ini);
 
-#if RELEASE && GAME == RAT
+#if RELEASE && RAT
     zMainReadMemReserveINI("gcmemreserve.ini");
 #endif
 
-#if GAME == ROTU
+#if ROTU
     zUICustomHUDParseINI("ui.ini");
 #endif
 
@@ -472,7 +472,7 @@ void main(S32 argc, char** argv)
 
     xUtilStartup();
 
-#if GAME == RAT
+#if RAT
     xSerialStartup(200, g_xser_sizeinfo);
 #else
     xSerialStartup(128, g_xser_sizeinfo);
@@ -480,7 +480,7 @@ void main(S32 argc, char** argv)
 
     if (IsPS2Demo()) {
         globals.option_vibration_p1 = 0;
-#if GAME == ROTU
+#if ROTU
         globals.option_vibration_p2 = 0;
 #endif
     }
@@ -489,7 +489,7 @@ void main(S32 argc, char** argv)
 
     zAssetStartup();
 
-#if GAME == RAT
+#if RAT
     zModule::Mgr_Startup();
     zMiniGameManager::Startup();
 #endif
@@ -497,12 +497,12 @@ void main(S32 argc, char** argv)
     for (S32 j = 0; j < k_XPAD_MAX; j++)
         xPadEnable(j);
 
-#if GAME == RAT
+#if RAT
     iPadWaitForRevolution();
 #endif
 
     if (!globals.showMenuOnBoot) {
-#if GAME == RAT
+#if RAT
         for (S32 i = 0; i < k_XPAD_MAX; i++) {
             if (xTRCPadGetPadStateIdx(i) == TRC_PadMissing)
                 xTRCPadSetState(i, TRC_PadActive);
@@ -574,12 +574,12 @@ void main(S32 argc, char** argv)
     zShrapnel_GameInit();
     zCineFXStartup();
 
-#if GAME == RAT
+#if RAT
     zComponentTypes_Startup();
 #endif
 
     zNPCMgr_Startup();
-#if GAME == RAT
+#if RAT
     zNPCManagerStartup();
 #else
     zNPCCombatInit();
@@ -645,7 +645,7 @@ shutdown:
     zHud::hud_system::instance().Shutdown();
 
     zNPCMgr_Shutdown();
-#if GAME == RAT
+#if RAT
     zNPCManagerShutdown();
     zModule::Mgr_Shutdown();
 
@@ -732,7 +732,7 @@ static void zMainInitGlobals()
 
 static void zMainParseINIGlobals(xIniFile* ini)
 {
-#if GAME == RAT
+#if RAT
     xScrFxLetterBoxSetSize(xIniGetFloat(ini, "ScrFxLetterBoxSize", 0.0f));
 #else
     xScrFxLetterBoxSetSize(xIniGetFloat(ini, "ScrFxLetterBoxSize", 50.0f));
@@ -745,7 +745,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
     globals.settings.AccelScripts = xIniGetInt(ini, "g.AccelScripts", 0);
 #endif
 
-#if GAME == RAT
+#if RAT
     globals.settings.DamageInvincibility = xIniGetFloat(ini, "g.DamageInvincibility", 5.0f);
     globals.settings.Gravity = xIniGetFloat(ini, "g.Gravity", 30.0f);
 #else
@@ -760,12 +760,12 @@ static void zMainParseINIGlobals(xIniFile* ini)
     gDrawInvisibleWalls = xIniGetInt(ini, "gDrawInvisibleWalls", gDrawInvisibleWalls);
 #endif
 
-#if GAME == ROTU
+#if ROTU
     globals.stopCurrentConversation = xIniGetInt(ini, "StopCurrentConversation", 1) != 0;
 #endif
 
     globals.option_vibration_p1 = xIniGetInt(ini, "option_vibration_p1", 0);
-#if GAME == ROTU
+#if ROTU
     globals.option_vibration_p2 = xIniGetInt(ini, "option_vibration_p2", 0);
 #endif
 
@@ -774,7 +774,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
     GCN_DEMO_PARAM = xIniGetInt(ini, "GCNDemo", 0);
 
     if (GCN_DEMO_PARAM)
-#if GAME == RAT
+#if RAT
         SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUD", "MNUD")[0], xIniGetString(ini, "MNUD", "MNUD")[1],
                                     xIniGetString(ini, "MNUD", "MNUD")[2], xIniGetString(ini, "MNUD", "MNUD")[3]);
 #else
@@ -838,12 +838,12 @@ static void zMainParseINIGlobals(xIniFile* ini)
         while (isspace(*iniString)) iniString++;
         U32 sceneTag = IDTAG(toupper(iniString[0]), toupper(iniString[1]), toupper(iniString[2]), toupper(iniString[3]));
         iniString += 4;
-#if GAME == RAT
+#if RAT
         zUIAddScene(sceneTag);
 #endif
 
         playerCount = 0;
-#if GAME == RAT
+#if RAT
         while (playerCount < 4 && *iniString) {
 #else
         while (playerCount < 2 && *iniString) {
@@ -858,7 +858,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
         }
         iniString = xIniGetString(ini, "ScenePlayerMapping", "", idx);
     }
-#if GAME == RAT
+#if RAT
     zUIAllScenesAdded();
 #endif
 
@@ -872,7 +872,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
     globals.skipAnimViewer = xIniGetInt(ini, "SkipAnimViewer", 1) != 0;
 
-#if GAME == RAT
+#if RAT
     globals.skipAsserts = xIniGetInt(ini, "SkipAsserts", 0) != 0;
 #else
     globals.skipAsserts = xIniGetInt(ini, "SkipAsserts", 1) != 0;
@@ -906,7 +906,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
     globals.settings.AttractModeDuringGameplay = xIniGetInt(ini, "AttractModeDuringGameplay", 0);
 
-#if GAME == ROTU
+#if ROTU
     zUIArtworkSetBonusGroups(ini);
 #endif
 }
@@ -963,7 +963,7 @@ static void zMainLoop()
 
     zSceneLoadPackFile(SCENE_ID_MNU_INGAME, XST_OPTS_HIP, false);
 
-#if GAME == RAT
+#if RAT
     static U32 gameSceneID = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2],
                                    globals.sceneStart[3]);
 #else
@@ -976,7 +976,7 @@ static void zMainLoop()
 
     static U32 menuModeID = SCENE_ID_MNU_START;
 
-#if GAME == ROTU
+#if ROTU
     static U32 gameSceneID = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2],
                                    globals.sceneStart[3]);
 #endif
@@ -1054,7 +1054,7 @@ static void zMainLoop()
             break;
         }
 
-#if GAME == ROTU
+#if ROTU
         zScenePipeForAllNonSceneModels();
 #endif
 
@@ -1214,7 +1214,7 @@ static void zMainReadINI(const char* iniName)
 
         zEconomics::Init(ini);
 
-#if GAME == RAT
+#if RAT
         globals.enableHelperAI = xIniGetInt(ini, "EnableHelperAI", 0) != 0;
 #else
         globals.enableHelperAI = xIniGetInt(ini, "EnableHelperAI", 1) != 0;
@@ -1229,7 +1229,7 @@ static void zMainReadINI(const char* iniName)
         globals.enableRealTimeUpdate = xIniGetInt(ini, "EnableRealTimeUpdate", 0) != 0;
 #endif
 
-#if GAME == RAT
+#if RAT
         globals.enableHUD = xIniGetInt(ini, "EnableHUD", 0) != 0;
 #else
         globals.enableHUD = xIniGetInt(ini, "EnableHUD", 1) != 0;
@@ -1247,7 +1247,7 @@ static void zMainReadINI(const char* iniName)
         globals.initialRemyPowerUp[ezCommonPlayerUpgradeType_NukeCnt] = xIniGetInt(ini, "M.SuperMoveUpgrade", 0);
 #endif
 
-#if GAME == RAT
+#if RAT
         zMiniME::Init(ini);
 #endif
 
@@ -1259,7 +1259,7 @@ static void zMainReadINI(const char* iniName)
     RwFree(buf);
 }
 
-#if RELEASE && GAME == RAT
+#if RELEASE && RAT
 static void zMainReadMemReserveINI(const char* iniName)
 {
     void* buf;
@@ -1350,14 +1350,14 @@ void zMainMemCardSpaceQuery()
     S32 activeCard;
     char* workArea;
     s32 resultCode;
-#if GAME == RAT
+#if RAT
     bool A_pressed, B_pressed, D_pressed;
 #else
     bool A_pressed, B_pressed, C_pressed, D_pressed;
 #endif
     S32 i;
     if (globals.demoType == zDT_NONE) {
-#if GAME == RAT
+#if RAT
         return;
         bytesNeeded = availOnDisk = neededFiles = do_chk = fullCard = activeCard = resultCode = i = iTRC_CHECK();
         formatInProgress = formatFailed = A_pressed = B_pressed = D_pressed = (startupError = (eStartupErrors)i) != eNoError; workArea = (char*)i;
@@ -1571,7 +1571,7 @@ void zMainMemCardSpaceQuery()
     }
 }
 
-#if GAME != RAT
+#if !RAT
 static void zMainMemCardQueryPost(S32 bytesNeeded, S32 availOnDisk, S32 neededFiles, S32 showMsg)
 {
     RwCamera* cam;

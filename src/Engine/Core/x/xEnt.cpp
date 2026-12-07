@@ -51,7 +51,7 @@ struct xEnt::anim_coll_data
     xVec3* normals;
 };
 
-#if GAME == RAT
+#if RAT
 #define ANIM_COLL_SETUP_L(line)                                                                   \
     xASSERT_L(line, ent.model != 0);                                                              \
     xASSERT_L(line, ent.model->Mat != 0);                                                         \
@@ -229,7 +229,7 @@ DECOMP_FORCEACTIVE("ent", "xEntInit: deprecated!\n")
 
 static void xEntAddHittableFlag(xEnt* ent)
 {
-#if GAME == RAT
+#if RAT
     if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC || ent->baseType == eBaseTypeDestructObj ||
 #else
     if (ent->baseType == eBaseTypeNPC || ent->baseType == eBaseTypeDestructObj ||
@@ -308,7 +308,7 @@ static void xEntAddShadowRecFlag(xEnt* ent)
     case eBaseTypeDestructObj:
     case eBaseTypeNPC:
     case eBaseTypeBoulder:
-#if GAME == RAT
+#if RAT
     case eBaseTypeNPCEntity:
 #endif
         if (ent->model && (ent->model->Pipe.Flags & (eSRCBLEND_MASK | eDESTBLEND_MASK))) {
@@ -480,7 +480,7 @@ namespace
         xCollis coll;
         center.y = 1000.0f;
         coll.flags = k_HIT_CALC_DIST;
-#if GAME == RAT
+#if RAT
         xRayHitsScene(&s, &ray, &coll);
 #else
         xRayHitsSceneFlags(&s, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
@@ -618,7 +618,7 @@ namespace
             return;
         }
 
-#if GAME == RAT
+#if RAT
         xVec3 initialObjEuler;
         xMat4x3* objMat = (xMat4x3*)ent.model->Mat;
         xMat3x3GetEuler(objMat, &initialObjEuler);
@@ -1157,7 +1157,7 @@ void xEntRender(xEnt* ent)
 
     ent->isCulled = 0;
 
-#if GAME == RAT
+#if RAT
     if (ent->baseType == eBaseTypePlayer || (ent->baseType == eBaseTypeNPCEntity && !(ent->flags & k_XENT_NO_SHADOW))) {
 #else
     if (ent->baseType == eBaseTypePlayer || (ent->baseType == eBaseTypeNPC && !(ent->flags & k_XENT_NO_SHADOW))) {
@@ -1196,7 +1196,7 @@ void xEntRender(xEnt* ent)
 #endif
 
 shadow:
-#if GAME == RAT
+#if RAT
     if ((ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypePlayer) && ent->entShadow && !(ent->flags & k_XENT_NO_SHADOW)) {
 #else
     if ((ent->baseType == eBaseTypeNPC && ent->entShadow && !(ent->flags & k_XENT_NO_SHADOW)) || ent->baseType == eBaseTypePlayer) {
@@ -2744,7 +2744,7 @@ bool xEntValidType(U8 type)
            type == eBaseTypeStatic || type == eBaseTypeDynamic || type == eBaseTypeBubble || type == eBaseTypePendulum ||
            type == eBaseTypeHangable || type == eBaseTypeButton || type == eBaseTypeProj || type == eBaseTypeProjBomb ||
            type == eBaseTypeDestructObj || type == eBaseTypeUI || type == eBaseTypeUIFont || type == eBaseTypeProjectileType ||
-#if GAME == RAT
+#if RAT
            type == eBaseTypeEGenerator || type == eBaseTypeNPCEntity || type == eBaseTypeBoulder || type == eBaseTypeTeleportBox ||
 #else
            type == eBaseTypeEGenerator || type == eBaseTypeNPC || type == eBaseTypeBoulder || type == eBaseTypeTeleportBox ||

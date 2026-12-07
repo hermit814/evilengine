@@ -92,10 +92,10 @@
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zVolume.h"
-#if GAME == RAT
+#if RAT
 #include "zPlayerLocationPlatform.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xTriggerAsset.h"
 #include "zBulletTime.h"
 #include "zInteraction.h"
@@ -314,7 +314,7 @@ static void zGameInit_Guts(U32 theSceneID)
 
     zNPC::init_system();
 
-#if GAME == RAT
+#if RAT
     zGameInitPlayer(theSceneID);
 #else
     zGameInitPlayer();
@@ -330,7 +330,7 @@ void zGameInit(U32 theSceneID)
 {
     xTRACE_FUNCTION_TIME_L(526, __FILE__);
 
-#if GAME == RAT
+#if RAT
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
 #else
     for (S32 i = 0; i < PLAYER_COUNT; i++) {
@@ -590,7 +590,7 @@ void zGameLoop()
         }
 #endif
 
-#if GAME == RAT
+#if RAT
         sTimeElapsed = CLAMP(sTimeElapsed, EPSILON, 0.1f);
 #else
         sTimeElapsed = CLAMP(sTimeElapsed, 0.0f, 0.1f);
@@ -630,7 +630,7 @@ void zGameLoop()
             sTimeElapsed *= globals.timeMultiplier;
         }
 
-#if GAME == ROTU
+#if ROTU
         sTimeElapsed = zBulletTime_Update(sTimeElapsed);
 #endif
 
@@ -990,7 +990,7 @@ void zGameLoop()
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
                 CURPLAYERS[i]->update(CURPLAYERS[i], globals.sceneCur, sTimeElapsed);
             }
-#if GAME == RAT
+#if RAT
             zPlayerLocationPlatformConnector::UpdateAll(sTimeElapsed);
 #endif
         }
@@ -1004,7 +1004,7 @@ void zGameLoop()
 
             zReticle_Update(sTimeElapsed);
 
-#if GAME == ROTU
+#if ROTU
             zInteraction_PostUpdate(sTimeElapsed);
 #endif
 
@@ -1014,7 +1014,7 @@ void zGameLoop()
         xSndMgrUpdate(sTimeElapsed);
 
         for (S32 i = 0; i < 4; i++) {
-#if GAME == ROTU && PAL
+#if ROTU && PAL
             if (xTRCPadIsPort(i, TRC_PadActive)) {
                 S32 charIndex = 0;
                 if (!CURPLAYERS[0]->Get_humanPlayer() && CURPLAYERS[1]->Get_humanPlayer() && !CURPLAYERS[1]->IsDead())
@@ -1050,7 +1050,7 @@ void zGameLoop()
         zCamPreset::update_all(sTimeElapsed);
 
         if (!isPaused) {
-#if GAME == ROTU
+#if ROTU
             if (zBulletTime_IsActive()) {
                 zCamUpdate(sTimeElapsed * zBulletTime_GetScale());
             } else {
@@ -1270,7 +1270,7 @@ void zGameLoop()
                     zUISetActivePlayersAtInitiatedPause(trccount);
                     zSceneEnableDrawing(globals.sceneCur, false);
                 }
-#if GAME == RAT
+#if RAT
                 zGamePauseIfPossible();
 
                 xASSERT_L(2306, trccount > 0);
@@ -1395,7 +1395,7 @@ void zGamePause()
     xTRACE_FUNCTION_TIME_L(2499, __FILE__);
 
     if (gGameMode != eGameMode_Pause) {
-#if GAME == ROTU
+#if ROTU
         zBulletTime_Stop();
 #endif
         zUIMgrSetScreenLetterBox(false);
@@ -1409,7 +1409,7 @@ void zGamePause()
     }
 }
 
-#if GAME == RAT
+#if RAT
 void zGamePauseIfPossible()
 {
     if (zGameGetOstrich() != eGameOstrich_InScene)
@@ -1512,7 +1512,7 @@ static void zGameUpdateMode()
 
                 S32 startpadidx = 0;
 
-#if GAME == RAT
+#if RAT
                 if (!zUIGetTimer() && (pad->pressed & k_XPAD_START) && (!globals.bAllowMasterCheats || !(pad->on & k_XPAD_E))) {
 #else
                 if (!zUICustomUpgradeScreenSwapEventsHack() && !zUIGetTimer() && (pad->pressed & k_XPAD_START) && (!globals.bAllowMasterCheats || !(pad->on & k_XPAD_E))) {
@@ -1528,7 +1528,7 @@ static void zGameUpdateMode()
                             case TRC_PadInserted:
                                 padcount = xTRCPadCountWereActiveTotal();
                                 if (padcount == 1) {
-#if GAME == ROTU
+#if ROTU
                                     if (globals.enableHUD) {
                                         zEntEvent(pUICustomHUDManager->GetUI(), eEventUIHUDPauseGame);
                                     }
@@ -1551,7 +1551,7 @@ static void zGameUpdateMode()
                                 break;
                             case TRC_PadActive:
                                 padcount = xTRCPadCountWereActiveTotal();
-#if GAME == ROTU
+#if ROTU
                                 if (globals.enableHUD) {
                                     zEntEvent(pUICustomHUDManager->GetUI(), eEventUIHUDPauseGame);
                                 }
@@ -1568,7 +1568,7 @@ static void zGameUpdateMode()
 #endif
                                 zUISetPadPortInitiatedPause(port);
                                 zUISetActivePlayersAtInitiatedPause(padcount);
-#if GAME == RAT
+#if RAT
                                 zUISetTimer(0.2f);
 #else
                                 zUISetTimer(1.7f);
@@ -1584,7 +1584,7 @@ static void zGameUpdateMode()
                         break;
                     }
                 }
-#if GAME == RAT
+#if RAT
                 else if (!zUIGetTimer() && (globals.enableFriendlyFly || !(pad->pressed & k_XPAD_E)) && globals.enableFriendlyFly && (pad->on & k_XPAD_L1) && (pad->on & k_XPAD_R1)) {
                     DECOMP_FORCEVREGS(0);
                 }
@@ -1664,7 +1664,7 @@ static void zGameUpdateMode()
 
             zGameStateSwitch(eGameState_Play);
 
-#if GAME == RAT
+#if RAT
             for (S32 i = 0; i < CURPLAYERS.size(); i++) {
 #else
             for (S32 i = 0; i < PLAYER_COUNT; i++) {
@@ -1934,7 +1934,7 @@ void zGameScreenTransitionEnd()
     }
 }
 
-#if GAME == RAT
+#if RAT
 void zGameInitPlayer(U32)
 #else
 void zGameInitPlayer()
@@ -1944,14 +1944,14 @@ void zGameInitPlayer()
     S32 playerCount = xSTAssetCountByType(kAssetTypePlayer);
     xASSERT_L(3722, xSTAssetCountByType(kAssetTypePlayer) >= 1);
 
-#if GAME == RAT
+#if RAT
     playerCount = CURPLAYERS.size();
 #endif
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         asset = (xEntAsset*)xSTFindAssetByType(kAssetTypePlayer, i, NULL);
         asset->baseType = eBaseTypePlayer;
 
-#if GAME == RAT
+#if RAT
         U32 playerTag = zConfig_getPlayerTag(globals.sceneCur->sceneID, i);
 
         asset->modelInfoID = xStrHash(zConfig_getPlayerModelInfoString(playerTag, i));
@@ -2169,7 +2169,7 @@ static void MoveThePlayerAround()
 
     if (cnt_nextMove < 0) {
         cnt_nextMove = xrand_RandomRange(0, max_nextMove);
-#if GAME == ROTU
+#if ROTU
         switch (xrand_RandomInt32() % 3) {
         case 0:
         {

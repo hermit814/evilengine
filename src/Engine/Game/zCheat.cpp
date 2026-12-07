@@ -19,7 +19,7 @@
 #include "zUICustomArtworkManager.h"
 #include "zUIImage.h"
 #include "zUIIncredibles.h"
-#if GAME == ROTU
+#if ROTU
 #include "zNPCBossUnderminerDrill.h"
 #include "zUICustomHUD.h"
 #include "zUICustomStatsScreen.h"
@@ -89,7 +89,7 @@ bool Dash()
     return false;
 }
 
-#if GAME == RAT
+#if RAT
 zCheatStatus Cheat_DoneA(); // UNUSED
 zCheatStatus Cheat_DoneB(); // UNUSED
 #else
@@ -317,7 +317,7 @@ zCheatStatus Cheat_Invincible()
     return zCheatStatus_Ok;
 }
 
-#if GAME == RAT
+#if RAT
 void Cheat_GiveXP(S32); // UNUSED
 #else
 void Cheat_GiveXP(S32 points)
@@ -377,7 +377,7 @@ zCheatStatus Cheat_GiveXP10000()
     return zCheatStatus_Ok;
 }
 
-#if GAME == RAT
+#if RAT
 zCheatStatus Cheat_MrIXP(); // UNUSED
 zCheatStatus Cheat_FrozoneXP(); // UNUSED
 zCheatStatus Cheat_MrIGiveNuke(); // UNUSED
@@ -429,7 +429,7 @@ zCheatStatus Cheat_Checkpoint()
     return zCheatStatus_Ok;
 }
 
-#if GAME == RAT
+#if RAT
 void UpgradePlayer(zCommonPlayer* player); // UNUSED
 zCheatStatus Cheat_MrIUpgrades(); // UNUSED
 zCheatStatus Cheat_FroUpgrades(); // UNUSED
@@ -479,7 +479,7 @@ struct Cheat
     zCheatStatus (*callback)();
 };
 
-#if GAME == RAT
+#if RAT
 Cheat cheats[] = {
     { "ChaChing", Cheat_DoubleXP },
     { "EgoProblem", Cheat_BigHeadMode },
@@ -581,7 +581,7 @@ void zCheatRemoveAll()
     targetHead = 1.0f;
     gCheatExtraShrapnel = false;
     gCheatBouncyHenchmen = false;
-#if GAME == ROTU
+#if ROTU
     globals.timeMultiplier = 1.0f;
     globals.timeMultiplierTarget = 1.0f;
 #endif

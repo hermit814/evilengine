@@ -72,27 +72,27 @@ void zPlayerMove(xEnt* ent, xScene* s, F32 dt, xEntFrame* frame)
     player->Move(s, dt, frame);
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerLoadHIP(U32 gameSceneID)
 #else
 void zPlayerLoadHIP()
 #endif
 {
-#if GAME == RAT
+#if RAT
     S32 playerCount;
     U32 playersToLoad, tagPlayer;
     playerCount = zConfig_getPlayers(gameSceneID, &playersToLoad);
 #endif
 
     globals.checkPoint.jsp_active = NULL;
-#if GAME == RAT
+#if RAT
     globals.firstPlayerBrainID = eBrainType_Unknown;
 #else
     globals.firstPlayerBrainID = NPC_TYPE_UNKNOWN;
 #endif
     sMemDepthJustHIPStartPlayer = xMemPushBase();
 
-#if GAME == RAT
+#if RAT
     bool playerHipLoaded[PLAYER_COUNT];
     for (S32 j = 0; j < PLAYER_COUNT; j++)
         playerHipLoaded[j] = false;
@@ -116,7 +116,7 @@ void zPlayerLoadHIP()
     globals.playerLoaded = true;
 }
 
-#if GAME == RAT
+#if RAT
 void zPlayerUnloadHIP()
 {
     for (S32 i = 0; i < CURPLAYERS.size(); i++)
@@ -163,7 +163,7 @@ DECOMP_FORCEACTIVE(
 
 void zPlayerSceneInit(U32 sceneID)
 {
-#if GAME == RAT
+#if RAT
     if (zConfig_getPlayerEnum(sceneID, 0) == REMY) {
         globals.firstPlayerBrainID = eBrainType_Player_Remy;
     }

@@ -6,7 +6,7 @@
 #include "zDestructible.h"
 #include "zEnt.h"
 #include "xSnd.h"
-#if GAME == ROTU
+#if ROTU
 #include "zEntSimpleObj.h"
 #endif
 

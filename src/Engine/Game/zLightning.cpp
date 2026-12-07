@@ -23,7 +23,7 @@
 #include "zHashes.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
@@ -498,7 +498,7 @@ static void UpdateLightning(zLightning* l, F32 dt)
         }
     }
 
-#if GAME == RAT
+#if RAT
     if (!(l->flags & f_LIGHTNING_BRANCH)) {
         zLightningCollision(l, l->func.endPoint[0], l->func.endPoint[1]);
     }

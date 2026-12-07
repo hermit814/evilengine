@@ -33,7 +33,7 @@ void zGameLoop();
 S32 zGameIsPaused();
 pause_ability zGameOkToPause();
 void zGamePause();
-#if GAME == RAT
+#if RAT
 void zGamePauseIfPossible();
 #endif
 void zGameTakeSnapShot(RwCamera*);
@@ -41,7 +41,7 @@ void zGameScreenTransitionBegin();
 void zGameScreenTransitionUpdate(F32 percentComplete, char* msg);
 void zGameScreenTransitionUpdate(F32 percentComplete, char* msg, U8* rgba);
 void zGameScreenTransitionEnd();
-#if GAME == RAT
+#if RAT
 void zGameInitPlayer(U32);
 #else
 void zGameInitPlayer();

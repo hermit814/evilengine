@@ -21,7 +21,7 @@ void zCamUpdate(F32 dt);
 void zCamPrepareRender();
 void zCamBeginRender();
 void zCamEndRender();
-#if GAME == RAT
+#if RAT
 zCamPlayer* zCamGetDefault();
 #endif
 xCam* zCamGetPrimary();

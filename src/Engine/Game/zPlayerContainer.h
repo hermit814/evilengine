@@ -6,7 +6,7 @@
 
 struct zPlayer;
 
-#if GAME == RAT
+#if RAT
 #define MAX_PLAYERS_PER_SCENE 4
 #else
 #define MAX_PLAYERS_PER_SCENE 2
@@ -15,7 +15,7 @@ struct zPlayer;
 class zPlayerContainer
 {
 public:
-#if GAME == RAT
+#if RAT
     zPlayerContainer()
     {
         empty();
@@ -26,13 +26,13 @@ public:
 
     zPlayer* operator[](S32 index)
     {
-#if GAME == RAT
+#if RAT
         xASSERT_L(23, index >= 0 && index < numPlayers);
 #endif
         return playerArray[index];
     }
 
-#if GAME == RAT
+#if RAT
     S32 size() { return numPlayers; }
 
     void empty()
@@ -42,14 +42,14 @@ public:
 #else
     S32 size() { return 2; }
 #endif
-#if GAME == ROTU
+#if ROTU
     zPlayer* GetMrI() { return playerArray[0]; }
     zPlayer* GetFrozone() { return playerArray[1]; }
 #endif
 
     bool IsPlayer(xEnt* ptr);
 
-#if GAME == RAT
+#if RAT
     void PushBack(zPlayer* player)
     {
         xASSERT_FMT_L(39, numPlayers < MAX_PLAYERS_PER_SCENE, "You can only have %i players in the scene and you are trying to add more", MAX_PLAYERS_PER_SCENE);
@@ -60,7 +60,7 @@ public:
 
 private:
     zPlayer* playerArray[MAX_PLAYERS_PER_SCENE];
-#if GAME == RAT
+#if RAT
     S32 numPlayers;
 #endif
 };

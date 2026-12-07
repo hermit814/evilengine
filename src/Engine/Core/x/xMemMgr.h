@@ -35,7 +35,7 @@ enum eMemMgrTag
     eMemMgrTag_Bomb,
     eMemMgrTag_Camera,
     eMemMgrTag_Cinematic,
-#if GAME == RAT
+#if RAT
     eMemMgrTag_Components,
 #endif
     eMemMgrTag_Destructible,
@@ -73,7 +73,7 @@ enum eMemMgrTag
     eMemMgrTag_MovePoint,
     eMemMgrTag_NavigationMesh,
     eMemMgrTag_NPCFX,
-#if GAME == RAT
+#if RAT
     eMemMgrTag_NPCWalls,
     eMemMgrTag_NPCGate,
 #endif

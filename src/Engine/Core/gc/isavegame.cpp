@@ -1548,7 +1548,7 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
             } else
                 strcpy((char*)game_name, "The Incredibles: RotU");
 
-#if GAME == RAT || (GAME == ROTU && PAL)
+#if RAT || (ROTU && PAL)
             U32 langConfig = xSTGetDiscLanguageConfig();
             if (langConfig == 0x110 || langConfig == 0x100100) {
                 strcpy((char*)game_name, "Les Indestructibles : LTADD");
@@ -1564,7 +1564,7 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
             } else {
 #endif
                 ak = memcmp(blkmap->Title, game_name, strlen((char*)game_name) - 1);
-#if GAME == RAT || (GAME == ROTU && PAL)
+#if RAT || (ROTU && PAL)
             }
 #endif
 

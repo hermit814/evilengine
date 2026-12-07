@@ -39,10 +39,10 @@
 #include "zReactiveAnimation.h"
 #include "zScene.h"
 #include "zToss.h"
-#if GAME == RAT
+#if RAT
 #include "zContextObject.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileTrackingGrub.h"
 #endif
@@ -829,7 +829,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     zEntSimpleObj* s = (zEntSimpleObj*)to;
 
-#if GAME == RAT
+#if RAT
     xASSERT_L(1327, s->baseType == eBaseTypeStatic || s->baseType == eBaseTypeTrackPhysics ||
                         s->baseType == eBaseTypeRubbleChunk || s->baseType == eBaseTypeCarryableObject);
 #else
@@ -928,7 +928,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventSetSkyDome:
-#if GAME == RAT
+#if RAT
         xSkyDome_AddEntity(s, toParam[0], toParam[1], toParam[2] == 0.0f, toParam[3]);
 #else
         xSkyDome_AddEntity(s, toParam[0], toParam[1], toParam[2] == 0.0f);
@@ -1010,7 +1010,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     case eEventLaunchGrub: {
         xVec3* offset = (xVec3*)toParam;
-#if GAME == ROTU
+#if ROTU
         zNPCProjectileGrub::GetSystem()->CreateProjectile(s, offset, toParam[3], (xEnt*)toParamWidget);
 #endif
         break;
@@ -1018,7 +1018,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     case eEventLaunchTGrub: {
         xVec3* offset = (xVec3*)toParam;
-#if GAME == ROTU
+#if ROTU
         zNPCProjectileTrackingGrub::GetSystem()->CreateProjectile(s, offset, toParam[3], (xEnt*)toParamWidget);
 #endif
         break;
@@ -1046,7 +1046,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
     }
 
-#if GAME == RAT
+#if RAT
     case eEventSetMagneticOn:
         xEntSetMagnetic(s, true);
         break;

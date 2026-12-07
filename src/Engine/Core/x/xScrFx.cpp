@@ -18,7 +18,7 @@
 #include "iMath.h"
 #include "iScrFx.h"
 #include "zHashes.h"
-#if GAME == INCREDIBLES || GAME == ROTU
+#if INCREDIBLES || ROTU
 #include "zBulletTime.h"
 #endif
 #include "zCam.h"
@@ -750,7 +750,7 @@ void xCameraFXShakeEnd(cameraFX* fx, F32 fadeOutTime) {
 
 cameraFX* xCameraFXShake(F32 maxTime, F32 magnitude, F32 cycleMax, F32 rotate_magnitude, F32 radius, const xVec3* epicenter, const xVec3* player, bool shakeY)
 {
-#if GAME == INCREDIBLES || GAME == ROTU
+#if INCREDIBLES || ROTU
     if (zBulletTime_IsActive()) {
         return NULL;
     }

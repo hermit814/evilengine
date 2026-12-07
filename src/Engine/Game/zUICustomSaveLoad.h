@@ -28,7 +28,7 @@ public:
     zUIText* selectText;
 };
 
-#if GAME == ROTU
+#if ROTU
 extern zUICustomNewGameManager* pUICustomNewGameManager;
 #endif
 extern zUICustomSaveLoadManager* pUICustomSaveLoadManager;

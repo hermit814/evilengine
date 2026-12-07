@@ -314,14 +314,14 @@ static U32 iRenderWareInit1()
     RwMemoryFunctions newMemFuncs = { iMemMgrMalloc, iMemMgrFree, iMemMgrRealloc, iMemMgrCalloc };
 
     pMemFuncs = &newMemFuncs;
-#if GAME == RAT
+#if RAT
     if (!RwEngineInit(pMemFuncs, rwENGINEINITNOFREELISTS, 0x100000)) {
 #else
     if (!RwEngineInit(pMemFuncs, rwENGINEINITNOFREELISTS, 0x80000)) {
 #endif
         return 1;
     }
-#if GAME == RAT
+#if RAT
     RwResourcesSetArenaSize(0x100000);
 #else
     RwResourcesSetArenaSize(0x80000);
@@ -451,7 +451,7 @@ void iSystemExitRWFailSafe()
     iprintf("========= Shutting down Fail Safe RenderWare =========\n");
     ret = RwEngineStop();
     ret = RwEngineClose();
-#if GAME == RAT
+#if RAT
     _RwDlRenderMode = NULL;
 #endif
     iprintf("========= Done.\n =========");

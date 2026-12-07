@@ -121,7 +121,7 @@
 #define HASH_Floor_Live_A2                      0x8E5A52C5 // xStrHash("Floor_Live_A2")
 #define HASH_FREEZABLE_OBJ_RUN_SGRP             0x8D35C28D // xStrHash("FREEZABLE_OBJ_RUN_SGRP")
 #define HASH_FREEZABLE_OBJECT_RUMBLE_EMIT       0x71D60BB4 // xStrHash("FREEZABLE_OBJECT_RUMBLE_EMIT")
-#if GAME == ROTU
+#if ROTU
 #define HASH_FRO_PLYR                           0xB33EB409 // xStrHash("FRO_PLYR")
 #endif
 #define HASH_frost_decal                        0xBEDA8642 // xStrHash("frost_decal")
@@ -229,7 +229,7 @@
 #define HASH_MME_OneLiner_Retreating            0x158DF234 // xStrHash("MME_OneLiner_Retreating")
 #define HASH_MME_OneLiner_TakingDamage          0x6066178C // xStrHash("MME_OneLiner_TakingDamage")
 #define HASH_mr_i_slam_shrapnel                 0xC2878C5B // xStrHash("mr_i_slam_shrapnel")
-#if GAME == ROTU
+#if ROTU
 #define HASH_MRI_PLYR                           0x11ED2FA4 // xStrHash("MRI_PLYR")
 #endif
 #define HASH_MrIIdentifier                      0x80416B91 // xStrHash("MrIIdentifier")
@@ -395,14 +395,14 @@
 #define HASH_UI_CheatManager                    0xED266ACD // xStrHash("UI_CheatManager")
 #define HASH_ui_controller                      0xE8753BAE // xStrHash("ui:controller")
 #define HASH_UI_ControllerManager               0xFFC4C4CA // xStrHash("UI_ControllerManager")
-#if GAME == ROTU
+#if ROTU
 #define HASH_UI_GenericHUDManager               0xDB99F3DA // xStrHash("UI_GenericHUDManager")
 #define HASH_UI_HUDManager                      0x1D1A84A9 // xStrHash("UI_HUDManager")
 #endif
 #define HASH_ui_image                           0x337BCB31 // xStrHash("ui:image")
 #define HASH_UI_MISSION_COUNTER                 0x3AF23364 // xStrHash("UI MISSION COUNTER")
 #define HASH_UI_MissionCompleteManager          0x83D7CFFB // xStrHash("UI_MissionCompleteManager")
-#if GAME == ROTU
+#if ROTU
 #define HASH_UI_NewGameManager                  0xFDA94E92 // xStrHash("UI_NewGameManager")
 #endif
 #define HASH_UI_OptionsManager                  0x00952EC6 // xStrHash("UI_OptionsManager")

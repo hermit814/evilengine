@@ -7,7 +7,7 @@
 #include "decomp.h"
 
 #include <stdio.h>
-#if GAME != RAT
+#if !RAT
 #include <stdlib.h>
 #endif
 #include <string.h>
@@ -53,7 +53,7 @@ void xMathExit()
     xmath_exited = TRUE;
 }
 
-#if GAME != RAT
+#if !RAT
 F32 xatof(const char* x)
 {
     return atof(x);

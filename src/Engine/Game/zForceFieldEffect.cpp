@@ -22,11 +22,11 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 
-#if GAME == RAT
+#if RAT
 #include "decomp.h"
 #endif
 
@@ -611,7 +611,7 @@ void zForceFieldEffect::nearest_surface_point(xVec2& loc2, const xVec3& dir)
     }
 }
 
-#if GAME != RAT
+#if !RAT
 void zForceFieldEffect::impact_surface(const xVec2& grid_center, const xVec3& dir, F32 radius, F32 mag, bool depress)
 {
     S32 rows = mesh_rows - 1, cols = mesh_columns;
@@ -1055,7 +1055,7 @@ void zForceFieldEffect::RenderAll()
     }
 }
 
-#if GAME != RAT
+#if !RAT
 void zForceFieldEffect::ImpactSimple(const xVec3& loc, F32 force)
 {
     xVec3 localLoc;

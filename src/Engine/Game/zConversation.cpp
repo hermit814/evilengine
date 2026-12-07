@@ -9,7 +9,7 @@
 #include "zLightWeight.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "zNPC.h"
 #endif
 
@@ -184,7 +184,7 @@ void zConversationManager::UpdateConversation()
         currentSpeaker = currentJawData->Eval(conversationTime, jawValue);
     }
 
-#if GAME == RAT
+#if RAT
     if (currentSpeaker == exJawSpeaker_Remy) {
 #else
     if (currentSpeaker == exJawSpeaker_Other) {
@@ -213,7 +213,7 @@ void zConversationManager::UpdateConversation()
                     if (soundHandle != XSNDMGR_INVALID_SND_HANDLE) {
                         xSndMgrChangeAttachedPosition(soundHandle, currentVoicePosition);
                     }
-#if GAME == RAT
+#if RAT
                 }
 #else
                 } else {

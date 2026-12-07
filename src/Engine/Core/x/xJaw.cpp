@@ -54,7 +54,7 @@ xJawSpeaker xJawData::Eval(F32 time, F32& jawValue)
 
     if (idx < 0) {
         jawValue = 0.0f;
-#if GAME == RAT
+#if RAT
         return exJawSpeaker_Remy;
 #else
         return exJawSpeaker_MrIncredible;
@@ -63,7 +63,7 @@ xJawSpeaker xJawData::Eval(F32 time, F32& jawValue)
 
     if (idx >= header.numSamples - 1) {
         jawValue = 0.0f;
-#if GAME == RAT
+#if RAT
         return exJawSpeaker_Remy;
 #else
         return exJawSpeaker_MrIncredible;

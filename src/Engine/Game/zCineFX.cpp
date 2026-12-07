@@ -13,7 +13,7 @@
 #include "zCutsceneMgr.h"
 #include "zParEmitter.h"
 #include "zPlayerContainer.h"
-#if GAME == ROTU
+#if ROTU
 #include "zCineFXTableSceneB111.h"
 #include "zCineFXTableSceneB211.h"
 #include "zCineFXTableSceneB212.h"
@@ -374,7 +374,7 @@ static void zCineFXTweakThisTable(const char* prefix_root, NCINEntry* fxtab)
 static void AddTables()
 {
     zCineFX_Register_TestTable();
-#if GAME == ROTU
+#if ROTU
     zCineFX_Register_SceneB111();
     zCineFX_Register_SceneB211();
     zCineFX_Register_SceneB212();
@@ -388,7 +388,7 @@ static void AddTables()
     zCineFX_Register_SceneRF13();
 #endif
     zCineFX_Register_SceneUT11();
-#if GAME == ROTU
+#if ROTU
     zCineFX_Register_SceneUT13();
     zCineFX_Register_SceneUT14();
     zCineFX_Register_SceneUT15();

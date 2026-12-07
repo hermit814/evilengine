@@ -70,7 +70,7 @@ void xSceneInit(xScene* sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16
 
     xAnimPoolInit(&sc->mempool, 50, 1, 1, 4);
 
-#if GAME == RAT
+#if RAT
     xModelPoolInit(2, 100);
 #endif
 
@@ -761,7 +761,7 @@ namespace {
     };
 }
 
-#if GAME == RAT
+#if RAT
 void xRayHitsSceneFlags(xScene* sc, const xRay3* r, xCollis* coll, U8 collType, U8 chk)
 #else
 void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk)

@@ -2193,7 +2193,7 @@ U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll)
     return coll->flags & k_HIT_IT;
 }
 
-#if GAME == RAT
+#if RAT
 U32 xRayHitsJSP(const xRay3* r, const xJSPHeader* jsp, xCollis* coll)
 {
     RpIntersection isx;
@@ -2706,7 +2706,7 @@ namespace {
     };
 }
 
-#if GAME == RAT
+#if RAT
 bool xOBBHitsScene(const xBox& box, const xMat4x3& mat, xScene* sc, const xEnt* object, U8 collType, U8 chk)
 {
     xMat4x3 tempMat;

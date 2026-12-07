@@ -4,7 +4,7 @@
 #include "xBase.h"
 #include "xVec3.h"
 #include "xMath3.h"
-#if GAME == RAT
+#if RAT
 #include "zNPCAssetIN2.h"
 #else
 #include "xEnt.h"
@@ -12,7 +12,7 @@
 #include "zNPCAsset.h"
 #endif
 
-#if GAME != RAT
+#if !RAT
 #define zNPCAssetIN2 zNPCAsset // ALIAS (evilengine)
 #define zNPCBaseIN2 zNPCBase // ALIAS (evilengine)
 #endif
@@ -107,7 +107,7 @@ public:
     void squelch_spawning(bool toSquelch) { noMoreSpawning = toSquelch; }
     void set_visibility_cull(bool vbcull) { flags.visibilityCull = vbcull; }
     U32 get_type() const { return type; }
-#if GAME == ROTU
+#if ROTU
     xVec3* get_last_pos_ptr() { return &last_pos; }
 #endif
 
@@ -145,7 +145,7 @@ public:
     void SetIngoreAllDamage(bool value) { ignoreAllDamage = value; }
 };
 
-#if GAME != RAT
+#if !RAT
 class zNPCBaseIN2 : public xEnt
 {
 protected:

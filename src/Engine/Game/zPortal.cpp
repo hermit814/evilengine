@@ -9,7 +9,7 @@
 #include "zGlobals.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#if GAME == ROTU
+#if ROTU
 #include "zHashes.h"
 #include "zUICustomLevelManager.h"
 #endif
@@ -66,7 +66,7 @@ void zPortalEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, 
         zPortalReset((zPortal*)to);
         break;
     case eEventTeleportPlayer:
-#if GAME == RAT
+#if RAT
         zSceneSwitch((zPortal*)to, toParam[0] != 0.0f, toParam[1] != 0.0f, 0);
 #else
         if (CURPLAYERS.GetMrI()->IsDead() && CURPLAYERS.GetFrozone()->IsDead()) {
@@ -88,16 +88,16 @@ void zPortalEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, 
 #endif
 
         if (toParam[1] == 0.0f) {
-#if GAME == ROTU
+#if ROTU
             if (!zUIIncrediblesSceneIsCompleted(zUIIncrediblesGetCurrentSceneNumber())) {
 #endif
                 globals.economics->GiveLevelCompletionBonus();
-#if GAME == ROTU
+#if ROTU
             }
 #endif
         }
 
-#if GAME == ROTU
+#if ROTU
         CURPLAYERS[playerNum]->Portaling(((zPortal*)to)->passet->sceneID);
 #endif
         break;

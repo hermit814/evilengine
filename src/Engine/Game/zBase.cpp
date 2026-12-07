@@ -163,7 +163,7 @@ static char* g_strz_basetypes[eBaseTypeCount + 1] = {
     "Frozen Projectile",
     "Interest Pointer",
     "Checkpoint",
-#if GAME == RAT
+#if RAT
     "Tightrope",
     "Pole Swing",
     "Springboard",

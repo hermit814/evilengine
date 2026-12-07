@@ -15,7 +15,7 @@
 #include "zBomb.h"
 #include "zForceFieldEffect.h"
 #include "zNPCProjectile.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

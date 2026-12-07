@@ -9,7 +9,7 @@ namespace zNPC {
 class zNPCCommon;
 }
 
-#if GAME == RAT
+#if RAT
 class zNPCJump
 {
     bool active;

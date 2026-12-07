@@ -6,7 +6,7 @@
 #include "zPlayerOneLinerData.h"
 #include "zGlobals.h"
 #include "xJaw.h"
-#if GAME == RAT
+#if RAT
 #include "zContextObject.h"
 #endif
 
@@ -25,7 +25,7 @@ class zInteraction;
 class zNPCBase;
 class zSpringboard;
 
-#if GAME != RAT
+#if !RAT
 #define MAX_EXP_POINTS 27500
 #endif
 
@@ -179,7 +179,7 @@ struct zCommonPlayer : zPlayer
         eAutoMoveInterp
     };
 
-#if GAME == RAT
+#if RAT
     struct zPlayerCarryInfo
     {
         zCarryableObject* grabbed;
@@ -213,7 +213,7 @@ struct zCommonPlayer : zPlayer
     static const S32 MAX_STATES = 16;
 #endif
 
-#if GAME == RAT
+#if RAT
     zContextObjectManager contextManager;
 #else
     zPlayerActionManager actionManager;
@@ -230,7 +230,7 @@ struct zCommonPlayer : zPlayer
     F32 stickFlickAngle;
     F32 stickFlickUnit[2];
     LedgeGrabParams ledge;
-#if GAME == ROTU
+#if ROTU
     F32 walkOnTimer;
 #endif
 
@@ -239,7 +239,7 @@ protected:
     F32 collisionMasterRadius;
 
 public:
-#if GAME == ROTU
+#if ROTU
     zPlayerJump normal_jump;
     zHelperAIJump helper_ai_jump;
 #endif
@@ -267,7 +267,7 @@ protected:
     F32 smoke_offset;
     FootLockInfo leftFoot;
     FootLockInfo rightFoot;
-#if GAME == ROTU
+#if ROTU
     S32 splashType;
 #endif
 
@@ -283,7 +283,7 @@ public:
     xVec3 damageVec;
     F32 hitTimer;
     S32 hitJuggleCount;
-#if GAME == ROTU
+#if ROTU
     F32 respawnTimer;
 #endif
 
@@ -299,7 +299,7 @@ public:
     pointer_asset* autoMovePointer;
     xBase* autoMoveSender;
     F32 extraIdleTimer;
-#if GAME == RAT
+#if RAT
     zSpringboard* springboard;
     zNPCBase* interactingNPC;
 #endif
@@ -325,28 +325,28 @@ private:
     xVec3 lastFloorNorm;
     F32 maxVelmag;
     F32 leanLerp;
-#if GAME == ROTU
+#if ROTU
     F32 helperAIMoveSpeedNormal[6];
     F32 helperAIMoveSpeedJump[6];
     F32 helperAIMoveSpeedSwim[6];
 #endif
     F32 moveSpeedNormal[6];
     F32 moveSpeedJump[6];
-#if GAME == ROTU
+#if ROTU
     F32 moveSpeedSwim[6];
     F32 moveSpeedSlideStop[6];
     F32 moveSpeedSneak[6];
 #endif
     F32 normalTurnFactor;
     F32 attackTurnFactor;
-#if GAME == ROTU
+#if ROTU
     F32 swimTurnFactor;
 #endif
     F32 airTurnFactor;
     F32 stoppedTurnSpeedUp;
     F32 animWalk[3];
     F32 animRun[3];
-#if GAME == ROTU
+#if ROTU
     F32 animSwim[3];
 #endif
 #if DEBUG || RELEASE
@@ -382,7 +382,7 @@ private:
     xVec3 pushedPlayerEnemyPos;
 
 public:
-#if GAME == RAT
+#if RAT
     zPlayerCarryInfo carry;
 #endif
 
@@ -393,12 +393,12 @@ public:
     virtual void Reset();
     virtual void Exit() { zPlayer::Exit(); }
     virtual void AttackHit(bool);
-#if GAME == ROTU
+#if ROTU
     virtual void Update(F32 dt);
 #endif
     virtual void Save(xSerial* serial);
     virtual void Load(xSerial* serial);
-#if GAME == RAT
+#if RAT
     virtual void DefaultUpdate(F32 dt);
 #else
     virtual void DefaultMove(xScene* s, F32 dt, xEntFrame* frame);
@@ -409,19 +409,19 @@ public:
     void SetExternalColorControl(bool set);
     void ResetFade();
     void StartFadeIn();
-#if GAME == ROTU
+#if ROTU
     void StartFadeInFromCurrentOpacity();
     void StartFadeOut();
 #endif
     void UpdateFade(F32 dt);
-#if GAME == ROTU
+#if ROTU
     void UpdateWalkOn(F32 dt);
     void ResetWalkOn();
     static void WalkOnEnable(bool);
     virtual void EndUpdate(F32 dt);
 #endif
     virtual void DefaultEndUpdate(F32 dt);
-#if GAME == RAT
+#if RAT
     void UpdateGrabObject(F32 dt);
     void RemoveCarriedObject();
 #else
@@ -430,7 +430,7 @@ public:
     virtual void Render();
     virtual void RenderCustomUI();
     virtual void PostRenderCleanup();
-#if GAME == RAT
+#if RAT
     virtual bool DefaultCollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos);
 #else
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
@@ -438,7 +438,7 @@ public:
 #endif
     void HandleControl(F32 dt);
     void HandleMovement(xScene*, F32 dt, xEntFrame* frame);
-#if GAME == RAT
+#if RAT
     void HandleCustomWidgetCollisions(xScene*, F32);
     void DoCollision(F32 dt);
     virtual void DefaultMove(xScene* s, F32 dt, xEntFrame* frame);
@@ -458,7 +458,7 @@ public:
     F32 GetHealthPercentage();
     virtual void GiveHealth(S32 hitPoints, bool from_pickup);
     virtual void ResetHealth();
-#if GAME == RAT
+#if RAT
     virtual bool IsFloorColliding() const;
     virtual const xVec3* GetFloorPosition() const;
     virtual F32 PredictY(F32 time) const;
@@ -467,14 +467,14 @@ public:
     virtual bool NeedsHealth() const;
     virtual bool IsVisible() const { return true; }
     virtual void BreakGrab() {}
-#if GAME == ROTU
+#if ROTU
     virtual bool DefaultCollisionResponse(const xVec3& currentDir, const SphereCollisionResults& sceneCollide, xVec3& responseDpos);
     virtual void InitActions() = 0;
 #endif
     S32 GetSpeed() const { return speed; }
     void SetSpeed(S32 s) { speed = s; }
     void DisableGravity(bool gravityDisabled) { if (gravityDisabled) Set_gravityDisabled(); else Clear_gravityDisabled(); }
-#if GAME == RAT
+#if RAT
     virtual void BeforeAnimMatrices(xAnimPlay*, xQuat*, xVec3*, S32) {}
     virtual void LoadUpgrades();
 #endif
@@ -485,7 +485,7 @@ public:
     static void ReloadUpgradesCB(const tweak_info& info);
     virtual void SetupTweaks();
 #endif
-#if GAME == ROTU
+#if ROTU
     virtual bool IsDoingNuke() const;
 #endif
     void Update_Motion(F32 dt);
@@ -496,7 +496,7 @@ public:
     void Update_CommonTimers(F32);
     void EGenUpdate(F32);
     virtual void BeginUpdate(F32 dt);
-#if GAME == RAT
+#if RAT
     virtual void DefaultBeginUpdate(F32 dt);
 #endif
     void Update_Camera(F32);
@@ -524,7 +524,7 @@ public:
     void LeanUpdate(F32 diffAngle, F32 dt);
     xVec3* GetPosVec(xBase* target); // UNUSED
     virtual bool DoCriticalCollisionCheck() const;
-#if GAME == ROTU
+#if ROTU
     virtual const char* GetComboSection(S32 section) const;
 #endif
     virtual xHierarchyBoundInitData* GetHierarchyBoundInitData() const { return NULL; }
@@ -534,7 +534,7 @@ public:
     xMat4x3* GetAbsMat() { return &playerAbsMat; }
     F32 GetLastDT() const { return last_dt; }
     virtual void AbsControl(F32 x, F32 z, F32 dt);
-#if GAME == ROTU
+#if ROTU
     void ResetHelperAISpeeds();
     void TweakHelperAISpeeds();
 #endif
@@ -547,7 +547,7 @@ public:
     virtual void SetupRumbles();
     void ResetInvincibilityTimer();
     void SetInvincibilityTimerRespawn(); // UNUSED
-#if GAME == ROTU
+#if ROTU
     void ResetRespawnTimer();
     void Update_Control();
 #endif
@@ -558,20 +558,20 @@ public:
     void SetTurnToFace(F32 angle, F32 speed, bool allowAbort); // UNUSED
     void SetTurnToFace(const xVec3& vector, F32 speed, bool allowAbort); // UNUSED
     bool GetTurnToFace() const; // UNUSED
-#if GAME == ROTU
+#if ROTU
     virtual void SetJump(zJump* new_jump);
 #endif
     virtual bool IsInteractioning() { return currAction != NULL; }
     virtual bool AllowInteraction(zInteraction*) { return true; }
     zCommonPlayerUpgradeLevel GetUpgradeLevel(zCommonPlayerUpgradeType forThisType);
     virtual void SetUpgrade(zCommonPlayerUpgradeType forThisType, zCommonPlayerUpgradeLevel level);
-#if GAME == ROTU
+#if ROTU
     virtual void LoadUpgrades();
 #endif
     virtual void UpdateAttackFX(F32 dt) = 0;
     void InitAttackFX(AttackFX* list, U32 len);
     void MoveJaw(xJawSpeaker speaker, xVec3* jawTranslation, xQuat* jawQuat);
-#if GAME == RAT
+#if RAT
     F32 GetNoiseLevel();
     static F32 GetCarrySphereCorrection();
 #else
@@ -580,7 +580,7 @@ public:
 #endif
     zCommonPlayer* GetOtherPlayer() const;
     xModelInstance* GetAtomic(S32 atomic); // UNUSED
-#if GAME == ROTU
+#if ROTU
     bool TeleportNearOtherPlayer();
     void UpdatePosToValid();
     bool TeleportSlightlyOffScreen();
@@ -598,7 +598,7 @@ public:
             throwTarget = *target;
         }
     }
-#if GAME == ROTU
+#if ROTU
     virtual S32 IsPunching();
     virtual S32 IsIdle();
     virtual S32 IsFalling();
@@ -608,7 +608,7 @@ public:
     void Set_turning() { uCommonPlayerFlags |= (1 << 1); }
     void Set_stopping() { uCommonPlayerFlags |= (1 << 4); }
     void Set_FadeIn() { uCommonPlayerFlags |= (1 << 12); }
-#if GAME == RAT
+#if RAT
     void Set_Invincibility() { uCommonPlayerFlags |= (1 << 13); }
     void Set_UseMidSphere() { uCommonPlayerFlags |= (1 << 14); }
     void Set_Hidden() { uCommonPlayerFlags |= (1 << 15); }
@@ -622,7 +622,7 @@ public:
     void Clear_stopAiming() { uCommonPlayerFlags &= ~(1 << 5); }
     void Clear_ForceDeltaPos() { uCommonPlayerFlags &= ~(1 << 11); }
     void Clear_FadeIn() { uCommonPlayerFlags &= ~(1 << 12); }
-#if GAME == RAT
+#if RAT
     void Clear_Invincibility() { uCommonPlayerFlags &= ~(1 << 13); }
     void Clear_UseMidSphere() { uCommonPlayerFlags &= ~(1 << 14); }
     void Clear_Hidden() { uCommonPlayerFlags &= ~(1 << 15); }
@@ -637,7 +637,7 @@ public:
     bool Get_turretTime() const { return (uCommonPlayerFlags >> 9) & 0x1; }
     bool Get_ForceDeltaPos() const { return (uCommonPlayerFlags >> 11) & 0x1; }
     bool Get_FadeIn() const { return (uCommonPlayerFlags >> 12) & 0x1; }
-#if GAME == RAT
+#if RAT
     bool Get_Invincibility() const { return (uCommonPlayerFlags >> 13) & 0x1; }
     bool Get_UseMidSphere() const { return (uCommonPlayerFlags >> 14) & 0x1; }
     bool Get_Hidden() const { return (uCommonPlayerFlags >> 15) & 0x1; }
@@ -663,7 +663,7 @@ public:
     void ClearNukes() { nukes = 0; }
 };
 
-#if GAME == RAT
+#if RAT
 inline void zCommonPlayer::zPlayerCarryInfo::Reset()
 {
     grabbed = NULL;

@@ -768,14 +768,14 @@ void xAnimFileEval(xAnimFile* data, F32 time, F32* bilinear, U32 flags, xVec3* t
             biplus[i] = (biindex[i] + 1 < data->NumAnims[i]) ? biindex[i] + 1 : biindex[i];
         }
 
-#if GAME == RAT
+#if RAT
         xQuat* q0 = (xQuat*)(g_iAnim_workBuffer + 0x2130);
 #else
         xQuat* q0 = (xQuat*)(g_iAnim_workBuffer + 0x1560);
 #endif
         xVec3* t0 = (xVec3*)(q0 + IANIM_MAX_BONES + 1);
         if (bilerp[0] && bilerp[1]) {
-#if GAME == RAT
+#if RAT
             xQuat* q1 = (xQuat*)(g_iAnim_workBuffer + 0x2c40);
 #else
             xQuat* q1 = (xQuat*)(g_iAnim_workBuffer + 0x1c80);
@@ -1546,7 +1546,7 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
                     curr = curr->Next;
 
                 if (curr == NULL) {
-#if GAME == RAT
+#if RAT
                     fprintf(stderr, "State \"%s\" no default conditionals true!\n", single->State->Name);
 #endif
                     curr = single->State->Default;
@@ -1696,7 +1696,7 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
         EffectSingleRun(single);
 
         if (bl) {
-#if GAME == RAT
+#if RAT
             bl->Time += timeDelta * bl->CurrentSpeed;
 #endif
             if ((bl->State->Flags & AnimState_EndMask) == AnimState_EndLoop) {
@@ -1753,7 +1753,7 @@ static void SingleEval(xAnimSingle* single, xVec3* tran, xQuat* quat)
             xAnimFileEval(single->State->Data, single->Time, single->BilinearLerp, 0x2, tran, quat);
 
             if (single->Blend && single->Blend->State) {
-#if GAME == RAT
+#if RAT
                 xQuat* blendquat = (xQuat*)(g_iAnim_workBuffer + 0x1620);
 #else
                 xQuat* blendquat = (xQuat*)(g_iAnim_workBuffer + 0xe40);
@@ -1926,7 +1926,7 @@ void xAnimPlayEval(xAnimPlay* play)
     xQuat* quatresult = (xQuat*)g_iAnim_workBuffer;
     xVec3* tranresult = (xVec3*)(quatresult + IANIM_MAX_BONES + 1);
     if (play->BoneCount > 1) {
-#if GAME == RAT
+#if RAT
         xQuat* quatblend = (xQuat*)(g_iAnim_workBuffer + 0xb10);
 #else
         xQuat* quatblend = (xQuat*)(g_iAnim_workBuffer + 0x720);

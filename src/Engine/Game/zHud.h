@@ -20,7 +20,7 @@ public:
     virtual void hide() = 0;
     virtual void handle_event(xBase*, U32, const F32*, xBase*, U32) {}
 #if DEBUG || RELEASE
-#if GAME == RAT
+#if RAT
     inline virtual void add_tweaks(); // UNUSED
 #else
     virtual void add_tweaks() {}
@@ -33,7 +33,7 @@ public:
         return _next;
     }
 
-#if GAME == ROTU
+#if ROTU
 protected:
     char text[256];
 #endif

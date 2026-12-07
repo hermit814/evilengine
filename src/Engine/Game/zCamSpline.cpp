@@ -8,7 +8,7 @@
 #include "zCam.h"
 #include "zGlobals.h"
 #include "zPlayerConstrainer.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #endif
 

@@ -121,7 +121,7 @@ U32 zSceneGetTextureIDFromRaster(RwRaster* raster);
 void zSceneSetLastSceneID(U32 value);
 void zSceneRestorePlayersOnInit();
 bool zSceneSwitchedPlayersOnInit();
-#if GAME == ROTU
+#if ROTU
 void zSceneSwitchPlayersConfig(U32 sceneID);
 #endif
 void zSceneBlastDoorReset();

@@ -25,7 +25,7 @@ struct CircleCollisionResults
     xVec2 normal;
 };
 
-#if GAME == RAT
+#if RAT
 #if RT_FIRST_PLAYABLE
 class zMeshSweptCircle
 #else

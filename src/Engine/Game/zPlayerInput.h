@@ -3,7 +3,7 @@
 
 #include "zPad.h"
 
-#if GAME == ROTU
+#if ROTU
 class zHelperAI;
 #endif
 
@@ -18,7 +18,7 @@ public:
 
     struct Buttons
     {
-#if GAME == RAT && DEBUG
+#if RAT && DEBUG
         bool jump;
         bool actionMove;
         bool contextMove;
@@ -28,7 +28,7 @@ public:
         bool actionMove : 1;
         bool contextMove : 1;
         bool otherMove : 1;
-#if GAME == ROTU
+#if ROTU
         bool interact : 1;
         bool bothTriggers : 1;
         bool leftTrigger : 1;
@@ -46,13 +46,13 @@ public:
     void Clear();
     void Release();
     void SetPad(zPad* pad);
-#if GAME == ROTU
+#if ROTU
     void SetHumanControl(bool humanControl, zPad* pad, zHelperAI* helperAI);
     bool IsHumanControlled() const;
 #endif
     void Update(F32 dt);
     void HumanPlayerUpdate(F32 dt);
-#if GAME == ROTU
+#if ROTU
     void HelperAIUpdate(F32 dt);
 #endif
     void GetAnalog1(F32& x, F32& y, F32& angle, F32& mag) const;
@@ -67,13 +67,13 @@ public:
     Buttons released;
 
 private:
-#if GAME == ROTU
+#if ROTU
     void (zPlayerInput::*mUpdateFunc)(F32 dt);
     bool mHumanControl;
     U8 mReserved;
 #endif
     zPad* mPad;
-#if GAME == ROTU
+#if ROTU
     zPad mHelperAIPad;
     zHelperAI* mHelperAI;
 #endif

@@ -26,7 +26,7 @@
 #include "zScene.h"
 #include "zSparkEmitter.h"
 #include "zSurfAsset.h"
-#if GAME == RAT
+#if RAT
 #include "xDebugTweak.h"
 #include "zHeistInteractionObject.h"
 #include "zHeistLookoutPoint.h"
@@ -34,7 +34,7 @@
 #include "zProgressScript.h"
 #include "zRenderState.h"
 #endif
-#if GAME == ROTU
+#if ROTU
 #include "xCollide.h"
 #include "xModel.h"
 #include "xSplineAsset.h"
@@ -45,7 +45,7 @@
 #include <string.h>
 
 namespace {
-#if GAME == RAT
+#if RAT
     F32 sAlphaUpRate = 1.0f;
     F32 sAlphaDownRate = 2.0f;
     F32 sMaxDrawDist2 = xsqr(10.0f);
@@ -53,13 +53,13 @@ namespace {
     F32 sMaxDrawAlpha = 0.6f;
 #endif
     F32 sLogoAngle;
-#if GAME == RAT
+#if RAT
     S32 sLiftBoneIndex = 18;
 #else
     S32 sLiftBoneIndex = 34;
 #endif
     xVec3 sLiftBoneOffset = { 0.0f, 0.0f, 0.0f };
-#if GAME == RAT
+#if RAT
     F32 sLiftMoveBack = 0.75f;
     F32 sLaunchMaxDist2 = xsqr(1.5f);
     F32 sLaunchHalfYawRange = 1.1f * M_PI;
@@ -87,7 +87,7 @@ namespace {
 
 void zInteraction_SceneInit(zScene* zsc)
 {
-#if GAME == RAT
+#if RAT
 #if DEBUG || RELEASE
     zInteraction_AddTweaks();
 #endif
@@ -100,12 +100,12 @@ void zInteraction_SceneInit(zScene* zsc)
 
 void zInteraction_SceneReset(zScene* zsc)
 {
-#if GAME == ROTU
+#if ROTU
     zLift::SceneReset(zsc);
     zIceBridge::SceneReset(zsc);
 #endif
     zSwitchLever::SceneReset(zsc);
-#if GAME == RAT
+#if RAT
     zLaunch_SceneReset(zsc);
 #endif
 }
@@ -117,7 +117,7 @@ void zInteraction_Update(F32 dt)
 
     zScene* zsc = globals.sceneCur;
 
-#if GAME == ROTU
+#if ROTU
     count = zsc->baseCount[eBaseTypeLift];
     zLift* liftList = (zLift*)zsc->baseList[eBaseTypeLift];
     for (S32 i = 0; i < count; i++) {
@@ -137,7 +137,7 @@ void zInteraction_Update(F32 dt)
         switchList[i].Update(dt);
     }
 
-#if GAME == RAT
+#if RAT
     count = zsc->baseCount[eBaseTypeHeistLookoutPoint];
     zHeistLookoutPoint* lookoutList = (zHeistLookoutPoint*)zsc->baseList[eBaseTypeHeistLookoutPoint];
     for (S32 i = 0; i < count; i++) {
@@ -160,7 +160,7 @@ void zInteraction_Update(F32 dt)
 #endif
 }
 
-#if GAME == ROTU
+#if ROTU
 void zInteraction_PostUpdate(F32 dt)
 {
     zScene* zsc = globals.sceneCur;
@@ -173,7 +173,7 @@ void zInteraction_PostUpdate(F32 dt)
 }
 #endif
 
-#if GAME == RAT
+#if RAT
 void zInteraction_Render()
 #else
 void zInteraction_RenderIcons()
@@ -182,14 +182,14 @@ void zInteraction_RenderIcons()
     S32 count;
     zScene* zsc = globals.sceneCur;
 
-#if GAME == RAT
+#if RAT
     bool wasBright = xFXHighDynamicRangeIsBright();
     xFXHighDynamicRangeBrighten(true);
 #endif
 
     xRenderStateSetAlphaDiscard(1);
 
-#if GAME == ROTU
+#if ROTU
     count = zsc->baseCount[eBaseTypeLift];
     zLift* liftList = (zLift*)zsc->baseList[eBaseTypeLift];
     for (S32 i = 0; i < count; i++) {
@@ -206,14 +206,14 @@ void zInteraction_RenderIcons()
     count = zsc->baseCount[eBaseTypeSwitchLever];
     zSwitchLever* switchList = (zSwitchLever*)zsc->baseList[eBaseTypeSwitchLever];
     for (S32 i = 0; i < count; i++) {
-#if GAME == RAT
+#if RAT
         switchList[i].Render();
 #else
         switchList[i].RenderIcon();
 #endif
     }
 
-#if GAME == RAT
+#if RAT
     count = zsc->baseCount[eBaseTypeHeistLookoutPoint];
     zHeistLookoutPoint* lookoutList = (zHeistLookoutPoint*)zsc->baseList[eBaseTypeHeistLookoutPoint];
     for (S32 i = 0; i < count; i++) {
@@ -238,7 +238,7 @@ void zInteraction_RenderIcons()
     xRenderStateResetAlphaDiscard();
 }
 
-#if GAME == ROTU
+#if ROTU
 void zInteraction_RenderModels()
 {
     zScene* zsc = globals.sceneCur;
@@ -253,7 +253,7 @@ void zInteraction_RenderModels()
 }
 #endif
 
-#if (DEBUG || RELEASE) && GAME == RAT
+#if (DEBUG || RELEASE) && RAT
 void zInteraction_AddTweaks()
 {
     xTWEAK("Player|Interaction|Lift|Bone Index", &sLiftBoneIndex, 1, 62, NULL, NULL, 0);
@@ -285,7 +285,7 @@ zInteraction::zInteraction(zInteractionAsset* theAsset)
 {
     asset = theAsset;
     xBaseInit(this, asset);
-#if GAME == ROTU
+#if ROTU
     trigger = (zEntTrigger*)zSceneFindObject(asset->triggerID);
 #endif
 }
@@ -294,7 +294,7 @@ void zInteraction::Reset()
 {
     interactingPlayer = NULL;
     activated = asset->initiallyActive;
-#if GAME == RAT
+#if RAT
     available = asset->initiallyAvailable;
 #else
     available = true;
@@ -303,7 +303,7 @@ void zInteraction::Reset()
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zInteraction::Stop()
 {
     if (interactingPlayer) {
@@ -398,7 +398,7 @@ bool zTriggerInteraction::StartInteracting(zCommonPlayer* player)
 
     xASSERT_FMT_L(369, !interactingPlayer, "Sorry, you can't start an interaction when you are already interacting ");
     if (CheckTrigger(player)) {
-#if GAME == RAT
+#if RAT
         if (player->GetPlayerInput().pressed.contextMove) {
 #else
         DisplayHud(player);
@@ -412,7 +412,7 @@ bool zTriggerInteraction::StartInteracting(zCommonPlayer* player)
     return false;
 }
 
-#if GAME == ROTU
+#if ROTU
 void zInteraction::DisplayHud(zCommonPlayer* player)
 {
     if (player->brain_id == PLAYER_TYPE_FROZONE) {
@@ -431,7 +431,7 @@ void zTriggerInteraction::Update(F32 dt)
     }
 }
 
-#if GAME == ROTU
+#if ROTU
 void zInteraction::RenderIcon()
 {
     const xMat4x3& triggerMat = trigger->frame->mat;
@@ -1022,7 +1022,7 @@ void zIceBridge::EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam
 namespace {
     xTWEAKABLE xFColor LIGHT_OFF_COLOR = { 1.0f, 0.0f, 0.0f, 1.0f };
     xTWEAKABLE xFColor LIGHT_ON_COLOR = { 0.0f, 1.0f, 0.0f, 1.0f };
-#if GAME == ROTU
+#if ROTU
     const xVec3 BOUND_UPPER = { 0.6f, 4.0f, 1.0f };
     const xVec3 BOUND_LOWER = { -0.6f, 1.0f, 0.5f };
 #endif
@@ -1053,7 +1053,7 @@ namespace {
         zEntParseModelInfo(ent, asset->modelID);
         xEntSetup(ent);
         ent->collType = k_XENT_COLLTYPE_STAT;
-#if GAME == RAT
+#if RAT
         ent->collLev = k_XENT_COLLLEV_MODEL;
 #else
         ent->collLev = k_XENT_COLLLEV_OBB;
@@ -1076,7 +1076,7 @@ namespace {
 
     U32 SwitchedOffCB(xAnimTransition*, xAnimSingle*, void* object)
     {
-#if GAME == RAT
+#if RAT
         ((SwitchObject*)object)->lever->SwitchedOff();
 #else
         ((SwitchObject*)object)->lever->SwitchedOff(true);
@@ -1086,7 +1086,7 @@ namespace {
 
     U32 SwitchedOnCB(xAnimTransition*, xAnimSingle*, void* object)
     {
-#if GAME == RAT
+#if RAT
         ((SwitchObject*)object)->lever->SwitchedOn();
 #else
         ((SwitchObject*)object)->lever->SwitchedOn(true);
@@ -1143,7 +1143,7 @@ namespace {
 
 void zSwitchLever::Init(xBase& data, xDynAsset& asset, size_t asset_size)
 {
-#if GAME == RAT
+#if RAT
     xDynAssetValidate_L(514, asset, asset_size, zSwitchLeverAsset, "interaction:SwitchLever");
 #endif
     new (&data) zSwitchLever((zSwitchLeverAsset*)&asset);
@@ -1189,7 +1189,7 @@ zSwitchLever::zSwitchLever(zSwitchLeverAsset* theAsset) : zTriggerInteraction(th
     Reset();
 }
 
-#if GAME == RAT
+#if RAT
 void zSwitchLever::SwitchedOn()
 #else
 void zSwitchLever::SwitchedOn(bool sendEvent)
@@ -1219,7 +1219,7 @@ void zSwitchLever::SwitchedOn(bool sendEvent)
         }
     }
 
-#if GAME == RAT
+#if RAT
     zEntEvent(this, eEventLeverSwitchTurnedOn);
 #else
     if (sendEvent) {
@@ -1229,14 +1229,14 @@ void zSwitchLever::SwitchedOn(bool sendEvent)
 
     interactingPlayer = NULL;
 
-#if GAME == ROTU
+#if ROTU
     if (object->collType == k_XENT_COLLTYPE_STAT) {
         object->chkby |= k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
     }
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zSwitchLever::SwitchedOff()
 #else
 void zSwitchLever::SwitchedOff(bool sendEvent)
@@ -1267,7 +1267,7 @@ void zSwitchLever::SwitchedOff(bool sendEvent)
         }
     }
 
-#if GAME == RAT
+#if RAT
     zEntEvent(this, eEventLeverSwitchTurnedOff);
 #else
     if (sendEvent) {
@@ -1277,7 +1277,7 @@ void zSwitchLever::SwitchedOff(bool sendEvent)
 
     interactingPlayer = NULL;
 
-#if GAME == ROTU
+#if ROTU
     if (object->collType == k_XENT_COLLTYPE_STAT) {
         object->chkby |= k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
     }
@@ -1298,20 +1298,20 @@ void zSwitchLever::Reset()
     xVec3 ang = { GetAsset()->yaw, 0.0f, 0.0f };
     xEntReset(object, GetAsset()->location, ang);
 
-#if GAME == ROTU
+#if ROTU
     object->bound.box.box.upper = BOUND_UPPER;
     object->bound.box.box.lower = BOUND_LOWER;
 #endif
 
     if (GetAsset()->initiallyOn) {
-#if GAME == RAT
+#if RAT
         SwitchedOn();
 #else
         SwitchedOn(false);
 #endif
         xAnimPlaySetState(object->model->Anim->Single, xAnimTableGetState(object->model->Anim->Table, "OnIdle"));
     } else {
-#if GAME == RAT
+#if RAT
         SwitchedOff();
 #else
         SwitchedOff(false);
@@ -1321,7 +1321,7 @@ void zSwitchLever::Reset()
 
     Activate(GetAsset()->initiallyActive);
 
-#if GAME == RAT
+#if RAT
     collisionTempOffTimer = 0.0f;
 #endif
 }
@@ -1404,7 +1404,7 @@ void zSwitchLever::EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32)
 
     case eEventCollisionOff:
         CollisionOff();
-#if GAME == RAT
+#if RAT
         collisionTempOffTimer = 0.0f;
 #endif
         break;
@@ -1418,12 +1418,12 @@ void zSwitchLever::Activate(bool active)
         xLightOn(light, activated, 0.0f);
     }
 
-#if GAME == RAT
+#if RAT
     collisionTempOffTimer = 1.3f;
 #endif
     CollisionOff();
 
-#if GAME == ROTU
+#if ROTU
     if (globals.sceneCur->zen->easset->objectLightKit) {
         xModelSetLightKit(object->model, (xLightKit*)xSTFindAsset(globals.sceneCur->zen->easset->objectLightKit),
                           0.0f);
@@ -1450,7 +1450,7 @@ void zSwitchLever::Start(zCommonPlayer* thePlayer)
 {
     if (thePlayer->GotoInteraction(this, &playerLocation)) {
         interactingPlayer = thePlayer;
-#if GAME == ROTU
+#if ROTU
         zEntEvent(this, eEventSwitchLeverStart);
 #endif
     }
@@ -1466,7 +1466,7 @@ void zSwitchLever::Stop()
         }
     }
 
-#if GAME == ROTU
+#if ROTU
     zEntEvent(this, eEventSwitchLeverStop);
 #endif
     zInteraction::Stop();
@@ -1488,7 +1488,7 @@ void zSwitchLever::Update(F32 dt)
 
     object->update(object, globals.sceneCur, dt);
 
-#if GAME == RAT
+#if RAT
     if (collisionTempOffTimer > 0.0f) {
         collisionTempOffTimer -= dt;
         if (collisionTempOffTimer < 0.0f) {
@@ -1498,13 +1498,13 @@ void zSwitchLever::Update(F32 dt)
 #endif
 }
 
-#if GAME == RAT
+#if RAT
 void zSwitchLever::Render()
 #else
 void zSwitchLever::RenderModels()
 #endif
 {
-#if GAME == RAT
+#if RAT
     zTriggerInteraction::Render();
 #endif
     object->render(object);
@@ -1512,7 +1512,7 @@ void zSwitchLever::RenderModels()
 
 void zSwitchLever::Ready()
 {
-#if GAME == ROTU
+#if ROTU
     object->chkby = k_XENT_COLLTYPE_NONE;
 #endif
     if (state == eSwitchLeverOff) {
@@ -1543,7 +1543,7 @@ void zSwitchLever::Unlock(xEnt* ent)
     lockedEntity = NULL;
 }
 
-#if GAME == RAT
+#if RAT
 void zLaunch::SceneInit()
 {
     xEnt* ent = GetObject();

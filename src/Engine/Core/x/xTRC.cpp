@@ -13,7 +13,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zVar.h"
-#if GAME == ROTU
+#if ROTU
 #include "xSpacePartitionTree.h"
 #include "xutil.h"
 #include "zFrozonePlayer.h"
@@ -320,7 +320,7 @@ void xTRCPadReOrder()
         xTRCBabbleSort(xTRCIsNextState, TRC_PadMissing);
 }
 
-#if GAME == ROTU
+#if ROTU
 void xTRCSetCharactersControl(S32 i)
 {
     S32 mriPad = zPlayerMRIGetLastUsedPad();
@@ -363,7 +363,7 @@ void xTRCSetCharactersControl(S32 i)
 
 S32 xTRCPadGetPort_Player1()
 {
-#if GAME == RAT
+#if RAT
     if (CURPLAYERS.size() >= 1) {
         zPad* pad = CURPLAYERS[0]->GetPad();
         if (pad)
@@ -385,7 +385,7 @@ S32 xTRCPadGetPort_Player1()
 
 S32 xTRCPadGetPort_Player2()
 {
-#if GAME == RAT
+#if RAT
     if (CURPLAYERS.size() >= 2) {
         zPad* pad = CURPLAYERS[1]->GetPad();
         if (pad)
@@ -430,7 +430,7 @@ void xTRCUpdate(S32 i)
                 gTrcPad[i].padstate = TRC_PadStatePresent;
                 mPad[gTrcPad[i].id].pressed = 0;
                 mPad[gTrcPad[i].id].released = 0;
-#if GAME == ROTU
+#if ROTU
                 xTRCSetCharactersControl(i);
 #endif
                 S32 padPortP1 = xTRCPadGetPort_Player1();

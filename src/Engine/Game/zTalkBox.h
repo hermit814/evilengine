@@ -7,7 +7,7 @@ struct xDynAsset;
 struct xIniFile;
 struct xScene;
 
-#if GAME != RAT
+#if !RAT
 #define zNPCBaseIN2 zNPCBase // ALIAS (evilengine)
 #endif
 

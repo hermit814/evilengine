@@ -75,7 +75,7 @@ bool xTRCPadIsPort(S32 port, TRCState state);
 bool xTRCPadGetPadPort(S32& idx, TRCState state);
 bool xTRCPadPortWasActive(S32 port);
 void xTRCPadReOrder();
-#if GAME == ROTU
+#if ROTU
 void xTRCSetCharactersControl(S32 i);
 #endif
 S32 xTRCPadGetPort_Player1();

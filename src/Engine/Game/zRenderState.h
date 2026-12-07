@@ -19,7 +19,7 @@ typedef enum _SDRenderState
     eRenderStateStreak,
     eRenderStateTide,
     eRenderStateSkyDomeBack,
-#if GAME == RAT
+#if RAT
     eRenderStateSkyDomeFlat,
     eRenderStateSkyDome3D,
 #endif

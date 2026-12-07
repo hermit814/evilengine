@@ -118,7 +118,7 @@ void zRenderState(SDRenderState next)
     case eRenderStateDefault:
     case eRenderStateAlphaModels:
     case eRenderStateProjectile:
-#if GAME == RAT
+#if RAT
     case eRenderStateSkyDome3D:
 #endif
         break;
@@ -132,7 +132,7 @@ void zRenderState(SDRenderState next)
         break;
     case eRenderStateUI:
         customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_ZWRITE | k_ZRENDERSTATE_ZTEST;
-#if GAME == RAT
+#if RAT
         iCameraSetFog(false);
 #else
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -181,7 +181,7 @@ void zRenderState(SDRenderState next)
     case eRenderStateFont:
         customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_SHADEMODE | k_ZRENDERSTATE_ZWRITE | k_ZRENDERSTATE_ZTEST;
         iCameraSetFog(false);
-#if GAME != RAT
+#if !RAT
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 #endif
         RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
@@ -197,7 +197,7 @@ void zRenderState(SDRenderState next)
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
         break;
     case eRenderStateSkyDomeBack:
-#if GAME == RAT
+#if RAT
         customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_ZTEST;
         xRenderStateZModesSet(TRUE, FALSE);
         iCameraSetFog(false);
@@ -294,7 +294,7 @@ void zRenderState(SDRenderState next)
         break;
     case eRenderStateXPTankPool:
         customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_ZWRITE;
-#if GAME == RAT
+#if RAT
         iCameraSetFog(false);
 #else
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -304,7 +304,7 @@ void zRenderState(SDRenderState next)
     case eRenderStateForceField:
         customBits = k_ZRENDERSTATE_TEXTUREADDRESS | k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_CULLMODE |
                      k_ZRENDERSTATE_ZWRITE | k_ZRENDERSTATE_ZTEST;
-#if GAME == RAT
+#if RAT
         iCameraSetFog(false);
 #else
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -313,7 +313,7 @@ void zRenderState(SDRenderState next)
         break;
     case eRenderStateFrozone:
         customBits = k_ZRENDERSTATE_FOG;
-#if GAME == RAT
+#if RAT
         iCameraSetFog(false);
 #else
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -321,7 +321,7 @@ void zRenderState(SDRenderState next)
         break;
     case eRenderStateSmashRing:
         customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_ZWRITE;
-#if GAME == RAT
+#if RAT
         iCameraSetFog(false);
 #else
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -356,7 +356,7 @@ void zRenderState(SDRenderState next)
     case eRenderStateScrFX:
         customBits = k_ZRENDERSTATE_TEXTUREFILTER | k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_ZWRITE | k_ZRENDERSTATE_ZTEST;
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-#if GAME == RAT
+#if RAT
         iCameraSetFog(false);
 #else
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
