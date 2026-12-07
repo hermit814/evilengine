@@ -20,31 +20,34 @@ Prints nothing when nothing changed since PREV_DIR.
 With --badges, writes instead a shields.io endpoint badge for each of those lines (shared engine, each game's own
 code), OUT_DIR/<line name>.json (`shared-engine.json`, `rat-only-code.json`), for the README (published to GitHub
 Pages with treemap.py's image).
-Each directory holds <GAME>-<CONFIG>_report/report.json, as downloaded from the Build workflow's artifacts (an older
-run's <VERSION>_report under its name from before game and config were two axes: LEGACY).
+Each directory holds <GAME>-<VERSION>-<CONFIG>_report/report.json, as downloaded from the Build workflow's artifacts
+(an older run's under its older names: LEGACY).
 """
 import json
 import os
 import sys
 from pathlib import Path
 
-GAMES = {"Rat": ["RAT-DEBUG", "RAT-RELEASE", "RAT-MASTERDEBUG", "RAT-MASTER"], "RotU": ["ROTU-MASTER"]}
+GAMES = {"Rat": ["RAT-PROTO-DEBUG", "RAT-PROTO-RELEASE", "RAT-PROTO-MASTERDEBUG", "RAT-PROTO-MASTER"],
+         "RotU": ["ROTU-US-MASTER"]}
 ROOTS = {"Rat": "rt", "RotU": "in2"}  # each game's source folder in the unit names (configure.py's game_root)
 VERSIONS = [ver for vers in GAMES.values() for ver in vers]
 GAME_OF = {ver: game for game, vers in GAMES.items() for ver in vers}
 USERNAME = "EvilEngine"
 CATEGORY = "game"
-ABBREVS = {"RAT-DEBUG": "D", "RAT-RELEASE": "R", "RAT-MASTERDEBUG": "MD", "RAT-MASTER": "M"}
-# the artifact names before game and config became two axes: a previous run's reports
-LEGACY = {"RAT-DEBUG": "RAT_DEBUG", "RAT-RELEASE": "RAT_RELEASE", "RAT-MASTERDEBUG": "RAT_MASTERDEBUG",
-          "RAT-MASTER": "RAT_MASTER", "ROTU-MASTER": "ROTU"}
+ABBREVS = {"RAT-PROTO-DEBUG": "D", "RAT-PROTO-RELEASE": "R", "RAT-PROTO-MASTERDEBUG": "MD", "RAT-PROTO-MASTER": "M",
+           "ROTU-US-MASTER": "US"}
+# a previous run's reports under their older artifact names: GAME-CONFIG (before the version axis), then the
+# names from before game and config were two axes
+LEGACY = {"RAT-PROTO-DEBUG": ["RAT-DEBUG", "RAT_DEBUG"], "RAT-PROTO-RELEASE": ["RAT-RELEASE", "RAT_RELEASE"],
+          "RAT-PROTO-MASTERDEBUG": ["RAT-MASTERDEBUG", "RAT_MASTERDEBUG"],
+          "RAT-PROTO-MASTER": ["RAT-MASTER", "RAT_MASTER"], "ROTU-US-MASTER": ["ROTU-MASTER", "ROTU"]}
 
 
 def report_path(d, ver):
-    """d's report.json of ver, under its current or its legacy artifact name."""
-    p = Path(d) / f"{ver}_report" / "report.json"
-    old = Path(d) / f"{LEGACY.get(ver, ver)}_report" / "report.json"
-    return p if p.exists() or not old.exists() else old
+    """d's report.json of ver, under its current or a legacy artifact name."""
+    paths = [Path(d) / f"{name}_report" / "report.json" for name in [ver, *LEGACY.get(ver, [])]]
+    return next((p for p in paths if p.exists()), paths[0])
 MAX_CONTENT = 1000  # kept short (Discord's own limit is 2000)
 COLLAPSE = 3  # more functions of one file now at 100.00% than this become one count line
 BADGE_COLORS = ("3987e5", "1fa84f")  # treemap.py's PARTIAL and MATCHED

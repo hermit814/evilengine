@@ -1,268 +1,268 @@
-object: build/RAT/MASTERDEBUG/orig/ratsgc_md.dol
-hash: 9d3c43ec8f350c47fddcf7ffe4377ec6ea2fb332
-symbols: config/RAT/MASTERDEBUG/symbols.txt
-splits: config/RAT/MASTERDEBUG/splits.txt
+object: build/RAT/PROTO/MASTER/orig/ratsgc_m.dol
+hash: 674613ef86a955fa6a661d027e80adaf192b24f2
+symbols: config/RAT/PROTO/MASTER/symbols.txt
+splits: config/RAT/PROTO/MASTER/splits.txt
 symbols_known: true
 fill_gaps: false
-ldscript_template: config/RAT/MASTERDEBUG/ldscript.tpl
+ldscript_template: config/RAT/PROTO/MASTER/ldscript.tpl
 
 # Pool references taken minus 4 that dtk attributes to the previous object or symbol.
 add_relocations:
-- source: .text:0x8000BAA8
+- source: .text:0x8000BE64
   type: sda21
-  target: "@1071!.sbss2:0x803CA360"
+  target: "@1071!.sbss2:0x803C8E40"
   addend: -4
-- source: .text:0x8000BC2C
+- source: .text:0x8000BFE8
   type: sda21
-  target: "@1121!.sbss2:0x803CA38C"
+  target: "@1121!.sbss2:0x803C8E6C"
   addend: -4
-- source: .text:0x8001AB00
+- source: .text:0x8001AF80
   type: sda21
-  target: "@3287!.sbss2:0x803CA500"
+  target: "@3287!.sbss2:0x803C8FE0"
   addend: -4
-- source: .text:0x8001CBE8
+- source: .text:0x8001CC54
   type: sda21
-  target: "@1494!.sbss2:0x803CA530"
+  target: "@1494!.sbss2:0x803C9010"
   addend: -4
-- source: .text:0x80029AE0
+- source: .text:0x80029BC0
   type: sda21
-  target: "@1519!.sdata2:0x803C49FC"
+  target: "@1519!.sdata2:0x803C34DC"
   addend: -4
-- source: .text:0x80029BF8
+- source: .text:0x80029CD8
   type: sda21
-  target: "@1530!.sdata2:0x803C4A14"
+  target: "@1530!.sdata2:0x803C34F4"
   addend: -4
-- source: .text:0x80032A1C
+- source: .text:0x80032DA0
   type: sda21
-  target: "@1989!.sbss2:0x803CA5A8"
+  target: "@1989!.sbss2:0x803C9088"
   addend: -4
-- source: .text:0x80052EB0
+- source: .text:0x80052D5C
   type: sda21
-  target: "@877!.sbss2:0x803CA660"
+  target: "@877!.sbss2:0x803C9140"
   addend: -4
-- source: .text:0x80053680
+- source: .text:0x80053554
   type: sda21
-  target: "@969!.sbss2:0x803CA6C0"
+  target: "@969!.sbss2:0x803C91A0"
   addend: -4
-- source: .text:0x80057BC8
+- source: .text:0x80057A98
   type: sda21
-  target: "@1760!.sbss2:0x803CA720"
+  target: "@1760!.sbss2:0x803C9200"
   addend: -4
-- source: .text:0x80057BEC
+- source: .text:0x80057ABC
   type: sda21
-  target: "@1761!.sbss2:0x803CA740"
+  target: "@1761!.sbss2:0x803C9220"
   addend: -4
-- source: .text:0x80057C10
+- source: .text:0x80057AE0
   type: sda21
-  target: "@1762!.sbss2:0x803CA760"
+  target: "@1762!.sbss2:0x803C9240"
   addend: -4
-- source: .text:0x80057C34
+- source: .text:0x80057B04
   type: sda21
-  target: "@1763!.sbss2:0x803CA780"
+  target: "@1763!.sbss2:0x803C9260"
   addend: -4
-- source: .text:0x8005CAA4
+- source: .text:0x8005C950
   type: sda21
-  target: "@1038!.sdata2:0x803C5340"
+  target: "@1038!.sdata2:0x803C3E20"
   addend: -4
-- source: .text:0x8005CB70
+- source: .text:0x8005CA1C
   type: sda21
-  target: "@1044!.sbss2:0x803CA7A0"
+  target: "@1044!.sbss2:0x803C9280"
   addend: -4
-- source: .text:0x800640C8
+- source: .text:0x80063F94
   type: sda21
-  target: "@1960!.sdata2:0x803C5458"
+  target: "@1960!.sdata2:0x803C3F38"
   addend: -4
-- source: .text:0x80065BD8
+- source: .text:0x80065A84
   type: sda21
-  target: "@1286!.sbss2:0x803CA7E0"
+  target: "@1286!.sbss2:0x803C92C0"
   addend: -4
-- source: .text:0x8007B84C
+- source: .text:0x8007B6F8
   type: sda21
-  target: "@1038!.sdata2:0x803C5800"
+  target: "@1038!.sdata2:0x803C42E0"
   addend: -4
-- source: .text:0x8007E524
+- source: .text:0x8007E1A0
   type: sda21
-  target: "@876!.sbss2:0x803CA898"
+  target: "@876!.sbss2:0x803C9378"
   addend: -4
-- source: .text:0x80081530
+- source: .text:0x800811AC
   type: sda21
-  target: "@1040!.sdata2:0x803C5890"
+  target: "@1040!.sdata2:0x803C4370"
   addend: -4
-- source: .text:0x800860A8
+- source: .text:0x80085D24
   type: sda21
-  target: "@1394!.sbss2:0x803CA8E0"
+  target: "@1394!.sbss2:0x803C93C0"
   addend: -4
-- source: .text:0x80086FD4
+- source: .text:0x80086C50
   type: sda21
-  target: "@1885!.sbss2:0x803CA910"
+  target: "@1885!.sbss2:0x803C93F0"
   addend: -4
-- source: .text:0x8008704C
+- source: .text:0x80086CC8
   type: sda21
-  target: "@1894!.sdata2:0x803C5950"
+  target: "@1894!.sdata2:0x803C4430"
   addend: -4
-- source: .text:0x80087070
+- source: .text:0x80086CEC
   type: sda21
-  target: "@1895!.sdata2:0x803C5970"
+  target: "@1895!.sdata2:0x803C4450"
   addend: -4
-- source: .text:0x800872F8
+- source: .text:0x80086F74
   type: sda21
-  target: "@1953!.sbss2:0x803CA930"
+  target: "@1953!.sbss2:0x803C9410"
   addend: -4
-- source: .text:0x800875B8
+- source: .text:0x80087234
   type: sda21
-  target: "@2022!.sbss2:0x803CA958"
+  target: "@2022!.sbss2:0x803C9438"
   addend: -4
-- source: .text:0x80087630
+- source: .text:0x800872AC
   type: sda21
-  target: "@2031!.sdata2:0x803C5990"
+  target: "@2031!.sdata2:0x803C4470"
   addend: -4
-- source: .text:0x80087654
+- source: .text:0x800872D0
   type: sda21
-  target: "@2032!.sdata2:0x803C59B0"
+  target: "@2032!.sdata2:0x803C4490"
   addend: -4
-- source: .text:0x80092A60
+- source: .text:0x80092D0C
   type: sda21
-  target: "@2545!.sdata2:0x803C5BB8"
+  target: "@2545!.sdata2:0x803C4698"
   addend: -4
-- source: .text:0x800AE388
+- source: .text:0x800AE00C
   type: sda21
-  target: "@1214!.sbss2:0x803CAA30"
+  target: "@1214!.sbss2:0x803C9510"
   addend: -4
-- source: .text:0x800B3180
+- source: .text:0x800AF270
   type: sda21
-  target: "@1175!.sbss:0x803C1B78"
+  target: "@1175!.sbss:0x803C0648"
   addend: -4
-- source: .text:0x800D1520
+- source: .text:0x800D119C
   type: sda21
-  target: "@2045!.sbss2:0x803CAB20"
+  target: "@2045!.sbss2:0x803C9600"
   addend: -4
-- source: .text:0x800D3434
+- source: .text:0x800D30D0
   type: sda21
-  target: "@2622!.sbss2:0x803CAB40"
+  target: "@2622!.sbss2:0x803C9620"
   addend: -4
-- source: .text:0x800E9638
+- source: .text:0x800E92B4
   type: sda21
-  target: "@1254!.sbss2:0x803CABA0"
+  target: "@1254!.sbss2:0x803C9680"
   addend: -4
-- source: .text:0x800E965C
+- source: .text:0x800E92D8
   type: sda21
-  target: "@1255!.sbss2:0x803CABC0"
+  target: "@1255!.sbss2:0x803C96A0"
   addend: -4
-- source: .text:0x800E9680
+- source: .text:0x800E92FC
   type: sda21
-  target: "@1256!.sbss2:0x803CABE0"
+  target: "@1256!.sbss2:0x803C96C0"
   addend: -4
-- source: .text:0x800EBB88
+- source: .text:0x800EB804
   type: sda21
-  target: "cb_change_texture$1514!.sdata:0x803BE3E4"
+  target: "cb_change_texture$1514!.sdata:0x803BCEBC"
   addend: -4
-- source: .text:0x800EBC18
+- source: .text:0x800EB894
   type: sda21
-  target: "cb_change_textureB$1517!.sdata:0x803BE40C"
+  target: "cb_change_textureB$1517!.sdata:0x803BCEE4"
   addend: -4
-- source: .text:0x800ED40C
+- source: .text:0x800EB8D4
   type: sda21
-  target: "@724!.sbss2:0x803CAC00"
+  target: "@724!.sbss2:0x803C96E0"
   addend: -4
-- source: .text:0x800F6828
+- source: .text:0x800F64A4
   type: sda21
-  target: "@1689!.sdata2:0x803C6C50"
+  target: "@1689!.sdata2:0x803C5730"
   addend: -4
-- source: .text:0x800FC8D8
+- source: .text:0x800FC554
   type: sda21
-  target: "@2099!.sbss2:0x803CAC50"
+  target: "@2099!.sbss2:0x803C9730"
   addend: -4
-- source: .text:0x801049E4
+- source: .text:0x80104660
   type: sda21
-  target: "@1223!.sbss2:0x803CAC78"
+  target: "@1223!.sbss2:0x803C9758"
   addend: -4
-- source: .text:0x80104A3C
+- source: .text:0x801046B8
   type: sda21
-  target: "@1224!.sdata2:0x803C6E68"
+  target: "@1224!.sdata2:0x803C5948"
   addend: -4
-- source: .text:0x801244D8
+- source: .text:0x80124154
   type: sda21
-  target: "@1430!.sdata2:0x803C73BC"
+  target: "@1430!.sdata2:0x803C5E9C"
   addend: -4
-- source: .text:0x80124554
+- source: .text:0x801241D0
   type: sda21
-  target: "@1431!.sdata2:0x803C73D8"
+  target: "@1431!.sdata2:0x803C5EB8"
   addend: -4
-- source: .text:0x80125E04
+- source: .text:0x80125A80
   type: sda21
-  target: "@288!.sdata2:0x803C7490"
+  target: "@288!.sdata2:0x803C5F70"
   addend: -4
-- source: .text:0x80125E28
+- source: .text:0x80125AA4
   type: sda21
-  target: "@289!.sdata2:0x803C74B0"
+  target: "@289!.sdata2:0x803C5F90"
   addend: -4
-- source: .text:0x8012DD98
+- source: .text:0x8012DA14
   type: sda21
-  target: "@693!.sbss2:0x803CADC0"
+  target: "@693!.sbss2:0x803C98A0"
   addend: -4
-- source: .text:0x80156D5C
+- source: .text:0x801569D8
   type: sda21
-  target: "g_I3!.sbss:0x803C1010"
+  target: "g_I3!.sbss:0x803BFAF0"
   addend: -4
-- source: .text:0x801583B4
+- source: .text:0x80158030
   type: sda21
-  target: "tweakOnOffCB$1182!.sdata:0x803BEEB0"
+  target: "tweakOnOffCB$1182!.sdata:0x803BD990"
   addend: -4
-- source: .text:0x80158784
+- source: .text:0x80158400
   type: sda21
-  target: "@763!.sbss2:0x803CAF30"
+  target: "@763!.sbss2:0x803C9A10"
   addend: -4
-- source: .text:0x801589EC
+- source: .text:0x80158668
   type: sda21
-  target: "@1002!.sdata2:0x803C7EC0"
+  target: "@1002!.sdata2:0x803C69A0"
   addend: -4
-- source: .text:0x80158A34
+- source: .text:0x801586B0
   type: sda21
-  target: "@1052!.sdata2:0x803C7EFC"
+  target: "@1052!.sdata2:0x803C69DC"
   addend: -4
-- source: .text:0x80158A7C
+- source: .text:0x801586F8
   type: sda21
-  target: "@1058!.sdata2:0x803C7F38"
+  target: "@1058!.sdata2:0x803C6A18"
   addend: -4
-- source: .text:0x8015B234
+- source: .text:0x8015AEB0
   type: sda21
-  target: "@991!.sdata2:0x803C8040"
+  target: "@991!.sdata2:0x803C6B20"
   addend: -4
-- source: .text:0x8015B310
+- source: .text:0x8015AF8C
   type: sda21
-  target: "@1008!.sdata2:0x803C8058"
+  target: "@1008!.sdata2:0x803C6B38"
   addend: -4
-- source: .text:0x8019F684
+- source: .text:0x8019F300
   type: sda21
-  target: "gThiefPickUpObjOrient!.sdata:0x803BF5F0"
+  target: "gThiefPickUpObjOrient!.sdata:0x803BE0D0"
   addend: -4
-- source: .text:0x8019F688
+- source: .text:0x8019F304
   type: sda21
-  target: "g_I3!.sbss:0x803C1010"
+  target: "g_I3!.sbss:0x803BFAF0"
   addend: -4
-- source: .text:0x801A1EB4
+- source: .text:0x801A1B30
   type: sda21
-  target: "@1565!.sdata2:0x803C8E2C"
+  target: "@1565!.sdata2:0x803C790C"
   addend: -4
-- source: .text:0x801A4FE8
+- source: .text:0x801A4C64
   type: sda21
-  target: "@1645!.sdata2:0x803C8F14"
+  target: "@1645!.sdata2:0x803C79F4"
   addend: -4
-- source: .text:0x801AF14C
+- source: .text:0x801AEDC8
   type: sda21
-  target: "@1841!.sdata2:0x803C9140"
+  target: "@1841!.sdata2:0x803C7C20"
   addend: -4
 # Hardcoded linker-symbol and TRK addresses dtk leaves as numbers (shiftability, 2026-10-25).
-- source: .text:0x80213B98
+- source: .text:0x80212C08
   type: hi
   target: _db_stack_addr
-- source: .text:0x80213B9C
+- source: .text:0x80212C0C
   type: l
   target: _db_stack_addr
-- source: .text:0x80213C2C
+- source: .text:0x80212C9C
   type: hi
   target: _db_stack_addr
-- source: .text:0x80213C30
+- source: .text:0x80212CA0
   type: l
   target: _db_stack_addr
 - source: .init:0x800034C4
@@ -409,12 +409,12 @@ add_relocations:
 - source: .init:0x800051B0
   type: l
   target: TRKInterruptHandler
-- source: .text:0x80080B98
+- source: .text:0x80080894
   type: ha
   target: _stack_addr
-- source: .text:0x80080BA4
+- source: .text:0x800808A0
   type: l
   target: _stack_addr
 
 block_relocations:
-- target: 0x803C533C
+- target: 0x803C3E1C

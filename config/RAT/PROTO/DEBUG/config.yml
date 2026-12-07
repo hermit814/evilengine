@@ -1,28 +1,29 @@
-object: build/RAT/RELEASE/orig/ratsgc_r.dol
-hash: d8b8e9f889a1362105c49144ff39a234d58386b9
-symbols: config/RAT/RELEASE/symbols.txt
-splits: config/RAT/RELEASE/splits.txt
+object: build/RAT/PROTO/DEBUG/orig/ratsgc_d.dol
+hash: 7f88dc05c525fa9f7a0b5b5dc1233a27239dea99
+symbols: config/RAT/PROTO/DEBUG/symbols.txt
+splits: config/RAT/PROTO/DEBUG/splits.txt
 symbols_known: true
 fill_gaps: false
-ldscript_template: config/RAT/RELEASE/ldscript.tpl
+ldscript_template: config/RAT/PROTO/DEBUG/ldscript.tpl
 
 block_relocations:
 - target: 0x80808040
 - target: 0x80808080
 - target: 0x80808081
 - target: 0x808080FF
+- target: 0x80CC99FF
 add_relocations:
 # Hardcoded linker-symbol and TRK addresses dtk leaves as numbers (shiftability, 2026-10-25).
-- source: .text:0x80312958
+- source: .text:0x80392B68
   type: hi
   target: _db_stack_addr
-- source: .text:0x8031295C
+- source: .text:0x80392B6C
   type: l
   target: _db_stack_addr
-- source: .text:0x803129EC
+- source: .text:0x80392BFC
   type: hi
   target: _db_stack_addr
-- source: .text:0x803129F0
+- source: .text:0x80392C00
   type: l
   target: _db_stack_addr
 - source: .init:0x800034C4
@@ -169,14 +170,26 @@ add_relocations:
 - source: .init:0x800051B0
   type: l
   target: TRKInterruptHandler
-- source: .text:0x800E1608
+- source: .text:0x8011533C
   type: ha
   target: _stack_addr
-- source: .text:0x800E1614
+- source: .text:0x80115348
+  type: l
+  target: _stack_addr
+- source: .text:0x80115364
+  type: ha
+  target: _stack_addr
+- source: .text:0x8011536C
+  type: l
+  target: _stack_addr
+- source: .text:0x80115378
+  type: ha
+  target: _stack_addr
+- source: .text:0x8011537C
   type: l
   target: _stack_addr
 # End-of-array pointers dtk attributes to the next object.
-- source: .sdata:0x80BFBDFC
+- source: .sdata:0x80D5EC24
   type: abs
   target: HIMEM_MORE_TWEAK_BASE
   addend: 0x200000

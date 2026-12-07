@@ -24,12 +24,14 @@ AI-assisted: new code is decompiled with the help of an LLM, then reviewed and c
 Matching code is byte-identical to the original, but names, types and source structure beyond what the binaries
 and their debug info prove may be guesses.
 
-Supported games, each built in the configs `DEBUG`, `RELEASE`, `MASTERDEBUG`, and `MASTER`:
+Supported games and their versions, each built in the configs `DEBUG`, `RELEASE`, `MASTERDEBUG`, and `MASTER`:
 
-- `RAT` - Ratatouille (Jan 18, 2006 prototype): every config matches its own ELF (ratsgc_d.elf, ratsgc_r.elf,
-  ratsgc_md.elf, ratsgc_m.elf)
-- `ROTU` - The Incredibles: Rise of the Underminer (GC, USA), GIQE78: `MASTER` matches the retail DOL; `DEBUG`,
-  `RELEASE`, and `MASTERDEBUG` are unofficial builds (below), linked with nothing to match
+- `RAT` - Ratatouille
+  - `PROTO` - the Jan 18, 2006 prototype: every config matches its own ELF (ratsgc_d.elf, ratsgc_r.elf,
+    ratsgc_md.elf, ratsgc_m.elf)
+- `ROTU` - The Incredibles: Rise of the Underminer
+  - `US` - GC retail, USA (GIQE78): `MASTER` matches the retail DOL; `DEBUG`, `RELEASE`, and `MASTERDEBUG` are
+    unofficial builds (below), linked with nothing to match
 
 The goal is every game linked in every config, so the engine's debug code (asserts, tweaks, the memory tracker) runs
 in each game, not only in Rat. A game whose only original is a retail `MASTER` build can't link its other configs
@@ -139,12 +141,14 @@ Building
 - Configure:
 
   ```sh
-  python configure.py --game GAME -v CONFIG
+  python configure.py GAME [VERSION] [CONFIG]
   ```
-  Replace `GAME` with `RAT` (the default) or `ROTU`, and `CONFIG` with `DEBUG`, `RELEASE`, `MASTERDEBUG`, or
-  `MASTER` (the default: `DEBUG` for `RAT`, `MASTER` for `ROTU`). `-v GAME/CONFIG` works too. A config without an
-  original to match links with nothing to compare (`ROTU` `DEBUG`, `RELEASE`, and `MASTERDEBUG`, which also need
-  Rat's `ratsgc_d.elf`, `ratsgc_r.elf`, and `ratsgc_md.elf`).
+  Replace `GAME` with `rat` or `rotu`, `VERSION` with one of the game's versions (above; the default: `proto` for
+  `rat`, `us` for `rotu`), and `CONFIG` with `debug`, `release`, `masterdebug`, or `master` (the default: `debug`
+  for `rat`, `master` for `rotu`): `python configure.py rat release`, `python configure.py rotu`. The flags
+  `-g GAME`, `-v VERSION`, and `-c CONFIG` work too, as does `-v GAME/VERSION/CONFIG`. A config without an original
+  to match links with nothing to compare (`rotu`'s `debug`, `release`, and `masterdebug`, which also need Rat's
+  `ratsgc_d.elf`, `ratsgc_r.elf`, and `ratsgc_md.elf`).
 
 - Build:
 

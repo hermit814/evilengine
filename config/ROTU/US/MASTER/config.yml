@@ -1,10 +1,10 @@
 object: orig/GIQE78/sys/main.dol
 hash: ef1087df2c1f04bf820b975483adf0d0d3f4d8bf
-symbols: config/ROTU/MASTER/symbols.txt
-splits: config/ROTU/MASTER/splits.txt
+symbols: config/ROTU/US/MASTER/symbols.txt
+splits: config/ROTU/US/MASTER/splits.txt
 symbols_known: true
 fill_gaps: false
-ldscript_template: config/ROTU/MASTER/ldscript.tpl
+ldscript_template: config/ROTU/US/MASTER/ldscript.tpl
 
 # Pool references taken minus 4 that dtk attributes to the previous object.
 add_relocations:

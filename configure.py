@@ -6,7 +6,7 @@
 # such as compiler flags and the object matching status.
 #
 # Usage:
-#   python3 configure.py
+#   python3 configure.py rat           (or rotu, rotu pal, rat release: game, version, config)
 #   ninja
 #
 # Append --help to see available options.
@@ -27,57 +27,83 @@ from tools.project import (
     is_windows,
 )
 
-# Versions: a game (include/game.h) and a config. A config with a target DOL (config/<GAME>/<CONFIG>/) links and
-# checks its SHA; an unofficial build (UNOFFICIAL) links without one; any other is compile-only: its game's units, no
-# link.
+# Builds: a game (include/game.h), its version (a release: region, proto) and a config, named GAME/VERSION/CONFIG. A
+# build with a target DOL (config/<GAME>/<VERSION>/<CONFIG>/) links and checks its SHA; an unofficial build
+# (UNOFFICIAL) links without one; any other is compile-only: its game's units, no link.
 GAMES = {
-    "RAT": "DEBUG",   # Ratatouille (Jan 18, 2006 prototype), ratsgc_d/r/md/m.elf
-    "ROTU": "MASTER", # The Incredibles: Rise of the Underminer (GC, USA), GIQE78
-}  # each game's default config
+    "RAT": ("PROTO", "DEBUG"),  # Ratatouille, each game's default version and config
+    "ROTU": ("US", "MASTER"),   # The Incredibles: Rise of the Underminer
+}
+# Each game's versions and the defines each adds
+VERSIONS = {
+    "RAT": {
+        "PROTO": [],  # Jan 18, 2006 prototype, ratsgc_d/r/md/m.elf
+    },
+    "ROTU": {
+        "US": ["-DPAL=0"],  # GC retail, USA (GIQE78)
+    },
+}
 CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
+MODES = ["CONFIGURE", "PROGRESS"]
 # Unofficial builds (no HI binary: linked, no SHA): the game's target splits, with the library objects a predicate picks
 # taken from another version's split instead; with `libraries`, the other version's whole library list replaces the
 # game's, and the other version's game units the tree builds for this game join the link (link_order, below)
 UNOFFICIAL = {
     # RotU MASTERDEBUG: Rat MD's MSL and MetroTRK's mslsupp.c (iFile's host I/O needs fopen and fread)
-    "ROTU/MASTERDEBUG": (
-        "RAT/MASTERDEBUG",
+    "ROTU/US/MASTERDEBUG": (
+        "RAT/PROTO/MASTERDEBUG",
         lambda name: name.startswith("PowerPC_EABI_Support/MSL/") or name.endswith("/mslsupp.c"),
         False,
     ),
     # RotU DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), and Rat D's debug-only
     # game units (xDebugTweak, xOutputMgr, ...)
-    "ROTU/DEBUG": ("RAT/DEBUG", lambda name: not name.startswith("in2/"), True),
+    "ROTU/US/DEBUG": ("RAT/PROTO/DEBUG", lambda name: not name.startswith("in2/"), True),
     # RotU RELEASE: the same from Rat R (release RenderWare, the Apr 2004 Dolphin), except two units that lack what
     # RotU calls there: Padclamp.c (Rat R's ELF is the GRC link, without pad.a's PADClamp; Matching, built from source)
     # and the runtime's global_destructor_chain.c (only Rat D links __register_global_object; RotU's own object)
-    "ROTU/RELEASE": (
-        "RAT/RELEASE",
+    "ROTU/US/RELEASE": (
+        "RAT/PROTO/RELEASE",
         lambda name: not name.startswith("in2/")
         and name not in ("dolphin/src/pad/Padclamp.c", "PowerPC_EABI_Support/Runtime/Src/global_destructor_chain.c"),
         True,
     ),
 }
 
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    "mode",
-    choices=["configure", "progress"],
-    default="configure",
-    help="script mode (default: configure)",
-    nargs="?",
+ALL_VERSIONS = sorted({v for versions in VERSIONS.values() for v in versions})
+# The bare words name one list each
+assert len({*MODES, *GAMES, *ALL_VERSIONS, *CONFIGS}) == len(MODES) + len(GAMES) + len(ALL_VERSIONS) + len(CONFIGS)
+
+parser = argparse.ArgumentParser(
+    usage="%(prog)s [-h] [mode] game [version] [config] [options]",
+    epilog="examples: `configure.py rotu` (ROTU/US/MASTER), `configure.py rotu pal debug`, `configure.py rat "
+    "release`, `configure.py -g rotu -v pal -c debug`, `configure.py -v rotu/pal/master`",
 )
 parser.add_argument(
+    "words",
+    nargs="*",
+    type=str.upper,
+    metavar="word",
+    help="the mode (" + ", ".join(MODES).lower() + "; default: configure), game, version and config, in any order",
+)
+parser.add_argument(
+    "-g",
     "--game",
     choices=list(GAMES),
     type=str.upper,
-    help="game to build (default: RAT)",
+    help="game to build (" + ", ".join(GAMES) + ")",
 )
 parser.add_argument(
     "-v",
     "--version",
     type=str.upper,
-    help="config to build (" + ", ".join(CONFIGS) + "; default: the game's own), or GAME/CONFIG",
+    help="version to build (" + ", ".join(ALL_VERSIONS) + "; default: the game's own), or GAME/VERSION/CONFIG",
+)
+parser.add_argument(
+    "-c",
+    "--config",
+    choices=CONFIGS,
+    type=str.upper,
+    help="config to build (" + ", ".join(CONFIGS) + "; default: the game's own)",
 )
 parser.add_argument(
     "--build-dir",
@@ -163,19 +189,48 @@ parser.add_argument(
     action="store_false",
     help="disable progress calculation",
 )
-args = parser.parse_args()
+args = parser.parse_intermixed_args()  # bare words before options: ninja's progress rule appends `progress`
 
 config = ProjectConfig()
-GAME, _, CONFIG = (args.version or "").rpartition("/")
-if not GAME and CONFIG in GAMES:  # -v ROTU: the game at its own config
-    GAME, CONFIG = CONFIG, ""
-if GAME and args.game and GAME != args.game:
-    parser.error(f"--game {args.game} contradicts -v {args.version}")
-GAME = GAME or args.game or "RAT"
-CONFIG = CONFIG or GAMES.get(GAME, "")
-if GAME not in GAMES or CONFIG not in CONFIGS:
-    parser.error(f"unknown version {GAME}/{CONFIG} (games: {', '.join(GAMES)}; configs: {', '.join(CONFIGS)})")
-config.version = f"{GAME}/{CONFIG}"
+# Sort the bare words, -v's long form and the flags into mode, game, version and config; two that disagree are an error
+picked: Dict[str, str] = {}
+
+
+def pick(kind: str, word: str, source: str) -> None:
+    if picked.get(kind, word) != word:
+        parser.error(f"{source}: {kind} {word} contradicts {picked[kind]}")
+    picked[kind] = word
+
+
+words = [(word, f"`{word}`") for word in args.words]
+if args.version and "/" in args.version:
+    words += [(word, f"-v {args.version}") for word in args.version.split("/")]
+elif args.version in ALL_VERSIONS:
+    pick("version", args.version, "-v")
+elif args.version:
+    parser.error(f"-v {args.version}: not a version ({', '.join(ALL_VERSIONS)}); a game or config goes bare or with -g/-c")
+for word, source in words:
+    kind = ("mode" if word in MODES else "game" if word in GAMES else "version" if word in ALL_VERSIONS
+            else "config" if word in CONFIGS else None)
+    if kind is None:
+        parser.error(f"{source}: not a mode, game ({', '.join(GAMES)}), version ({', '.join(ALL_VERSIONS)}) "
+                     f"or config ({', '.join(CONFIGS)})")
+    if kind == "mode":  # the last one: ninja's progress rule appends `progress` to the stored words
+        picked["mode"] = word
+    else:
+        pick(kind, word, source)
+for kind, value in (("game", args.game), ("config", args.config)):
+    if value:
+        pick(kind, value, f"--{kind}")
+MODE = picked.get("mode", "CONFIGURE")
+GAME = picked.get("game")
+if GAME is None:
+    parser.error(f"no game: pass one of {', '.join(GAMES)} (`configure.py rotu`)")
+VERSION = picked.get("version", GAMES[GAME][0])
+CONFIG = picked.get("config", GAMES[GAME][1])
+if VERSION not in VERSIONS[GAME]:
+    parser.error(f"{GAME} has no version {VERSION} (its versions: {', '.join(VERSIONS[GAME])})")
+config.version = f"{GAME}/{VERSION}/{CONFIG}"
 TARGET = (Path("config") / config.version / "config.yml").is_file()
 COMPILE_ONLY = not TARGET and config.version not in UNOFFICIAL
 if COMPILE_ONLY:
@@ -222,14 +277,14 @@ config.wibo_tag = "1.0.3"
 
 # Project
 # A version without a target DOL splits its game's target DOL for the objects it compiles or links
-config_dir = Path("config") / (config.version if TARGET else f"{GAME}/{GAMES[GAME]}")
+config_dir = Path("config") / (config.version if TARGET else f"{GAME}/{VERSION}/{GAMES[GAME][1]}")
 config.config_path = config_dir / "config.yml"
 config.check_sha_path = config_dir / "build.sha1"
 config.compile_only = COMPILE_ONLY
 config.link_only = not TARGET and not COMPILE_ONLY
 if config.link_only:
     foreign, picks, libraries = UNOFFICIAL[config.version]
-    f_game, f_config = foreign.split("/")
+    f_game, _, f_config = foreign.split("/")
     config.foreign_libs = {
         "config": Path("config") / foreign / "config.yml",
         "elf": rat_elf(f_config) if f_game == "RAT" else None,
@@ -578,7 +633,7 @@ cflags_rotu_extra = ["-DBUILDNUM=135"]
 cflags_game = [
     {"-i src/Engine/Game/rt": "-i src/Engine/Game/in2", "-DGAME=RAT": "-DGAME=ROTU"}.get(f, f) if GAME == "ROTU" else f
     for f in cflags_cfg_list[version_num]
-] + (cflags_rat_extra_list[version_num] if GAME == "RAT" else cflags_rotu_extra)
+] + (cflags_rat_extra_list[version_num] if GAME == "RAT" else cflags_rotu_extra) + VERSIONS[GAME][VERSION]
 
 config.linker_version = "GC/2.6"
 
@@ -632,9 +687,10 @@ NonMatching = False               # Object does not match and should not be link
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 
-# Object is only matching for specific versions, or for every version of the named games
-def MatchingFor(*versions):
-    return config.version in versions or GAME in versions
+# Object is only matching for the named builds: games (every build of the game), GAME/VERSION (every config of the
+# version) or GAME/VERSION/CONFIG
+def MatchingFor(*builds):
+    return config.version in builds or f"{GAME}/{VERSION}" in builds or GAME in builds
 
 
 # A game object: its path below src/ in the tree, named as in this version's splits (a Game subfolder file without
@@ -1499,7 +1555,7 @@ config.libs = [
         "gx",
         [
             Object(Matching, "dolphin/src/gx/GXInit.c"),
-            Object(MatchingFor("RAT/RELEASE", "RAT/MASTERDEBUG", "RAT/MASTER"), "dolphin/src/gx/GXFifo.c"),
+            Object(MatchingFor("RAT/PROTO/RELEASE", "RAT/PROTO/MASTERDEBUG", "RAT/PROTO/MASTER"), "dolphin/src/gx/GXFifo.c"),
             Object(Matching, "dolphin/src/gx/GXAttr.c"),
             Object(Matching, "dolphin/src/gx/GXMisc.c"),
             Object(Matching, "dolphin/src/gx/GXGeometry.c"),
@@ -1883,10 +1939,10 @@ def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
     if module_id != 0:
         return objects
     foreign = UNOFFICIAL[config.version][0]
-    f_game = foreign.split("/")[0]
+    f_game, f_version, _ = foreign.split("/")
     f_root = {"RAT": "rt", "ROTU": "in2"}[f_game] + "/"
     f_units = split_units(foreign)
-    f_master = set(split_units(f"{f_game}/MASTER"))
+    f_master = set(split_units(f"{f_game}/{f_version}/MASTER"))
     shared = {obj.name for obj in config.libs[0]["objects"] if f"Game/{f_root}" not in obj.options["source"]}
     order = [name for name in objects if name.startswith(f"{game_root}/")]
     at = 0
@@ -1948,11 +2004,11 @@ config.progress_report_args = [
     # "--config functionRelocDiffs=data_value",
 ]
 
-if args.mode == "configure":
+if MODE == "CONFIGURE":
     # Write build.ninja and objdiff.json
     generate_build(config)
-elif args.mode == "progress":
+elif MODE == "PROGRESS":
     # Print progress information
     calculate_progress(config)
 else:
-    sys.exit("Unknown mode: " + args.mode)
+    sys.exit("Unknown mode: " + MODE)

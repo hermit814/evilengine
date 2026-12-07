@@ -25,6 +25,7 @@ jobs:
       matrix:
         include:
           - game: ROTU
+            version: US
             configs: DEBUG RELEASE MASTERDEBUG
             image: rotu-build
 
@@ -44,7 +45,7 @@ jobs:
       - name: Compile
         run: |
           for config in ${{ matrix.configs }}; do
-            python configure.py --game ${{ matrix.game }} --version $config \
+            python configure.py --game ${{ matrix.game }} --version ${{ matrix.version }} --config $config \
                 --binutils /binutils --compilers /compilers
             ninja all_source
           done
