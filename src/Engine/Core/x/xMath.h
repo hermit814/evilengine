@@ -109,13 +109,13 @@ F32 xHump(F32 c, F32 r, F32 x); // UNUSED
 F32 xAngleClamp(F32 a);
 F32 xAngleClampFast(F32 a);
 F32 xDangleClamp(F32 a);
-F32 xDangleClampFast(F32 a); // UNUSED
+F32 xDangleClampFast(F32 a);
 void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 endx, F32 maxv);
-void xAccelMove2(F32& x, F32& v, F32 decel, F32 accel, F32 dt, F32 endx, F32 maxv); // UNUSED
-F32 xAccelMoveTime(F32 dx, F32 a, F32, F32 maxv); // UNUSED
-void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 maxv); // UNUSED
-void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 endx, F32 maxv); // UNUSED
-void xAccelStop(F32& x, F32& v, F32 a, F32 dt); // UNUSED
+void xAccelMove2(F32& x, F32& v, F32 decel, F32 accel, F32 dt, F32 endx, F32 maxv);
+F32 xAccelMoveTime(F32 dx, F32 a, F32, F32 maxv);
+void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 maxv);
+void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 endx, F32 maxv);
+void xAccelStop(F32& x, F32& v, F32 a, F32 dt);
 F32 xFuncPiece_Eval(xFuncPiece* func, F32 param, xFuncPiece** iterator = NULL);
 void xFuncPiece_Derivative(xFuncPiece* deriv, xFuncPiece* func);
 void xFuncPiece_Integral(xFuncPiece* integ, xFuncPiece* func); // UNUSED

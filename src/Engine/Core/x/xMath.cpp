@@ -162,6 +162,17 @@ F32 xDangleClamp(F32 a)
     return b;
 }
 
+F32 xDangleClampFast(F32 a)
+{
+    if (a >= M_PI) {
+        a -= 2.0f * M_PI;
+    } else if (a < -M_PI) {
+        a += 2.0f * M_PI;
+    }
+
+    return a;
+}
+
 static void xBinomInit()
 {
     binom_triangle[0] = 1;
@@ -224,7 +235,6 @@ void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 endx, F32 maxv)
     x += dx;
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
 void xAccelMove2(F32& x, F32& v, F32 decel, F32 accel, F32 dt, F32 endx, F32 maxv)
 {
     xASSERT((decel < 0.0f) && (accel > 0.0f));
@@ -278,7 +288,42 @@ void xAccelMove2(F32& x, F32& v, F32 decel, F32 accel, F32 dt, F32 endx, F32 max
     x += dx;
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
+F32 xAccelMoveTime(F32 dx, F32 a, F32, F32 maxv)
+{
+    F32 time;
+    F32 atime = maxv / a;
+    F32 adist = atime * (0.5f * a * atime);
+
+    dx *= 0.5f;
+    if (adist < dx) {
+        time = xsqrt(2.0f * dx / a);
+    } else {
+        time = atime + (dx - adist) / maxv;
+    }
+
+    return 2.0f * time;
+}
+
+void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 maxv)
+{
+    if (xabs(v) > xabs(maxv)) {
+        xMATCH_SIGN(a, v);
+        a = -a;
+    }
+
+    xMATCH_SIGN(maxv, a);
+
+    F32 diff = maxv - v;
+    F32 dv = a * dt;
+    if (xabs(diff) < xabs(dv)) {
+        x += v * dt + 0.5f * diff * diff / a;
+        v = maxv;
+    } else {
+        x += 0.5f * a * dt * dt + v * dt;
+        v += dv;
+    }
+}
+
 void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 endx, F32 maxv)
 {
     xASSERT((accel_min < 0.0f) && (accel_max > 0.0f));
@@ -332,7 +377,6 @@ void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 e
     x += dx;
 }
 
-// UNUSED: needed to match (code from Incredibles GC, TSSM GC, BFBB GC)
 void xAccelStop(F32& x, F32& v, F32 a, F32 dt)
 {
     if (xfeq0(v)) {
