@@ -1,6 +1,6 @@
-EvilEngine  
+# EvilEngine
+
 [![Build Status]][actions] [![Shared engine]][treemap] [![Rat-only code]][treemap] [![RotU-only code]][treemap]
-==========
 
 [Build Status]: https://github.com/seilc/evilengine/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/evilengine/actions/workflows/build.yml
@@ -9,83 +9,72 @@ EvilEngine
 [RotU-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frotu-only-code.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
-A shared decompilation of Heavy Iron's EvilEngine: one source tree that builds several of its games, each version
-matching its original executable byte for byte. It started as a copy of the [Ratatouille (Jan 18, 2006
-prototype)](https://github.com/seilc/rat) decompilation; the other games' units are merged into Rat's files one by
-one. The per-game decompilations stay the ground truth: changes are ported here from them.
+A decompilation of EvilEngine, Heavy Iron Studios' game engine. One source tree builds two of their games so far,
+and each build that has an original executable matches it byte for byte.
+
+The tree started as a copy of the [Ratatouille prototype](https://github.com/seilc/rat) decompilation. Code from the
+other games is merged in one file at a time. Each game also has its own decompilation, where changes are made first.
 
 ![Progress treemap][treemap]
 
 This repository does **not** contain any game assets or assembly whatsoever. Existing copies of the games are
 required.
 
-Full disclosure: code matched before October 21, 2026 was decompiled by hand. Since then, the project has been
-AI-assisted: new code is decompiled with the help of an LLM, then reviewed and checked against the original binaries.
-Matching code is byte-identical to the original, but names, types and source structure beyond what the binaries
-and their debug info prove may be guesses.
+Code matched before October 21, 2026 was decompiled by hand. Since then, new code has been decompiled with the help
+of an LLM, then reviewed and checked against the original binaries. Matching code is byte-for-byte identical to the
+original. Names, types, and the layout of the source may still be guesses where the binaries and their debug info
+don't show them.
 
-Supported games and their versions, each built in the configs `DEBUG`, `RELEASE`, `MASTERDEBUG`, and `MASTER`:
+## Supported games
 
-- `RAT` - Ratatouille
-  - `PROTO` - the Jan 18, 2006 prototype: every config matches its own ELF (ratsgc_d.elf, ratsgc_r.elf,
-    ratsgc_md.elf, ratsgc_m.elf)
-- `ROTU` - The Incredibles: Rise of the Underminer
-  - `US` - GC retail, USA (GIQE78): `MASTER` matches the retail DOL; `DEBUG`, `RELEASE`, and `MASTERDEBUG` are
-    unofficial builds (below), linked with nothing to match
-  - `PAL` - GC retail, Europe (GIQX78; the GIQY78 disc has the same DOL): `MASTER` matches the retail DOL; its
-    other configs aren't set up yet
+| Game | Versions | Configs |
+| --- | --- | --- |
+| Ratatouille ([rat]) | `proto` (Jan 18, 2006) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` |
+| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `pal` (GIQX78/GIQY78) | `DEBUG` (US), `RELEASE` (US), `MASTERDEBUG` (US), `MASTER` (US/PAL retail) |
 
-The goal is every game linked in every config, so the engine's debug code (asserts, tweaks, the memory tracker) runs
-in each game, not only in Rat. A game whose only original is a retail `MASTER` build can't link its other configs
-until its code is fully decompiled: its DOL takes every object not decompiled yet from that original, and those can't
-be mixed with objects built for another config (`DEBUG` and `RELEASE` add members to shared structures).
+[rat]: https://github.com/seilc/rat
+[rotu]: https://github.com/seilc/rotu
 
-Rise of the Underminer's code is fully decompiled, so its other configs are being linked. They are unofficial builds,
-not reconstructions of Heavy Iron's: no RotU `DEBUG`, `RELEASE`, or `MASTERDEBUG` binary exists, so they take Rat's
-compiler flags and Rat's debug code, and have no original to match. `MASTERDEBUG` links its libraries from the retail
-DOL, except MSL and MetroTRK's MSL support, which come from Rat's `MASTERDEBUG` (the debug file I/O needs `fopen` and
-`fread`), and it boots and plays. `DEBUG` links every library from Rat's `DEBUG` (the debug Dolphin SDK, RenderWare
-built with `RWDEBUG`, MSL) and Rat's debug-only units (the tweak menu, the output manager); like Rat's own `DEBUG` it
-needs more than retail's 24 MB: set the emulator's memory to 34 MB, with the disc's simulated memory size
-(`sys/bi2.bin`, offset 4) raised to match (with more, Dolphin shows RotU's palettized textures as noise, retail
-included). Its debug menu (Z+Start, then R) needs `ShowMenuOnBoot = 0` in `files/in2.ini`, as Rat's disc has: after
-the front-end menu, Z+Start also turns off the player's controller, which stays off once the debug overlay is hidden.
-`RELEASE` links the same way from Rat's `RELEASE` (release RenderWare, the April 2004 Dolphin SDK), except the
-controller's stick clamping, which Rat's `RELEASE` ELF (its build for the Revolution controller) leaves out (built from
-source), and the C++ runtime's global destructor chain, whose registration function only Rat's `DEBUG` links (RotU's own
-object). It needs 34 MB too.
+Only retail `MASTER` builds of Rise of the Underminer are known to exist. Its `DEBUG`, `RELEASE`, and
+`MASTERDEBUG` builds are unofficial, with no original to compare against. They use Ratatouille's compiler settings,
+debug code, and libraries.
 
-Layout
-======
+The goal is every game building in every config, so the engine's debug features (asserts, the tweak menu, the memory
+tracker, etc.) work in every game. A game that only shipped `MASTER` will get its other configs once all of its
+code is decompiled.
 
-- `src/Engine/Core/x`, `src/Engine/Core/gc` - the engine's platform-independent and GameCube code, shared by every
-  game.
-- `src/Engine/Game` - game code two or more games share.
-- `src/Engine/Game/<root>` - one game's own files, named after Heavy Iron's source root for that game (`rt`
-  Ratatouille, `in2` Rise of the Underminer, `in` The Incredibles, `sb04` The SpongeBob SquarePants Movie, `SB` Battle
-  for Bikini Bottom, `SD2` Scooby-Doo! Night of 100 Frights). Each version's include path has its game's folder before
-  `src/Engine/Game`.
+## Layout
+
+- `src/Engine/Core/x` - engine code shared by every game.
+- `src/Engine/Core/gc` - the engine's GameCube-specific code.
+- `src/Engine/Game` - game code shared by two or more games.
+- `src/Engine/Game/<folder>` - code only one game has. Each folder is named after Heavy Iron's source folder for
+  that game:
+  - `rt` - Ratatouille
+  - `in2` - The Incredibles: Rise of the Underminer
+
+  The next games will use these folders:
+  - `in` - The Incredibles
+  - `sb04` - The SpongeBob SquarePants Movie
+  - `SB` - SpongeBob SquarePants: Battle for Bikini Bottom
+  - `SD2` - Scooby-Doo! Night of 100 Frights
 - `src/<sdk>` - the SDKs and libraries (dolphin, rwsdk, PowerPC_EABI_Support, bink, fmod, revolution).
-- `include/game.h` - the games in release order (`N100F` < `BFBB` < `TSSM` < `INCREDIBLES` < `ROTU` < `RAT`);
-  configure.py defines `GAME` per version. A difference between games is a gate, only where a game's binary
-  proves one:
+- `include/game.h` - the games in release order, from `N100F` (Scooby-Doo) to `RAT`.
+- `config/<GAME>/<VERSION>/<CONFIG>/` - the configuration for each build that has an original to match.
 
-  ```cpp
-  #if GAME >= RAT
-  void xRayHitsSceneFlags(xScene* sc, const xRay3* r, xCollis* coll, U8 collType, U8 chk);
-  #else
-  void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk);
-  #endif
-  ```
+Code that differs between games is separated at compile time with `#if` checks on `GAME`, such as `#if GAME >= RAT`:
 
-- `config/<GAME>/<CONFIG>/` - the dtk config of each version with an original to match (an unofficial config has
-  none). A version links every object from its split until its first unit is merged.
+```cpp
+#if GAME >= RAT
+void xRayHitsSceneFlags(xScene* sc, const xRay3* r, xCollis* coll, U8 collType, U8 chk);
+#else
+void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk);
+#endif
+```
 
-Dependencies
-============
+## Dependencies
 
-Windows
---------
+### Windows
 
 On Windows, it's **highly recommended** to use native tooling. WSL or msys2 are **not** required.  
 When running under WSL, [objdiff](#diffing) is unable to get filesystem notifications for automatic rebuilds.
@@ -95,8 +84,7 @@ When running under WSL, [objdiff](#diffing) is unable to get filesystem notifica
 - Download [ninja](https://github.com/ninja-build/ninja/releases) and add it to `%PATH%`.
   - Quick install via pip: `pip install ninja`
 
-macOS
-------
+### macOS
 
 - Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages):
 
@@ -116,15 +104,13 @@ After OS upgrades, if macOS complains about `Wine Crossover.app` being unverifie
 sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
 ```
 
-Linux
-------
+### Linux
 
 - Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages).
 - For non-x86(_64) platforms: Install wine from your package manager.
   - For x86(_64), [wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
 
-Building
-========
+## Building
 
 - Clone the repository:
 
@@ -132,26 +118,35 @@ Building
   git clone https://github.com/seilc/evilengine.git
   ```
 
-- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/RELSAB`.
+- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to its folder in `orig`.
 ![](assets/dolphin-extract.png)
-  - To save space, the only necessary files are the following. Any others can be deleted.
+  - Ratatouille: `orig/RELSAB`
+  - Rise of the Underminer:
+    - US: `orig/GIQE78`
+    - Europe: `orig/GIQX78`. The English/French disc (GIQX78) and the French/German disc (GIQY78) have the same
+      executable (`sys/main.dol`, a DOL file), so either one goes here.
+- To save space, the only necessary files are the following. Any others can be deleted.
+  - Ratatouille:
     - `files/ratsgc_d.elf`
     - `files/ratsgc_m.elf`
     - `files/ratsgc_md.elf`
     - `files/ratsgc_r.elf`
-- For `ROTU`, extract Rise of the Underminer's `sys/main.dol` to `orig/GIQE78/sys/main.dol` (`US`) or
-  `orig/GIQX78/sys/main.dol` (`PAL`).
+  - Rise of the Underminer:
+    - `sys/main.dol`
+- Rise of the Underminer's `DEBUG`, `RELEASE`, and `MASTERDEBUG` builds also need Ratatouille's files in
+  `orig/RELSAB`.
 - Configure:
 
   ```sh
-  python configure.py GAME [VERSION] [CONFIG]
+  python configure.py rat          # Ratatouille prototype, DEBUG
+  python configure.py rat master   # Ratatouille prototype, MASTER
+  python configure.py rotu         # Rise of the Underminer US, MASTER
+  python configure.py rotu pal     # Rise of the Underminer Europe, MASTER
+  python configure.py rotu debug   # Rise of the Underminer US, DEBUG
   ```
-  Replace `GAME` with `rat` or `rotu`, `VERSION` with one of the game's versions (above; the default: `proto` for
-  `rat`, `us` for `rotu`), and `CONFIG` with `debug`, `release`, `masterdebug`, or `master` (the default: `debug`
-  for `rat`, `master` for `rotu`): `python configure.py rat release`, `python configure.py rotu`. The flags
-  `-g GAME`, `-v VERSION`, and `-c CONFIG` work too, as does `-v GAME/VERSION/CONFIG`. A config without an original
-  to match links with nothing to compare (`rotu`'s `debug`, `release`, and `masterdebug`, which also need Rat's
-  `ratsgc_d.elf`, `ratsgc_r.elf`, and `ratsgc_md.elf`).
+
+  The arguments are the game, version, and config, in any order. Leave out the version or config to get the game's
+  default.
 
 - Build:
 
@@ -159,20 +154,56 @@ Building
   ninja
   ```
 
-Code style
-==========
+  The DOL is written to `build/<GAME>/<VERSION>/<CONFIG>/`.
 
-The game code is formatted by hand, not by clang-format, and some of it looks inconsistent on purpose. The DEBUG
-build's debug info records which source line each piece of code came from, so the layout follows it where it can: a loop or
-`if` written on one line without braces, several statements on one line, or brace style changing within a file
-usually reflect which statements shared a line in the original source. Assert conditions are spelled exactly as
-in the original binary's assert strings (`0==xSTFindAsset(...)`), since the compiler stringifies them.
+## Running
 
-Please don't run an auto-formatter over the C/C++ source. New code follows the surrounding code: 4-space indent,
-function braces on their own line, control-statement braces on the same line.
+To run a build, copy its DOL over `sys/main.dol` in an extracted copy of the game's disc, then open that file in
+Dolphin.
 
-Diffing
-=======
+Ratatouille's `RELEASE` build reads a prototype Wii controller, so it ignores a GameCube controller. The game also
+crashes on the loading screen, which can be worked around in Dolphin by turning off Use Panic Handlers (Options >
+Configuration > Interface).
+
+### Memory
+
+The `DEBUG` and `RELEASE` builds need more memory than a retail GameCube has. Set the memory size in two places:
+
+1. Dolphin's memory override. Right-click the game in Dolphin, open Properties > Game Config > Editor, and add this to
+   the User Config with the game's `MEM1Size` from the table below:
+
+   ```ini
+   [Core]
+   RAMOverrideEnable = True
+   MEM1Size = 36700160
+   ```
+
+2. The disc's memory size. Write the game's `bi2.bin` bytes from the table below at offset 4 of `sys/bi2.bin`. The
+   game takes its memory size from this file, not from Dolphin's setting.
+
+| Game | Memory | `MEM1Size` | `bi2.bin` bytes |
+| --- | --- | --- | --- |
+| Ratatouille | 35 MB | `36700160` | `02 30 00 00` |
+| Rise of the Underminer | 34 MB | `35651584` | `02 20 00 00` |
+
+Don't use more memory than this. From 36 MB up, Dolphin shows some textures and text as noise.
+
+### Debug overlay
+
+Press Z+Start to show the debug overlay. In Rise of the Underminer, set `ShowMenuOnBoot = 0` in `files/in2.ini`
+first, otherwise the controller stops working once you hide the overlay. Ratatouille's disc already has this setting.
+
+## Code style
+
+The game code is formatted by hand, not with clang-format, and some of it looks inconsistent on purpose. The `DEBUG`
+builds record which source line each piece of code came from, and the layout follows that where it can. For example,
+an `if` without braces on one line, or two statements on one line, usually means the original source had them that
+way. Assert conditions are spelled exactly as the original assert messages show them (`0==xSTFindAsset(...)`).
+
+Please don't run an auto-formatter over the C/C++ source. New code uses 4-space indents, puts function braces on their
+own line, and keeps control-statement braces on the same line.
+
+## Diffing
 
 Once the initial build succeeds, an `objdiff.json` should exist in the project root.
 
