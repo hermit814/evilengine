@@ -97,6 +97,12 @@ static S32 DBSSceneMemFree = 0x7FFFFFFF;
 static U32 DBSLastSceneId;
 #endif
 
+#if INCREDIBLES
+void xMemDebug_SoakLog(const char*)
+{
+    printf("MEM FREE = %d K\n", iMemMgrGetMinFreeSpace() / 1024 - 24 * 1024);
+}
+#else
 void xMemDebug_SoakLog(U32 SceneId)
 {
     static S32 soakcnt = 0;
@@ -149,6 +155,7 @@ void xMemDebug_SoakLog(U32 SceneId)
     DBSSceneMemFree = MIN(DBSSceneMemFree, tmemfree);
 #endif
 }
+#endif
 
 #if DEBUG
 void xMem_DB_DispStatSum()
@@ -172,12 +179,27 @@ void xMemInit()
     iMemInit();
 
     xMemInitHeap(&gxHeap[0], gMemInfo.DRAM.addr, gMemInfo.DRAM.size, 0x8826);
+#if INCREDIBLES
+    xMemInitHeap(&gxHeap[1], gMemInfo.DRAM.addr + gMemInfo.DRAM.size, gMemInfo.DRAM.size, 0x8925);
+    xMemInitHeap(&gxHeap[2], gMemInfo.DRAM.addr + gMemInfo.DRAM.size, gMemInfo.DRAM.size, 0x892A);
+#else
     xMemInitHeap(&gxHeap[1], gMemInfo.DRAM.addr + gMemInfo.DRAM.size, gMemInfo.DRAM.size, 0x892A);
+#endif
 
     gxHeap[0].opp_heap[0] = 1;
+#if INCREDIBLES
+    gxHeap[0].opp_heap[1] = 2;
+#else
     gxHeap[0].opp_heap[1] = -1;
+#endif
     gxHeap[1].opp_heap[0] = 0;
+#if INCREDIBLES
+    gxHeap[1].opp_heap[1] = 2;
+    gxHeap[2].opp_heap[0] = 0;
+    gxHeap[2].opp_heap[1] = 1;
+#else
     gxHeap[1].opp_heap[1] = -1;
+#endif
 
     gActiveHeap = 0;
 
@@ -999,7 +1021,11 @@ void* xMemAlloc(U32 heapID, U32 size, S32 align)
     hdr->align = align;
 
     if (iMemMgrCheckCollisionWithMallocHeap((void*)hdr->addr, hdr->size)) {
+#if INCREDIBLES
+        printf("Out of memory crash, Loc=xMemAlloc Size=%d, heap overlaps malloc pool\n", hdr->size);
+#else
         iExceptionMemCrash("xMemAlloc", size, "heap overlaps malloc pool");
+#endif
     }
 
 #if DEBUG
@@ -1345,7 +1371,11 @@ void* xMemPoolAlloc(xMemPool* pool, U32 memtag)
 
     if (!retval) {
         xASSERT_L(RT_FIRST_PLAYABLE ? 2477 : 2467, pool->NumRealloc);
+#if INCREDIBLES
+        xMemPoolAddElements(pool, xMEMALLOC(pool->NumRealloc * pool->Size, 0, 0, 0), pool->NumRealloc);
+#else
         xMemPoolAddElements(pool, xMEMALLOC_L(pool->NumRealloc * pool->Size, 0, memtag, 0, 2469), pool->NumRealloc);
+#endif
         retval = pool->FreeList;
     }
 

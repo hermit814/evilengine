@@ -148,7 +148,11 @@ struct xMemInfo
 
 #define XMEMMAXSTACK 12
 
+#if INCREDIBLES
+enum { XMEM_MAX_HEAPS = 3 };
+#else
 enum { XMEM_MAX_HEAPS = 2 };
+#endif
 
 typedef void(*xMemFreeFunc)(void*);
 typedef void(*xMemBaseNotifyFunc)();
@@ -256,7 +260,11 @@ extern U32 scratch_mem_used;
 #if DEBUG || RELEASE
 void DebugGetHeapUsage(U32* pTotal, U32* pUsed, U32* pOverhead); // UNUSED
 #endif
+#if INCREDIBLES
+void xMemDebug_SoakLog(const char*);
+#else
 void xMemDebug_SoakLog(U32 SceneId);
+#endif
 U32 xMemFreeMemTotal(); // UNUSED
 #if DEBUG
 void xMem_DB_DispStatSum();
@@ -306,6 +314,9 @@ void xMemRegisterBaseNotifyFunc(xMemBaseNotifyFunc func);
 S32 xMemGetBase();
 S32 xMemIsBaseValid(S32 level); // UNUSED
 void xMemPoolSetup(xMemPool* pool, void* buffer, U32 nextOffset, U32 flags, xMemPoolInitCallback initCB, U32 size, U32 count, U32 numRealloc);
+#if INCREDIBLES
+#define xMemPoolAlloc(pool, memtag) xMemPoolAlloc(pool) // ALIAS (evilengine)
+#endif
 void* xMemPoolAlloc(xMemPool* pool, U32 memtag);
 void xMemPoolFree(xMemPool* pool, void* data);
 void* xMemScratchPush(U32 size, U32 align = 0);
