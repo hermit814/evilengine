@@ -2,31 +2,38 @@
 """Draw a treemap of every game's Game units as a PNG, for the Discord progress post and the README.
 
 Usage: treemap.py CUR_DIR OUT.png [PREV_DIR]
-One box per file over all games (the units of each game's versions, each from the first version with code for it, Rat's
-DEBUG before its other builds; the same file name in several games is one file), grouped by folder and sized by its code
-bytes summed over the games that have it (tiny units raised to a minimum box; units without code left out): green is
-complete in every game that has it, grey has nothing matched, and blue is partly matched, its brightness rising in a
-straight line with the matched code over those games (a file done in one game only is blue by that game's share of its
-bytes: about 64% for Rat's DEBUG beside RotU). With PREV_DIR, files whose match changed in any version of any game get
-an outline, or a yellow fill when too small for one. Wide and short, with folder headings only, to stay readable on a
-phone without filling the screen.
+One column per game, oldest on the left, headed by its name and, smaller, its whole code's match (fuzzy-matched code
+as progress.py's badges compute it, over the game's first version with a report). A column holds the game's files (the
+units of its versions, each from the first version with code for it, Rat's DEBUG before its other builds; units without
+code left out), its folders stacked, largest overall first, each under a label. One box per file and game, sized by its
+code bytes (tiny units raised to a minimum box, narrow columns to a minimum width, FOLDER_MIN added to every folder's
+height under its label), so a byte takes about the same area everywhere: green is complete, grey has nothing matched, and blue is partly matched,
+its brightness rising in a straight line with its matched code. With PREV_DIR, a game's file whose match changed in any
+of that game's versions gets an outline, or a yellow fill when too small for one. Every label is drawn: the game names
+share one font size, the largest at which every heading fits its column, and the folder labels another. Wide and
+short, to stay readable on a phone without filling the screen.
 Each directory holds <VERSION>_report/report.json, as for progress.py. Needs Pillow; progress.py doesn't, so a failure
 here only costs the post its image.
 """
 import json
 import sys
-from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from progress import GAMES, VERSIONS, is_game, report_path
+import progress
+from progress import GAME_OF, GAMES, VERSIONS, is_game, pct, report_path
 
 WIDTH, HEIGHT = 1000, 420
 MARGIN = 4
 GAP = 2
-FOLDER_GAP = 8
-FOLDER_FONT = 26
-HEADING = FOLDER_FONT + 6
+GAME_GAP = 8
+NAME_FONT = 26  # the game names' largest size
+PCT_SCALE = 0.6  # the match percentage's font size against its game name's
+HEADING = NAME_FONT + 6
+LABEL_FONT = 15  # the folder labels' largest size
+LABEL = LABEL_FONT + 4
+MIN_FONT = 9
+FOLDER_MIN = 10  # the least height of a folder's boxes
 OUTLINE = 4
 MIN_BOX = 1  # the smallest unit box side, so that every unit shows as its own box
 PHI = (1 + 5 ** 0.5) / 2
@@ -59,12 +66,13 @@ def match_state(unit):
 
 
 def changed_units(cur_dir, prev_dir):
-    """The file names whose match changed in any version."""
+    """(game, file name) of each file whose match changed in any of that game's versions."""
     changed = set()
     for ver in VERSIONS if prev_dir else []:
         cur, prev = load(cur_dir, ver), load(prev_dir, ver)
         if cur and prev:
-            changed |= {key.split("/")[-1] for key, unit in cur.items() if match_state(unit) != match_state(prev.get(key))}
+            changed |= {(GAME_OF[ver], key.split("/")[-1]) for key, unit in cur.items()
+                        if match_state(unit) != match_state(prev.get(key))}
     return changed
 
 
@@ -104,25 +112,6 @@ def squarify(values, x0, y0, x1, y1):
     return boxes
 
 
-def folder_boxes(sizes):
-    """{folder: rectangle}: a column per top folder, its folders stacked, so that a byte takes the same area everywhere."""
-    columns = {}
-    for name, size in sizes.items():
-        columns.setdefault(name.split("/")[0], {})[name] = size
-    width, height = WIDTH - 2 * MARGIN, HEIGHT - 2 * MARGIN
-    weights = {top: sum(c.values()) / (height - len(c) * HEADING) for top, c in columns.items()}
-    boxes, x = {}, MARGIN
-    for top, column in columns.items():
-        right = x + width * weights[top] / sum(weights.values())
-        y, room = MARGIN, height - len(column) * HEADING
-        for name, size in column.items():
-            bottom = y + HEADING + room * size / sum(column.values())
-            boxes[name] = (x, y, right, bottom)
-            y = bottom
-        x = right
-    return boxes
-
-
 def unit_boxes(values, x0, y0, x1, y1):
     """Boxes for values sorted large to small, tiny values raised until every box is at least MIN_BOX on a side."""
     width, height = x1 - x0, y1 - y0
@@ -151,20 +140,46 @@ def matched(unit):
     return min(code(unit), int(unit.get("measures", {}).get("matched_code") or 0))
 
 
-def color(units):
-    """Green when complete in every game, else grey to blue by how much is matched over the games, in a straight
-    line."""
-    if all(unit.get("metadata", {}).get("complete") for unit in units):
+def color(unit):
+    """Green when complete, else grey to blue by how much is matched, in a straight line."""
+    if unit.get("metadata", {}).get("complete"):
         return MATCHED
-    share = sum(matched(unit) for unit in units) / sum(code(unit) for unit in units)
+    share = matched(unit) / code(unit)
     return tuple(round(u + (p - u) * share) for u, p in zip(UNMATCHED, PARTIAL))
+
+
+def column_widths(weights, total):
+    """total split in proportion to weights, each share at least MIN_BOX + 1 so that its boxes still show."""
+    floor = MIN_BOX + 1
+    fixed = set()
+    while True:
+        free = total - floor * len(fixed)
+        rest = sum(w for i, w in enumerate(weights) if i not in fixed) or 1
+        widths = [floor if i in fixed else free * w / rest for i, w in enumerate(weights)]
+        small = {i for i, w in enumerate(widths) if w < floor} - fixed
+        if not small:
+            return widths
+        fixed |= small
+
+
+def font(size, scale=1.0):
+    return ImageFont.load_default(size=max(1, round(size * scale)))
+
+
+def fit_size(draw, size, lines):
+    """The largest font size from size down to MIN_FONT (MIN_FONT when even it is too wide) at which every line, a
+    ([(text, font scale)], width), fits its width."""
+    while size > MIN_FONT and any(sum(draw.textlength(text, font=font(size, scale)) for text, scale in pieces) > width
+                                  for pieces, width in lines):
+        size -= 1
+    return size
 
 
 def main():
     cur_dir, out, prev_dir = sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else None)
     changed = changed_units(cur_dir, prev_dir)
-    files = {}  # file name: [folder, [its unit in each game]]
-    for vers in GAMES.values():
+    files = {}  # game: {folder: [(bytes, file name, unit)]}
+    for game, vers in GAMES.items():
         seen = set()
         for ver in vers:
             for key, unit in (load(cur_dir, ver) or {}).items():
@@ -174,27 +189,53 @@ def main():
                 parts = key.split("/")[1:]  # without the game's source folder
                 # the tree's folder names: Incredibles' units keep HI's GAME
                 folder = "/".join([{"GAME": "Game"}.get(p, p) for p in parts[:-1] if p != "Engine"][:2]) or "(top)"
-                files.setdefault(parts[-1], [folder, []])[1].append(unit)
-    groups = {}
-    for name, (folder, units) in files.items():
-        groups.setdefault(folder, []).append((sum(code(unit) for unit in units), name, units))
-    groups = sorted(groups.items(), key=lambda g: -sum(u[0] for u in g[1]))
+                files.setdefault(game, {}).setdefault(folder, []).append((code(unit), parts[-1], unit))
+    games = [game for game in reversed(GAMES) if game in files]  # GAMES lists the newest first
+    size = {}
+    for folders in files.values():
+        for folder, units in folders.items():
+            size[folder] = size.get(folder, 0) + sum(u[0] for u in units)
+    order = sorted(size, key=lambda f: -size[f])
+    columns = [{folder: files[game][folder] for folder in order if folder in files[game]} for game in games]
+    percents = []
+    for game in games:
+        # from the first version with a report, as the column's files fall back to
+        totals = next(filter(None, (progress.load(cur_dir, ver) for ver in GAMES[game])))
+        percents.append(f"{pct(totals[0], 'fuzzy_code', 'total_code'):.2f}%")
 
     image = Image.new("RGB", (WIDTH, HEIGHT), SURFACE)
     draw = ImageDraw.Draw(image)
-    font = ImageFont.load_default(size=FOLDER_FONT)
+    height = HEIGHT - 2 * MARGIN - HEADING
+    # each column as wide as its bytes over its boxes' height, so a byte takes about the same area in every column
+    widths = column_widths([sum(u[0] for units in folders.values() for u in units)
+                            / (height - len(folders) * (LABEL + FOLDER_MIN)) for folders in columns],
+                           WIDTH - 2 * MARGIN - (len(columns) - 1) * GAME_GAP)
+    name_size = fit_size(draw, NAME_FONT, [([(game + " ", 1.0), (percent, PCT_SCALE)], width + GAME_GAP - 2 * GAP)
+                                           for game, percent, width in zip(games, percents, widths)])
+    label_size = fit_size(draw, LABEL_FONT, [([(folder, 1.0)], width + GAME_GAP - 2 * GAP)
+                                             for folders, width in zip(columns, widths) for folder in folders])
 
     outlines = []
-    folders = folder_boxes({name: sum(u[0] for u in units) for name, units in groups})
-    for name, units in groups:
-        gx0, gy0, gx1, gy1 = folders[name]
-        draw.text((gx0, gy0), name, font=font, fill=INK)
-        top, right, bottom = gy0 + HEADING, gx1 - FOLDER_GAP, gy1 - FOLDER_GAP
-        units.sort(key=lambda u: -u[0])
-        for (_, file, game_units), box in zip(units, unit_boxes([u[0] for u in units], gx0, top, right, bottom)):
-            draw.rectangle(box, fill=color(game_units))
-            if file in changed:
-                outlines.append(box)
+    x = MARGIN
+    for game, percent, folders, width in zip(games, percents, columns, widths):
+        baseline = MARGIN + NAME_FONT  # the names' baseline, the percentage on it too
+        draw.text((x, baseline), game + " ", font=font(name_size), fill=INK, anchor="ls")
+        draw.text((x + draw.textlength(game + " ", font=font(name_size)), baseline), percent,
+                  font=font(name_size, PCT_SCALE), fill=INK, anchor="ls")
+        total = sum(u[0] for units in folders.values() for u in units)
+        room = height - len(folders) * (LABEL + FOLDER_MIN)
+        y = MARGIN + HEADING
+        for folder, units in folders.items():
+            bottom = y + LABEL + FOLDER_MIN + room * sum(u[0] for u in units) / total
+            draw.text((x, y), folder, font=font(label_size), fill=INK)
+            units.sort(key=lambda u: -u[0])
+            for (_, file, unit), box in zip(units, unit_boxes([u[0] for u in units], x, y + LABEL, x + width + GAP,
+                                                              bottom)):
+                draw.rectangle(box, fill=color(unit))
+                if (game, file) in changed:
+                    outlines.append(box)
+            y = bottom
+        x += width + GAME_GAP
     for box in outlines:  # last, so that no neighbour covers one
         if min(box[2] - box[0], box[3] - box[1]) < 2 * OUTLINE + 1:  # too small for an outline around a 2 px hole
             draw.rectangle(box, fill=CHANGED)

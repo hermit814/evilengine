@@ -29,6 +29,7 @@ import os
 import sys
 from pathlib import Path
 
+# newest game first: treemap.py draws them the other way round, oldest on the left
 GAMES = {"Rat": ["RAT-PROTO-DEBUG", "RAT-PROTO-RELEASE", "RAT-PROTO-MASTERDEBUG", "RAT-PROTO-MASTER"],
          "RotU": ["ROTU-US-MASTER", "ROTU-PAL-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
 # each game's source folder in the unit names (configure.py's game_root)
@@ -107,7 +108,8 @@ def load(d, ver):
 def parts(d):
     """{line name: fuzzy_code, total_code, files, matched_files} for the shared engine (files in two or more games) and
     each game's own code, from each game's first version (Rat's DEBUG) as treemap.py draws them; units without code
-    left out. A file is matched when it is complete in every game that has it (green in the treemap)."""
+    left out. A file is matched when it is complete in every game that has it (green in each of their treemap
+    columns)."""
     files = {}  # file name: [(size, fuzzy %, complete) in each game that has it], [those games]
     for game, vers in GAMES.items():
         loaded = load(d, vers[0])
