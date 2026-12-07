@@ -31,7 +31,7 @@ from tools.project import (
 # build with a target DOL (config/<GAME>/<VERSION>/<CONFIG>/) links and checks its SHA; an unofficial build
 # (UNOFFICIAL) links without one; any other is compile-only: its game's units, no link.
 GAMES = {
-    "RAT": ("PROTO", "DEBUG"),  # Ratatouille, each game's default version and config
+    "RAT": ("PROTO", None),     # Ratatouille, each game's default version and config (None: pass one)
     "ROTU": ("US", "MASTER"),   # The Incredibles: Rise of the Underminer
 }
 # Each game's versions and the defines each adds
@@ -106,7 +106,7 @@ parser.add_argument(
     "--config",
     choices=CONFIGS,
     type=str.upper,
-    help="config to build (" + ", ".join(CONFIGS) + "; default: the game's own)",
+    help="config to build (" + ", ".join(CONFIGS) + "; default: the game's own; Rat has none)",
 )
 parser.add_argument(
     "--build-dir",
@@ -233,6 +233,8 @@ VERSION = picked.get("version", GAMES[GAME][0])
 CONFIG = picked.get("config", GAMES[GAME][1])
 if VERSION not in VERSIONS[GAME]:
     parser.error(f"{GAME} has no version {VERSION} (its versions: {', '.join(VERSIONS[GAME])})")
+if CONFIG is None:
+    parser.error(f"{GAME} has no default config: pass one of {', '.join(CONFIGS)} (`configure.py {GAME.lower()} debug`)")
 config.version = f"{GAME}/{VERSION}/{CONFIG}"
 TARGET = (Path("config") / config.version / "config.yml").is_file()
 COMPILE_ONLY = not TARGET and config.version not in UNOFFICIAL
