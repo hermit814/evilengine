@@ -139,7 +139,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
 - Configure:
 
   ```sh
-  python configure.py rat          # Ratatouille prototype, DEBUG
+  python configure.py rat debug    # Ratatouille prototype, DEBUG
   python configure.py rat master   # Ratatouille prototype, MASTER
   python configure.py rotu         # Rise of the Underminer US, MASTER
   python configure.py rotu pal     # Rise of the Underminer Europe, MASTER
@@ -147,7 +147,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   ```
 
   The arguments are the game, version, and config, in any order. Leave out the version or config to get the game's
-  default.
+  default. Ratatouille has no default config, so always pass one.
 
 - Build:
 
