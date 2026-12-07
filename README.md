@@ -215,3 +215,9 @@ Download the latest release from [encounter/objdiff](https://github.com/encounte
 Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
 
 ![](assets/objdiff.png)
+
+## Credits
+
+**[@encounter](https://github.com/encounter)** -
+Creating [decomp-toolkit](https://github.com/encounter/decomp-toolkit),
+[dtk-template](https://github.com/encounter/dtk-template), and [objdiff](https://github.com/encounter/objdiff).
