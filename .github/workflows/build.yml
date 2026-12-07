@@ -44,6 +44,10 @@ jobs:
             version: US
             config: MASTER
             image: rotu-build
+          - game: ROTU
+            version: PAL
+            config: MASTER
+            image: rotu-build
 
     steps:
       - name: Checkout

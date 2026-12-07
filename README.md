@@ -32,6 +32,8 @@ Supported games and their versions, each built in the configs `DEBUG`, `RELEASE`
 - `ROTU` - The Incredibles: Rise of the Underminer
   - `US` - GC retail, USA (GIQE78): `MASTER` matches the retail DOL; `DEBUG`, `RELEASE`, and `MASTERDEBUG` are
     unofficial builds (below), linked with nothing to match
+  - `PAL` - GC retail, Europe (GIQX78; the GIQY78 disc has the same DOL): `MASTER` matches the retail DOL; its
+    other configs aren't set up yet
 
 The goal is every game linked in every config, so the engine's debug code (asserts, tweaks, the memory tracker) runs
 in each game, not only in Rat. A game whose only original is a retail `MASTER` build can't link its other configs
@@ -137,7 +139,8 @@ Building
     - `files/ratsgc_m.elf`
     - `files/ratsgc_md.elf`
     - `files/ratsgc_r.elf`
-- For `ROTU`, extract Rise of the Underminer's `sys/main.dol` to `orig/GIQE78/sys/main.dol`.
+- For `ROTU`, extract Rise of the Underminer's `sys/main.dol` to `orig/GIQE78/sys/main.dol` (`US`) or
+  `orig/GIQX78/sys/main.dol` (`PAL`).
 - Configure:
 
   ```sh
