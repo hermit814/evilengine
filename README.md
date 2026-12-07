@@ -30,7 +30,7 @@ don't show them.
 | Game | Versions | Configs |
 | --- | --- | --- |
 | Ratatouille ([rat]) | `proto` (Jan 18, 2006) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` |
-| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `pal` (GIQX78/GIQY78) | `DEBUG` (US), `RELEASE` (US), `MASTERDEBUG` (US), `MASTER` (US/PAL retail) |
+| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `pal` (GIQX78/GIQY78) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
 
 [rat]: https://github.com/seilc/rat
 [rotu]: https://github.com/seilc/rotu
