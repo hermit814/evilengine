@@ -218,6 +218,7 @@ extern const xVec3 g_O3;
 extern const xVec3 g_X3;
 extern const xVec3 g_Y3;
 extern const xVec3 g_Z3;
+extern const xVec3 g_NX3;
 extern const xVec3 g_NY3;
 extern const xVec3 g_NZ3;
 extern xMat4x3 g_I3;
@@ -260,17 +261,17 @@ F32 xMat3x3LookVec5(xMat3x3& mat, F32 at_x, F32 at_y, F32 at_z, const xVec3& hin
 void xMat3x3Euler(xMat3x3* m, const xVec3* ypr);
 void xMat3x3Euler(xMat3x3* m, F32 yaw, F32 pitch, F32 roll);
 void xMat3x3LMulVec(xVec3* o, const xMat3x3* m, const xVec3* v);
-void xQuatInit(xQuat* q, F32 s, const xVec3* v); // UNUSED
+void xQuatInit(xQuat* q, F32 s, const xVec3* v);
 void xQuatFromMat(xQuat* q, const xMat3x3* m);
 void xQuatFromAxisAngleC(xQuat* q, F32 x, F32 y, F32 z, F32 t); // UNUSED
 void xQuatFromAxisAngle(xQuat* q, const xVec3* a, F32 t);
 void xQuatToMat(const xQuat* q, xMat3x3* m);
-void xQuatToAxisAngle(const xQuat* q, xVec3* a, F32* t); // UNUSED
+void xQuatToAxisAngle(const xQuat* q, xVec3* a, F32* t);
 F32 xQuatNormalize(xQuat* o, const xQuat* q);
 void xQuatInv(xQuat* o, const xQuat* q); // UNUSED
 void xQuatSlerp(xQuat* o, const xQuat* a, const xQuat* b, F32 t);
 void xQuatMul(xQuat* o, const xQuat* a, const xQuat* b);
-void xQuatDiff(xQuat* o, const xQuat* a, const xQuat* b); // UNUSED
+void xQuatDiff(xQuat* o, const xQuat* a, const xQuat* b);
 bool xVec3Rotate(xVec3* o, const xVec3* a, const xVec3* b, F32 l); // UNUSED
 bool xVec3Rotate(xMat3x3* o, const xVec3* a, const xVec3* b, F32 l);
 void xVec3RotateOnAxis(xVec3& o, const xVec3& v, const xVec3& axis, F32 theta);

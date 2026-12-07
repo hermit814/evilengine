@@ -1128,11 +1128,19 @@ void xMat3x3GetEuler(const xMat3x3* m, xVec3* a)
             yaw = xatan2(m->at.x, m->at.z);
             roll = xatan2(m->right.y, m->up.y);
         } else {
+#if INCREDIBLES
+            yaw = -xatan2(-m->up.x, m->right.x);
+#else
             yaw = xatan2(-m->up.x, m->right.x);
+#endif
             roll = 0.0f;
         }
     } else {
+#if INCREDIBLES
+        yaw = xatan2(-m->up.x, m->right.x);
+#else
         yaw = -xatan2(-m->up.x, m->right.x);
+#endif
         roll = 0.0f;
     }
     a->x = yaw;
@@ -1185,7 +1193,11 @@ F32 xMat3x3LookVec(xMat3x3* m, const xVec3* at)
 
     xVec3Inv(&m->at, &m->at);
 
+#if INCREDIBLES
+    if (xabs(1.0f - m->at.y) < EPSILON) {
+#else
     if (xabs(1.0f + m->at.y) < EPSILON) {
+#endif
         m->right.x = 1.0f;
         m->right.y = 0.0f;
         m->right.z = 0.0f;
@@ -1198,7 +1210,11 @@ F32 xMat3x3LookVec(xMat3x3* m, const xVec3* at)
         return vec_len;
     }
 
+#if INCREDIBLES
+    if (xabs(1.0f + m->at.y) < EPSILON) {
+#else
     if (xabs(1.0f - m->at.y) < EPSILON) {
+#endif
         m->right.x = -1.0f;
         m->right.y = 0.0f;
         m->right.z = 0.0f;
@@ -1312,7 +1328,11 @@ F32 xMat3x3LookVec4(xMat3x3& mat, F32 at_x, F32 at_y, F32 at_z, const xVec3& hin
         else
             mat.right.assign(-mat.at.z, 0.0f, mat.at.x);
         mat.right.normalize();
+#if INCREDIBLES
+        mat.up = mat.right.cross(mat.at);
+#else
         mat.up.cross(mat.right, mat.at);
+#endif
     } else {
         mat.up.cross(mat.at, hint_right);
         mat.up.normalize();
@@ -1336,7 +1356,11 @@ F32 xMat3x3LookVec5(xMat3x3& mat, F32 at_x, F32 at_y, F32 at_z, const xVec3& hin
         else
             mat.right.assign(-mat.at.z, 0.0f, mat.at.x);
         mat.right.normalize();
+#if INCREDIBLES
+        mat.up = mat.right.cross(mat.at);
+#else
         mat.up.cross(mat.right, mat.at);
+#endif
     } else {
 #if RAT
         mat.right.cross(hint_up, mat.at);
@@ -1649,7 +1673,6 @@ void xMat4x3RMul3x3(xMat4x3* o, const xMat3x3* m3x3, const xMat4x3* m)
     }
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
 void xQuatInit(xQuat* q, F32 s, const xVec3* v)
 {
     q->s = s;
@@ -1764,7 +1787,6 @@ void xQuatToMat(const xQuat* q, xMat3x3* m)
     }
 }
 
-// UNUSED: needed to match (code from Incredibles GC, TSSM GC, BFBB GC)
 void xQuatToAxisAngle(const xQuat* q, xVec3* a, F32* t)
 {
     if (xMATH3_CHECKS && !xeq(xQuatLength2(q), 1.0f, 0.001f)) {
@@ -1878,6 +1900,15 @@ void xQuatMul(xQuat* o, const xQuat* a, const xQuat* b)
 
     if (xMATH3_CHECKS && !xeq(xQuatLength2(o), 1.0f, 0.0001f)) {
         xOutWarn("MATH", "xQuatMul: o not normal:\n\t");
+    }
+}
+
+void xQuatDiff(xQuat* o, const xQuat* a, const xQuat* b)
+{
+    xQuatConj(o, a);
+    xQuatMul(o, o, b);
+    if (o->s < 0.0f) {
+        xQuatFlip(o, o);
     }
 }
 

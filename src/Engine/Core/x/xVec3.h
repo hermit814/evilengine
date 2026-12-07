@@ -57,6 +57,14 @@ struct xVec3
     F32 length2() const { return x * x + y * y + z * z; }
     xVec3& negate() { x = -x; y = -y; z = -z; return *this; }
 
+#if INCREDIBLES
+    xVec3 cross(const xVec3& c) const
+    {
+        xVec3 v = { y * c.z - c.y * z, z * c.x - c.z * x, x * c.y - c.x * y };
+        return v;
+    }
+#endif
+
     F32 normalize()
     {
         F32 len2 = length2();
