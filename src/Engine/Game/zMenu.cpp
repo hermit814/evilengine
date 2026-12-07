@@ -189,6 +189,7 @@ void zMenuSetup()
         ((zCommonPlayer*)CURPLAYERS[i])->DisableGravity(true);
     }
 
+#if !(GAME == ROTU && PAL)
     if (xSTGetLocalizationEnum() == eRegionKR) {
         zUITextAsset* asset = (zUITextAsset*)xSTFindAsset(xStrHash("UI CREATESAVE TEXT"));
         if (asset && asset->fontSizeW == 16) {
@@ -198,6 +199,7 @@ void zMenuSetup()
             asset->fontSpacingY = 21;
         }
     }
+#endif
 }
 
 U32 zMenuLoop(S32 force_draw_black)

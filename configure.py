@@ -1124,7 +1124,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLoadingScreen.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zLOD.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMain.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU/US"), "Engine/Game/zMenu.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMenu.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMeshCollision.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMeshNavigation.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zMeshPosition.cpp", sym="on"),
