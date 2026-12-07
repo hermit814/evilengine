@@ -14,6 +14,14 @@ F32 xVec3Normalize(xVec3* o, const xVec3* v)
     return len;
 }
 
+// UNUSED: needed to match (code from TSSM GC, BFBB GC)
+F32 xVec3NormalizeFast(xVec3* o, const xVec3* v)
+{
+    F32 len;
+    xVec3NormalizeFastMacro(o, v, &len);
+    return len;
+}
+
 void xVec3Copy(register xVec3* o, register const xVec3* v)
 {
     register F32 vxy, vz;
