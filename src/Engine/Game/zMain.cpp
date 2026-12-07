@@ -286,7 +286,7 @@ void zMainLanguageSelection()
     do {
         xPadUpdateAllPads(dt);
 #if GAME == ROTU && PAL
-        iTRCDisk::TRCCheck();
+        iTRC_CHECK();
 #endif
 
         RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
