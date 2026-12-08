@@ -31,6 +31,9 @@ struct xVec3
 
     xVec3& assign(F32 x, F32 y, F32 z) { this->x = x; this->y = y; this->z = z; return *this; }
     xVec3& assign(F32 v) { return assign(v, v, v); }
+#if !RAT && !ROTU
+    xVec3 operator-(const xVec3& v) const { xVec3 r = *this; r -= v; return r; }
+#endif
     xVec3& operator+=(const xVec3& v) { x += v.x; y += v.y; z += v.z; return *this; }
     xVec3& operator-=(const xVec3& v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
     xVec3& operator+=(F32 f) { x += f; y += f; z += f; return *this; }
