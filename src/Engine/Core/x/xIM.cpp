@@ -34,7 +34,6 @@ void xIMLock(xIMLockContext& context, xIMFormat format, S32 vertCount)
     context.format = format;
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
 void xIMLock(xIMLockContext& context, xIMFormat format, S32 vertCount, const xIMLockParameters& params)
 {
     xASSERT(vertCount > 0);
@@ -104,15 +103,21 @@ void xIMUnlock(xIMLockContext& context)
         xMEMPOPTEMP(context.data);
 }
 
+#if RAT || ROTU
 void xIMRender(xIMLockContext& context, const xMat4x3* mat, U32 flags)
+#else
+void xIMRender(xIMLockContext& context, const xMat4x3* mat)
+#endif
 {
     S32 verts_size = context.vertCount;
     const xVec3* pos = context.pos;
     const xVec2* uv = context.uv;
     const xColor* color = context.color;
 
+#if RAT || ROTU
     if (flags == 0)
         flags = (rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+#endif
 
     RwIm3DVertex* vert_buffer = (RwIm3DVertex*)xMEMPUSHTEMP_L(verts_size * sizeof(RwIm3DVertex), 0, 225);
 
@@ -121,11 +126,19 @@ void xIMRender(xIMLockContext& context, const xMat4x3* mat, U32 flags)
     for (; vert != end_vert; color++, pos++, uv++, vert++) {
         RwIm3DVertexSetPos(vert, pos->x, pos->y, pos->z);
         RwIm3DVertexSetUV(vert, uv->x, uv->y);
+#if RAT || ROTU
         if (flags & 0x10)
             RwIm3DVertexSetRGBA(vert, color->r, color->g, color->b, color->a);
+#else
+        RwIm3DVertexSetRGBA(vert, color->r, color->g, color->b, color->a);
+#endif
     }
 
+#if RAT || ROTU
     RwIm3DTransform(vert_buffer, verts_size, (RwMatrix*)mat, flags);
+#else
+    RwIm3DTransform(vert_buffer, verts_size, (RwMatrix*)mat, (rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA));
+#endif
     RwIm3DRenderPrimitive((RwPrimitiveType)context.format);
     RwIm3DEnd();
 
