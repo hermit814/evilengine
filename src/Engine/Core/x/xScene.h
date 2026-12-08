@@ -27,7 +27,9 @@ struct xScene
     U32 sceneID;
     U16 flags;
     U16 numTrigs;
+#if RAT || ROTU
     U16 numSpecialTriggers;
+#endif
     U16 numStats;
     U16 numDyns;
     U16 numNpcs;
@@ -37,12 +39,16 @@ struct xScene
     F32 friction;
     U16 numEntsAllocd;
     U16 numTrigsAllocd;
+#if RAT || ROTU
     U16 numSpecialTriggersAllocd;
+#endif
     U16 numStatsAllocd;
     U16 numDynsAllocd;
     U16 numNpcsAllocd;
     xEnt** trigs;
+#if RAT || ROTU
     xEnt** specialTriggers;
+#endif
     xEnt** stats;
     xEnt** dyns;
     xEnt** npcs;
@@ -71,7 +77,11 @@ struct xNearFloorPoly
     xModelInstance* mptr;
 };
 
+#if RAT || ROTU
 void xSceneInit(xScene* sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16 numDyns, U16 numNpcs);
+#else
+void xSceneInit(xScene* sc, U16 numTrigs, U16 numStats, U16 numDyns, U16 numNpcs);
+#endif
 void xSceneExit(xScene* sc);
 void xSceneSave(xScene* ent, xSerial* s);
 void xSceneLoad(xScene* ent, xSerial* s);

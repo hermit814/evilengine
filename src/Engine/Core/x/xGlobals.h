@@ -7,6 +7,9 @@
 #include "iTime.h"
 #include "xPlaybackBuffers.h"
 #include "zPlayerContainer.h"
+#if !RAT && !ROTU
+#include "xPad.h"
+#endif
 
 #include <rpworld.h>
 
@@ -14,6 +17,9 @@ struct xCamGroup;
 struct xCamScreen;
 struct zScene;
 class xDebugLink;
+#if !RAT && !ROTU
+struct zPlayer;
+#endif
 
 enum sceDemoEndReason
 {
@@ -49,6 +55,19 @@ struct xGlobals
     xCamGroup* cam;
     xCamScreen* screen;
     xVec4 frustplane[12];
+#if !RAT && !ROTU
+    union
+    {
+        struct
+        {
+            xPad* pad0;
+            xPad* pad1;
+            xPad* pad2;
+            xPad* pad3;
+        };
+        xPad* pad[4];
+    };
+#endif
     S32 profile;
     char profFunc[6][128];
     xUpdateCullMgr* updateMgr;
@@ -60,14 +79,20 @@ struct xGlobals
     iFogParams fogB;
     iTime fog_t0;
     iTime fog_t1;
+#if RAT || ROTU
     S32 option_vibration_p1;
     S32 option_vibration_p2;
     S32 option_vibration_p1_menu;
     S32 option_vibration_p2_menu;
+#else
+    S32 option_vibration;
+#endif
     S32 option_subtitles;
     U32 slowdown;
     F32 update_dt;
+#if RAT || ROTU || DEBUG || RELEASE
     U32 dumpCutscene;
+#endif
 #if DEBUG || RELEASE
     U32 PlaybackMode;
     PlaybackBuffers PlaybackFrames[MAX_PLAYERS_PER_SCENE];
@@ -83,13 +108,20 @@ struct xGlobals
     bool NoMusic;
     bool NoCutscenes;
     bool NoPadCheck;
+#if !RAT && !ROTU
+    S8 currentActivePad;
+#endif
     bool firstStartPressed;
     bool fromLauncher;
     bool skipAssertWithController;
+#if RAT || ROTU
     bool enableHelperAI;
     bool enableHelperAIAttack;
     bool enableDebugControls;
+#endif
+#if RAT || ROTU || RELEASE
     bool showReleaseMemInfo;
+#endif
 #if DEBUG || RELEASE
     bool PlaybackFlashDemo;
 #endif
@@ -98,7 +130,9 @@ struct xGlobals
     bool LoadingScene;
     bool InitializingLoadingScreen;
     bool ForceMono;
+#if RAT || ROTU
     bool UnlimitedNukes;
+#endif
     U32 minVSyncCnt;
     bool dontShowPadMessageDuringLoadingOrCutScene;
     bool autoSaveFeature;
@@ -107,7 +141,11 @@ struct xGlobals
     S32 asyncLoadingScreen;
     S32 asyncLoadingFlags;
     char fromLauncherUser[32];
+#if RAT || ROTU
     zPlayerContainer players;
+#else
+    zPlayer* ___player_ent_dont_use_directly;
+#endif
     zScene* sceneCur;
     zScene* scenePreload;
     PS2DemoGlobals* PS2demo;
@@ -118,9 +156,11 @@ struct xGlobals
     xDebugLink* debugLink;
     bool enableRealTimeUpdate;
 #endif
+#if RAT || ROTU
     bool showMenuOnBoot;
     bool enableHUD;
     bool skipAnimViewer;
+#endif
 };
 
 extern xGlobals* xglobals;

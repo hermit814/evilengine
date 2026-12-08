@@ -8,7 +8,11 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
+#if RAT || ROTU
 #define XJSP_MAX_NODE_LIGHTS 8
+#else
+#define XJSP_MAX_NODE_LIGHTS 16
+#endif
 
 struct xJSPNodeInfo
 {
@@ -89,6 +93,6 @@ xJSPHeader* xJSP_ForAllBoxLeafNodeIntersections(xJSPHeader* hdr, RwBBox* box, xJ
 void xJSP_RemoveLocalLight(xJSPHeader* jsp, RpLight* light); // UNUSED
 void xJSP_ApplyLocalLight(xJSPHeader* jsp, RpLight* light);
 void xJSP_ClearLocalLight(xJSPHeader* jsp);
-xVec3* xJSP_GetTriangleVertData(xJSPHeader* jsp, xClumpCollBSPTriangle* tri, xColor* color, xVec3* normal, F32* uv); // UNUSED
+xVec3* xJSP_GetTriangleVertData(xJSPHeader* jsp, xClumpCollBSPTriangle* tri, xColor* color, xVec3* normal, F32* uv);
 
 #endif
