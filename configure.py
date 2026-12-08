@@ -848,7 +848,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xPad.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xPar.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xParCmd.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xParEmitter.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xParEmitter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xParEmitterType.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xParGroup.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xParMgr.cpp"),

@@ -70,7 +70,11 @@ S32 xParInterpConvertInterpMode(xParInterp* p)
 
 void xParEmitterInit(void* b, void* tasset)
 {
+#if INCREDIBLES
+    xBaseInit((xBase*)b, (xBaseAsset*)tasset);
+#else
     xParEmitterInit((xBase*)b, (xParEmitterAsset*)tasset);
+#endif
 }
 
 void xParEmitterInit(xBase* b, xParEmitterAsset* pea)
