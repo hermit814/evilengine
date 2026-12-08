@@ -223,16 +223,30 @@ extern U32 gActiveHeap;
 extern xMemHeap gxHeap[XMEM_MAX_HEAPS];
 extern U32 scratch_mem_used;
 
-#if DEBUG || RELEASE
+#if RAT || ROTU
+#define xMEMTAG(...) __VA_ARGS__ // ALIAS (evilengine)
+#else
+#define xMEMTAG(...) // ALIAS (evilengine)
+#endif
+
+#if (DEBUG || RELEASE) && (RAT || ROTU)
 #define xMEMGROWALLOC(size, tag) xMemGrowAlloc(gActiveHeap, (size), (tag))
 #else
 #define xMEMGROWALLOC(size, tag) xMemGrowAlloc(gActiveHeap, (size))
 #endif
 
 #if DEBUG
+#if RAT || ROTU
 #define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), (tag), (assetID), __FILE__, __FUNCTION__, (line))
+#else
+#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), 0, (assetID), __FILE__, __FUNCTION__, (line))
+#endif
 #elif RELEASE
+#if RAT || ROTU
 #define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), (tag))
+#else
+#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), 0)
+#endif
 #else
 #define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align))
 #endif

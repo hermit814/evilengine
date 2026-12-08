@@ -1371,11 +1371,7 @@ void* xMemPoolAlloc(xMemPool* pool, U32 memtag)
 
     if (!retval) {
         xASSERT_L(RT_FIRST_PLAYABLE ? 2477 : 2467, pool->NumRealloc);
-#if INCREDIBLES
-        xMemPoolAddElements(pool, xMEMALLOC(pool->NumRealloc * pool->Size, 0, 0, 0), pool->NumRealloc);
-#else
         xMemPoolAddElements(pool, xMEMALLOC_L(pool->NumRealloc * pool->Size, 0, memtag, 0, 2469), pool->NumRealloc);
-#endif
         retval = pool->FreeList;
     }
 

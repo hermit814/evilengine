@@ -2278,7 +2278,7 @@ void xDecal::scene_enter()
     decals = xMEMNEW(eMemMgrTag_Decal, 0) decal_instance[MAX_DECALS];
     render_list = xMEMNEW(eMemMgrTag_Decal, 0) decal_instance*[MAX_DECALS];
     immediate_buffer = xMEMNEW(eMemMgrTag_Decal, 0) immediate_mode_data[MAX_IMMEDIATE];
-    owner_groups.create(MAX_OWNER_GROUPS, eMemMgrTag_Decal, NULL);
+    owner_groups.create(MAX_OWNER_GROUPS, xMEMTAG(eMemMgrTag_Decal,) NULL);
     debug_init();
     decals_used = 0;
     reset();

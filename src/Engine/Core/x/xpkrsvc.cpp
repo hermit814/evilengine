@@ -602,10 +602,10 @@ static S32 PKR_parse_TOC(st_HIPLOADDATA* pkg, st_PACKER_READ_DATA* pr)
             xASSERT_L(971, pr->laycnt>0);
             if (is_ok) {
                 if (pr->asscnt > 0) {
-                    XOrdInit(&pr->asstoc, pr->asscnt, eMemMgrTag_PackerTOC);
+                    XOrdInit(&pr->asstoc, pr->asscnt xMEMTAG(, eMemMgrTag_PackerTOC));
                     PKR_makepool_anode(pr, pr->asscnt);
                 }
-                if (pr->laycnt > 0) XOrdInit(&pr->laytoc, pr->laycnt, eMemMgrTag_PackerTOC);
+                if (pr->laycnt > 0) XOrdInit(&pr->laytoc, pr->laycnt xMEMTAG(, eMemMgrTag_PackerTOC));
             }
             break;
         case 'DICT':
@@ -1664,7 +1664,7 @@ static st_PACKER_LTOC_NODE* PKR_newlaynode(en_LAYER_TYPE laytyp, S32 refcnt)
     memset(laynode, 0, sizeof(st_PACKER_LTOC_NODE));
 
     laynode->laytyp = laytyp;
-    XOrdInit(&laynode->assref, (refcnt > 1) ? refcnt : 2, PKR_lookupMemtag(laytyp));
+    XOrdInit(&laynode->assref, (refcnt > 1) ? refcnt : 2 xMEMTAG(, PKR_lookupMemtag(laytyp)));
 
     return laynode;
 }
@@ -2389,7 +2389,7 @@ static void PKR_bld_typecnt(st_PACKER_READ_DATA* pr)
         DBprintf(DBML_VDBG, "PKR: Asset Type List %3d had %6d entries\n", i, typcnt[i]);
 
         tmplist = &pr->typelist[i];
-        XOrdInit(tmplist, (typcnt[i] > 1) ? typcnt[i] : 2, PKR_lookupMemtag((en_LAYER_TYPE)i));
+        XOrdInit(tmplist, (typcnt[i] > 1) ? typcnt[i] : 2 xMEMTAG(, PKR_lookupMemtag((en_LAYER_TYPE)i)));
     }
 
     for (j = 0; j < pr->laytoc.cnt; j++) {

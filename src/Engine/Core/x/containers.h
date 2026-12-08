@@ -330,7 +330,7 @@ protected:
     void pop_front(); // UNUSED
     void push_back();
     void pop_back(); // UNUSED
-    void create(S32 node_size, S32 max_size, U32 memtag, void* buffer);
+    void create(S32 node_size, S32 max_size, xMEMTAG(U32 memtag,) void* buffer);
     void reset(S32 node_size);
     node_base* insert(node_base* it);
     node_base* erase(node_base* it);
@@ -390,9 +390,9 @@ public:
 
     enum { NODE_SIZE = sizeof(node_type) };
 
-    void create(S32 max_size, U32 memtag, void* buffer)
+    void create(S32 max_size, xMEMTAG(U32 memtag,) void* buffer)
     {
-        pool_list_base::create(NODE_SIZE, max_size, memtag, buffer);
+        pool_list_base::create(NODE_SIZE, max_size, xMEMTAG(memtag,) buffer);
     }
 
     void reset()

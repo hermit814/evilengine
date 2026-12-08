@@ -5,7 +5,7 @@
 
 #include "decomp.h"
 
-void XOrdInit(st_XORDEREDARRAY* array, S32 size, U32 memtag, S32 tempAlloc)
+void XOrdInit(st_XORDEREDARRAY* array, S32 size, xMEMTAG(U32 memtag,) S32 tempAlloc)
 {
     xVALIDATE_L(63, size>0);
     if (size<2) {

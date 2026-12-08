@@ -13,7 +13,7 @@
 static U32 g_total_alloc = 0;
 #endif
 
-void* RyzMemData::operator new(size_t amt, S32 who, U32 memtag, RyzMemGrow* growCtxt)
+void* RyzMemData::operator new(size_t amt, S32 who, xMEMTAG(U32 memtag,) RyzMemGrow* growCtxt)
 {
     void* mem = NULL;
 

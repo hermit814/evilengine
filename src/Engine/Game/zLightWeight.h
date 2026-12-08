@@ -229,7 +229,7 @@ public:
     void Init(S32 size)
     {
         zLightweightManager::RegisterLightweight(this);
-        list.create(size, eMemMgrTag_Lightweight, NULL);
+        list.create(size, xMEMTAG(eMemMgrTag_Lightweight,) NULL);
     }
 
     void Reset()

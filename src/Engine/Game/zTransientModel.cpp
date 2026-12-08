@@ -148,12 +148,12 @@ module_type::module_type(S32 emitters_max, S32 instances_max, bool tweak_alloc)
     if (tweak_alloc) {
         activities.create(emitters_max, new (eMemTweakType_0, eMemMgrTag_Model) zTransientModelEmitter::activity_data[emitters_max]);
         // BUG: sized as transient_instance, not the list's nodes
-        instances.create(instances_max, eMemMgrTag_Model, new (eMemTweakType_0, eMemMgrTag_Model) transient_instance[instances_max]);
+        instances.create(instances_max, xMEMTAG(eMemMgrTag_Model,) new (eMemTweakType_0, eMemMgrTag_Model) transient_instance[instances_max]);
     } else
 #endif
     {
         activities.create(emitters_max, eMemMgrTag_Model);
-        instances.create(instances_max, eMemMgrTag_Model, NULL);
+        instances.create(instances_max, xMEMTAG(eMemMgrTag_Model,) NULL);
     }
 
     reset();

@@ -1,7 +1,7 @@
 #ifndef XRMEMDATA_H
 #define XRMEMDATA_H
 
-#include "types.h"
+#include "xMemMgr.h"
 
 #include <stddef.h>
 
@@ -15,7 +15,7 @@ struct RyzMemGrow;
 
 struct RyzMemData
 {
-    static void* operator new(size_t amt, S32 who, U32 memtag, RyzMemGrow* growCtxt);
+    static void* operator new(size_t amt, S32 who, xMEMTAG(U32 memtag,) RyzMemGrow* growCtxt);
     static void* operator new[](size_t amt, S32 who, U32 memtag, RyzMemGrow* growCtxt); // UNUSED
     static void operator delete(void*);
     static void operator delete[](void*); // UNUSED
