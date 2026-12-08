@@ -329,8 +329,7 @@ if config.foreign_libs:
 config.scratch_preset_id = None
 
 # xParSys includes "xPTankPool.h", zToss.h "zlightweight.h": __FILE__ needs each exact file (wibo resolves case).
-# Made whatever the wrapper: fullcheck's hicc wrapper still runs wibo, and hicc's key can't tell a case-variant alias
-# from its target
+# Made whatever the wrapper.
 if sys.platform == "linux":
     for alias, target in (
         ("src/Engine/Core/x/xPTankPool.h", "xPtankPool.h"),
