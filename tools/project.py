@@ -142,7 +142,7 @@ class ProjectConfig:
         self.orig_elf: Optional[Path] = None  # Original ELF to build the DOL from (Rat), else the config's DOL
         self.compile_only: bool = False  # No target DOL for this version: the default target is all_source
         self.link_only: bool = False  # No target DOL, but linked (an unofficial build): the default target is the DOL
-        # Library objects linked from another version's split instead of this one's (an unofficial build, no SHA):
+        # Library objects linked from another version's split instead of this one's, in an unofficial build (no SHA).
         # {"config": its config.yml, "elf": its ELF or None, "objects": a predicate on the unit name}
         self.foreign_libs: Optional[Dict[str, Any]] = None
         self.tools_dir: Path = Path("tools")  # Python scripts
@@ -882,8 +882,8 @@ def generate_build_ninja(
     ###
     n.comment("Source files")
 
-    # Another version's split for some library objects (config.foreign_libs): its own copy below this version's
-    # build path, its config.yml rewritten to read a DOL made there (edges: "Split DOL", below)
+    # Another version's split for some library objects (config.foreign_libs). It gets its own copy below this
+    # version's build path, with its config.yml rewritten to read a DOL made there (the "Split DOL" edges below).
     foreign_path = build_path / "foreign"
     foreign_yml = foreign_path / "config.yml"
     foreign_dol = foreign_path / "orig.dol"
@@ -1158,8 +1158,8 @@ def generate_build_ninja(
         def add_unit(build_obj: BuildConfigUnit, link_step: LinkStep):
             obj_path, obj_name = build_obj["object"], build_obj["name"]
             if config.foreign_libs and config.foreign_libs["objects"](obj_name):
-                # the same unit from the other version's split (dtk names objects by unit in both), or one only that
-                # split has (a link order callback added it)
+                # the same unit from the other version's split, where dtk names objects by unit as here,
+                # or a unit only that split has, added by a link order callback
                 obj_path = str(foreign_path / "obj" / Path(obj_name).with_suffix(".o"))
                 foreign_objects.append(Path(obj_path))
             obj = objects.get(obj_name)
@@ -1519,7 +1519,7 @@ def generate_build_ninja(
         )
         n.newline()
 
-    # Versions shipped as an ELF only (Rat): build the original DOL from it
+    # A version shipped only as an ELF (Rat) gets its original DOL built from it
     orig_dol_implicit: List[Path] = []
     if config.orig_elf is not None:
         orig_dol_path = Path(f"{build_path}/orig/{config.orig_elf.stem}.dol")

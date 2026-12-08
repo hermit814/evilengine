@@ -8,10 +8,12 @@ permissions:
   contents: read
 
 jobs:
-  # The configs without a target DOL (RotU's and Incredibles' DEBUG, RELEASE, MASTERDEBUG): compiled only, one job per
-  # game and version. A workflow of its own, so a break here leaves Build (the target DOLs) and its Discord progress post
-  # alone. RotU's link locally (their libraries from Rat's ratsgc_d.elf, ratsgc_r.elf and ratsgc_md.elf, which this
-  # image doesn't have); Incredibles' are compile-only.
+  # The configs without a target DOL (RotU's and Incredibles' DEBUG, RELEASE, MASTERDEBUG) are compiled only, one job
+  # per game and version. A separate workflow keeps a break here away from Build (the target DOLs) and its Discord
+  # progress post.
+  #
+  # RotU's configs link only locally, since their libraries come from Rat's ratsgc_d.elf, ratsgc_r.elf and
+  # ratsgc_md.elf. This image doesn't have those ELFs. Incredibles' configs are compile-only.
   compile:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     container:

@@ -27,10 +27,10 @@ from tools.project import (
     is_windows,
 )
 
-# Builds: a game (GAMES), its version (a release: region, proto) and a config, named GAME/VERSION/CONFIG. A
-# build with a target DOL (config/<GAME>/<VERSION>/<CONFIG>/) links and checks its SHA; an unofficial build
-# (UNOFFICIAL) links without one; any other is compile-only: its game's units, no link.
-# The game flags in release order (`#if RAT || ROTU`; include/prefix.pch++ checks that exactly one is 1)
+# A build is a game from GAMES, its version (a region or a prototype) and a config, named GAME/VERSION/CONFIG.
+# A build with a target DOL (config/<GAME>/<VERSION>/<CONFIG>/) links and checks its SHA.
+# An unofficial build (UNOFFICIAL) links without one. Any other build only compiles its game's units, with no link.
+# The game flags in release order, for `#if RAT || ROTU`. include/prefix.pch++ checks that exactly one is 1.
 GAME_FLAGS = ["N100F", "BFBB", "TSSM", "INCREDIBLES", "ROTU", "RAT"]
 GAMES = {
     "RAT": ("PROTO", None),     # Ratatouille, each game's default version and config (None: pass one)
@@ -44,7 +44,7 @@ VERSIONS = {
     },
     "ROTU": {
         "US": ["-DPAL=0"],  # GC retail, USA (GIQE78)
-        "PAL": ["-DPAL=1"],  # GC retail, Europe (GIQX78; GIQY78 has the same DOL)
+        "PAL": ["-DPAL=1"],  # GC retail, Europe (GIQX78, same DOL as GIQY78)
     },
     "INCREDIBLES": {
         "US": [],  # GC retail, USA (GICE78)
@@ -52,10 +52,12 @@ VERSIONS = {
 }
 CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
 MODES = ["CONFIGURE", "PROGRESS"]
-# Unofficial builds (no HI binary: linked, no SHA): the game's target splits, with the library objects a predicate picks
-# taken from another version's split instead; with `libraries`, the other version's whole library list replaces the
-# game's, and the other version's game units the tree builds for this game join the link (link_order, below). RotU's
-# are the same for each of its versions, each over its own MASTER split.
+# Unofficial builds have no HI binary, so they link without a SHA check.
+# Each uses the game's target splits, with the library objects a predicate picks taken from another version's split.
+# With `libraries`, the other version's whole library list replaces the game's.
+# With it, the other version's game units the tree builds for this game also join the link (link_order, below).
+#
+# RotU's unofficial builds are the same for each of its versions, each over its own MASTER split.
 UNOFFICIAL_ROTU = {
     # RotU MASTERDEBUG: Rat MD's MSL and MetroTRK's mslsupp.c (iFile's host I/O needs fopen and fread)
     "MASTERDEBUG": (
@@ -63,12 +65,13 @@ UNOFFICIAL_ROTU = {
         lambda name: name.startswith("PowerPC_EABI_Support/MSL/") or name.endswith("/mslsupp.c"),
         False,
     ),
-    # RotU DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), and Rat D's debug-only
-    # game units (xDebugTweak, xOutputMgr, ...)
+    # RotU DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL).
+    # Rat D's debug-only game units come too, such as xDebugTweak and xOutputMgr.
     "DEBUG": ("RAT/PROTO/DEBUG", lambda name: not name.startswith("in2/"), True),
-    # RotU RELEASE: the same from Rat R (release RenderWare, the Apr 2004 Dolphin), except two units that lack what
-    # RotU calls there: Padclamp.c (Rat R's ELF is the GRC link, without pad.a's PADClamp; Matching, built from source)
-    # and the runtime's global_destructor_chain.c (only Rat D links __register_global_object; RotU's own object)
+    # RotU RELEASE: the same from Rat R (release RenderWare, the Apr 2004 Dolphin), except two units.
+    # Rat R's copies lack what RotU calls there, so these come from elsewhere:
+    # - Padclamp.c, built from source (Matching), since Rat R's ELF is the GRC link, without pad.a's PADClamp
+    # - the runtime's global_destructor_chain.c, RotU's own object, since only Rat D links __register_global_object
     "RELEASE": (
         "RAT/PROTO/RELEASE",
         lambda name: not name.startswith("in2/")
@@ -201,7 +204,8 @@ parser.add_argument(
 args = parser.parse_intermixed_args()  # bare words before options: ninja's progress rule appends `progress`
 
 config = ProjectConfig()
-# Sort the bare words, -v's long form and the flags into mode, game, version and config; two that disagree are an error
+# Sort the bare words, -v's long form and the flags into mode, game, version and config.
+# Two that disagree are an error.
 picked: Dict[str, str] = {}
 
 
@@ -248,8 +252,8 @@ if COMPILE_ONLY:
     print(f"{config.version}: compile-only (no target DOL): ninja builds all_source, no link or SHA")
 elif not TARGET:
     print(f"{config.version}: unofficial build (no target DOL): ninja links the DOL, no SHA")
-# Per-config lists below are indexed by version_num (Rat's builds; another game's version links its SDK and other
-# units from its splits)
+# Per-config lists below are indexed by version_num, over Rat's builds.
+# Another game's version links its SDK and other units from its splits.
 version_num = CONFIGS.index(CONFIG)
 
 
@@ -328,8 +332,10 @@ if config.foreign_libs:
 # Can be overridden in libraries or objects
 config.scratch_preset_id = None
 
-# xParSys includes "xPTankPool.h", zToss.h "zlightweight.h": __FILE__ needs each exact file (wibo resolves case).
-# Made whatever the wrapper.
+# xDecal.cpp, xParSys.cpp and zParSysSnowsplosion.cpp include "xPTankPool.h", and zToss.h includes "zlightweight.h".
+# Both names are spelled unlike the files in the tree.
+# Linux builds get a link under each name, whatever the wrapper, since __FILE__ must keep those spellings.
+# Without the links, wibo resolves the names case-insensitively and __FILE__ takes the file's real name.
 if sys.platform == "linux":
     for alias, target in (
         ("src/Engine/Core/x/xPTankPool.h", "xPtankPool.h"),
@@ -393,7 +399,7 @@ cflags_runtime = [
     "-O4,p",
 ]
 
-# Dolphin SDK flags (dolsdk2004's Makefile). D links the debug libraries, R/MD/M the release ones.
+# Dolphin SDK flags, from dolsdk2004's Makefile. DEBUG links the debug libraries, the other builds the release ones.
 cflags_sdk_base = [
     "-char unsigned",
     "-nodefaults",
@@ -428,8 +434,9 @@ cflags_sdk_release = [
 cflags_sdk = cflags_sdk_debug if version_num == 0 else cflags_sdk_release
 sdk_char_signed = ["-char signed"]
 
-# SDK_REVISION: each library's build date (YYYYMMDD) from its version string; libraries without one get the date
-# most libraries carry. OS and GX are the Nov 10 2004 patch in D/MD/M, the unpatched Apr 5 2004 ones in R.
+# SDK_REVISION is each library's build date (YYYYMMDD), read from its version string.
+# A library without one gets the date most libraries carry.
+# OS and GX are the Nov 10 2004 patch, except in RELEASE, which has the unpatched Apr 5 2004 ones.
 sdk_dates = {
     "gx": [20041110, 20040405, 20041110, 20041110][version_num],
     "os": [20041110, 20040405, 20041110, 20041110][version_num],
@@ -587,8 +594,9 @@ cflags_rat_base = [
     "-DRT_GRC=0",
     "-prefix prefix.mch",
 ]
-# Each config's flags (HI's EvilEngine set, Rat's builds), then each game's own defines. Another game's D/R/MD are an
-# assumption (no binary): the same set, with its game macro and Game subfolder
+# Each config's flags, HI's EvilEngine set from Rat's builds, then each game's own defines.
+# Another game's DEBUG, RELEASE and MASTERDEBUG have no HI binary, so they assume the same set.
+# They differ only in their game macro and Game subfolder.
 cflags_cfg_list = [
     [
         *cflags_rat_base,
@@ -637,8 +645,8 @@ cflags_rat_extra_list = [
     ["-DBUILDNUM=135"],
     ["-DBUILDNUM=135"],
 ]
-# Each other game's own defines: RotU (GIQE78) takes Rat MASTER's BUILDNUM in every config (xTimestamp.cpp, linked by
-# ROTU MASTER); Incredibles links no xTimestamp
+# Each other game's own defines. RotU (GIQE78) takes Rat MASTER's BUILDNUM in every config, for the xTimestamp.cpp
+# that ROTU MASTER links. Incredibles links no xTimestamp.
 cflags_game_extra = {"RAT": cflags_rat_extra_list[version_num], "ROTU": ["-DBUILDNUM=135"], "INCREDIBLES": []}
 # Each game's Game subfolder (its HI root's name), searched before Game
 game_root = {"RAT": "rt", "ROTU": "in2", "INCREDIBLES": "in"}[GAME]
@@ -646,14 +654,14 @@ cflags_game = [
     "-i src/Engine/Game/" + game_root if f == "-i src/Engine/Game/rt" else f
     for f in cflags_cfg_list[version_num]
 ] + cflags_game_extra[GAME] + VERSIONS[GAME][VERSION]
-# The game flags, each passed once (a redefinition is an error where cpp_extensions is off): the version's game 1
+# The game flags, each passed once, with the version's game at 1 and the others at 0.
+# A redefinition is an error where cpp_extensions is off.
 cflags_game += [f"-D{g}={int(g == GAME)}" for g in GAME_FLAGS]
 
 config.linker_version = "GC/2.6"
 
-# Game code prefix: include/prefix.pch++, precompiled per build with the game flags into
-# build/<version>/include/prefix.mch (found through -i build/<version>/include) and passed to
-# every game unit with -prefix (cflags_rat_base).
+# include/prefix.pch++ is precompiled once per build, with the game flags, into build/<version>/include/prefix.mch.
+# Every game unit gets it through -prefix (cflags_rat_base), found with -i build/<version>/include.
 config.precompiled_headers = [
     {
         "source": "prefix.pch++",
@@ -661,7 +669,7 @@ config.precompiled_headers = [
         "cflags": [f for f in cflags_game if f != "-prefix prefix.mch"],
     }
 ]
-# decomp.me contexts read the prefix header itself (scratches can't use the .mch).
+# decomp.me can't use the .mch, so its contexts read the prefix header itself.
 config.context_prefixes = {"prefix.mch": Path("include/prefix.pch++")}
 
 
@@ -701,15 +709,18 @@ NonMatching = False               # Object does not match and should not be link
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 
-# Object is only matching for the named builds: games (every build of the game), GAME/VERSION (every config of the
-# version) or GAME/VERSION/CONFIG
+# Object is only matching for the named builds, each one of:
+# - GAME, every build of the game
+# - GAME/VERSION, every config of the version
+# - GAME/VERSION/CONFIG
 def MatchingFor(*builds):
     return config.version in builds or f"{GAME}/{VERSION}" in builds or GAME in builds
 
 
-# A game object: its path below src/ in the tree, named as in this version's splits (a Game subfolder file without
-# its subfolder; Incredibles' splits keep HI's own paths, without Engine and with GAME: in/Core/x/xAnim.cpp,
-# in/GAME/zNPC.cpp); keyword flags become compiler flags (sym="on" -> -sym on), None leaves one out
+# A game object, by its path below src/ in the tree, named as in this version's splits.
+# A file in a Game subfolder is named without its subfolder.
+# Incredibles' splits keep HI's own paths, without Engine and with GAME (in/Core/x/xAnim.cpp, in/GAME/zNPC.cpp).
+# Keyword flags become compiler flags (sym="on" -> -sym on), and a None value leaves one out.
 def GameObject(completed: bool, path: str, **flags: Any) -> Object:
     parts = path.split("/")
     if parts[1] == "Game" and len(parts) == 4:
@@ -1928,8 +1939,8 @@ config.libs = [
 ]
 
 
-# Another game's version builds only the units merged for it; its SDK, RELs and other units link from its splits. An
-# unofficial build with another version's `libraries` builds them as that version does (Rat's own, at this config).
+# Another game's version builds only the units merged for it. Its SDK, RELs and other units link from its splits.
+# An unofficial build with another version's `libraries` builds them as that version does, Rat's own at this config.
 if GAME != "RAT":
     game = config.libs[0]
     libraries = config.link_only and UNOFFICIAL[config.version][2]
@@ -1946,10 +1957,12 @@ def split_units(version: str) -> List[str]:
 
 
 def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
-    """An unofficial build's DOL link (UNOFFICIAL's `libraries`): the game's own units; the other version's game units
-    its game's MASTER doesn't link (its debug-only units), when the tree builds them for this game from
-    shared source, each after its predecessor there; then the other version's libraries, with the game's own library
-    units the predicate leaves to the game's split and the other one lacks, each after its predecessor."""
+    """An unofficial build's DOL link (UNOFFICIAL's `libraries`), in this order:
+    - the game's own units
+    - the other version's game units its game's MASTER doesn't link (its debug-only units), when the tree builds them
+      for this game from shared source, each after its predecessor there
+    - the other version's libraries, with the game's own library units the predicate leaves to the game's split and
+      the other one lacks, each after its predecessor"""
     if module_id != 0:
         return objects
     foreign = UNOFFICIAL[config.version][0]

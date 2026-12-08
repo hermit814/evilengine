@@ -1,35 +1,51 @@
 #!/usr/bin/env python3
-"""Print a Discord message (JSON payload) with per-version Game progress from objdiff reports.
+"""Print a Discord message (JSON payload) with the shared engine's and each game's progress, from objdiff reports.
 
-Usage: progress.py CUR_DIR [PREV_DIR]
-       progress.py --badges OUT_DIR CUR_DIR
-A line for the shared engine (files two or more games have) and one for each game's own code (fuzzy-matched code,
-objdiff's fuzzy_match_percent, over each game's first version as treemap.py draws them, with its change since
-PREV_DIR when it moved, a 🎉 when it passed a multiple of 10% since PREV_DIR, and its matched and total files, with
-the change since PREV_DIR when it moved), then a line for each build new since PREV_DIR (no report there while others
-have one: `Added **RotU PAL** (GIQX78) · 430 / 430 files matched`, files with code), then, with PREV_DIR, the Game files
-whose match changed in any version, each tagged with its game (and the builds, when not all of that game's), with
-the changed functions of the files not yet complete.
-A game's Game units are those in the game category plus those under its source folder (ROOTS): a version other than
-Rat's lists only its completed objects in configure.py, so the others are in the report without a category.
-Files come newly matched first, then rising, then falling, each group by bytes changed (biggest first); more than
-COLLAPSE functions of one file now at 100.00% become one count line. The message stops after the last whole file
-that fits in MAX_CONTENT, with a count of the files left out.
-Optional environment, for the line naming who pushed what: PUSHER (GitHub login), REPO (owner/name), HEAD_SHA,
-PREV_SHA, COMMITS (the number of commits pushed).
-Prints nothing when nothing changed since PREV_DIR.
-With --badges, writes instead a shields.io endpoint badge for each of those lines (shared engine, each game's own
-code), OUT_DIR/<line name>.json (`shared-engine.json`, `rat-only-code.json`), for the README (published to GitHub
-Pages with treemap.py's image).
-Each directory holds <GAME>-<VERSION>-<CONFIG>_report/report.json, as downloaded from the Build workflow's artifacts
-(an older run's under its older names: LEGACY).
+Usage:
+    progress.py CUR_DIR [PREV_DIR]
+    progress.py --badges OUT_DIR CUR_DIR
+
+Each directory holds <GAME>-<VERSION>-<CONFIG>_report/report.json, as downloaded from the Build workflow's artifacts.
+An older run's reports keep their older names (LEGACY).
+
+The message starts with a line for the shared engine (the files two or more games have) and one for each game's
+own code. Each of these lines shows:
+- the code matched (objdiff's fuzzy_match_percent), over each game's first version as treemap.py draws them
+- the matched and total files
+- the change in each since PREV_DIR, when it moved
+- a 🎉 when the percentage passed a multiple of 10% since PREV_DIR
+A line follows for each build new since PREV_DIR, which had no report there while the others did.
+It reads like `Added **RotU PAL** (GIQX78) · 430 / 430 files matched`, counting the files with code.
+
+A game's Game units are those in the game category, plus those under its source folder (ROOTS).
+A version other than Rat's lists only its completed objects in configure.py, so its other units reach the report
+without a category.
+
+With PREV_DIR, the Game files whose match changed in any version come next.
+Each is tagged with its game, plus its builds when only some of that game's builds changed.
+A file not yet complete also lists its changed functions.
+
+Newly matched files come first, then rising ones, then falling ones, each group sorted by bytes changed, biggest first.
+More than COLLAPSE functions of one file now at 100.00% become one count line.
+The message stops after the last whole file that fits in MAX_CONTENT, with a count of the files left out.
+Nothing is printed when nothing changed since PREV_DIR.
+
+The line naming who pushed what reads these optional environment variables:
+- PUSHER, the GitHub login
+- REPO, as owner/name
+- HEAD_SHA and PREV_SHA
+- COMMITS, the number of commits pushed
+
+With --badges, it writes a shields.io endpoint badge for each engine and game line instead.
+Each goes to OUT_DIR/<line name>.json (`shared-engine.json`, `rat-only-code.json`).
+They are published to GitHub Pages with treemap.py's image, for the README.
 """
 import json
 import os
 import sys
 from pathlib import Path
 
-# newest game first: treemap.py draws them the other way round, oldest on the left
+# newest game first, while treemap.py draws them the other way round, oldest on the left
 GAMES = {"Rat": ["RAT-PROTO-DEBUG", "RAT-PROTO-RELEASE", "RAT-PROTO-MASTERDEBUG", "RAT-PROTO-MASTER"],
          "RotU": ["ROTU-US-MASTER", "ROTU-PAL-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
 # each game's source folder in the unit names (configure.py's game_root)
@@ -43,8 +59,9 @@ ABBREVS = {"RAT-PROTO-DEBUG": "D", "RAT-PROTO-RELEASE": "R", "RAT-PROTO-MASTERDE
 DISCS = {"RAT-PROTO-DEBUG": "RELSAB", "RAT-PROTO-RELEASE": "RELSAB", "RAT-PROTO-MASTERDEBUG": "RELSAB",
          "RAT-PROTO-MASTER": "RELSAB", "ROTU-US-MASTER": "GIQE78", "ROTU-PAL-MASTER": "GIQX78",
          "INCREDIBLES-US-MASTER": "GICE78"}  # for the Added line
-# a previous run's reports under their older artifact names: GAME-CONFIG (before the version axis), then the
-# names from before game and config were two axes
+# a previous run's reports under their older artifact names, in this order:
+# - GAME-CONFIG, from before the version axis
+# - the names from before game and config were two axes
 LEGACY = {"RAT-PROTO-DEBUG": ["RAT-DEBUG", "RAT_DEBUG"], "RAT-PROTO-RELEASE": ["RAT-RELEASE", "RAT_RELEASE"],
           "RAT-PROTO-MASTERDEBUG": ["RAT-MASTERDEBUG", "RAT_MASTERDEBUG"],
           "RAT-PROTO-MASTER": ["RAT-MASTER", "RAT_MASTER"], "ROTU-US-MASTER": ["ROTU-MASTER", "ROTU"]}
@@ -74,7 +91,7 @@ def func_name(name):
 
 
 def is_game(unit, ver):
-    """A Game unit of ver's game: in the game category, or under the game's source folder."""
+    """A Game unit of ver's game, in the game category or under the game's source folder."""
     return (CATEGORY in unit.get("metadata", {}).get("progress_categories", [])
             or unit["name"].split("/")[1:2] == [ROOTS[GAME_OF[ver]]])
 
@@ -106,10 +123,10 @@ def load(d, ver):
 
 
 def parts(d):
-    """{line name: fuzzy_code, total_code, files, matched_files} for the shared engine (files in two or more games) and
-    each game's own code, from each game's first version (Rat's DEBUG) as treemap.py draws them; units without code
-    left out. A file is matched when it is complete in every game that has it (green in each of their treemap
-    columns)."""
+    """{line name: fuzzy_code, total_code, files, matched_files} for the shared engine and each game's own code.
+    The shared engine is the files in two or more games. Each game counts its first version (Rat's DEBUG), as
+    treemap.py draws them, leaving out units without code. A file is matched when it is complete in every game that
+    has it, green in each of their treemap columns."""
     files = {}  # file name: [(size, fuzzy %, complete) in each game that has it], [those games]
     for game, vers in GAMES.items():
         loaded = load(d, vers[0])
@@ -183,8 +200,8 @@ def contributor():
 
 
 def badges(out_dir, cur_dir):
-    """Write OUT_DIR/<line name>.json for each line of parts(): the percentage the post shows, labelled with the
-    line's name."""
+    """Write OUT_DIR/<line name>.json for each line of parts().
+    Each badge holds the post's percentage for that line, labelled with the line's name."""
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     for name, cur in parts(cur_dir).items():
         cur_pct = f"{pct(cur, 'fuzzy_code', 'total_code'):.2f}"
