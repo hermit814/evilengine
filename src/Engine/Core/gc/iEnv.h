@@ -30,13 +30,17 @@ struct iEnv
     xJSPHeader** jsp_list;
     xBox* jsp_bound;
     S32* jsp_visibilityCount;
+#if RAT || ROTU
     S32 jspMatOrderCount;
     iEnvMatOrder* jspMatOrderList;
+#endif
     RpLight* light[2];
     RwFrame* light_frame[2];
     S32 memlvl;
+#if RAT || ROTU
     U16 numOpaque;
     U16 numTransparent;
+#endif
 };
 
 #if DEBUG || RELEASE
