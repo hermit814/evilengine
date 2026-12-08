@@ -570,6 +570,7 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
             add_vel = 0.0f;
         }
 
+#if RAT || ROTU
         if (doDebugDraw) {
             xVec3 diff; diff.Sub(*xEntGetPos(CURPLAYERS[0]), emitPosition);
             F32 ds2 = diff.length2();
@@ -578,6 +579,7 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
                 xDrawLine(xEntGetPos(CURPLAYERS[0]), &emitPosition);
             }
         }
+#endif
 
         F32 last_emit_time = -emit_dt;
 
@@ -754,6 +756,7 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
                     p = NULL;
                 }
 
+#if RAT || ROTU
                 if (doDebugDraw) {
                     xVec3 diff; diff.Sub(*xEntGetPos(CURPLAYERS[0]), p->m_pos);
                     F32 ds2 = diff.length2();
@@ -762,6 +765,7 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
                         xDrawLine(xEntGetPos(CURPLAYERS[0]), &p->m_pos);
                     }
                 }
+#endif
             } else {
                 emitAgain = FALSE;
             }

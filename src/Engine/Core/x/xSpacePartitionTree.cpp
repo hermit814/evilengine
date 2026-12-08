@@ -566,6 +566,7 @@ struct cb_test_intersect
 
 void xSpacePartitionTree2D::debug_update(F32)
 {
+#if RAT || ROTU
     S32 count = 0;
     cb_test_intersect cb(count);
 
@@ -594,6 +595,7 @@ void xSpacePartitionTree2D::debug_update(F32)
             intersect_line(v0.x, v0.z, v1.x, v1.z, cb);
         }
     }
+#endif
 
     if (tweak::validate)
         debug_validate();
@@ -686,6 +688,7 @@ void xSpacePartitionTree2D::debug_validate_cell(const cell* c) const
 
 void xSpacePartitionTree2D::debug_intersect_cell(const cell* c) const
 {
+#if RAT || ROTU
     static const xColor box_colors[8] = {
         { 0xFF, 0x00, 0x00, 0xFF },
         { 0x00, 0xFF, 0x00, 0xFF },
@@ -704,5 +707,6 @@ void xSpacePartitionTree2D::debug_intersect_cell(const cell* c) const
         xDrawSetColor(box_colors[depth]);
         xDrawBox(x, y - 0.5f * r, z, x + r, y + 0.5f * r, z + r);
     }
+#endif
 }
 #endif

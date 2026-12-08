@@ -1023,6 +1023,7 @@ void xDebugModeService()
         }
         xSBReset(&screenSB);
 
+#if RAT || ROTU
         if (xglobals->sceneCur) {
             if (CURPLAYERS[0]->model && CURPLAYERS[0]->model->Mat) {
                 char str[8];
@@ -1043,6 +1044,7 @@ void xDebugModeService()
                 }
             }
         }
+#endif
 
         static S32 delay_switch = 0;
         if (zPad::GetDebugPad()->Pressed(k_XPAD_L1) && zPad::GetDebugPad()->Pressed(k_XPAD_R1)) {
