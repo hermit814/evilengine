@@ -38,9 +38,9 @@ private:
 class xLightVolumeModel : public xLightVolume
 {
 public:
-    void create(); // UNUSED
-    virtual void render(); // UNUSED
-    void render_single(xModelInstance* model, U32 stencil_pass); // UNUSED
+    void create();
+    virtual void render();
+    void render_single(xModelInstance* model, U32 stencil_pass);
 
     xModelInstance* model;
     xColor color;

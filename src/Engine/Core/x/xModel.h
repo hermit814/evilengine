@@ -77,9 +77,11 @@ struct xModelInstance
     xModelBucket** Bucket;
     xModelInstance* BucketNext;
     xLightKit* LightKit;
+#if RAT || ROTU
     xLightKit* LightKitBlend;
     F32 BlendDuration;
     F32 BlendTimeRemaining;
+#endif
     void* Object;
     U16 Flags;
     U8 BoneCount;
@@ -95,8 +97,10 @@ struct xModelInstance
     {
         xVec3* verts;
     } anim_coll;
+#if RAT || ROTU
     xLight* lights[k_MAX_MODEL_LIGHTS];
     F32 lightsDistance[k_MAX_MODEL_LIGHTS];
+#endif
 };
 
 struct xModelPool

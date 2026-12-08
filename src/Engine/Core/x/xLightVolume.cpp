@@ -93,7 +93,6 @@ void xLightVolume::deactivate()
     activity = 0;
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
 void xLightVolumeModel::create()
 {
     model = 0;
@@ -104,7 +103,6 @@ void xLightVolumeModel::create()
     xLightVolume::create();
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
 void xLightVolumeModel::render()
 {
     xASSERT(model != 0);
@@ -124,7 +122,6 @@ void xLightVolumeModel::render()
     }
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
 void xLightVolumeModel::render_single(xModelInstance* model, U32 stencil_pass)
 {
     RpAtomic* atomic = model->Data;
