@@ -3,10 +3,69 @@
 
 #include "xRand.h"
 
-static S32 OrdTest_infotype(const void* vkey, void* vitem); // UNUSED
-static S32 OrdComp_infotype(void* vkey, void* vitem); // UNUSED
+static S32 OrdTest_infotype(const void* vkey, void* vitem);
+static S32 OrdComp_infotype(void* vkey, void* vitem);
 
-// UNUSED: needed to match (code from Incredibles GC, TSSM GC, BFBB GC)
+#if !RAT && !ROTU
+xFactory::xFactory(S32 maxTypes)
+{
+    U32 amt = maxTypes * sizeof(XGOFTypeInfo);
+
+    infopool = (XGOFTypeInfo*)xMEMALLOC(amt, 0, 0, 0);
+
+    memset(infopool, 0, amt);
+    XOrdInit(&infolist, maxTypes, FALSE);
+}
+#endif
+
+xFactory::~xFactory()
+{
+    infopool = NULL;
+
+    XOrdDone(&infolist, FALSE);
+}
+
+S32 xFactory::RegItemType(XGOFTypeInfo* info)
+{
+    S32 rc = 0;
+
+    for (XGOFTypeInfo* tptr = info; tptr->tid != 0; tptr++) {
+        rc = 1;
+
+        if (!tptr->creator) {
+            rc = 0;
+            break;
+        }
+
+        if (!tptr->destroyer) {
+            rc = 0;
+            break;
+        }
+
+        if (infolist.cnt >= infolist.max) {
+            rc = -2;
+            break;
+        }
+
+        S32 idx = XOrdLookup(&infolist, tptr, OrdTest_infotype);
+
+        if (idx >= 0) {
+            rc = -1;
+            break;
+        }
+
+        XGOFTypeInfo* nextrec = &infopool[infolist.cnt];
+
+        nextrec->tid = tptr->tid;
+        nextrec->creator = tptr->creator;
+        nextrec->destroyer = tptr->destroyer;
+
+        XOrdInsert(&infolist, nextrec, OrdComp_infotype);
+    }
+
+    return rc;
+}
+
 xFactoryInst* xFactory::CreateItem(S32 typeID, void* userdata, RyzMemGrow* callerzgrow)
 {
     S32 idx;
@@ -50,7 +109,6 @@ xFactoryInst* xFactory::CreateItem(S32 typeID, void* userdata, RyzMemGrow* calle
     return item;
 }
 
-// UNUSED: needed to match (code from Incredibles GC, TSSM GC, BFBB GC)
 void xFactory::DestroyAll()
 {
     while (products) {
@@ -58,7 +116,6 @@ void xFactory::DestroyAll()
     }
 }
 
-// UNUSED: needed to match (code from Incredibles GC, TSSM GC, BFBB GC)
 void xFactory::DestroyItem(xFactoryInst* item)
 {
     S32 idx;
@@ -91,7 +148,6 @@ void xFactory::DestroyItem(xFactoryInst* item)
     }
 }
 
-// UNUSED: needed to match (code from Incredibles GC, TSSM GC, BFBB GC)
 static S32 OrdTest_infotype(const void* vkey, void* vitem)
 {
     S32 rc = 0;
@@ -109,7 +165,6 @@ static S32 OrdTest_infotype(const void* vkey, void* vitem)
     return rc;
 }
 
-// UNUSED: needed to match (code from Incredibles GC, TSSM GC, BFBB GC)
 static S32 OrdComp_infotype(void* vkey, void* vitem)
 {
     S32 rc = 0;
