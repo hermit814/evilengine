@@ -11,9 +11,10 @@
 [Incredibles-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fincredibles-only-code.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
-A decompilation of [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named)
-game engine for the PlayStation 2, GameCube, and Xbox. One source tree builds three of Heavy Iron's games so far, and
-each build that has an original executable matches it byte for byte.
+A decompilation of [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' game engine for the
+PlayStation 2, GameCube, and Xbox. The modding community named the engine after Heavy Iron's internal level editor,
+EvilEditor. One source tree builds three of Heavy Iron's games so far, and each build that has an original executable
+matches it byte for byte.
 
 The tree started as a copy of the [Ratatouille prototype](https://github.com/seilc/rat) decompilation. Code from the
 other games is merged in one file at a time. Each game also has its own decompilation, where changes are made first.
