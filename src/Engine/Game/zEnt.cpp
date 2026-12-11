@@ -801,21 +801,10 @@ F32 zParamGetFloat(xModelAssetParam* param, U32 size, char* tok, F32 def)
 
 void zEntGetShadowParams(xEnt* ent, xVec3* center, xVec3* radius, F32* strength, xEntShadow::radius_enum rtype)
 {
-#if RT_FIRST_PLAYABLE
     if (ent->baseType == eBaseTypeNPCEntity) {
         zICompNPCEntity* npc = (zICompNPCEntity*)ent;
         *strength = npc->GetShadowStrength();
     } else {
-#else
-#if RAT
-    if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC) {
-#else
-    if (ent->baseType == eBaseTypeNPC) {
-#endif
-        zNPC::zNPCBaseIN2* npc = (zNPC::zNPCBaseIN2*)ent;
-        *strength = npc->get_shadow_strength();
-    } else {
-#endif
         *strength = 0.3f * ent->model->Alpha;
     }
 
@@ -863,21 +852,10 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, xVec3* radius, F32* strength,
 
 void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, xEntShadow::radius_enum rtype)
 {
-#if RT_FIRST_PLAYABLE
     if (ent->baseType == eBaseTypeNPCEntity) {
         zICompNPCEntity* npc = (zICompNPCEntity*)ent;
         *strength = npc->GetShadowStrength();
     } else {
-#else
-#if RAT
-    if (ent->baseType == eBaseTypeNPCEntity || ent->baseType == eBaseTypeNPC) {
-#else
-    if (ent->baseType == eBaseTypeNPC) {
-#endif
-        zNPC::zNPCBaseIN2* npc = (zNPC::zNPCBaseIN2*)ent;
-        *strength = npc->get_shadow_strength();
-    } else {
-#endif
         *strength = 0.3f;
     }
 
