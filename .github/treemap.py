@@ -1,19 +1,33 @@
 #!/usr/bin/env python3
 """Draw a treemap of every game's Game units as a PNG, for the Discord progress post and the README.
 
-Usage: treemap.py CUR_DIR OUT.png [PREV_DIR]
-One column per game, oldest on the left, headed by its name and, smaller, its whole code's match (fuzzy-matched code
-as progress.py's badges compute it, over the game's first version with a report). A column holds the game's files (the
-units of its versions, each from the first version with code for it, Rat's DEBUG before its other builds; units without
-code left out), its folders stacked, largest overall first, each under a label. One box per file and game, sized by its
-code bytes (tiny units raised to a minimum box, narrow columns to a minimum width, FOLDER_MIN added to every folder's
-height under its label), so a byte takes about the same area everywhere: green is complete, grey has nothing matched, and blue is partly matched,
-its brightness rising in a straight line with its matched code. With PREV_DIR, a game's file whose match changed in any
-of that game's versions gets an outline, or a yellow fill when too small for one. Every label is drawn: the game names
-share one font size, the largest at which every heading fits its column, and the folder labels another. Wide and
-short, to stay readable on a phone without filling the screen.
-Each directory holds <VERSION>_report/report.json, as for progress.py. Needs Pillow; progress.py doesn't, so a failure
-here only costs the post its image.
+Usage:
+    treemap.py CUR_DIR OUT.png [PREV_DIR]
+
+Each directory holds <VERSION>_report/report.json, as for progress.py.
+
+There is one column per game, oldest on the left. Each is headed by the game's name and, smaller, its whole code's
+match. That match is the fuzzy-matched code as progress.py's badges compute it, over the game's first version with a
+report.
+
+A column holds the game's files, its folders stacked, largest overall first, each under a label.
+The files are the units of the game's versions, each taken from the first version with code for it.
+Rat's DEBUG comes before its other builds, and units without code are left out.
+
+There is one box per file and game, sized by its code bytes, so a byte takes about the same area everywhere.
+Tiny units are raised to a minimum box, and narrow columns to a minimum width.
+Every folder's height also gets FOLDER_MIN under its label.
+
+Green is complete, grey has nothing matched, and blue is partly matched.
+Blue's brightness rises in a straight line with the matched code.
+With PREV_DIR, a game's file whose match changed in any of that game's versions gets an outline, or a yellow fill when
+too small for one.
+
+Every label is drawn. The game names share one font size, the largest at which every heading fits its column.
+The folder labels share another.
+The image is wide and short, to stay readable on a phone without filling the screen.
+
+This script needs Pillow and progress.py doesn't, so a failure here only costs the post its image.
 """
 import json
 import sys
@@ -77,7 +91,7 @@ def changed_units(cur_dir, prev_dir):
 
 
 def squarify(values, x0, y0, x1, y1):
-    """Rectangles for values sorted large to small: the squarified layout of d3.treemap."""
+    """Rectangles for values sorted large to small, in d3.treemap's squarified layout."""
     boxes, total, i0, n = [], sum(values), 0, len(values)
     while i0 < n:
         dx, dy = x1 - x0, y1 - y0
@@ -167,8 +181,8 @@ def font(size, scale=1.0):
 
 
 def fit_size(draw, size, lines):
-    """The largest font size from size down to MIN_FONT (MIN_FONT when even it is too wide) at which every line, a
-    ([(text, font scale)], width), fits its width."""
+    """The largest font size from size down to MIN_FONT at which every line fits its width, else MIN_FONT.
+    Each line is a ([(text, font scale)], width) pair."""
     while size > MIN_FONT and any(sum(draw.textlength(text, font=font(size, scale)) for text, scale in pieces) > width
                                   for pieces, width in lines):
         size -= 1
@@ -187,7 +201,7 @@ def main():
                     continue
                 seen.add(key)
                 parts = key.split("/")[1:]  # without the game's source folder
-                # the tree's folder names: Incredibles' units keep HI's GAME
+                # the tree's folder names, since Incredibles' units keep HI's GAME
                 folder = "/".join([{"GAME": "Game"}.get(p, p) for p in parts[:-1] if p != "Engine"][:2]) or "(top)"
                 files.setdefault(game, {}).setdefault(folder, []).append((code(unit), parts[-1], unit))
     games = [game for game in reversed(GAMES) if game in files]  # GAMES lists the newest first

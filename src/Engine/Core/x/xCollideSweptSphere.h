@@ -22,8 +22,13 @@ enum xCollideSphereHitType
     exCOLLIDESPHEREHITTYPE_VERTEX
 };
 
+#if RAT || ROTU
 void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius, U32 filterFlags);
 void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius, U32 filterFlags);
+#else
+void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius);
+void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius);
+#endif
 
 struct xSweptSphere
 {
@@ -32,7 +37,9 @@ struct xSweptSphere
     xVec3 start;
     xVec3 end;
     F32 radius;
+#if RAT || ROTU
     U16 xEntFilterFlags;
+#endif
     F32 dist;
     xVec3 dir;
     xBox box;
@@ -51,12 +58,16 @@ struct xSweptSphere
     xCollideSphereHitType type;
     xPlane tri_plane;
 
+#if RAT || ROTU
     xSweptSphere() { xEntFilterFlags = 0; }
 
     xSweptSphere(const xVec3& start, const xVec3& end, F32 radius, U16 filterFlags)
     {
         xSweptSpherePrepare(this, &start, &end, radius, filterFlags);
     }
+#else
+    xSweptSphere() {}
+#endif
 };
 
 struct SphereCollisionResults
@@ -101,7 +112,11 @@ void xSweptSphereResetCollision(xSweptSphere* sws);
 void xSweptSphereGetResults(xSweptSphere* sws);
 S32 xSweptSphereToEnv(xSweptSphere* sws, xEnv* env);
 void RpCollTreeForAllCapsuleIntsec(RpCollTree* tree, RwLine* line, RwReal radius, RpCollTreeLeafCB callBack, void* data);
+#if RAT || ROTU
 S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat, bool singleSided);
+#else
+S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat);
+#endif
 S32 xSweptSphereToSphere(xSweptSphere& sws, const xVec3& center, F32 radius);
 S32 xSweptSphereToBound(xSweptSphere* sws, const xBound* bound);
 S32 xSweptSphereToTriangle(xSweptSphere& sws, const xVec3& v0, const xVec3& v1, const xVec3& v2); // UNUSED
@@ -109,7 +124,11 @@ S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent); // UNUSED
 S32 xNPCSweptSphereToEnt(xSweptSphere* sws, xEnt* ent); // UNUSED
 S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray);
 S32 xNPCSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray);
+#if RAT || ROTU
 S32 xSweptSphereToScene(xSweptSphere* sws, xScene* sc, const xEnt* mover, U8 collType, S32 penby);
+#else
+S32 xSweptSphereToScene(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby);
+#endif
 S32 xSweptSphereToNonMoving(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby);
 S32 xSweptSphereToStatDyn(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby);
 S32 xNPCSweptSphereToStatDyn(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby, bool ignoreGoo);

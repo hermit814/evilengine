@@ -11,9 +11,10 @@
 [Incredibles-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fincredibles-only-code.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
-A decompilation of [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named)
-game engine for the PlayStation 2, GameCube, and Xbox. One source tree builds three of Heavy Iron's games so far, and
-each build that has an original executable matches it byte for byte.
+A decompilation of [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' game engine for the
+PlayStation 2, GameCube, and Xbox. The modding community named the engine after Heavy Iron's internal level editor,
+EvilEditor. One source tree builds three of Heavy Iron's games so far, and each build that has an original executable
+matches it byte for byte.
 
 The tree started as a copy of the [Ratatouille prototype](https://github.com/seilc/rat) decompilation. Code from the
 other games is merged in one file at a time. Each game also has its own decompilation, where changes are made first.
@@ -33,7 +34,7 @@ don't show them.
 | Game | Versions | Configs |
 | --- | --- | --- |
 | Ratatouille ([rat]) | `proto` (Jan 18, 2006) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` |
-| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `pal` (GIQX78/GIQY78) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
+| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `eu` (GIQX78/GIQY78) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
 | The Incredibles ([incredibles]) | `us` (GICE78) | `MASTER` (retail) |
 
 [rat]: https://github.com/seilc/rat
@@ -158,7 +159,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   python configure.py rat debug    # Ratatouille prototype, DEBUG
   python configure.py rat master   # Ratatouille prototype, MASTER
   python configure.py rotu         # Rise of the Underminer US, MASTER
-  python configure.py rotu pal     # Rise of the Underminer Europe, MASTER
+  python configure.py rotu eu      # Rise of the Underminer Europe, MASTER
   python configure.py rotu debug   # Rise of the Underminer US, DEBUG
   python configure.py incredibles  # The Incredibles US, MASTER
   ```

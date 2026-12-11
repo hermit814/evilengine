@@ -29,7 +29,11 @@ bool xSweptSphereToPoint(const xSweptSphere& sphere, const xVec3& pt, xCollideSp
     }
 
     xVec3 proj_vec;
+#if RAT || ROTU
     proj_vec.AddScale(to_pt, sphere.dir, -along_d0);
+#else
+    xVec3AddScaled(proj_vec, to_pt, sphere.dir, -along_d0);
+#endif
 
     F32 dist_from_line_squ = proj_vec.length2();
     F32 sphere_radius_squ = xsqr(sphere.radius);
@@ -142,7 +146,11 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
                 }
 
                 results.dist = 0.0f;
+#if RAT || ROTU
                 results.contact.AddScale(segment_start, segment_dir, proj_center_along_seg_d0);
+#else
+                xVec3AddScaled(results.contact, segment_start, segment_dir, proj_center_along_seg_d0);
+#endif
                 return true;
             }
         } else if (proj_center_above_seg_d0 <= -0.0001f) {
@@ -152,7 +160,11 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
                 }
 
                 results.dist = 0.0f;
+#if RAT || ROTU
                 results.contact.AddScale(segment_start, segment_dir, proj_center_along_seg_d0);
+#else
+                xVec3AddScaled(results.contact, segment_start, segment_dir, proj_center_along_seg_d0);
+#endif
                 return true;
             }
         } else {
@@ -175,7 +187,11 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
         }
 
         results.dist = sphere.curdist * travel_percent;
+#if RAT || ROTU
         results.contact.AddScale(segment_start, segment_dir, impact_along_dist);
+#else
+        xVec3AddScaled(results.contact, segment_start, segment_dir, impact_along_dist);
+#endif
         return true;
     } else {
         F32 travel_total = proj_center_above_seg_de - proj_center_above_seg_d0;
@@ -190,7 +206,11 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
         }
 
         results.dist = sphere.curdist * travel_percent;
+#if RAT || ROTU
         results.contact.AddScale(segment_start, segment_dir, impact_along_dist);
+#else
+        xVec3AddScaled(results.contact, segment_start, segment_dir, impact_along_dist);
+#endif
         return true;
     }
 }
@@ -235,7 +255,11 @@ bool xSweptSphereToPolygon(const xSweptSphere& sphere, const xPlane& surface, co
         F32 to_plane_move_dist = sphere.curdist * percent;
 
         xSweptSphere at_plane_sphere;
+#if RAT || ROTU
         at_plane_sphere.start.AddScale(sphere.start, sphere.dir, to_plane_move_dist);
+#else
+        xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
+#endif
         at_plane_sphere.curdist = sphere.curdist - to_plane_move_dist;
         at_plane_sphere.dir = sphere.dir;
         at_plane_sphere.radius = sphere.radius;
