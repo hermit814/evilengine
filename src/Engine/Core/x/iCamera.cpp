@@ -259,7 +259,7 @@ void iCameraSetFOV(RwCamera* cam, F32 fov)
     F32 fAspectRatio = iCameraGetAspectRatio();
     RwV2d vw;
 
-    vw.x = view_window;
+    vw.x = view_window / fAspectRatio;
     vw.y = view_window * fAspectRatio;
     RwCameraSetViewWindow(cam, &vw);
 }
