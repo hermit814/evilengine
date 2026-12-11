@@ -6,7 +6,7 @@
 # such as compiler flags and the object matching status.
 #
 # Usage:
-#   python3 configure.py rat           (or rotu, rotu pal, rat release: game, version, config)
+#   python3 configure.py rat           (or rotu, rotu eu, rat release: game, version, config)
 #   ninja
 #
 # Append --help to see available options.
@@ -44,7 +44,7 @@ VERSIONS = {
     },
     "ROTU": {
         "US": ["-DPAL=0"],  # GC retail, USA (GIQE78)
-        "PAL": ["-DPAL=1"],  # GC retail, Europe (GIQX78, same DOL as GIQY78)
+        "EU": ["-DPAL=1"],  # GC retail, Europe (GIQX78, same DOL as GIQY78)
     },
     "INCREDIBLES": {
         "US": [],  # GC retail, USA (GICE78)
@@ -87,8 +87,8 @@ assert len({*MODES, *GAMES, *ALL_VERSIONS, *CONFIGS}) == len(MODES) + len(GAMES)
 
 parser = argparse.ArgumentParser(
     usage="%(prog)s [-h] [mode] game [version] [config] [options]",
-    epilog="examples: `configure.py rotu` (ROTU/US/MASTER), `configure.py rotu pal debug`, `configure.py rat "
-    "release`, `configure.py -g rotu -v pal -c debug`, `configure.py -v rotu/pal/master`",
+    epilog="examples: `configure.py rotu` (ROTU/US/MASTER), `configure.py rotu eu debug`, `configure.py rat "
+    "release`, `configure.py -g rotu -v eu -c debug`, `configure.py -v rotu/eu/master`",
 )
 parser.add_argument(
     "words",

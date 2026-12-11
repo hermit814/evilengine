@@ -15,7 +15,7 @@ own code. Each of these lines shows:
 - the change in each since PREV_DIR, when it moved
 - a 🎉 when the percentage passed a multiple of 10% since PREV_DIR
 A line follows for each build new since PREV_DIR, which had no report there while the others did.
-It reads like `Added **RotU PAL** (GIQX78) · 430 / 430 files matched`, counting the files with code.
+It reads like `Added **RotU EU** (GIQX78) · 430 / 430 files matched`, counting the files with code.
 
 A game's Game units are those in the game category, plus those under its source folder (ROOTS).
 A version other than Rat's lists only its completed objects in configure.py, so its other units reach the report
@@ -47,7 +47,7 @@ from pathlib import Path
 
 # newest game first, while treemap.py draws them the other way round, oldest on the left
 GAMES = {"Rat": ["RAT-PROTO-DEBUG", "RAT-PROTO-RELEASE", "RAT-PROTO-MASTERDEBUG", "RAT-PROTO-MASTER"],
-         "RotU": ["ROTU-US-MASTER", "ROTU-PAL-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
+         "RotU": ["ROTU-US-MASTER", "ROTU-EU-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
 # each game's source folder in the unit names (configure.py's game_root)
 ROOTS = {"Rat": "rt", "RotU": "in2", "Incredibles": "in"}
 VERSIONS = [ver for vers in GAMES.values() for ver in vers]
@@ -55,16 +55,18 @@ GAME_OF = {ver: game for game, vers in GAMES.items() for ver in vers}
 USERNAME = "EvilEngine"
 CATEGORY = "game"
 ABBREVS = {"RAT-PROTO-DEBUG": "D", "RAT-PROTO-RELEASE": "R", "RAT-PROTO-MASTERDEBUG": "MD", "RAT-PROTO-MASTER": "M",
-           "ROTU-US-MASTER": "US", "ROTU-PAL-MASTER": "PAL", "INCREDIBLES-US-MASTER": "US"}
+           "ROTU-US-MASTER": "US", "ROTU-EU-MASTER": "EU", "INCREDIBLES-US-MASTER": "US"}
 DISCS = {"RAT-PROTO-DEBUG": "RELSAB", "RAT-PROTO-RELEASE": "RELSAB", "RAT-PROTO-MASTERDEBUG": "RELSAB",
-         "RAT-PROTO-MASTER": "RELSAB", "ROTU-US-MASTER": "GIQE78", "ROTU-PAL-MASTER": "GIQX78",
+         "RAT-PROTO-MASTER": "RELSAB", "ROTU-US-MASTER": "GIQE78", "ROTU-EU-MASTER": "GIQX78",
          "INCREDIBLES-US-MASTER": "GICE78"}  # for the Added line
 # a previous run's reports under their older artifact names, in this order:
 # - GAME-CONFIG, from before the version axis
 # - the names from before game and config were two axes
+# - RotU's Europe version before it was renamed from PAL to EU
 LEGACY = {"RAT-PROTO-DEBUG": ["RAT-DEBUG", "RAT_DEBUG"], "RAT-PROTO-RELEASE": ["RAT-RELEASE", "RAT_RELEASE"],
           "RAT-PROTO-MASTERDEBUG": ["RAT-MASTERDEBUG", "RAT_MASTERDEBUG"],
-          "RAT-PROTO-MASTER": ["RAT-MASTER", "RAT_MASTER"], "ROTU-US-MASTER": ["ROTU-MASTER", "ROTU"]}
+          "RAT-PROTO-MASTER": ["RAT-MASTER", "RAT_MASTER"], "ROTU-US-MASTER": ["ROTU-MASTER", "ROTU"],
+          "ROTU-EU-MASTER": ["ROTU-PAL-MASTER"]}
 
 
 def report_path(d, ver):

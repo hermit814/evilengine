@@ -34,7 +34,7 @@ don't show them.
 | Game | Versions | Configs |
 | --- | --- | --- |
 | Ratatouille ([rat]) | `proto` (Jan 18, 2006) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` |
-| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `pal` (GIQX78/GIQY78) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
+| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `eu` (GIQX78/GIQY78) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
 | The Incredibles ([incredibles]) | `us` (GICE78) | `MASTER` (retail) |
 
 [rat]: https://github.com/seilc/rat
@@ -159,7 +159,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   python configure.py rat debug    # Ratatouille prototype, DEBUG
   python configure.py rat master   # Ratatouille prototype, MASTER
   python configure.py rotu         # Rise of the Underminer US, MASTER
-  python configure.py rotu pal     # Rise of the Underminer Europe, MASTER
+  python configure.py rotu eu      # Rise of the Underminer Europe, MASTER
   python configure.py rotu debug   # Rise of the Underminer US, DEBUG
   python configure.py incredibles  # The Incredibles US, MASTER
   ```

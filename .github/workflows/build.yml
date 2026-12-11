@@ -45,7 +45,7 @@ jobs:
             config: MASTER
             image: rotu-build
           - game: ROTU
-            version: PAL
+            version: EU
             config: MASTER
             image: rotu-build
           - game: INCREDIBLES

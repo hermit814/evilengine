@@ -32,7 +32,7 @@ jobs:
             configs: DEBUG RELEASE MASTERDEBUG
             image: rotu-build
           - game: ROTU
-            version: PAL
+            version: EU
             configs: DEBUG RELEASE MASTERDEBUG
             image: rotu-build
           - game: INCREDIBLES
